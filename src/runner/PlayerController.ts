@@ -20,6 +20,7 @@ import {
 import { RoadView } from '../world/RoadView';
 import { EARLY_TOP_SPEED, MAX_RUN_SPEED } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
+import { RIVAL_JOINTS } from '../multiplayer/RivalPose';
 
 export { JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES };
 
@@ -46,6 +47,8 @@ export class PlayerController {
 
   // 3D Procedural Rig Joint Nodes
   private modelRoot?: Entity;
+  private racePoseNodes?: (Entity | null)[];
+  private raceView = false;
   private leftLegNode?: Entity;
   private rightLegNode?: Entity;
   private leftArmNode?: Entity;
@@ -458,6 +461,29 @@ export class PlayerController {
 
   public setSpeed(speed: number): void {
     this.currentSpeed = speed;
+  }
+
+  /** A visual clone only: no controller, colliders, input, audio or new asset request. */
+  public cloneRaceModel(): Entity | undefined { return this.modelRoot?.clone(); }
+  public hasRaceRig(): boolean { return Boolean(this.modelRoot); }
+  public setRaceView(enabled: boolean): void { this.raceView = enabled; }
+
+  public getRacePose(): number[] {
+    const position = this.entity.getPosition(), rotation = this.entity.getRotation();
+    // The catch animation moves toward Lakhey and increments animation distance.
+    // A finished ghost stays at the contact distance, with no spurious forward offset.
+    const pose = [position.x, position.y, this.isCaughtSequence ? 0 : position.z + this.totalDistance,
+      rotation.x, rotation.y, rotation.z, rotation.w];
+    if (this.modelRoot && !this.racePoseNodes) {
+      this.racePoseNodes = RIVAL_JOINTS.map(name => name ? this.modelRoot!.findByName(name) as Entity | null : this.modelRoot!);
+    }
+    for (let i = 0; i < RIVAL_JOINTS.length; i++) {
+      const node = this.racePoseNodes?.[i];
+      const p = node?.getLocalPosition(), q = node?.getLocalRotation();
+      pose.push(p?.x ?? 0, p?.y ?? (i === 0 ? -0.5 : 0), p?.z ?? 0,
+        q?.x ?? 0, q?.y ?? 0, q?.z ?? 0, q?.w ?? 1);
+    }
+    return pose.map(value => Math.round(value * 1000) / 1000);
   }
 
   public getSpeed(): number {
@@ -1461,15 +1487,15 @@ export class PlayerController {
       const arcBulgeY = Math.sin(s * Math.PI) * 0.45;
 
       const startCamX = 1.25;
-      const endCamX = this.currentX * 0.35 + shakeOffsetX;
+      const endCamX = this.currentX * (this.raceView ? 0.15 : 0.35) + shakeOffsetX;
       const camX = (startCamX + (endCamX - startCamX) * s) + arcBulgeX;
 
       const startCamY = 2.05;
-      const endCamY = 4.2 + shakeOffsetY;
+      const endCamY = (this.raceView ? 4.8 : 4.2) + shakeOffsetY;
       const camY = (startCamY + (endCamY - startCamY) * s) + arcBulgeY;
 
       const startCamRelZ = -2.75;
-      const endCamRelZ = 6.6;
+      const endCamRelZ = this.raceView ? 9.8 : 6.6;
       const camZ = this.currentZ + (startCamRelZ + (endCamRelZ - startCamRelZ) * s);
 
       this.cameraEntity.setPosition(camX, camY, camZ);
@@ -1495,7 +1521,7 @@ export class PlayerController {
       this.cameraEntity.rotateLocal(0, 0, rollAngle);
 
       if (this.cameraEntity.camera) {
-        this.cameraEntity.camera.fov = 54.0 + (56.0 - 54.0) * s;
+        this.cameraEntity.camera.fov = 54.0 + ((this.raceView ? 62 : 56) - 54.0) * s;
       }
     } else {
       // Standard sprint chase trailing camera
@@ -1505,9 +1531,9 @@ export class PlayerController {
       const slideCamTarget = this.isSliding ? -0.42 : 0;
       this.slideCamOffset += (slideCamTarget - this.slideCamOffset) * (1.0 - Math.exp(-15.0 * dt));
 
-      const cameraTargetX = this.currentX * 0.35 + shakeOffsetX + camSwayX;
-      const cameraTargetY = 4.2 + shakeOffsetY + camSwayY + this.slideCamOffset;
-      const cameraTargetZ = this.currentZ + 6.6;
+      const cameraTargetX = this.currentX * (this.raceView ? 0.15 : 0.35) + shakeOffsetX + camSwayX;
+      const cameraTargetY = (this.raceView ? 4.8 : 4.2) + shakeOffsetY + camSwayY + this.slideCamOffset;
+      const cameraTargetZ = this.currentZ + (this.raceView ? 9.8 : 6.6);
 
       this.cameraEntity.setPosition(cameraTargetX, cameraTargetY, cameraTargetZ);
       // Camera looks forward along track with excellent lane visibility and guardian framing
@@ -1519,7 +1545,7 @@ export class PlayerController {
         const speedRatio = Math.min(1.0, Math.max(0, (this.currentSpeed - 10.5) / 5.5));
         // 56° → 63° over the early ramp, then up to 67° at the late-run top speed
         const lateRatio = Math.min(1.0, Math.max(0, (this.currentSpeed - EARLY_TOP_SPEED) / (MAX_RUN_SPEED - EARLY_TOP_SPEED)));
-        const targetFov = 56.0 + speedRatio * 7.0 + lateRatio * 4.0;
+        const targetFov = 56.0 + speedRatio * 7.0 + lateRatio * 4.0 + (this.raceView ? 6 : 0);
         this.cameraEntity.camera.fov = targetFov;
       }
     }

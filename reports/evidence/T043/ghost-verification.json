@@ -1,0 +1,279 @@
+{
+  "browser": "156.0.8078.80",
+  "checks": [
+    {
+      "name": "solo allocates no ghost scene geometry",
+      "details": "passed"
+    },
+    {
+      "name": "real peer keyboard lane movement reaches a separate translucent existing-model ghost",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": true,
+        "fallback": false,
+        "position": {
+          "x": 1.8675518035888672,
+          "y": 0.5168101787567139,
+          "z": -7.415046215057373
+        },
+        "opacity": 0.46,
+        "sourceMaterial": "Mat_CartoonAtlas",
+        "sourceHasGhostMaterial": false,
+        "label": "LIVE FRIEND · alongside",
+        "labelVisible": true,
+        "edge": "false",
+        "drawCalls": 157,
+        "meshCount": 30,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "actual remote jump height is visible",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": true,
+        "fallback": false,
+        "position": {
+          "x": 2,
+          "y": 1.6760894060134888,
+          "z": -16.293237686157227
+        },
+        "opacity": 0.46,
+        "sourceMaterial": "Mat_CartoonAtlas",
+        "sourceHasGhostMaterial": false,
+        "label": "LIVE FRIEND · alongside",
+        "labelVisible": true,
+        "edge": "false",
+        "drawCalls": 160,
+        "meshCount": 30,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "actual remote slide height and articulated pose are visible",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": true,
+        "fallback": false,
+        "position": {
+          "x": 2,
+          "y": 0.18158526718616486,
+          "z": -22.97857093811035
+        },
+        "opacity": 0.46,
+        "sourceMaterial": "Mat_CartoonAtlas",
+        "sourceHasGhostMaterial": false,
+        "label": "LIVE FRIEND · alongside",
+        "labelVisible": true,
+        "edge": "false",
+        "drawCalls": 181,
+        "meshCount": 30,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "same-lane overlap retains a labelled translucent shell and foot ring",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": true,
+        "fallback": false,
+        "position": {
+          "x": 0,
+          "y": 0.527999997138977,
+          "z": -34.007259368896484
+        },
+        "opacity": 0.46,
+        "sourceMaterial": "Mat_CartoonAtlas",
+        "sourceHasGhostMaterial": false,
+        "label": "LIVE FRIEND · 3 m behind ↓",
+        "labelVisible": true,
+        "edge": "false",
+        "drawCalls": 154,
+        "meshCount": 30,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "stalled pose packets fade the ghost while room/heartbeat traffic still flows",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": true,
+        "fallback": false,
+        "position": {
+          "x": 0,
+          "y": 0.5479999780654907,
+          "z": -35.098670959472656
+        },
+        "opacity": 0,
+        "sourceMaterial": "Mat_CartoonAtlas",
+        "sourceHasGhostMaterial": false,
+        "label": "Friend · syncing…",
+        "labelVisible": true,
+        "edge": "true",
+        "drawCalls": 140,
+        "meshCount": 30,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "fresh snapshots restore the same ghost without a new batch group",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": true,
+        "fallback": false,
+        "position": {
+          "x": 0,
+          "y": 0.5323321223258972,
+          "z": -44.457218170166016
+        },
+        "opacity": 0.46,
+        "sourceMaterial": "Mat_CartoonAtlas",
+        "sourceHasGhostMaterial": false,
+        "label": "LIVE FRIEND · 2 m behind ↓",
+        "labelVisible": true,
+        "edge": "false",
+        "drawCalls": 153,
+        "meshCount": 30,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "a caught peer stays marked as finished when its pose stream ends",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": true,
+        "fallback": false,
+        "position": {
+          "x": 0,
+          "y": 0.5270000100135803,
+          "z": -53.947288513183594
+        },
+        "opacity": 0.18,
+        "sourceMaterial": "Mat_CartoonAtlas",
+        "sourceHasGhostMaterial": false,
+        "label": "Friend caught · 7 m ahead ↑",
+        "labelVisible": true,
+        "edge": "false",
+        "drawCalls": 145,
+        "meshCount": 30,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "actual results clear the ghost and mutual rematch reuses it without stale transforms",
+      "details": "passed"
+    },
+    {
+      "name": "opponent behind the camera remains represented by an honest direction/gap cue",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": true,
+        "fallback": false,
+        "position": {
+          "x": 0.11999999731779099,
+          "y": 0.5,
+          "z": 0
+        },
+        "opacity": 0.46,
+        "sourceMaterial": "Mat_CartoonAtlas",
+        "sourceHasGhostMaterial": false,
+        "label": "LIVE FRIEND · 9 m behind ↓",
+        "labelVisible": true,
+        "edge": "true",
+        "drawCalls": 150,
+        "meshCount": 30,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "leaving clears the ghost and a new round reuses one batch with fresh samples",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": true,
+        "fallback": false,
+        "position": {
+          "x": 0.11999999731779099,
+          "y": -499.5,
+          "z": 0
+        },
+        "opacity": 0.46,
+        "sourceMaterial": "Mat_CartoonAtlas",
+        "sourceHasGhostMaterial": false,
+        "label": "Friend · syncing…",
+        "labelVisible": true,
+        "edge": "true",
+        "drawCalls": 34,
+        "meshCount": 30,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "disconnect removes the rival and solo remains playable",
+      "details": "passed"
+    },
+    {
+      "name": "missing existing model uses an original code-native fallback without blocking the race",
+      "details": {
+        "exists": true,
+        "enabled": true,
+        "model": false,
+        "fallback": true,
+        "position": {
+          "x": 0.44999998807907104,
+          "y": 0.5,
+          "z": 0
+        },
+        "opacity": 0.28,
+        "label": "LIVE FRIEND · alongside",
+        "labelVisible": true,
+        "edge": "false",
+        "drawCalls": 34,
+        "meshCount": 7,
+        "ghostGroups": 1,
+        "batches": 2,
+        "collisionComponents": 0
+      }
+    },
+    {
+      "name": "pose payload and measured send rate stay within existing protocol bounds",
+      "details": {
+        "packets": 153,
+        "maxBytes": 554,
+        "averageHz": 3.9238818219121874,
+        "receivedRivals": 127
+      }
+    },
+    {
+      "name": "zero unexpected page errors",
+      "details": "passed"
+    }
+  ],
+  "errors": []
+}

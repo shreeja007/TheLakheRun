@@ -1,6 +1,8 @@
 import type { GameManager } from '../game/GameManager';
 import type { InputAction } from '../types';
+import type { Application, Entity } from 'playcanvas';
 import { RaceClient, type RaceRoom } from './RaceClient';
+import { RivalGhost } from './RivalGhost';
 import './race.css';
 
 const metres = (distance: number): string => `${(Math.round(distance * 10) / 10).toFixed(1)} m`;
@@ -20,8 +22,10 @@ export class FriendRace {
   private returnFocus?: HTMLElement;
   private localNotice = '';
   private lastPhase = '';
+  private ghost: RivalGhost;
 
-  constructor(private game: GameManager) {
+  constructor(private game: GameManager, app: Application, camera: Entity) {
+    this.ghost = new RivalGhost(app, camera, game.getPlayer());
     this.dialog = document.createElement('dialog');
     this.dialog.id = 'race-dialog';
     this.dialog.setAttribute('aria-labelledby', 'race-title');
@@ -69,6 +73,10 @@ export class FriendRace {
     this.dialog.addEventListener('cancel', event => { event.preventDefault(); this.leave(); });
     this.client.onMessage = message => {
       if (message.type === 'room') this.receiveRoom(message);
+      else if (message.type === 'rival') {
+        if (this.room && message.round === this.room.round && message.playerId === this.friend?.id &&
+          this.startedRound === this.room.round && ['COUNTDOWN', 'RUNNING'].includes(this.room.phase)) this.ghost.receive(message);
+      }
       else if (message.type === 'cancelled') this.cancel(message.reason);
       else this.status(message.message);
     };
@@ -93,6 +101,7 @@ export class FriendRace {
   private get friend() { return this.room?.players.find(p => p.id !== this.client.id); }
   public isOpen(): boolean { return this.dialog.open; }
   public isActive(): boolean { return Boolean(this.room); }
+  public updateGhost(): void { this.ghost.update(this.client.serverTime(), this.game.getRunDistance()); }
 
   public allowAction(action: InputAction): boolean {
     if (!this.room) return !this.dialog.open;
@@ -128,6 +137,7 @@ export class FriendRace {
     if (room.phase === 'PREPARING' && this.preparedRound !== room.round) {
       this.preparedRound = room.round; this.finishedRound = 0; this.startedRound = 0;
       this.game.prepareRace(room.seed);
+      this.ghost.prepare();
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (this.room?.phase === 'PREPARING' && this.room.round === room.round && !document.hidden) {
           this.client.send({ type: 'prepared', round: room.round });
@@ -136,6 +146,7 @@ export class FriendRace {
     }
     if (room.phase === 'RESULT' && this.lastPhase !== 'RESULT') {
       this.game.freezeRace();
+      this.ghost.hide();
       this.open();
       requestAnimationFrame(() => this.el('race-ready').focus());
     }
@@ -158,18 +169,20 @@ export class FriendRace {
         this.lastProgress = 0;
         this.client.send({ type: 'started', round: room.round });
         this.game.startPreparedRace();
+        this.ghost.start();
         this.dialog.close();
         this.el('application-canvas').focus();
         this.render();
       }
     }
-    // Draw local progress smoothly; network traffic remains capped at 5 Hz.
+    // Pose packets are capped at 10 Hz; the ghost interpolates every rendered frame.
     if (this.startedRound === room.round && ['COUNTDOWN', 'RUNNING'].includes(room.phase)) {
       const state = this.game.getState();
       const finished = state === 'CAUGHT' || state === 'GAME_OVER';
-      if (this.finishedRound !== room.round && (finished || performance.now() - this.lastProgress >= 200)) {
+      if (this.finishedRound !== room.round && (finished || performance.now() - this.lastProgress >= 100)) {
         const distance = this.game.getRunDistance();
-        this.client.send({ type: 'progress', round: room.round, distance, finished });
+        this.client.send({ type: 'progress', round: room.round, distance, finished,
+          pose: this.game.getPlayer().getRacePose(), hasRig: this.game.getPlayer().hasRaceRig() });
         this.lastProgress = performance.now();
         if (finished) this.finishedRound = room.round;
       }
@@ -185,6 +198,7 @@ export class FriendRace {
   }
 
   private cancel(reason: string): void {
+    this.ghost.hide();
     this.room = undefined; this.lastPhase = ''; this.preparedRound = 0;
     this.startedRound = 0; this.finishedRound = 0;
     this.game.leaveRace(); delete document.body.dataset.raceActive;
@@ -193,6 +207,7 @@ export class FriendRace {
   }
 
   private leave(): void {
+    this.ghost.hide();
     this.client.send({ type: 'leave' }); this.client.disconnect();
     this.room = undefined; this.lastPhase = ''; this.preparedRound = 0;
     this.startedRound = 0; this.finishedRound = 0;
@@ -266,6 +281,9 @@ export class FriendRace {
     this.el('race-dot-friend').style.left = `${Math.min(97, (friend?.distance ?? 0) / scale * 97)}%`;
     this.el('race-live-status').textContent = this.finishedRound === this.room.round
       ? 'You were caught. Waiting for your friend’s result…'
-      : friend?.finished ? `Your friend stopped at ${metres(friend.distance)}. Keep going!` : 'Stay ahead of Lakhey. Distance wins.';
+      : friend?.finished ? `Your friend stopped at ${metres(friend.distance)}. Keep going!`
+      : Math.abs((friend?.distance ?? 0) - distance) < 2.5 ? 'Neck and neck · find your opening!'
+      : (friend?.distance ?? 0) > distance ? `Close the gap · friend ${Math.round(friend!.distance - distance)} m ahead`
+      : `Hold your lead · friend ${Math.round(distance - (friend?.distance ?? 0))} m behind`;
   }
 }

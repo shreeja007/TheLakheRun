@@ -7,7 +7,7 @@ import { once } from 'node:events';
 import { resolve } from 'node:path';
 import WebSocket from 'ws';
 
-const evidence = resolve('reports/evidence/T042');
+const evidence = resolve(process.env.HOSTING_EVIDENCE_DIR || 'reports/evidence/T042');
 mkdirSync(evidence, { recursive: true });
 const results = [];
 for (const mode of ['built', 'dev', 'preview']) test(`${mode} serves the game and connects the matching private-room service`, async t => {

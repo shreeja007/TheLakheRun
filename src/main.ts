@@ -107,7 +107,7 @@ const tutorial = new ControlsTutorial(game);
 const homeScreen = new HomeScreen();
 const runFeedback = new RunFeedback();
 const settingsPanel = new SettingsPanel((settings) => game.applySettings(settings), game.isVibrationSupported());
-const friendRace = new FriendRace(game);
+const friendRace = new FriendRace(game, app, camera);
 const pauseForInterruption = () => {
   if (friendRace.isActive()) { friendRace.interrupt(); return; }
   if (game.getState() === 'RUNNING') game.triggerAction('PAUSE', 'Browser interruption');
@@ -686,6 +686,7 @@ let lastFpsTime = performance.now();
 app.on('update', (dt: number) => {
   const clampedDt = Math.min(dt, 0.1);
   game.update(clampedDt);
+  friendRace.updateGhost();
 
   // Smooth Atmospheric Biome Interpolation
   const currentBiome = game.getCurrentBiome();
@@ -740,6 +741,7 @@ app.on('update', (dt: number) => {
 // draw without frustum culling, and include every pooled obstacle and particle parked 500 m below the
 // road for that render only. Off-screen geometry is clipped, so nothing visible changes.
 let warmUpFrames = 2;
+app.on('race:prepare', () => { warmUpFrames = 2; });
 const warmUpPools = ['ObstaclesRoot', 'ParticleFxRoot', 'BestMarkerRoot']
   .map((name) => app.root.findByName(name) as Entity | null)
   .filter((root): root is Entity => root !== null);

@@ -1,0 +1,364 @@
+{
+  "message": "page.waitForFunction: Timeout 30000ms exceeded.",
+  "checks": [
+    {
+      "name": "invalid room has an actionable error",
+      "details": "passed"
+    },
+    {
+      "name": "private room, mobile join, invite copy and lobby input guard",
+      "details": "passed"
+    }
+  ],
+  "errors": [],
+  "packets": [
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067006799,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 24.51309074819024,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008165
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067007547,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 24.51309074819024,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008237
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067007860,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 24.51309074819024,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008468
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067008158,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 24.51309074819024,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008468
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067007283,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 24.51309074819024,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008468
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067008239,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008468
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067007547,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 24.51309074819024,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008496
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067007860,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 24.51309074819024,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008496
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067008158,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 24.51309074819024,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008496
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067008239,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": true,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008496
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RESULT",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067008240,
+      "winner": null,
+      "reason": "A tie to the nearest tenth of a metre.",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": false,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": false,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008498
+    },
+    {
+      "type": "room",
+      "code": "6U4FPA",
+      "phase": "RESULT",
+      "round": 1,
+      "seed": 1557980286,
+      "course": "friend-race-v1",
+      "startAt": 1794066992257,
+      "serverNow": 1794067008240,
+      "winner": null,
+      "reason": "A tie to the nearest tenth of a metre.",
+      "players": [
+        {
+          "id": "23fbc6af6822f0ee",
+          "ready": false,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        },
+        {
+          "id": "b9335ace44a75a46",
+          "ready": false,
+          "distance": 27.57648691203361,
+          "finished": true,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067008499
+    }
+  ]
+}

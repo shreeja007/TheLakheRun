@@ -1,0 +1,446 @@
+{
+  "message": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4286/\", waiting until \"load\"\u001b[22m\n",
+  "checks": [
+    {
+      "name": "invalid room has an actionable error",
+      "details": "passed"
+    },
+    {
+      "name": "private room, mobile join, invite copy and lobby input guard",
+      "details": "passed"
+    },
+    {
+      "name": "shared seed, synchronized start, live progress and engine collision decide a winner; catch animation cannot inflate distance",
+      "details": {
+        "code": "RW9KUV",
+        "seed": 954010826,
+        "caughtDistance": {
+          "contact": 31.284461266178123,
+          "reported": 31.284461266178123
+        }
+      }
+    },
+    {
+      "name": "mutual rematch resets course, blocks solo reset, disconnect cancels without winner",
+      "details": "passed"
+    },
+    {
+      "name": "backgrounding interrupts both clients without awarding a win",
+      "details": "passed"
+    },
+    {
+      "name": "page-cache restoration clears a departed room and restores usable controls (synthetic lifecycle events)",
+      "details": "passed"
+    },
+    {
+      "name": "solo play remains usable after leaving a race",
+      "details": "passed"
+    },
+    {
+      "name": "invite link preselects room and requires deliberate join",
+      "details": "passed"
+    },
+    {
+      "name": "320px portrait and short landscape dialog bounds",
+      "details": [
+        {
+          "viewport": {
+            "width": 320,
+            "height": 568
+          },
+          "layout": {
+            "left": 19,
+            "top": 12,
+            "right": 301,
+            "bottom": 556,
+            "width": 320,
+            "height": 568,
+            "overflow": false
+          }
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "layout": {
+            "left": 19,
+            "top": 61.078125,
+            "right": 371,
+            "bottom": 782.921875,
+            "width": 390,
+            "height": 844,
+            "overflow": false
+          }
+        },
+        {
+          "viewport": {
+            "width": 667,
+            "height": 375
+          },
+          "layout": {
+            "left": 103.5,
+            "top": 8,
+            "right": 563.5,
+            "bottom": 367,
+            "width": 667,
+            "height": 375,
+            "overflow": false
+          }
+        },
+        {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "layout": {
+            "left": 192,
+            "top": 8,
+            "right": 652,
+            "bottom": 382,
+            "width": 844,
+            "height": 390,
+            "overflow": false
+          }
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "packets": [
+    {
+      "type": "room",
+      "code": "E78BBJ",
+      "phase": "COUNTDOWN",
+      "round": 1,
+      "seed": 1017068013,
+      "course": "friend-race-v1",
+      "startAt": 1794067308222,
+      "serverNow": 1794067304222,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "4dfcac8aa6dac1c4",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        },
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        }
+      ],
+      "receivedAt": 1794067304223
+    },
+    {
+      "type": "room",
+      "code": "E78BBJ",
+      "phase": "COUNTDOWN",
+      "round": 1,
+      "seed": 1017068013,
+      "course": "friend-race-v1",
+      "startAt": 1794067308222,
+      "serverNow": 1794067304222,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "4dfcac8aa6dac1c4",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        },
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        }
+      ],
+      "receivedAt": 1794067304223
+    },
+    {
+      "type": "room",
+      "code": "E78BBJ",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1017068013,
+      "course": "friend-race-v1",
+      "startAt": 1794067308222,
+      "serverNow": 1794067308248,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "4dfcac8aa6dac1c4",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": true
+        },
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067308249
+    },
+    {
+      "type": "room",
+      "code": "E78BBJ",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1017068013,
+      "course": "friend-race-v1",
+      "startAt": 1794067308222,
+      "serverNow": 1794067308248,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "4dfcac8aa6dac1c4",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": true
+        },
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067308258
+    },
+    {
+      "type": "room",
+      "code": "E78BBJ",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1017068013,
+      "course": "friend-race-v1",
+      "startAt": 1794067308222,
+      "serverNow": 1794067308311,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "4dfcac8aa6dac1c4",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": true
+        },
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067308312
+    },
+    {
+      "type": "room",
+      "code": "E78BBJ",
+      "phase": "RUNNING",
+      "round": 1,
+      "seed": 1017068013,
+      "course": "friend-race-v1",
+      "startAt": 1794067308222,
+      "serverNow": 1794067308311,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "4dfcac8aa6dac1c4",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": true
+        },
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": true,
+          "distance": 0,
+          "finished": false,
+          "started": true
+        }
+      ],
+      "receivedAt": 1794067308428
+    },
+    {
+      "type": "room",
+      "code": "QFBJYJ",
+      "phase": "LOBBY",
+      "round": 0,
+      "seed": 0,
+      "course": "friend-race-v1",
+      "startAt": 0,
+      "serverNow": 1794067309136,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "4dfcac8aa6dac1c4",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        }
+      ],
+      "receivedAt": 1794067309257
+    },
+    {
+      "type": "room",
+      "code": "QFBJYJ",
+      "phase": "LOBBY",
+      "round": 0,
+      "seed": 0,
+      "course": "friend-race-v1",
+      "startAt": 0,
+      "serverNow": 1794067309760,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "4dfcac8aa6dac1c4",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        },
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        }
+      ],
+      "receivedAt": 1794067309762
+    },
+    {
+      "type": "room",
+      "code": "QFBJYJ",
+      "phase": "LOBBY",
+      "round": 0,
+      "seed": 0,
+      "course": "friend-race-v1",
+      "startAt": 0,
+      "serverNow": 1794067309760,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "4dfcac8aa6dac1c4",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        },
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        }
+      ],
+      "receivedAt": 1794067309825
+    },
+    {
+      "type": "room",
+      "code": "5R5AMK",
+      "phase": "LOBBY",
+      "round": 0,
+      "seed": 0,
+      "course": "friend-race-v1",
+      "startAt": 0,
+      "serverNow": 1794067311560,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        }
+      ],
+      "receivedAt": 1794067311746
+    },
+    {
+      "type": "room",
+      "code": "5R5AMK",
+      "phase": "LOBBY",
+      "round": 0,
+      "seed": 0,
+      "course": "friend-race-v1",
+      "startAt": 0,
+      "serverNow": 1794067361210,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        },
+        {
+          "id": "1f0326f58f189504",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        }
+      ],
+      "receivedAt": 1794067361213
+    },
+    {
+      "type": "room",
+      "code": "5R5AMK",
+      "phase": "LOBBY",
+      "round": 0,
+      "seed": 0,
+      "course": "friend-race-v1",
+      "startAt": 0,
+      "serverNow": 1794067361210,
+      "winner": null,
+      "reason": "",
+      "players": [
+        {
+          "id": "6f14dee54d1594b6",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        },
+        {
+          "id": "1f0326f58f189504",
+          "ready": false,
+          "distance": 0,
+          "finished": false,
+          "started": false
+        }
+      ],
+      "receivedAt": 1794067361220
+    }
+  ]
+}

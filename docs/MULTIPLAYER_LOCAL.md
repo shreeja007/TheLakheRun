@@ -1,6 +1,21 @@
-# T042 — Test a private friend race locally
+# Private friend race — local testing
 
 This branch adds an experimental two-player race to the existing solo game. It is pending director acceptance. No VPS or live site was changed.
+
+## Live rival ghost (T043)
+
+The opponent now appears as a translucent cyan copy of the existing runner on the course. It reflects their live lane, height, rotation and articulated pose, including jumps, slides and teasing. A floor ring and LIVE FRIEND label distinguish it from your runner and pickups. You can pass through each other; it has no collider and never changes scores or obstacle contacts.
+
+The race-only camera is a little wider/farther back so neighbouring runners fit on a portrait phone. Solo keeps its original camera. A ghost in the same lane stays translucent; a friend outside the camera view gets an ahead/behind cue with their distance gap. Ghosts use a short interpolation buffer, at most 120 ms of visual prediction and fade when pose updates stall. Race distance/results still use the original validated distance reports, not the predicted visual position.
+
+Stop the old local server before rebuilding/restarting, then close/reopen the game on both phones. The build fingerprint rejects mixed old/new game versions. Use your existing LAN IP/port, or the command below with port 4282. No firewall changes are made automatically.
+
+```powershell
+npm run build
+npm run serve:race -- --host 0.0.0.0 --port 4282
+```
+
+Retest different lanes, jump/slide while watching the other phone, overlap in the same lane, and finish/rematch/leave. The ghost should track your friend's actions and disappear when the room ends. Compare readability and frame pacing on both phones before accepting the wider race view.
 
 ## Quick start: test the production bundle
 
@@ -55,7 +70,7 @@ For development with hot reload, use `npm run dev:race`. For a Vite production p
 
 ## Implementation and public-production boundary
 
-The browser connects to the same host at `/race/ws` (WSS on HTTPS). The server coordinates rooms, readiness, versioned seeds, countdowns, distance snapshots and results. Rendering and collision handling remain in each browser. Race mode uses a 120 Hz simulation step, position-based row spacing and no skill hit-stop; solo retains its existing timing and hit-stop rules.
+The browser connects to the same host at `/race/ws` (WSS on HTTPS). The server coordinates rooms, readiness, versioned seeds, countdowns, distance snapshots, live visual poses and results. Rendering and collision handling remain in each browser. Pose updates are capped at 10 Hz and relayed only to the room peer; the normal room snapshots remain at 5 Hz. Visual poses are 98 rounded position/quaternion numbers plus a rig-availability flag, checked for type, size, bounds and quaternion validity. Ghosts reuse one separate dynamic batch group (two batches in the recorded test); no new model download is added. Missing local models use original code-native fallback shapes; a missing remote rig does not collapse the receiver's skeleton. Race mode uses a 120 Hz simulation step, position-based row spacing and no skill hit-stop; solo retains its existing timing and hit-stop rules.
 
 The server uses in-memory rooms, cryptographically random six-character codes, same-origin browser upgrades, a 1 KiB message limit, 30 messages/second/socket, 8 connections/IP, 200 total socket connections, 100 rooms, backpressure limits, heartbeats, 12-second progress deadlines and 15-minute lobby/result expiry. These are bounded prototype limits, not a measured VPS capacity claim. The new `ws` dependency uses the MIT license; no new art/audio was acquired. Vite was patched from 6.4.4 to 6.4.5 after npm audit reported a development-server advisory.
 
@@ -80,3 +95,5 @@ npm run test:obstacles
 Server tests start isolated ephemeral HTTP/socket servers. Browser tests require the repository's Chrome/Playwright setup; they use software rendering and do not establish real-phone or network performance. Course endurance checks disable collisions solely to compare generated courses; the race result test uses an actual obstacle contact.
 
 See `../reports/T042_RESULT.md` for commands actually run, final outcomes and evidence.
+
+For T043 ghost evidence, see `../reports/T043_RESULT.md`. Run `npm run test:ghost` against its local default `http://127.0.0.1:4286`, or set `UI_TEST_URL` to your review server. Set `HOSTING_EVIDENCE_DIR` when running hosting checks for another ticket so earlier evidence is preserved.

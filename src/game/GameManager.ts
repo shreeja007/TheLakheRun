@@ -824,6 +824,7 @@ export class GameManager {
   public prepareRace(seed: number): void {
     if (!this.raceMode) this.soloSeed = this.obstacleManager.getSeed();
     this.raceMode = true;
+    this.player.setRaceView(true);
     this.raceAccumulator = 0;
     this.obstacleManager.setRaceCourse(true);
     this.reset(seed);
@@ -849,6 +850,7 @@ export class GameManager {
   public leaveRace(): void {
     if (!this.raceMode) return;
     this.raceMode = false;
+    this.player.setRaceView(false);
     this.raceAccumulator = 0;
     this.obstacleManager.setRaceCourse(false);
     this.reset(this.soloSeed);

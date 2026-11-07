@@ -1,3 +1,5 @@
+import type { RivalSnapshot } from './RivalPose';
+
 export const RACE_COURSE = 'friend-race-v1';
 export interface RacePlayer {
   id: string;
@@ -19,7 +21,7 @@ export interface RaceRoom {
   reason: string;
   players: RacePlayer[];
 }
-type ServerMessage = RaceRoom | { type: 'cancelled'; reason: string } | { type: 'error'; message: string };
+type ServerMessage = RaceRoom | RivalSnapshot | { type: 'cancelled'; reason: string } | { type: 'error'; message: string };
 
 /** Same-origin private-room transport. No identity or scores persist on the server. */
 export class RaceClient {
@@ -64,7 +66,7 @@ export class RaceClient {
             }, 1000);
             resolve();
           }
-        } else if (['room', 'cancelled', 'error'].includes(message.type)) {
+        } else if (['room', 'rival', 'cancelled', 'error'].includes(message.type)) {
           if (message.type === 'error') { failure = message.message; if (!this.id) reject(new Error(failure)); }
           this.onMessage(message);
         }

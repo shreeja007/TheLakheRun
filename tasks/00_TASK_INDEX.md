@@ -36,6 +36,7 @@
 | [T040](T040_STREET_ART_AUDIT_AND_INTEGRATION.md) | Audit, optimize and integrate buildings, gateway, lights, cart and spectators on the Durbar street | Direct owner instruction on 2026-11-07 | REVIEW; +0.42 MB, draw calls up to ~130, no rebuilds; all suites passed; phone check pending |
 | [T041](T041_OBSTACLE_CLARITY.md) | Clear obstacle silhouettes/cues, supported gates, forgiving break-through flags and speed-aware Pulu Kisi crossings | Direct owner instruction on 2026-11-07; branch `feat/t041-obstacle-clarity` | REVIEW; implementation complete, verification recorded in T041 report; director/device acceptance pending |
 | [T042](T042_LOCAL_FRIEND_RACE.md) | Private two-player friend race, shared course, countdown, progress, results/rematch and local/LAN testing | Direct owner instruction on 2026-11-07; branch `feat/t042-local-friend-race`, based on T041 | REVIEW; build, 13 multiplayer scenarios, 10 server tests, 3 hosting checks, 18 UI/PWA checks and movement/obstacle/settings suites passed; physical-device/director acceptance pending, no deployment |
+| [T043](T043_LIVE_RIVAL_GHOST.md) | Visible live rival ghost, articulated pose relay, wider race view and lifecycle/fallback handling | Owner's two-phone T042 feedback and direct ghost request on 2026-11-07; branch `feat/t043-live-rival-ghost` | REVIEW; build, 15 ghost scenarios, 13 server tests, 3 hosting integrations, 18 UI/PWA checks, 13 original race scenarios and movement regressions passed; new ghost needs two-phone/director acceptance, no deployment |
 
 ## Archived UI and art tickets
 

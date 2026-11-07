@@ -18,9 +18,13 @@ async function freshRun({ disableCollisions = true } = {}) {
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem('lakhey-run.controls.v1', 'seen'));
-  await page.goto(origin);
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__game));
-  await page.evaluate(() => window.__pcApp.off('update'));
+  await page.evaluate(() => {
+    window.__pcApp.off('update');
+    window.__pcApp.autoRender = false; // Manual physics checks do not need continuous software-GPU draws.
+  });
+  await page.waitForFunction(() => Boolean(window.__pcApp.root.findByName('Tuku_3D_Blockout')));
   await page.click('#btn-play');
   await page.evaluate((disable) => {
     const game = window.__game;
@@ -28,6 +32,11 @@ async function freshRun({ disableCollisions = true } = {}) {
     for (let i = 0; i < 120; i++) game.update(1 / 60); // finish the intro pan
   }, disableCollisions);
   return { context, page };
+}
+
+async function capture(page, name) {
+  await page.evaluate(() => { window.__pcApp.batcher.updateAll(); window.__pcApp.render(); });
+  await page.screenshot({ path: resolve(directory, name) });
 }
 
 try {
@@ -171,7 +180,7 @@ try {
       camera.lookAt(player.getX(), 0.5, player.getZ());
     });
     await page.waitForTimeout(200);
-    await page.screenshot({ path: resolve(directory, 'side-dive-roll-mid-after.png') });
+    await capture(page, 'side-dive-roll-mid-after.png');
     await context.close();
   }
 
@@ -191,7 +200,7 @@ try {
         feedback: document.querySelector('#run-feedback-text').textContent,
         feedbackKind: document.querySelector('#run-feedback').dataset.kind };
     });
-    await page.screenshot({ path: resolve(directory, 'edge-bump-first.png') });
+    await capture(page, 'edge-bump-first.png');
     const second = await page.evaluate(() => {
       const game = window.__game;
       game.triggerAction('RIGHT', 'movement test (edge again)');
@@ -201,7 +210,7 @@ try {
         cause: document.querySelector('#gameover-cause').textContent };
     });
     await page.waitForTimeout(250);
-    await page.screenshot({ path: resolve(directory, 'edge-bump-caught-results.png') });
+    await capture(page, 'edge-bump-caught-results.png');
     results.edgeBump = { first, second };
     assert.equal(first.state, 'RUNNING');
     assert.equal(first.lane, 1);

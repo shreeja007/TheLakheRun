@@ -1,0 +1,17 @@
+
+> lakhey-run@0.1.0 test:race
+> node scripts/test-friend-race.mjs
+
+PASS invalid room has an actionable error
+PASS private room, mobile join, invite copy and lobby input guard
+PASS shared seed, synchronized start, live progress and engine collision decide a winner; catch animation cannot inflate distance
+PASS mutual rematch resets course, blocks solo reset, disconnect cancels without winner
+PASS backgrounding interrupts both clients without awarding a win
+PASS page-cache restoration clears a departed room and restores usable controls (synthetic lifecycle events)
+PASS solo play remains usable after leaving a race
+PASS invite link preselects room and requires deliberate join
+PASS 320px portrait and short landscape dialog bounds
+PASS unavailable race service explains failure and preserves solo
+PASS caught animation moves the character while race distance and HUD stay fixed
+PASS two seeds produce identical hazards, coins and dynamic positions at 12/24/30/60/120fps; skills preserve movement
+PASS zero unexpected page errors

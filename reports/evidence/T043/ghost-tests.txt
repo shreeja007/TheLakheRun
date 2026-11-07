@@ -1,0 +1,19 @@
+
+> lakhey-run@0.1.0 test:ghost
+> node scripts/test-rival-ghost.mjs
+
+PASS solo allocates no ghost scene geometry
+PASS real peer keyboard lane movement reaches a separate translucent existing-model ghost
+PASS actual remote jump height is visible
+PASS actual remote slide height and articulated pose are visible
+PASS same-lane overlap retains a labelled translucent shell and foot ring
+PASS stalled pose packets fade the ghost while room/heartbeat traffic still flows
+PASS fresh snapshots restore the same ghost without a new batch group
+PASS a caught peer stays marked as finished when its pose stream ends
+PASS actual results clear the ghost and mutual rematch reuses it without stale transforms
+PASS opponent behind the camera remains represented by an honest direction/gap cue
+PASS leaving clears the ghost and a new round reuses one batch with fresh samples
+PASS disconnect removes the rival and solo remains playable
+PASS missing existing model uses an original code-native fallback without blocking the race
+PASS pose payload and measured send rate stay within existing protocol bounds
+PASS zero unexpected page errors

@@ -5,6 +5,19 @@ export const PROTOCOL = 1;
 export const COURSE = 'friend-race-v1';
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+export const RIVAL_POSE_SIZE = 98;
+export function validRivalPose(pose) {
+  if (!Array.isArray(pose) || pose.length !== RIVAL_POSE_SIZE ||
+    pose.some(value => typeof value !== 'number' || !Number.isFinite(value))) return false;
+  if (Math.abs(pose[0]) > 4 || pose[1] < -1 || pose[1] > 6 || Math.abs(pose[2]) > 2) return false;
+  for (let i = 0; i < pose.length; i += 7) {
+    if (i && pose.slice(i, i + 3).some(v => Math.abs(v) > 4)) return false;
+    const q = pose.slice(i + 3, i + 7);
+    if (q.some(v => Math.abs(v) > 1.001) || Math.abs(q.reduce((sum, v) => sum + v * v, 0) - 1) > 0.02) return false;
+  }
+  return true;
+}
+
 /** In-memory private matches. Browser physics is NOT authoritative anti-cheat. */
 export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
   idleMs = 15 * 60_000, raceMs = 5 * 60_000, staleMs = 12_000,
@@ -131,7 +144,11 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
         broadcast(room); return;
       }
       const room = client.room;
-      if (!room) return error(client, 'Create or join a room first.');
+      if (!room) {
+        // In-flight round packets can arrive just after cancellation; preserve its reason.
+        if (['progress', 'prepared', 'started', 'ready', 'abort'].includes(msg.type)) return;
+        return error(client, 'Create or join a room first.');
+      }
       if (msg.type === 'abort') return cancel(room, 'Race interrupted by a player. No winner was awarded.');
       if (msg.type === 'ready') {
         if (!['LOBBY', 'RESULT'].includes(room.phase) || typeof msg.ready !== 'boolean') return;
@@ -166,7 +183,16 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
           distance > elapsed * 22 + 2 || distance > client.distance + Math.max(0.25, deltaTime) * 22 + 3 || typeof msg.finished !== 'boolean') {
           return cancel(room, 'A run sent invalid progress. No winner was awarded.');
         }
+        if (msg.pose !== undefined && (!validRivalPose(msg.pose) ||
+          (msg.hasRig !== undefined && typeof msg.hasRig !== 'boolean'))) {
+          return cancel(room, 'A run sent an invalid visual pose. No winner was awarded.');
+        }
         client.distance = distance; client.finished = msg.finished; client.lastProgress = now;
+        // Forward only whitelisted, validated visual data to the other player in this room.
+        if (msg.pose !== undefined) for (const peer of room.players) if (peer !== client) {
+          send(peer, { type: 'rival', round: room.round, playerId: client.id, distance,
+            finished: client.finished, sampleTime: now, pose: msg.pose, hasRig: msg.hasRig === true });
+        }
         if (client.finished) broadcast(room);
         maybeFinish(room); return;
       }

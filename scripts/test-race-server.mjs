@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import WebSocket from 'ws';
-import { attachRaceServer, COURSE, PROTOCOL } from '../server/race-server.mjs';
+import { attachRaceServer, COURSE, PROTOCOL, RIVAL_POSE_SIZE, validRivalPose } from '../server/race-server.mjs';
 
 async function fixture(t, options = {}) {
   const server = createServer((_, res) => res.end('race test'));
@@ -151,7 +151,7 @@ test('live sockets cannot hide stalled race progress behind heartbeat messages',
 });
 
 test('race time cap settles only reported progress and identifies the time limit', async t => {
-  const f = await fixture(t, { raceMs: 100 });
+  const f = await fixture(t, { raceMs: 800 });
   const { a, b } = await f.pair(); const round = await f.start(a, b);
   a.send({ type: 'progress', round, distance: 0.5, finished: false });
   b.send({ type: 'progress', round, distance: 0.7, finished: false });
@@ -179,4 +179,48 @@ test('an early start cancels rather than granting a head start', async t => {
   await a.wait(m => m.type === 'room' && m.phase === 'COUNTDOWN');
   a.send({ type: 'started', round: room.round });
   assert.match((await b.wait(m => m.type === 'cancelled')).reason, /synchronized/);
+});
+
+// T043: visual payloads must be bounded, isolated to the peer and harmless to outcomes.
+const validPose = () => Array.from({ length: RIVAL_POSE_SIZE }, (_, i) => i % 7 === 6 ? 1 : 0);
+test('live pose forwards only to the room peer, preserves distance and fits the payload budget', async t => {
+  const f = await fixture(t);
+  const { a, b } = await f.pair(); const other = await f.pair();
+  const round = await f.start(a, b);
+  const pose = validPose(); pose[0] = 2; pose[1] = 2.1;
+  a.send({ type: 'progress', round, distance: 0.2, finished: false, pose, playerId: 'forged-id' });
+  const rival = await b.wait(m => m.type === 'rival');
+  assert.equal(rival.playerId, a.id); assert.equal(rival.distance, 0.2); assert.deepEqual(rival.pose, pose);
+  assert.equal(a.inbox.some(m => m.type === 'rival'), false);
+  assert.equal(other.a.inbox.some(m => m.type === 'rival'), false);
+  assert.ok(Buffer.byteLength(JSON.stringify({ type: 'progress', round, distance: 123456.789, finished: false,
+    pose: pose.map((value, index) => index % 7 < 3 ? -3.999 : -0.999) })) < 1024);
+  a.send({ type: 'progress', round, distance: 0.3, finished: true, pose });
+  b.send({ type: 'progress', round, distance: 0.5, finished: false, pose: validPose() });
+  assert.equal((await a.wait(m => m.type === 'room' && m.phase === 'RESULT')).winner, b.id);
+});
+
+test('invalid pose shapes, values, transforms and quaternions are rejected without a winner', async t => {
+  assert.equal(validRivalPose(validPose()), true);
+  const badX = validPose(); badX[0] = 10;
+  const badHeight = validPose(); badHeight[1] = 7;
+  const badQuaternion = validPose(); badQuaternion[6] = 0;
+  const badJoint = validPose(); badJoint[14] = 9;
+  const badType = validPose(); badType[20] = '1';
+  const nonfinite = validPose(); nonfinite[30] = Infinity;
+  for (const pose of [null, {}, [], validPose().slice(1), badX, badHeight, badQuaternion, badJoint, badType, nonfinite]) {
+    assert.equal(validRivalPose(pose), false);
+  }
+  const f = await fixture(t); const { a, b } = await f.pair(); const round = await f.start(a, b);
+  a.send({ type: 'progress', round, distance: 0.2, finished: false, pose: badQuaternion });
+  assert.match((await b.wait(m => m.type === 'cancelled')).reason, /invalid visual pose/);
+});
+
+test('late pose packets after cancellation cannot overwrite the cancellation reason', async t => {
+  const f = await fixture(t); const { a, b } = await f.pair(); const round = await f.start(a, b);
+  a.send({ type: 'abort' }); await a.wait(m => m.type === 'cancelled');
+  a.send({ type: 'progress', round, distance: 0.1, finished: false, pose: validPose() });
+  a.send({ type: 'prepared', round }); a.send({ type: 'ping' });
+  await a.wait(m => m.type === 'pong');
+  assert.equal(a.inbox.some(m => m.type === 'error'), false);
 });

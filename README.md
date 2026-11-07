@@ -120,3 +120,5 @@ Open world, multiplayer, user accounts, online leaderboards, Rath Pull mode, hea
 The owner authorized a private two-player multiplayer experiment on `feat/t042-local-friend-race`. Build with `npm run build`, then run `npm run serve:race` and open <http://127.0.0.1:4280> in two visible browser windows. Choose **Race a friend**, create/join a room, then both choose Ready. For PC + phone testing, run `npm run serve:race -- --host 0.0.0.0` and open the PC's LAN address on both devices.
 
 See [local/LAN instructions and limitations](docs/MULTIPLAYER_LOCAL.md). This is a separately authorized experiment alongside solo; no live-site/VPS deployment or multiplayer acceptance is implied.
+
+T043 adds a visible live rival ghost after the owner's two-phone feedback: translucent existing-runner geometry, live movement/jump/slide poses, relative-position labels and a wider race-only camera. See [T043 result](reports/T043_RESULT.md). Restart the local server after rebuilding and reopen both phone tabs to load the matching game version. Acceptance of the new presentation remains pending.

@@ -53,6 +53,13 @@ body[data-race-active] .dev-only { display: none !important; }
 .race-track i { position: absolute; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: #70dbf4; }
 .race-track i + i { top: -2px; width: 7px; height: 7px; border-radius: 1px; background: #ffd07d; }
 #race-live-status { font-size: 10px; line-height: 1.4; color: #c4d1df; }
+#rival-ghost-label { position: fixed; left: 0; top: 0; z-index: 24; pointer-events: none;
+  padding: 5px 9px; max-width: min(220px, calc(100vw - 24px)); border: 1px solid #67e8f9;
+  border-radius: 6px; background: #08222de8; color: #bcf7ff; font-size: 10px;
+  font-weight: 800; letter-spacing: .4px; white-space: nowrap; box-shadow: 0 2px 12px #0006; }
+#rival-ghost-label[data-edge="true"] { top: auto; left: auto; right: max(12px, env(safe-area-inset-right)); bottom: max(160px, calc(env(safe-area-inset-bottom) + 146px)); }
+#rival-ghost-label[data-state="caught"] { border-style: dashed; }
+@media (max-height: 500px) and (min-width: 500px) { #rival-ghost-label[data-edge="true"] { bottom: 80px; } }
 @media (max-width: 400px) { #race-dialog { padding: 19px; } #race-room-code { font-size: 23px; letter-spacing: 2px; } #race-hud { width: 230px; } }
 @media (max-width: 380px) and (max-height: 650px) { #ready-banner .tease-bubble { display: none; } }
 @media (max-height: 500px) { #race-dialog { max-height: calc(100dvh - 16px); padding: 16px 22px; } #race-title { margin-top: 10px; font-size: 25px; } #race-description { margin-bottom: 12px; } #race-hud { top: 82px; width: 240px; } }

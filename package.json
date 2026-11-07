@@ -18,7 +18,8 @@
     "test:street": "node scripts/test-street-art.mjs",
     "test:race:server": "node --test scripts/test-race-server.mjs",
     "test:race:hosting": "node --test scripts/test-race-hosting.mjs",
-    "test:race": "node scripts/test-friend-race.mjs"
+    "test:race": "node scripts/test-friend-race.mjs",
+    "test:ghost": "node scripts/test-rival-ghost.mjs"
   },
   "dependencies": {
     "playcanvas": "^2.23.2",

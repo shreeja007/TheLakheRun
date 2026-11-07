@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { validRivalPose } from '../server/race-server.mjs';
 
 const origin = process.env.UI_TEST_URL || 'http://127.0.0.1:4280';
 const directory = resolve(process.env.RACE_EVIDENCE_DIR || 'reports/evidence/T042');
@@ -23,7 +24,7 @@ async function player(viewport = { width: 1100, height: 760 }, path = '/') {
     });
   });
   await page.addInitScript(() => localStorage.setItem('lakhey-run.controls.v1', 'seen'));
-  await page.goto(origin + path);
+  await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__game && window.__pcApp));
   return { page, context };
 }
@@ -62,6 +63,13 @@ try {
   assert.equal(await a.page.evaluate(() => window.__game.getState()), 'READY');
   record('private room, mobile join, invite copy and lobby input guard');
 
+  // Keep the generated course clear during asynchronous evidence captures. The
+  // explicit real collider below must decide this scenario, not a random first row.
+  await Promise.all([a.page, b.page].map(page => page.evaluate(() => {
+    const manager = window.__game.getObstacleManager();
+    window.__raceTestInitialSpawn = manager.initialSpawnZ;
+    manager.initialSpawnZ = -1000;
+  })));
   await readyBoth(a.page, b.page);
   await a.page.waitForFunction(() => !document.getElementById('race-countdown').hidden);
   await shot(b.page, 'mobile-countdown');
@@ -85,6 +93,9 @@ try {
   assert.ok(settled.players.some(p => p.finished && Math.abs(p.distance - caughtDistance.contact) < 1e-7));
   await shot(a.page, 'desktop-result'); await shot(b.page, 'mobile-result');
   record('shared seed, synchronized start, live progress and engine collision decide a winner; catch animation cannot inflate distance', { code, seed: seeds[0], caughtDistance });
+  await Promise.all([a.page, b.page].map(page => page.evaluate(() => {
+    window.__game.getObstacleManager().initialSpawnZ = window.__raceTestInitialSpawn;
+  })));
 
   await a.page.click('#race-ready');
   await a.page.waitForFunction(() => /Waiting for your friend to choose rematch/.test(document.getElementById('race-status').textContent));
@@ -126,6 +137,9 @@ try {
   await a.page.click('#btn-play');
   assert.equal(await a.page.evaluate(() => window.__game.getState()), 'RUNNING');
   record('solo play remains usable after leaving a race');
+  // Later scenarios do not use this scene until the manual engine comparison.
+  // Release its software-renderer work while preserving the actual engine objects.
+  await a.page.evaluate(() => { window.__pcApp.off('update'); window.__pcApp.autoRender = false; });
 
   // Invite link opens the join screen without silently joining or starting a run.
   await c.page.click('#race-create');
@@ -204,12 +218,13 @@ try {
     g.prepareRace(42); g.startPreparedRace();
     for (let i = 0; i < 240; i++) g.update(1 / 120);
     m.reset(); m.nextSpawnZ = -1e6; m.checkCollisions = originalCollision;
+    g.getPlayer().setDistance(2000); // A late-run catch must also produce a valid visual packet.
     m.activateStandardObstacle('TALL_BLOCK', 0, g.getPlayer().getZ() - 0.3);
     g.update(1 / 120);
     const contact = g.getRunDistance();
     for (let i = 0; i < 120; i++) g.update(1 / 120);
     const caughtAnimation = { contact, frozen: g.getRunDistance(), animated: g.getPlayer().getTelemetry().distance,
-      hudDistance: g.cachedPayload.currentScore, state: g.getState() };
+      hudDistance: g.cachedPayload.currentScore, state: g.getState(), pose: g.getPlayer().getRacePose() };
     g.leaveRace();
     return { courses: results, caughtAnimation };
   });
@@ -218,9 +233,11 @@ try {
   assert.equal(caughtAnimation.frozen, caughtAnimation.contact);
   assert.equal(caughtAnimation.hudDistance, caughtAnimation.contact);
   assert.ok(caughtAnimation.animated > caughtAnimation.contact + 1);
+  assert.equal(validRivalPose(caughtAnimation.pose), true, 'late-run catch poses must remain valid for the relay');
   record('caught animation moves the character while race distance and HUD stay fixed', caughtAnimation);
   for (const seed of [42, 198761]) {
     const cases = courseCases.filter(c => c.seed === seed), baseline = cases[0];
+    assert.ok(baseline.rows.length > 20, 'course comparison must cover substantial generated content');
     for (const candidate of cases) {
       assert.deepEqual(candidate.rows, baseline.rows, `${seed}/${candidate.fps}: hazard course`);
       assert.deepEqual(candidate.coins, baseline.coins, `${seed}/${candidate.fps}: coin course`);
