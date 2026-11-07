@@ -2,6 +2,8 @@
 
 **As of 2026-11-07:** Tickets marked ACCEPTED below were accepted by the Game Director (`docs/10_DECISIONS.md` D-016). T035–T039 are merged; the owner reported them flawless on the Vercel build, and formal acceptance is not yet logged. T040 (street art) is built and awaiting review. Remaining: T015 (planned), T014 decision, T028 research decisions, cultural/rights review. Codex must not start the next ticket automatically.
 
+**Current direct authorization:** T044 is assigned to Antigravity with delegated local design/implementation decisions, iterative improvements and full-game audit/polish while the owner sleeps. Execute the linked handoff without routine approval pauses; this does not authorize deployment or imply director acceptance.
+
 | Ticket | Outcome | Depends on | State |
 |---|---|---|---|
 | [T001](T001_WEB_3D_FEASIBILITY.md) | Browser-3D feasibility + device evidence | Owner authorizes experiment | ACCEPTED 2026-11-02 (D-016) |
@@ -37,6 +39,7 @@
 | [T041](T041_OBSTACLE_CLARITY.md) | Clear obstacle silhouettes/cues, supported gates, forgiving break-through flags and speed-aware Pulu Kisi crossings | Direct owner instruction on 2026-11-07; branch `feat/t041-obstacle-clarity` | REVIEW; implementation complete, verification recorded in T041 report; director/device acceptance pending |
 | [T042](T042_LOCAL_FRIEND_RACE.md) | Private two-player friend race, shared course, countdown, progress, results/rematch and local/LAN testing | Direct owner instruction on 2026-11-07; branch `feat/t042-local-friend-race`, based on T041 | REVIEW; build, 13 multiplayer scenarios, 10 server tests, 3 hosting checks, 18 UI/PWA checks and movement/obstacle/settings suites passed; physical-device/director acceptance pending, no deployment |
 | [T043](T043_LIVE_RIVAL_GHOST.md) | Visible live rival ghost, articulated pose relay, wider race view and lifecycle/fallback handling | Owner's two-phone T042 feedback and direct ghost request on 2026-11-07; branch `feat/t043-live-rival-ghost` | REVIEW; build, 15 ghost scenarios, 13 server tests, 3 hosting integrations, 18 UI/PWA checks, 13 original race scenarios and movement regressions passed; new ghost needs two-phone/director acceptance, no deployment |
+| [T044](T044_AUTONOMOUS_MULTIPLAYER_AND_POLISH.md) | Autonomous finish-line multiplayer/strategic Tease, full-game audit, improvements and polish | Direct owner delegation while asleep; [Antigravity handoff](../ANTIGRAVITY_HANDOFF.md); branch `feat/t044-escape-race-polish`, combined baseline `f15cbba` | AUTHORIZED; branch consolidation and handoff prepared, gameplay implementation not started; Antigravity to execute and verify locally |
 
 ## Archived UI and art tickets
 

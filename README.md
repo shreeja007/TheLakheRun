@@ -6,6 +6,8 @@
 **Planning:** ChatGPT management conversation  
 **Implementation:** Codex in VS Code, ticket by ticket
 
+**Antigravity continuation:** Read [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) for the owner-authorized autonomous multiplayer, full-game audit and polish task T044. Its separate working branch is `feat/t044-escape-race-polish`; the combined T042/T043 baseline is preserved. Handoff prepared; new T044 gameplay is not yet implemented.
+
 ## What this project is
 
 A small, replayable, **stylized 3D browser game** for desktop and mobile inspired by the festival atmosphere of Kathmandu's Indra Jatra / Yenya. A fictional young trickster takes part in a playful, nonviolent guardian challenge with Lakhey. Future cultural stories are optional additions, not the first game's workload.
