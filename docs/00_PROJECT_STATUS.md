@@ -46,7 +46,7 @@ See `docs/13_OPEN_QUESTIONS.md`. Top priorities: mobile orientation; input/camer
 
 ## Next authorized action
 
-**No new ticket is authorized.** Remaining work: owner decision on whether the Vercel deployment replaces T014 (server staging), T015 final QA/release review (needs cultural/rights sign-off), T028 income-research decisions, cultural reviewer contact, and owner decisions on engine (D-009), orientation, "Tuku" name and total-score meaning.
+**T041 obstacle clarity was directly authorized on 2026-11-07** and is implemented on `feat/t041-obstacle-clarity`, pending director/device acceptance; see `../reports/T041_RESULT.md`. No subsequent ticket is authorized. Remaining work: owner decision on whether the Vercel deployment replaces T014 (server staging), T015 final QA/release review (needs cultural/rights sign-off), T028 income-research decisions, cultural reviewer contact, and owner decisions on engine (D-009), orientation, "Tuku" name and total-score meaning.
 
 *Earlier (2026-10-09): proposed first assignment was T001 feasibility; superseded — T001 is implemented and accepted.*
 

@@ -406,7 +406,7 @@ export class GameManager {
       const gDist = this.guardian.getFollowDistance();
       this.sound.updateProximityTension(gDist);
 
-      this.obstacleManager.update(effectiveDt, this.player.getZ());
+      this.obstacleManager.update(effectiveDt, this.player.getZ(), dynamicSpeed);
 
       // Update combo multiplier timer decay
       this.scoreManager.update(effectiveDt);
@@ -618,7 +618,24 @@ export class GameManager {
       }
 
       // 3D AABB Collision query (subdivided when a slow frame moves Tuku further than an obstacle is deep)
-      const hit = this.checkSweptCollisions(previousPlayerZ, currentDist);
+      let hit = this.checkSweptCollisions(previousPlayerZ, currentDist);
+      // A broken strand cannot end a run, even when Lakhey is already close. Keep querying so
+      // soft contact cannot mask a solid obstacle at the same position or in the same slow frame.
+      while (hit?.obstacleType === 'PRAYER_FLAG_GALE') {
+        this.collisionCount++;
+        this.guardian.surgeCloser(GameManager.EDGE_BUMP_SURGE_DISTANCE);
+        this.sound.playWindGaleSound();
+        this.haptics.bump();
+        this.activeSkillCallout = {
+          type: 'FLAG_BRUSH',
+          title: "Flags brushed — Lakhey's closer",
+          subtitle: 'Keep running; duck under loose flags to keep Lakhey back',
+          points: 0,
+          multiplier: this.scoreManager.getMultiplier(),
+          timestamp: performance.now(),
+        };
+        hit = this.checkSweptCollisions(previousPlayerZ, currentDist);
+      }
 
       if (hit) {
         this.collisionCount++;
@@ -632,8 +649,6 @@ export class GameManager {
           this.sound.playWaterSplash();
         } else if (hit.obstacleType === 'BRIDGE_ROPE') {
           this.sound.playBridgeRopeSound();
-        } else if (hit.obstacleType === 'PRAYER_FLAG_GALE') {
-          this.sound.playWindGaleSound();
         }
         this.catchRunner(currentDist, hit.obstacleType, hit.lane);
       }

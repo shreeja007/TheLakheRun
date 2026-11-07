@@ -34,6 +34,7 @@
 | [T038](T038_DOWNLOAD_SIZE_AND_FRAME_PACING.md) | Smaller download (lossless WebP, no backup model) and no mid-run stutter (batching, instancing, shader warm-up) | Direct owner instruction on 2026-11-03 (#1 + #10) | REVIEW; 11.4 → 6.9 MB, draw calls ~230 → ~110, 54 → 0 dropped frames per scripted run; all suites passed; phone check pending |
 | [T039](T039_SETTINGS_VIBRATION_BEST_MARKER.md) | Settings (music/effects volume, reduce shake, vibration), Android vibration cues, best-distance marker | Direct owner instruction on 2026-11-03 (#2–#4) | REVIEW; new settings suite, 18 UI/PWA checks, movement and polish suites passed; phone vibration check pending |
 | [T040](T040_STREET_ART_AUDIT_AND_INTEGRATION.md) | Audit, optimize and integrate buildings, gateway, lights, cart and spectators on the Durbar street | Direct owner instruction on 2026-11-07 | REVIEW; +0.42 MB, draw calls up to ~130, no rebuilds; all suites passed; phone check pending |
+| [T041](T041_OBSTACLE_CLARITY.md) | Clear obstacle silhouettes/cues, supported gates, forgiving break-through flags and speed-aware Pulu Kisi crossings | Direct owner instruction on 2026-11-07; branch `feat/t041-obstacle-clarity` | REVIEW; implementation complete, verification recorded in T041 report; director/device acceptance pending |
 
 ## Archived UI and art tickets
 

@@ -10,6 +10,8 @@ import { BoundingBox3D, CollisionInfo, LaneIndex, ObstacleType, SkillCalloutType
 import { RoadView } from './RoadView';
 import { rowPatternWeightsAt } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
+import { ObstacleArt } from './ObstacleArt';
+import { gateTravel, crossingTravel, CROSSING_LEAD_TIME, CROSSING_SPEED } from './ObstacleMotion';
 
 export interface ActiveObstacle {
   id: number;
@@ -31,6 +33,7 @@ export interface ActiveObstacle {
   slidePhase: number;
   slideAmplitude: number;
   dustTimer: number;
+  flagBreakTime?: number;
 
   // Dynamic kinematics for Pulu Kisi (The White Elephant Crossroad Runner)
   puluDirection?: number; // +1: Left-to-Right (-7.5 to +7.5), -1: Right-to-Left (+7.5 to -7.5)
@@ -132,6 +135,7 @@ export class ObstacleManager {
   }
 
   private createPools(): void {
+    const art = new ObstacleArt(this.app);
     // -------------------------------------------------------------------------
     // 1. LOW BARRIER (Warm Amber Timber Hurdle)
     // -------------------------------------------------------------------------
@@ -168,8 +172,10 @@ export class ObstacleManager {
       if (legR.render) legR.render.material = legMat;
       e.addChild(legR);
 
-      e.enabled = false;
+      art.barricade(e);
       this.rootEntity.addChild(e);
+      art.finish(e);
+      e.enabled = false;
       this.lowBarrierPool.push({
         id: i,
         type: 'LOW_BARRIER',
@@ -191,38 +197,14 @@ export class ObstacleManager {
     }
 
     // -------------------------------------------------------------------------
-    // 2. TALL BLOCK (Crimson Terracotta & Gold Street Shrines)
+    // 2. TALL BLOCK (ordinary stacked shipping crates; no ritual props)
     // -------------------------------------------------------------------------
-    const tallMat = new StandardMaterial();
-    tallMat.diffuse = new Color(0.6, 0.11, 0.11);
-    tallMat.useMetalness = true;
-    tallMat.metalness = 0.1;
-    tallMat.gloss = 0.3;
-    tallMat.update();
-
-    const trimMat = new StandardMaterial();
-    trimMat.diffuse = new Color(0.85, 0.65, 0.25); // Gold trim
-    trimMat.gloss = 0.4;
-    trimMat.update();
-
     for (let i = 0; i < 12; i++) { // squeeze rows use two tall blocks each
       const e = new Entity(`TallBlock_${i}`);
-      const mainBox = new Entity('MainBox');
-      mainBox.addComponent('render', { type: 'box' });
-      mainBox.setLocalScale(1.6, 2.2, 0.8);
-      mainBox.setLocalPosition(0, 1.1, 0);
-      if (mainBox.render) mainBox.render.material = tallMat;
-      e.addChild(mainBox);
-
-      const roofTrim = new Entity('RoofTrim');
-      roofTrim.addComponent('render', { type: 'box' });
-      roofTrim.setLocalScale(1.7, 0.12, 0.9);
-      roofTrim.setLocalPosition(0, 2.22, 0);
-      if (roofTrim.render) roofTrim.render.material = trimMat;
-      e.addChild(roofTrim);
-
-      e.enabled = false;
+      art.crates(e);
       this.rootEntity.addChild(e);
+      art.finish(e);
+      e.enabled = false;
       this.tallBlockPool.push({
         id: 100 + i,
         type: 'TALL_BLOCK',
@@ -247,13 +229,13 @@ export class ObstacleManager {
     // 3. ROLLING CLAY MATKA POT (Terracotta Clay Vessel Hazard)
     // -------------------------------------------------------------------------
     const potClayMat = new StandardMaterial();
-    potClayMat.diffuse = new Color(0.78, 0.28, 0.08); // Kathmandu terracotta clay
-    potClayMat.gloss = 0.35;
+    potClayMat.diffuse = new Color(0.56, 0.19, 0.08);
+    potClayMat.gloss = 0.05;
     potClayMat.update();
 
     const potBandMat = new StandardMaterial();
-    potBandMat.diffuse = new Color(0.92, 0.82, 0.55); // Cream ritual painted stripe
-    potBandMat.gloss = 0.4;
+    potBandMat.diffuse = new Color(0.65, 0.07, 0.035); // Hazard paint, distinct from gold pickups
+    potBandMat.gloss = 0.05;
     potBandMat.update();
 
     const potRimMat = new StandardMaterial();
@@ -276,7 +258,7 @@ export class ObstacleManager {
       if (body.render) body.render.material = potClayMat;
       rotator.addChild(body);
 
-      // Painted ritual decorative waist band
+      // Plain red hazard band, without a gold/collectible sheen
       const waistBand = new Entity('WaistBand');
       waistBand.addComponent('render', { type: 'cylinder' });
       waistBand.setLocalScale(0.72, 0.1, 0.72);
@@ -293,6 +275,11 @@ export class ObstacleManager {
       rotator.addChild(neckRim);
 
       e.addChild(rotator);
+      for (const angle of [-40, 40]) {
+        const mark = art.box(rotator, 'PaintedHazardCross', [0.34, 0.07, 0.02], [0, 0, 0.36], art.dark);
+        mark.setLocalEulerAngles(0, 0, angle);
+      }
+      art.sign(e, '! JUMP', 1.05, 0.86, 0.05);
       e.enabled = false;
       this.rootEntity.addChild(e);
 
@@ -440,9 +427,13 @@ export class ObstacleManager {
       ironRail.setLocalPosition(0, 0.015, 0);
       if (ironRail.render) ironRail.render.material = ironRailMat;
       guideTrackEntity.addChild(ironRail);
+      ironRail.enabled = false; // replaced by the full-width runner rail below
+      art.gateFrame(guideTrackEntity);
+      art.sign(e, 'DODGE', 1.5, 1.0, 0.2);
 
-      guideTrackEntity.enabled = false;
       this.rootEntity.addChild(guideTrackEntity);
+      art.finish(guideTrackEntity);
+      guideTrackEntity.enabled = false;
 
       this.slidingGatePool.push({
         id: 300 + i,
@@ -511,6 +502,9 @@ export class ObstacleManager {
       crossbeam.setLocalPosition(0, 1.26, 0);
       if (crossbeam.render) crossbeam.render.material = timberBeamMat;
       e.addChild(crossbeam);
+      // Solid upper panel closes the tempting false jump opening.
+      art.box(e, 'SolidUpperPanel', [2.0, 1.05, 0.32], [0, 1.95, 0], timberBeamMat);
+      art.sign(e, 'SLIDE', 1.65, 1.2, 0.18);
 
       // Hanging marigold garland festoon underneath
       const garland = new Entity('Garland');
@@ -531,8 +525,9 @@ export class ObstacleManager {
         e.addChild(bell);
       }
 
-      e.enabled = false;
       this.rootEntity.addChild(e);
+      art.finish(e);
+      e.enabled = false;
       this.overheadBeamPool.push({
         id: 400 + i,
         type: 'OVERHEAD_BEAM',
@@ -976,15 +971,18 @@ export class ObstacleManager {
       });
 
       this.puluKisiPool.push(obstacleRecord);
+      const crossing = new Entity(`CrossingContext_${i}`);
+      art.crossing(crossing);
+      this.rootEntity.addChild(crossing);
+      art.finish(crossing);
+      crossing.enabled = false;
+      obstacleRecord.guideTrackEntity = crossing;
     }
 
     this.loadObstacleTextures([
       { url: '/models/textures/tex_hazard_chevron.webp', mat: lowMat, repeat: new Vec2(2, 1) },
       { url: '/models/textures/tex_timber_sal.webp', mat: legMat, repeat: new Vec2(1, 2) },
-      { url: '/models/textures/tex_brick_dachi.webp', mat: tallMat, repeat: new Vec2(1, 2) },
-      { url: '/models/textures/tex_bronze_wheel.webp', mat: trimMat, repeat: new Vec2(1, 1), metalness: 0.7, gloss: 0.6 },
-      { url: '/models/textures/tex_matka_pottery.webp', mat: potClayMat, repeat: new Vec2(1, 1) },
-      { url: '/models/textures/tex_bronze_wheel.webp', mat: potBandMat, repeat: new Vec2(1, 1) },
+      { url: '/models/textures/tex_matka_pottery.webp', mat: potClayMat, repeat: new Vec2(1, 1), tint: new Color(0.55, 0.35, 0.25) },
       { url: '/models/textures/tex_timber_sal.webp', mat: potRimMat, repeat: new Vec2(1, 1) },
       { url: '/models/textures/tex_timber_sal.webp', mat: gateWoodMat, repeat: new Vec2(1, 3) },
       { url: '/models/textures/tex_window_akijhya.webp', mat: latticeMat, repeat: new Vec2(1, 2) },
@@ -1011,13 +1009,14 @@ export class ObstacleManager {
     emissiveColor?: Color;
     metalness?: number;
     gloss?: number;
+    tint?: Color;
   }[]): void {
     for (const t of targets) {
       this.app.assets.loadFromUrl(t.url, 'texture', (err, asset) => {
         if (!err && asset && asset.resource) {
           const tex = asset.resource as Texture;
           t.mat.diffuseMap = tex;
-          t.mat.diffuse = new Color(1, 1, 1);
+          t.mat.diffuse = t.tint ?? new Color(1, 1, 1);
           if (t.repeat) {
             t.mat.diffuseMapTiling = t.repeat;
           }
@@ -1106,7 +1105,7 @@ export class ObstacleManager {
     }
   }
 
-  public update(dt: number, playerZ: number): void {
+  public update(dt: number, playerZ: number, runSpeed = 10.5): void {
     this.animTime += dt;
 
     // 1. Update dynamic kinematics for all active obstacles
@@ -1159,12 +1158,13 @@ export class ObstacleManager {
       } else if (obs.type === 'SLIDING_GATE') {
         // Smooth sinusoidal lateral oscillation between adjacent lanes
         obs.slidePhase += obs.slideSpeed * dt;
-        obs.slideX = obs.slideCenter + Math.sin(obs.slidePhase) * obs.slideAmplitude;
+        const previousX = obs.slideX;
+        obs.slideX = obs.slideCenter + gateTravel(obs.slidePhase) * obs.slideAmplitude;
 
         obs.entity.setPosition(obs.slideX, 0, obs.z);
 
         // Dynamic lantern inertia sway (swings opposite to acceleration)
-        const lateralVel = obs.slideSpeed * Math.cos(obs.slidePhase) * obs.slideAmplitude;
+        const lateralVel = dt > 0 ? (obs.slideX - previousX) / dt : 0;
         const swingAngle = -lateralVel * 12.0;
 
         const lampL = obs.entity.findByName('LampL');
@@ -1193,6 +1193,16 @@ export class ObstacleManager {
         if (lamp0) lamp0.setLocalEulerAngles(0, 0, ropeSway);
         if (lamp1) lamp1.setLocalEulerAngles(0, 0, -ropeSway);
       } else if (obs.type === 'PRAYER_FLAG_GALE') {
+        if (obs.flagBreakTime !== undefined) {
+          obs.flagBreakTime += dt;
+          const t = Math.min(obs.flagBreakTime, 0.65);
+          for (let f = 0; f < 5; f++) {
+            const flag = obs.entity.findByName(`Flag_${f}`);
+            flag?.setLocalPosition(-0.64 + f * 0.32, Math.max(0.04, 1.08 - 4 * t * t), t * 0.5);
+            flag?.setLocalEulerAngles(t * 130, 0, (f - 2) * t * 20);
+          }
+          continue;
+        }
         // Dynamic fluttering Tibetan Lung-ta prayer flags in mountain crosswind
         for (let f = 0; f < 5; f++) {
           const flag = obs.entity.findByName(`Flag_${f}`);
@@ -1221,15 +1231,25 @@ export class ObstacleManager {
         // Dynamic Crossroad Runner Kinematics
         const distToPlayer = playerZ - obs.z; // Positive when runner is approaching ahead of crossing
 
-        // Trigger energetic dash when runner approaches within 42m of crossroad
-        if (distToPlayer <= 42.0 && !obs.puluIsDashing) {
+        // Cross at the player's arrival time at every run speed. Advance only the part of the
+        // first frame after the trigger, so a low frame rate doesn't start the crossing early.
+        let dashDt = dt;
+        if (!obs.puluIsDashing && distToPlayer / runSpeed <= CROSSING_LEAD_TIME) {
           obs.puluIsDashing = true;
+          dashDt = Math.min(dt, Math.max(0, CROSSING_LEAD_TIME - distToPlayer / runSpeed));
+        }
+        if (!obs.puluIsDashing && distToPlayer / runSpeed <= 2.6) {
+          obs.puluBellTimer = (obs.puluBellTimer || 0) + dt;
+          if (obs.puluBellTimer >= 0.55) {
+            obs.puluBellTimer = 0;
+            this.onPuluKisiBellCb?.(Math.abs(distToPlayer));
+          }
         }
 
         if (obs.puluIsDashing) {
           const dir = obs.puluDirection || 1;
-          obs.slideX += dir * obs.slideSpeed * dt;
-          obs.puluAnimTime = (obs.puluAnimTime || 0) + dt;
+          obs.puluAnimTime = (obs.puluAnimTime || 0) + dashDt;
+          obs.slideX = dir * (-7.5 + Math.min(17, crossingTravel(obs.puluAnimTime)));
 
           obs.entity.setPosition(obs.slideX, 0, obs.z);
 
@@ -1242,7 +1262,7 @@ export class ObstacleManager {
           b.minZ = obs.z - 0.65;
           b.maxZ = obs.z + 0.65;
 
-          // Articulate 3D Rig Skeleton (Authentic 2-dancer elephant gallop & swinging trunk)
+          // Existing fictional articulated character; cultural review remains pending.
           if (obs.puluJoints) {
             const j = obs.puluJoints;
             const t = (obs.puluAnimTime || 0) * 8.5; // High-tempo festival gallop cadence
@@ -1371,6 +1391,12 @@ export class ObstacleManager {
     const singleEnd = gateEnd + weights.single;
     const doubleEnd = singleEnd + weights.double;
 
+    // Entrances/crossings belong to the street, not to the bridge or mountain track.
+    if (biomeIdx !== 0 && roll < gateEnd) {
+      this.activateStandardObstacle(this.pickThematicHazard(biomeIdx), lanes[Math.floor(this.random() * 3)], z);
+      return;
+    }
+
     // Option 1: Pulu Kisi Dynamic Crossroad Runner Hazard (intersections/courtyards)
     if (roll < weights.puluKisi && this.puluKisiPool.length > 0) {
       const dir = this.random() < 0.5 ? 1 : -1;
@@ -1487,6 +1513,16 @@ export class ObstacleManager {
     obs.rollPitch = 0;
     obs.rollSpeedZ = type === 'ROLLING_MATKA' ? -(1.8 + this.random() * 1.0) : 0;
     obs.dustTimer = 0;
+    if (type === 'PRAYER_FLAG_GALE') {
+      obs.flagBreakTime = undefined;
+      obs.entity.findByName('FlagCord')!.enabled = true;
+      obs.entity.findByName('WindRibbon')!.enabled = true;
+      for (let f = 0; f < 5; f++) {
+        const flag = obs.entity.findByName(`Flag_${f}`)!;
+        flag.setLocalPosition(-0.64 + f * 0.32, 1.08, 0);
+        flag.setLocalEulerAngles(0, 0, 0);
+      }
+    }
 
     // Mutate pre-allocated AABB bounds in-place
     const b = obs.bounds;
@@ -1494,7 +1530,7 @@ export class ObstacleManager {
       b.minX = posX - 0.95;
       b.maxX = posX + 0.95;
       b.minY = 0.72; // Player standing is 0..1.0 (hits!). Sliding player is 0..0.38 (clears!).
-      b.maxY = 1.65;
+      b.maxY = 2.48; // Solid upper panel: there is no jump-through opening.
       b.minZ = z - 0.35;
       b.maxZ = z + 0.35;
     } else if (type === 'BRIDGE_ROPE') {
@@ -1545,6 +1581,8 @@ export class ObstacleManager {
     obs.slidePhase = this.random() * Math.PI * 2;
     obs.slideSpeed = 2.0 + this.random() * 0.8;
     obs.slideAmplitude = 1.05;
+    obs.slideX = slideCenter + gateTravel(obs.slidePhase) * obs.slideAmplitude;
+    obs.entity.setPosition(obs.slideX, 0, z);
 
     // Enable ground guide runner rail
     if (obs.guideTrackEntity) {
@@ -1553,8 +1591,8 @@ export class ObstacleManager {
     }
 
     const b = obs.bounds;
-    b.minX = slideCenter - 0.74;
-    b.maxX = slideCenter + 0.74;
+    b.minX = obs.slideX - 0.74;
+    b.maxX = obs.slideX + 0.74;
     b.minY = 0.0;
     b.maxY = 2.3;
     b.minZ = z - 0.25;
@@ -1579,13 +1617,17 @@ export class ObstacleManager {
     obs.hasTriggeredCollision = false;
     obs.hasTriggeredSkillCheck = false;
     obs.slideX = startX;
-    obs.slideSpeed = 5.4;
+    obs.slideSpeed = CROSSING_SPEED;
     obs.puluDirection = dir;
     obs.puluIsDashing = false;
     obs.puluAnimTime = 0;
     obs.puluBellTimer = 0;
     obs.puluStepTimer = 0;
     obs.dustTimer = 0;
+    if (obs.guideTrackEntity) {
+      obs.guideTrackEntity.setPosition(0, 0, z);
+      obs.guideTrackEntity.enabled = true;
+    }
 
     const b = obs.bounds;
     b.minX = startX - 1.05;
@@ -1614,6 +1656,12 @@ export class ObstacleManager {
 
       if (overlaps) {
         obs.hasTriggeredCollision = true;
+        if (obs.type === 'PRAYER_FLAG_GALE') {
+          obs.flagBreakTime = 0;
+          obs.hasTriggeredSkillCheck = true;
+          obs.entity.findByName('FlagCord')!.enabled = false;
+          obs.entity.findByName('WindRibbon')!.enabled = false;
+        }
         return {
           collided: true,
           obstacleType: obs.type,

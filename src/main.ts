@@ -615,20 +615,20 @@ game.onGameOver((data: GameOverData) => {
       data.obstacleType === 'PULU_KISI_CROSSING'
         ? 'Pulu Kisi crossing'
         : data.obstacleType === 'LOW_BARRIER'
-        ? 'Low Timber Hurdle'
+        ? 'Roadwork Barricade (jump or dodge)'
         : data.obstacleType === 'ROLLING_MATKA'
-        ? 'Rolling Clay Matka Pot'
+        ? 'Rolling Pot Hazard (jump or dodge)'
         : data.obstacleType === 'SLIDING_GATE'
         ? 'Sliding Street Gate'
         : data.obstacleType === 'OVERHEAD_BEAM'
-        ? 'Overhead Timber Beam'
+        ? 'Low Timber Passage (slide or dodge)'
         : data.obstacleType === 'GHAT_STEPS'
-        ? 'Ghat Wooden Steps'
+        ? 'Two-tier River Timber Hurdle'
         : data.obstacleType === 'BRIDGE_ROPE'
         ? 'Suspension Bridge Cable'
         : data.obstacleType === 'PRAYER_FLAG_GALE'
         ? 'Himalayan Prayer Flag Gale'
-        : 'Terracotta Obstacle';
+        : 'Stacked Shipping Crates (dodge)';
     const laneName = data.lane !== undefined ? laneLabels[data.lane] : '';
     gameOverCauseEl.textContent = data.obstacleType === 'EDGE_BUMP'
       ? `Bumped the road edge again in ${laneName} while Lakhey was close. He scooped up the runner with friendly guardian pride!`

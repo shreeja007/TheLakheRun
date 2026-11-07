@@ -95,6 +95,7 @@ export type SkillCalloutType =
   | 'MILESTONE_CLEARED'
   | 'TEASE_TAUNT'
   | 'PULU_KISI_EVADED'
+  | 'FLAG_BRUSH'
   | 'EDGE_BUMP';
 
 export interface SkillCalloutEvent {
