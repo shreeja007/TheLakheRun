@@ -45,6 +45,9 @@ export interface GameTelemetryPayload {
 
 export class GameManager {
   private runId = 0;
+  private raceMode = false;
+  private raceAccumulator = 0;
+  private soloSeed = 42;
   private state: GameState = 'READY';
   private player: PlayerController;
   private road: RoadView;
@@ -323,11 +326,24 @@ export class GameManager {
   }
 
   public triggerHitstop(duration = 0.065, scale = 0.35): void {
+    // A skill celebration must not change race movement time or the shared course.
+    if (this.raceMode) return;
     this.hitstopTimer = duration;
     this.timeScale = scale;
   }
 
   public update(dt: number): void {
+    if (!this.raceMode) { this.step(dt); return; }
+    if (this.state === 'READY' || this.state === 'PAUSED') return;
+    // Race physics and spawn timing use the same 120 Hz clock on every display.
+    this.raceAccumulator += Math.max(0, Math.min(dt, 0.1));
+    while (this.raceAccumulator + 1e-9 >= 1 / 120) {
+      this.raceAccumulator -= 1 / 120;
+      this.step(1 / 120);
+    }
+  }
+
+  private step(dt: number): void {
     // Pause preserves the whole simulation, including airborne/lane/intro timing.
     if (this.state === 'PAUSED') {
       this.notifyTelemetry();
@@ -804,6 +820,40 @@ export class GameManager {
     this.notifyTelemetry();
   }
 
+  /** Prepare without letting lobby/countdown time advance hazards. Solo rules stay intact. */
+  public prepareRace(seed: number): void {
+    if (!this.raceMode) this.soloSeed = this.obstacleManager.getSeed();
+    this.raceMode = true;
+    this.raceAccumulator = 0;
+    this.obstacleManager.setRaceCourse(true);
+    this.reset(seed);
+  }
+
+  public unlockRaceAudio(): void { this.sound.unlock(); }
+
+  public startPreparedRace(): void {
+    if (!this.raceMode || this.state !== 'READY') return;
+    this.raceAccumulator = 0;
+    this.player.startIntroPan();
+    this.sound.playIntroFlourish();
+    this.sound.startMusic();
+    this.setState('RUNNING');
+  }
+
+  public freezeRace(): void {
+    if (!this.raceMode) return;
+    this.sound.stopMusic();
+    this.setState('PAUSED');
+  }
+
+  public leaveRace(): void {
+    if (!this.raceMode) return;
+    this.raceMode = false;
+    this.raceAccumulator = 0;
+    this.obstacleManager.setRaceCourse(false);
+    this.reset(this.soloSeed);
+  }
+
   public setSeed(newSeed: number): void {
     this.obstacleManager.setSeed(newSeed);
     this.reset(newSeed);
@@ -827,6 +877,11 @@ export class GameManager {
 
   public getState(): GameState {
     return this.state;
+  }
+
+  /** The catch animation moves Tuku; race results must use distance at contact. */
+  public getRunDistance(): number {
+    return this.pendingGameOverData?.finalDistance ?? this.player.getTelemetry().distance;
   }
 
   public getScoreManager(): ScoreManager {
@@ -901,7 +956,8 @@ export class GameManager {
       const mult = this.scoreManager.getMultiplier();
       const multProg = this.scoreManager.getMultiplierProgress();
       const bonusScore = this.scoreManager.getBonusScore();
-      const totalScore = this.scoreManager.getTotalScore(playerTel.distance);
+      const runDistance = this.raceMode ? this.getRunDistance() : playerTel.distance;
+      const totalScore = this.scoreManager.getTotalScore(runDistance);
       const biomeInfo = this.road.getCurrentBiome(playerTel.distance);
 
       if (!this.cachedPayload) {
@@ -914,7 +970,7 @@ export class GameManager {
           collisionCount: this.collisionCount,
           seed: this.obstacleManager.getSeed(),
           spawnSpacing: this.obstacleManager.spawnSpacing,
-          currentScore: playerTel.distance,
+          currentScore: runDistance,
           bestScore: this.scoreManager.getBest(),
           isStorageSupported: this.scoreManager.isStorageSupported(),
           guardianDistance: this.guardian.getFollowDistance(),
@@ -943,7 +999,7 @@ export class GameManager {
         p.collisionCount = this.collisionCount;
         p.seed = this.obstacleManager.getSeed();
         p.spawnSpacing = this.obstacleManager.spawnSpacing;
-        p.currentScore = playerTel.distance;
+        p.currentScore = runDistance;
         p.bestScore = this.scoreManager.getBest();
         p.isStorageSupported = this.scoreManager.isStorageSupported();
         p.guardianDistance = this.guardian.getFollowDistance();

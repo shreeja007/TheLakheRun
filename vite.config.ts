@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { gamePwaPlugin } from './scripts/pwa-build.mjs';
+import { friendRacePlugin } from './scripts/race-plugin.mjs';
 
 export default defineConfig({
-  plugins: [gamePwaPlugin()],
+  plugins: [gamePwaPlugin(), friendRacePlugin()],
   build: {
     rollupOptions: {
       input: {

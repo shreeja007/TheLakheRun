@@ -1,0 +1,5 @@
+
+> lakhey-run@0.1.0 test:obstacles
+> node scripts/test-obstacles.mjs
+
+PASS: flag contacts/reuse, solid collision after flags, jump/slide rules, 24 crossing cases, gate stops, review captures.

@@ -46,7 +46,9 @@ See `docs/13_OPEN_QUESTIONS.md`. Top priorities: mobile orientation; input/camer
 
 ## Next authorized action
 
-**T041 obstacle clarity was directly authorized on 2026-11-07** and is implemented on `feat/t041-obstacle-clarity`, pending director/device acceptance; see `../reports/T041_RESULT.md`. No subsequent ticket is authorized. Remaining work: owner decision on whether the Vercel deployment replaces T014 (server staging), T015 final QA/release review (needs cultural/rights sign-off), T028 income-research decisions, cultural reviewer contact, and owner decisions on engine (D-009), orientation, "Tuku" name and total-score meaning.
+**T042 local friend race was directly authorized on 2026-11-07**: create a new branch and implement the discussed two-player prototype autonomously for local testing before deciding whether to keep it. Work is on `feat/t042-local-friend-race`, based on T041. See `../tasks/T042_LOCAL_FRIEND_RACE.md` and `MULTIPLAYER_LOCAL.md`. This authorizes an experiment, not multiplayer acceptance, public deployment or monetization. T041 obstacle clarity remains implemented and pending director/device acceptance; see `../reports/T041_RESULT.md`. Remaining work: owner decision on whether the Vercel deployment replaces T014 (server staging), T015 final QA/release review (needs cultural/rights sign-off), T028 income-research decisions, cultural reviewer contact, and owner decisions on engine (D-009), orientation, "Tuku" name and total-score meaning.
+
+T042 is now implemented and locally verified, **pending director/device acceptance**; see `../reports/T042_RESULT.md`. Private rooms, shared courses/countdowns, live distance, results and mutual rematches run locally alongside solo. No subsequent ticket, deployment or remote push was started.
 
 *Earlier (2026-10-09): proposed first assignment was T001 feasibility; superseded — T001 is implemented and accepted.*
 

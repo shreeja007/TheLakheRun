@@ -17,6 +17,7 @@ import { ControlsTutorial } from './ui/ControlsTutorial';
 import { HomeScreen } from './ui/HomeScreen';
 import { RunFeedback } from './ui/RunFeedback';
 import { SettingsPanel } from './ui/SettingsPanel';
+import { FriendRace } from './multiplayer/FriendRace';
 import './ui/mobile.css';
 
 const debugHud = new URLSearchParams(location.search).get('debug') === '1';
@@ -106,7 +107,9 @@ const tutorial = new ControlsTutorial(game);
 const homeScreen = new HomeScreen();
 const runFeedback = new RunFeedback();
 const settingsPanel = new SettingsPanel((settings) => game.applySettings(settings), game.isVibrationSupported());
+const friendRace = new FriendRace(game);
 const pauseForInterruption = () => {
+  if (friendRace.isActive()) { friendRace.interrupt(); return; }
   if (game.getState() === 'RUNNING') game.triggerAction('PAUSE', 'Browser interruption');
 };
 document.addEventListener('visibilitychange', () => {
@@ -121,7 +124,8 @@ canvas.addEventListener('webglcontextrestored', () => {
   app.resizeCanvas();
   console.info('WebGL context restored; resume when ready.');
 });
-game.setActionGuard((action) => !homeScreen.isOpen() && !settingsPanel.isOpen() && tutorial.allowAction(action));
+game.setActionGuard((action) => friendRace.allowAction(action) && !homeScreen.isOpen() &&
+  !settingsPanel.isOpen() && (friendRace.isActive() || tutorial.allowAction(action)));
 
 const pausePanel = document.getElementById('pause-panel');
 const helpButton = document.getElementById('btn-help');

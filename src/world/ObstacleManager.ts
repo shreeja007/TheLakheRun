@@ -8,7 +8,7 @@ import {
 } from 'playcanvas';
 import { BoundingBox3D, CollisionInfo, LaneIndex, ObstacleType, SkillCalloutType } from '../types';
 import { RoadView } from './RoadView';
-import { rowPatternWeightsAt } from '../game/Difficulty';
+import { rowPatternWeightsAt, rowSpacingAt, runSpeedAt } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
 import { ObstacleArt } from './ObstacleArt';
 import { gateTravel, crossingTravel, CROSSING_LEAD_TIME, CROSSING_SPEED } from './ObstacleMotion';
@@ -111,6 +111,7 @@ export class ObstacleManager {
 
   // Seeded Random State
   private seed = 42;
+  private raceCourse = false;
   private currentPrngState = 42;
 
   constructor(app: Application) {
@@ -1051,6 +1052,8 @@ export class ObstacleManager {
     this.reset(newSeed);
   }
 
+  public setRaceCourse(enabled: boolean): void { this.raceCourse = enabled; }
+
   public reset(seed = this.seed): void {
     this.seed = seed;
     this.currentPrngState = seed;
@@ -1368,7 +1371,11 @@ export class ObstacleManager {
     const spawnLookaheadDistance = 75.0; // Keep track populated 75m ahead
     while (this.nextSpawnZ > playerZ - spawnLookaheadDistance) {
       this.spawnHazardRow(this.nextSpawnZ);
-      this.nextSpawnZ -= this.spawnSpacing;
+      // Solo retains its existing curve. In races the row's position determines its
+      // spacing, independently of the frame in which it enters the lookahead window.
+      const rowDistance = Math.max(0, -this.nextSpawnZ - spawnLookaheadDistance);
+      this.nextSpawnZ -= this.raceCourse
+        ? rowSpacingAt(rowDistance, runSpeedAt(rowDistance)) : this.spawnSpacing;
     }
     this.updatePuluBatchVisibility();
   }

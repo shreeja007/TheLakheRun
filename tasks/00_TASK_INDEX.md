@@ -35,6 +35,7 @@
 | [T039](T039_SETTINGS_VIBRATION_BEST_MARKER.md) | Settings (music/effects volume, reduce shake, vibration), Android vibration cues, best-distance marker | Direct owner instruction on 2026-11-03 (#2–#4) | REVIEW; new settings suite, 18 UI/PWA checks, movement and polish suites passed; phone vibration check pending |
 | [T040](T040_STREET_ART_AUDIT_AND_INTEGRATION.md) | Audit, optimize and integrate buildings, gateway, lights, cart and spectators on the Durbar street | Direct owner instruction on 2026-11-07 | REVIEW; +0.42 MB, draw calls up to ~130, no rebuilds; all suites passed; phone check pending |
 | [T041](T041_OBSTACLE_CLARITY.md) | Clear obstacle silhouettes/cues, supported gates, forgiving break-through flags and speed-aware Pulu Kisi crossings | Direct owner instruction on 2026-11-07; branch `feat/t041-obstacle-clarity` | REVIEW; implementation complete, verification recorded in T041 report; director/device acceptance pending |
+| [T042](T042_LOCAL_FRIEND_RACE.md) | Private two-player friend race, shared course, countdown, progress, results/rematch and local/LAN testing | Direct owner instruction on 2026-11-07; branch `feat/t042-local-friend-race`, based on T041 | REVIEW; build, 13 multiplayer scenarios, 10 server tests, 3 hosting checks, 18 UI/PWA checks and movement/obstacle/settings suites passed; physical-device/director acceptance pending, no deployment |
 
 ## Archived UI and art tickets
 

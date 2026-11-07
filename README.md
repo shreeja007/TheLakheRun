@@ -114,3 +114,9 @@ Results are in [T032](reports/T032_RESULT.md). `npm run icons` regenerates the e
 ## What is explicitly NOT in V1
 
 Open world, multiplayer, user accounts, online leaderboards, Rath Pull mode, heavy story missions, complex combat, cosmetic marketplace, pay-to-win systems, and large crowds. They require separate future approvals.
+
+## Local friend-race experiment (T042, pending acceptance)
+
+The owner authorized a private two-player multiplayer experiment on `feat/t042-local-friend-race`. Build with `npm run build`, then run `npm run serve:race` and open <http://127.0.0.1:4280> in two visible browser windows. Choose **Race a friend**, create/join a room, then both choose Ready. For PC + phone testing, run `npm run serve:race -- --host 0.0.0.0` and open the PC's LAN address on both devices.
+
+See [local/LAN instructions and limitations](docs/MULTIPLAYER_LOCAL.md). This is a separately authorized experiment alongside solo; no live-site/VPS deployment or multiplayer acceptance is implied.

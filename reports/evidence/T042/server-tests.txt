@@ -1,0 +1,22 @@
+
+> lakhey-run@0.1.0 test:race:server
+> node --test scripts/test-race-server.mjs
+
+✔ private room, capacity, invalid code and build mismatch (159.9359ms)
+✔ ready/prepared/start/progress, early winner and mutual rematch isolate rounds (514.4567ms)
+✔ disconnect during countdown cancels both sides without a winner and releases room (99.8349ms)
+✔ forged/nonfinite/regressing progress cancels a casual race (847.9727ms)
+✔ origin, binary, oversized payload, missing handshake and message flood rejected (98.6073ms)
+✔ idle expiry, resource cap and explicit interruption are bounded (231.7781ms)
+✔ live sockets cannot hide stalled race progress behind heartbeat messages (892.806ms)
+✔ race time cap settles only reported progress and identifies the time limit (358.6142ms)
+✔ separate private rooms do not receive another race’s result (344.3028ms)
+✔ an early start cancels rather than granting a head start (114.2245ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3773.428

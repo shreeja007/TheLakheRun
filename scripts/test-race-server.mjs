@@ -1,0 +1,182 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import WebSocket from 'ws';
+import { attachRaceServer, COURSE, PROTOCOL } from '../server/race-server.mjs';
+
+async function fixture(t, options = {}) {
+  const server = createServer((_, res) => res.end('race test'));
+  const race = attachRaceServer(server, { buildId: 'test-build', countdownMs: 160, tickMs: 20, ...options });
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const sockets = [];
+  t.after(async () => { sockets.forEach(ws => ws.terminate()); race.close(); server.close(); await once(server, 'close'); });
+  async function client({ handshake = true, version = 'test-build' } = {}) {
+    const ws = new WebSocket(origin.replace('http:', 'ws:') + '/race/ws', { origin }); sockets.push(ws);
+    const inbox = [];
+    ws.on('message', data => inbox.push(JSON.parse(data)));
+    await once(ws, 'open');
+    const send = msg => ws.send(JSON.stringify(msg));
+    const wait = async (predicate, timeout = 2000) => {
+      const end = Date.now() + timeout;
+      while (Date.now() < end) {
+        const index = inbox.findIndex(predicate);
+        if (index >= 0) return inbox.splice(index, 1)[0];
+        await new Promise(resolve => setTimeout(resolve, 5));
+      }
+      throw new Error(`Timed out waiting for message; inbox ${JSON.stringify(inbox)}`);
+    };
+    const result = { ws, send, wait, inbox };
+    if (handshake) {
+      send({ type: 'hello', protocol: PROTOCOL, buildId: version, course: COURSE });
+      if (version === 'test-build') result.id = (await wait(m => m.type === 'hello')).id;
+    }
+    return result;
+  }
+  async function pair() {
+    const a = await client(), b = await client();
+    a.send({ type: 'create' });
+    const room = await a.wait(m => m.type === 'room');
+    b.send({ type: 'join', code: room.code });
+    await a.wait(m => m.type === 'room' && m.players.length === 2);
+    await b.wait(m => m.type === 'room');
+    return { a, b, code: room.code };
+  }
+  async function start(a, b, afterRound = 0) {
+    a.send({ type: 'ready', ready: true }); b.send({ type: 'ready', ready: true });
+    const room = await a.wait(m => m.type === 'room' && m.phase === 'PREPARING' && m.round > afterRound);
+    a.send({ type: 'prepared', round: room.round }); b.send({ type: 'prepared', round: room.round });
+    const countdown = await a.wait(m => m.type === 'room' && m.phase === 'COUNTDOWN' && m.round === room.round);
+    await new Promise(resolve => setTimeout(resolve, Math.max(0, countdown.startAt - Date.now())));
+    a.send({ type: 'started', round: room.round }); b.send({ type: 'started', round: room.round });
+    await a.wait(m => m.type === 'room' && m.phase === 'RUNNING' && m.round === room.round);
+    return room.round;
+  }
+  return { client, pair, start, race, origin };
+}
+
+test('private room, capacity, invalid code and build mismatch', async t => {
+  const f = await fixture(t);
+  const { code } = await f.pair();
+  const c = await f.client();
+  c.send({ type: 'join', code });
+  assert.match((await c.wait(m => m.type === 'error')).message, /two players/);
+  c.send({ type: 'join', code: '../bad' });
+  assert.match((await c.wait(m => m.type === 'error')).message, /six-character/);
+  c.send({ type: 'join', code: 'ZZZZZZ' });
+  assert.match((await c.wait(m => m.type === 'error')).message, /not found/);
+  const mismatch = await f.client({ version: 'old-build' });
+  assert.match((await mismatch.wait(m => m.type === 'error')).message, /versions differ/);
+});
+
+test('ready/prepared/start/progress, early winner and mutual rematch isolate rounds', async t => {
+  const f = await fixture(t);
+  const { a, b } = await f.pair();
+  const round = await f.start(a, b);
+  a.send({ type: 'progress', round, distance: 0.5, finished: true });
+  b.send({ type: 'progress', round, distance: 0.7, finished: false });
+  const result = await a.wait(m => m.type === 'room' && m.phase === 'RESULT');
+  assert.equal(result.winner, b.id);
+  assert.equal(result.players[0].distance, 0.5);
+  a.send({ type: 'ready', ready: true });
+  const waiting = await a.wait(m => m.type === 'room' && m.phase === 'RESULT' && m.players[0].ready);
+  assert.equal(waiting.round, round); assert.equal(waiting.players[1].ready, false);
+  const nextRound = await f.start(a, b, round);
+  assert.equal(nextRound, round + 1);
+  a.send({ type: 'progress', round, distance: 999999, finished: true });
+  a.send({ type: 'progress', round: nextRound, distance: 0.55, finished: true });
+  b.send({ type: 'progress', round: nextRound, distance: 0.59, finished: true });
+  const tie = await a.wait(m => m.type === 'room' && m.phase === 'RESULT' && m.round === nextRound);
+  assert.equal(tie.winner, null);
+});
+
+test('disconnect during countdown cancels both sides without a winner and releases room', async t => {
+  const f = await fixture(t);
+  const { a, b } = await f.pair();
+  a.send({ type: 'ready', ready: true }); b.send({ type: 'ready', ready: true });
+  await a.wait(m => m.type === 'room' && m.phase === 'PREPARING');
+  b.ws.close();
+  assert.match((await a.wait(m => m.type === 'cancelled')).reason, /No winner/);
+  assert.equal(f.race.rooms.size, 0);
+  a.send({ type: 'create' }); assert.equal((await a.wait(m => m.type === 'room')).phase, 'LOBBY');
+});
+
+test('forged/nonfinite/regressing progress cancels a casual race', async t => {
+  for (const distance of [999999, null, -1]) {
+    const f = await fixture(t);
+    const { a, b } = await f.pair(); const round = await f.start(a, b);
+    a.send({ type: 'progress', round, distance, finished: true });
+    assert.match((await b.wait(m => m.type === 'cancelled')).reason, /invalid progress/);
+  }
+});
+
+test('origin, binary, oversized payload, missing handshake and message flood rejected', async t => {
+  const f = await fixture(t);
+  const badOrigin = new WebSocket(f.origin.replace('http:', 'ws:') + '/race/ws', { origin: 'https://elsewhere.example' });
+  assert.match((await once(badOrigin, 'error'))[0].message, /403/);
+  for (const kind of ['binary', 'oversized', 'handshake', 'flood', 'malformed']) {
+    const c = await f.client({ handshake: kind !== 'handshake' });
+    const closed = once(c.ws, 'close');
+    if (kind === 'binary') c.ws.send(Buffer.from('x'));
+    if (kind === 'oversized') c.ws.send('x'.repeat(2000));
+    if (kind === 'handshake') c.send({ type: 'create' });
+    if (kind === 'flood') for (let i = 0; i < 40; i++) c.send({ type: 'ping' });
+    if (kind === 'malformed') c.ws.send('{oops');
+    const [code] = await closed;
+    assert.ok([1008, 1009].includes(code), `${kind}: ${code}`);
+  }
+});
+
+test('idle expiry, resource cap and explicit interruption are bounded', async t => {
+  const f = await fixture(t, { idleMs: 100, maxRooms: 1 });
+  const a = await f.client(), b = await f.client();
+  a.send({ type: 'create' }); await a.wait(m => m.type === 'room');
+  b.send({ type: 'create' }); assert.match((await b.wait(m => m.type === 'error')).message, /busy/);
+  assert.match((await a.wait(m => m.type === 'cancelled')).reason, /expired/);
+  const pair = await f.pair();
+  pair.a.send({ type: 'abort' });
+  assert.match((await pair.b.wait(m => m.type === 'cancelled')).reason, /No winner/);
+  assert.equal(f.race.rooms.size, 0);
+});
+
+test('live sockets cannot hide stalled race progress behind heartbeat messages', async t => {
+  const f = await fixture(t, { staleMs: 600 });
+  const { a, b } = await f.pair(); const round = await f.start(a, b);
+  const heartbeat = setInterval(() => { a.send({ type: 'ping' }); b.send({ type: 'ping' }); }, 100);
+  t.after(() => clearInterval(heartbeat));
+  a.send({ type: 'progress', round, distance: 0.2, finished: false });
+  b.send({ type: 'progress', round, distance: 0.2, finished: false });
+  assert.match((await b.wait(m => m.type === 'cancelled')).reason, /Progress updates stopped/);
+});
+
+test('race time cap settles only reported progress and identifies the time limit', async t => {
+  const f = await fixture(t, { raceMs: 100 });
+  const { a, b } = await f.pair(); const round = await f.start(a, b);
+  a.send({ type: 'progress', round, distance: 0.5, finished: false });
+  b.send({ type: 'progress', round, distance: 0.7, finished: false });
+  const result = await a.wait(m => m.type === 'room' && m.phase === 'RESULT');
+  assert.equal(result.winner, b.id); assert.match(result.reason, /Time limit reached/);
+});
+
+test('separate private rooms do not receive another race’s result', async t => {
+  const f = await fixture(t);
+  const one = await f.pair(), two = await f.pair();
+  const round = await f.start(one.a, one.b);
+  one.a.send({ type: 'progress', round, distance: 0.1, finished: true });
+  one.b.send({ type: 'progress', round, distance: 0.2, finished: false });
+  await one.a.wait(m => m.type === 'room' && m.phase === 'RESULT');
+  assert.equal(f.race.rooms.get(two.code).phase, 'LOBBY');
+  assert.equal(two.a.inbox.some(m => m.phase === 'RESULT'), false);
+});
+
+test('an early start cancels rather than granting a head start', async t => {
+  const f = await fixture(t, { countdownMs: 1000 });
+  const { a, b } = await f.pair();
+  a.send({ type: 'ready', ready: true }); b.send({ type: 'ready', ready: true });
+  const room = await a.wait(m => m.type === 'room' && m.phase === 'PREPARING');
+  a.send({ type: 'prepared', round: room.round }); b.send({ type: 'prepared', round: room.round });
+  await a.wait(m => m.type === 'room' && m.phase === 'COUNTDOWN');
+  a.send({ type: 'started', round: room.round });
+  assert.match((await b.wait(m => m.type === 'cancelled')).reason, /synchronized/);
+});
