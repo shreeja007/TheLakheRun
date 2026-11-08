@@ -410,6 +410,27 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
 
   updateAudioUi(payload.isAudioMuted);
 
+  // Dynamic Tease Button Feedback (Risk/Reward Challenge, Speed Burst, Cooldown)
+  if (btnTease) {
+    const teaseInfo = game.getTeaseChallengeState();
+    if (teaseInfo.state === 'CHALLENGE_ACTIVE') {
+      btnTease.textContent = `⚡ DARE! ${teaseInfo.timer.toFixed(1)}s`;
+      btnTease.classList.add('tease-challenge');
+      btnTease.classList.remove('tease-boost', 'tease-cooldown');
+    } else if (teaseInfo.state === 'BURST_ACTIVE') {
+      btnTease.textContent = `🚀 BOOST! ${teaseInfo.timer.toFixed(1)}s`;
+      btnTease.classList.add('tease-boost');
+      btnTease.classList.remove('tease-challenge', 'tease-cooldown');
+    } else if (teaseInfo.state === 'COOLDOWN') {
+      btnTease.textContent = `⏳ ${teaseInfo.timer.toFixed(1)}s`;
+      btnTease.classList.add('tease-cooldown');
+      btnTease.classList.remove('tease-challenge', 'tease-boost');
+    } else {
+      btnTease.textContent = '😜 Tease (T)';
+      btnTease.classList.remove('tease-challenge', 'tease-boost', 'tease-cooldown');
+    }
+  }
+
   // Live Score Display
   if (hudScoreEl) {
     const scoreStr = `${Math.floor(currentScore)}m`;
@@ -775,5 +796,6 @@ window.dispatchEvent(new Event('lakhey-ready'));
 // Expose engine handles for profiling and diagnostics
 (window as any).__pcApp = app;
 (window as any).__game = game;
+(window as any).__friendRace = friendRace;
 
 console.log('Lakhey Run initialized.');

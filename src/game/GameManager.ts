@@ -9,7 +9,7 @@ import { ScoreManager } from './ScoreManager';
 import { GuardianController } from '../runner/GuardianController';
 import { SoundManager } from '../audio/SoundManager';
 import { ParticleFxManager } from '../fx/ParticleFxManager';
-import { runSpeedAt, rowSpacingAt } from './Difficulty';
+import { runSpeedAt, rowSpacingAt, RACE_TOTAL_DISTANCE, FINAL_STRETCH_DISTANCE } from './Difficulty';
 import { Haptics } from './Haptics';
 import { GameSettings } from './Settings';
 import { BestMarker } from '../world/BestMarker';
@@ -76,6 +76,24 @@ export class GameManager {
   public static readonly MAX_COLLISION_STEP = 0.5;
   /** Follow distance Lakhey surges to when Tuku bumps into the road edge. */
   public static readonly EDGE_BUMP_SURGE_DISTANCE = 2.2;
+  /** Tease risk/reward: seconds to clear the next eligible hazard cleanly. */
+  public static readonly TEASE_CHALLENGE_WINDOW = 4.5;
+  /** Speed burst duration in seconds after a successful tease challenge. */
+  public static readonly TEASE_BURST_DURATION = 2.6;
+  /** Cooldown in seconds before the next tease can be initiated. */
+  public static readonly TEASE_COOLDOWN = 3.5;
+  /** Extra forward speed added during a speed burst (+3.5 m/s). */
+  public static readonly TEASE_BOOST_SPEED = 3.5;
+  /** Fixed race course length: 1,120 m (~75-85s normal play; exactly 8 Torana biome cycles). */
+  public static readonly RACE_DISTANCE = RACE_TOTAL_DISTANCE;
+  public static readonly FINAL_STRETCH_DISTANCE = FINAL_STRETCH_DISTANCE;
+
+  private teaseChallengeState: 'IDLE' | 'CHALLENGE_ACTIVE' | 'BURST_ACTIVE' | 'COOLDOWN' = 'IDLE';
+  private teaseTimer = 0;
+  private isRaceFinishedState = false;
+  private hasCrossedFinish = false;
+  private finishCrossingTime = 0;
+  private finalStretchTriggered = false;
   /** Set by an edge bump; a second bump while Lakhey is still close ends the run. */
   private edgeBumpStrike = false;
   private pendingGameOverData?: GameOverData;
@@ -242,31 +260,33 @@ export class GameManager {
 
       case 'TEASE':
         if (this.state === 'RUNNING') {
+          if (this.teaseChallengeState !== 'IDLE') {
+            this.lastInputText = `[${source}] -> Tease ignored (${this.teaseChallengeState.toLowerCase()})`;
+            break;
+          }
           const teaseResult = this.player.triggerTease();
           if (teaseResult.started) {
             actionExecuted = true;
+            this.teaseChallengeState = 'CHALLENGE_ACTIVE';
+            this.teaseTimer = GameManager.TEASE_CHALLENGE_WINDOW;
             this.sound.playTeaseTaunt();
-            // Provoke Lakhey: angry roar & surge closer
-            this.guardian.surgeCloser(2.6);
+            // Provoke Lakhey: angry roar & surge closer (to 2.0m for intense danger!)
+            this.guardian.surgeCloser(2.0);
             this.sound.playGuardianRoarExertion();
-
-            // Reward risky trickster taunt: +150 score bonus & multiplier bump
-            const bonusAwarded = this.scoreManager.addSkillBonus(150);
-            const currentMult = this.scoreManager.getMultiplier();
-            this.sound.playMultiplierUp(currentMult);
+            this.haptics.bump();
 
             const titles = [
               '😜 "CATCH ME IF YOU CAN!"',
-              '🙌 FESTIVAL TAUNT!',
+              '🙌 FESTIVAL DARE!',
               '😎 "TOO FAST FOR YOU!"',
             ];
-            const title = titles[teaseResult.variant] || '😜 CHEEKY TEASE!';
+            const title = titles[teaseResult.variant] || '😜 TEASE DARE!';
             this.activeSkillCallout = {
               type: 'TEASE_TAUNT',
               title,
-              subtitle: `Daring Stride Taunt (+${bonusAwarded})`,
-              points: bonusAwarded,
-              multiplier: currentMult,
+              subtitle: 'Clear next hazard for speed burst! (4.5s)',
+              points: 0,
+              multiplier: this.scoreManager.getMultiplier(),
               timestamp: performance.now(),
             };
             this.lastInputText = `[${source}] -> Mid-Run Tease (Taunt #${teaseResult.variant + 1}) OK`;
@@ -406,6 +426,38 @@ export class GameManager {
         this.fx.emitAmbientBiomeMote(this.player.getX(), this.player.getY(), this.player.getZ(), b.type);
       }
 
+      // Dynamic tease challenge state and timers
+      if (this.teaseChallengeState === 'CHALLENGE_ACTIVE') {
+        this.teaseTimer -= effectiveDt;
+        if (this.teaseTimer <= 0) {
+          this.teaseChallengeState = 'COOLDOWN';
+          this.teaseTimer = GameManager.TEASE_COOLDOWN;
+          this.activeSkillCallout = {
+            type: 'TEASE_TAUNT',
+            title: 'TEASE EXPIRED!',
+            subtitle: 'No hazard cleared · Lakhey stays close',
+            points: 0,
+            multiplier: this.scoreManager.getMultiplier(),
+            timestamp: performance.now(),
+          };
+        }
+      } else if (this.teaseChallengeState === 'BURST_ACTIVE') {
+        this.teaseTimer -= effectiveDt;
+        if (Math.random() < 0.35) {
+          this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
+        }
+        if (this.teaseTimer <= 0) {
+          this.teaseChallengeState = 'COOLDOWN';
+          this.teaseTimer = GameManager.TEASE_COOLDOWN;
+        }
+      } else if (this.teaseChallengeState === 'COOLDOWN') {
+        this.teaseTimer -= effectiveDt;
+        if (this.teaseTimer <= 0) {
+          this.teaseChallengeState = 'IDLE';
+          this.teaseTimer = 0;
+        }
+      }
+
       // Check Biome Shift Soundscape Flourish
       const curBiomeInfo = this.road.getCurrentBiome(currentDist);
       if (curBiomeInfo.type !== this.lastBiomeType) {
@@ -413,8 +465,10 @@ export class GameManager {
         this.sound.playBiomeEntryFlourish(curBiomeInfo.type);
       }
 
-      // 1–2. Difficulty curve: speed and hazard-row spacing keep ramping for ~2 minutes (see Difficulty.ts)
-      const dynamicSpeed = runSpeedAt(currentDist);
+      // 1–2. Difficulty curve: speed with strategic tease speed burst
+      const baseSpeed = runSpeedAt(currentDist);
+      const isBoosted = this.teaseChallengeState === 'BURST_ACTIVE';
+      const dynamicSpeed = baseSpeed + (isBoosted ? GameManager.TEASE_BOOST_SPEED : 0);
       this.player.setSpeed(dynamicSpeed);
       this.obstacleManager.spawnSpacing = rowSpacingAt(currentDist, dynamicSpeed);
 
@@ -523,6 +577,16 @@ export class GameManager {
         const currentMult = this.scoreManager.getMultiplier();
         this.sound.playMultiplierUp(currentMult);
 
+        if (this.teaseChallengeState === 'CHALLENGE_ACTIVE') {
+          this.teaseChallengeState = 'BURST_ACTIVE';
+          this.teaseTimer = GameManager.TEASE_BURST_DURATION;
+          this.guardian.pushBack(1.4);
+          this.sound.playCleanVaultCallout();
+          this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
+          title = '⚡ SPEED BURST!';
+          subtitle = `+3.5 m/s · Outsmarted Lakhey! (${currentMult}x)`;
+        }
+
         this.activeSkillCallout = {
           type: skill.type,
           title,
@@ -532,6 +596,38 @@ export class GameManager {
           timestamp: performance.now(),
           lateralDir: skill.lateralDir,
         };
+      }
+
+      // Check Race Final Stretch and Finish Line
+      if (this.raceMode) {
+        if (currentDist >= GameManager.FINAL_STRETCH_DISTANCE && !this.finalStretchTriggered) {
+          this.finalStretchTriggered = true;
+          this.sound.playGhantiBellChime();
+          this.activeSkillCallout = {
+            type: 'MILESTONE_CLEARED',
+            title: '🏁 FINAL STRETCH!',
+            subtitle: '120m to the Festival Finish Line!',
+            points: 100,
+            multiplier: this.scoreManager.getMultiplier(),
+            timestamp: performance.now(),
+          };
+        }
+        if (currentDist >= GameManager.RACE_DISTANCE && !this.hasCrossedFinish) {
+          this.hasCrossedFinish = true;
+          this.isRaceFinishedState = true;
+          this.finishCrossingTime = performance.now();
+          this.fx.emitCaughtCelebration(this.player.getX(), 1.5, this.player.getZ());
+          this.sound.playHighScoreCelebration();
+          this.sound.playGhantiBellChime();
+          this.activeSkillCallout = {
+            type: 'RECORD_BROKEN',
+            title: '🏆 FINISH LINE CROSSED!',
+            subtitle: `Completed the course! ${(currentDist).toFixed(1)}m!`,
+            points: 500,
+            multiplier: this.scoreManager.getMultiplier(),
+            timestamp: performance.now(),
+          };
+        }
       }
 
       // Check in-run personal best record milestone
@@ -576,14 +672,16 @@ export class GameManager {
         const currentMult = this.scoreManager.getMultiplier();
 
         // 6. Celebratory Torana Milestone Callout Event
-        this.activeSkillCallout = {
-          type: 'MILESTONE_CLEARED',
-          title: `⛩️ ${milestoneMeters}m TORANA CLEARED!`,
-          subtitle: `${newBiome.name} Unlocked! (+${bonusAwarded})`,
-          points: bonusAwarded,
-          multiplier: currentMult,
-          timestamp: performance.now(),
-        };
+        if (!this.finalStretchTriggered) {
+          this.activeSkillCallout = {
+            type: 'MILESTONE_CLEARED',
+            title: `⛩️ ${milestoneMeters}m TORANA CLEARED!`,
+            subtitle: `${newBiome.name} Unlocked! (+${bonusAwarded})`,
+            points: bonusAwarded,
+            multiplier: currentMult,
+            timestamp: performance.now(),
+          };
+        }
 
         // 7. Friendly Guardian Surge Pushback
         this.guardian.pushBack(0.65);
@@ -724,6 +822,8 @@ export class GameManager {
     };
 
     // Transition directly to cinematic CAUGHT sequence (Lakhey scoops & hoists Tuku before challenge modal)
+    this.teaseChallengeState = 'IDLE';
+    this.teaseTimer = 0;
     this.caughtSequenceTimer = GameManager.CAUGHT_DURATION;
     this.setState('CAUGHT');
     this.notifyTelemetry();
@@ -787,6 +887,12 @@ export class GameManager {
     this.guardian.reset(0);
     this.collisionCount = 0;
     this.edgeBumpStrike = false;
+    this.teaseChallengeState = 'IDLE';
+    this.teaseTimer = 0;
+    this.isRaceFinishedState = false;
+    this.hasCrossedFinish = false;
+    this.finishCrossingTime = 0;
+    this.finalStretchTriggered = false;
     this.sound.unlock();
     this.sound.playIntroFlourish();
     this.sound.startMusic();
@@ -814,6 +920,12 @@ export class GameManager {
     this.guardian.reset(0);
     this.collisionCount = 0;
     this.edgeBumpStrike = false;
+    this.teaseChallengeState = 'IDLE';
+    this.teaseTimer = 0;
+    this.isRaceFinishedState = false;
+    this.hasCrossedFinish = false;
+    this.finishCrossingTime = 0;
+    this.finalStretchTriggered = false;
     this.lastBiomeType = 'DURBAR_ALLEY';
     this.setState('READY');
     this.lastInputText = 'Reset complete. Tap to run.';
@@ -827,6 +939,7 @@ export class GameManager {
     this.player.setRaceView(true);
     this.raceAccumulator = 0;
     this.obstacleManager.setRaceCourse(true);
+    this.road.raceMode = true;
     this.reset(seed);
   }
 
@@ -844,6 +957,8 @@ export class GameManager {
   public freezeRace(): void {
     if (!this.raceMode) return;
     this.sound.stopMusic();
+    this.teaseChallengeState = 'IDLE';
+    this.teaseTimer = 0;
     this.setState('PAUSED');
   }
 
@@ -853,6 +968,7 @@ export class GameManager {
     this.player.setRaceView(false);
     this.raceAccumulator = 0;
     this.obstacleManager.setRaceCourse(false);
+    this.road.raceMode = false;
     this.reset(this.soloSeed);
   }
 
@@ -881,8 +997,33 @@ export class GameManager {
     return this.state;
   }
 
+  public getTeaseChallengeState(): { state: 'IDLE' | 'CHALLENGE_ACTIVE' | 'BURST_ACTIVE' | 'COOLDOWN'; timer: number } {
+    return { state: this.teaseChallengeState, timer: Math.max(0, this.teaseTimer) };
+  }
+
+  public isTeaseBoostActive(): boolean {
+    return this.teaseChallengeState === 'BURST_ACTIVE';
+  }
+
+  public isRaceFinished(): boolean {
+    return this.isRaceFinishedState;
+  }
+
+  public hasCrossedFinishLine(): boolean {
+    return this.hasCrossedFinish;
+  }
+
+  public isFinalStretch(): boolean {
+    return this.finalStretchTriggered;
+  }
+
+  public getFinishCrossingTime(): number {
+    return this.finishCrossingTime;
+  }
+
   /** The catch animation moves Tuku; race results must use distance at contact. */
   public getRunDistance(): number {
+    if (this.raceMode && this.hasCrossedFinish) return GameManager.RACE_DISTANCE;
     return this.pendingGameOverData?.finalDistance ?? this.player.getTelemetry().distance;
   }
 

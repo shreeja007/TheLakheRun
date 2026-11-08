@@ -52,6 +52,7 @@ body[data-race-active] .dev-only { display: none !important; }
 .race-track { height: 3px; margin: 10px 5px; position: relative; background: #4e6170; }
 .race-track i { position: absolute; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: #70dbf4; }
 .race-track i + i { top: -2px; width: 7px; height: 7px; border-radius: 1px; background: #ffd07d; }
+.race-track-flag { position: absolute; right: -4px; top: -7px; font-size: 10px; }
 #race-live-status { font-size: 10px; line-height: 1.4; color: #c4d1df; }
 #rival-ghost-label { position: fixed; left: 0; top: 0; z-index: 24; pointer-events: none;
   padding: 5px 9px; max-width: min(220px, calc(100vw - 24px)); border: 1px solid #67e8f9;

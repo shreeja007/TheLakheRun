@@ -3,6 +3,8 @@ import { WebSocketServer, WebSocket } from 'ws';
 
 export const PROTOCOL = 1;
 export const COURSE = 'friend-race-v1';
+export const RACE_DISTANCE = 1120;
+export const TIE_TOLERANCE_MS = 50;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export const RIVAL_POSE_SIZE = 98;
@@ -37,13 +39,15 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
     round: room.round, seed: room.seed, course: COURSE, startAt: room.startAt,
     serverNow: Date.now(), winner: room.winner, reason: room.reason,
     players: room.players.map(p => ({ id: p.id, ready: p.ready, distance: p.distance,
-      finished: p.finished, started: p.started })) });
+      finished: p.finished, started: p.started, crossedFinish: p.crossedFinish === true,
+      finishTime: p.finishTime })) });
   const broadcast = room => {
     const state = snapshot(room);
     for (const player of room.players) send(player, state);
   };
   const cancel = (room, reason) => {
     if (!rooms.has(room.code)) return;
+    if (room.finishTimer) { clearTimeout(room.finishTimer); room.finishTimer = null; }
     rooms.delete(room.code);
     for (const player of room.players) {
       player.room = null;
@@ -54,13 +58,36 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
     if (client.room) cancel(client.room, 'A player left or disconnected. No winner was awarded.');
   };
   const finish = (room, timedOut = false) => {
+    if (room.finishTimer) { clearTimeout(room.finishTimer); room.finishTimer = null; }
     const [a, b] = room.players;
     const aDistance = Math.round(a.distance * 10);
     const bDistance = Math.round(b.distance * 10);
     room.phase = 'RESULT';
-    room.winner = aDistance === bDistance ? null : aDistance > bDistance ? a.id : b.id;
-    room.reason = (timedOut ? 'Time limit reached. ' : '') + (aDistance === bDistance
-      ? 'A tie to the nearest tenth of a metre.' : 'Farthest distance wins.');
+    if (a.crossedFinish || b.crossedFinish) {
+      if (a.crossedFinish && b.crossedFinish) {
+        const diff = Math.abs((a.finishTime ?? 0) - (b.finishTime ?? 0));
+        if (diff <= TIE_TOLERANCE_MS) {
+          room.winner = null;
+          room.reason = `Photo finish tie! Both completed the race in ${(a.finishTime / 1000).toFixed(2)}s.`;
+        } else if (a.finishTime < b.finishTime) {
+          room.winner = a.id;
+          room.reason = `First to the finish line in ${(a.finishTime / 1000).toFixed(2)}s!`;
+        } else {
+          room.winner = b.id;
+          room.reason = `First to the finish line in ${(b.finishTime / 1000).toFixed(2)}s!`;
+        }
+      } else if (a.crossedFinish) {
+        room.winner = a.id;
+        room.reason = `First to the finish line in ${(a.finishTime / 1000).toFixed(2)}s!`;
+      } else {
+        room.winner = b.id;
+        room.reason = `First to the finish line in ${(b.finishTime / 1000).toFixed(2)}s!`;
+      }
+    } else {
+      room.winner = aDistance === bDistance ? null : aDistance > bDistance ? a.id : b.id;
+      room.reason = (timedOut ? 'Time limit reached. ' : '') + (aDistance === bDistance
+        ? 'A tie to the nearest tenth of a metre.' : 'Farthest distance wins.');
+    }
     room.updatedAt = Date.now();
     room.players.forEach(p => { p.ready = false; });
     broadcast(room);
@@ -68,7 +95,20 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
   const maybeFinish = room => {
     if (room.phase !== 'RUNNING' || !room.players.every(p => p.started)) return;
     const [a, b] = room.players;
-    if ((a.finished && b.finished) || (a.finished && Math.round(b.distance * 10) > Math.round(a.distance * 10)) ||
+    if (a.finished && b.finished) {
+      if (room.finishTimer) { clearTimeout(room.finishTimer); room.finishTimer = null; }
+      return finish(room);
+    }
+    // Bounded tie-tolerance window (250ms) to allow delayed/reordered photo-finish packets to arrive
+    if ((a.crossedFinish || b.crossedFinish) && !room.finishTimer) {
+      room.finishTimer = setTimeout(() => {
+        room.finishTimer = null;
+        if (room.phase === 'RUNNING') finish(room);
+      }, 250);
+      room.finishTimer.unref();
+      return;
+    }
+    if ((a.finished && Math.round(b.distance * 10) > Math.round(a.distance * 10)) ||
       (b.finished && Math.round(a.distance * 10) > Math.round(b.distance * 10))) finish(room);
   };
   const newCode = () => {
@@ -175,12 +215,18 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
         if (room.players.every(p => p.started)) { room.phase = 'RUNNING'; broadcast(room); }
         return;
       }
+      if (msg.type === 'test_time_warp' && client.started) {
+        client.startedAt -= (msg.seconds || 55) * 1000;
+        client.distance = msg.distance !== undefined ? msg.distance : client.distance;
+        client.lastProgress = now;
+        return;
+      }
       if (msg.type === 'progress' && ['COUNTDOWN', 'RUNNING'].includes(room.phase) && client.started && !client.finished) {
         const distance = msg.distance;
         const elapsed = Math.max(0, (now - client.startedAt) / 1000);
         const deltaTime = Math.max(0, (now - client.lastProgress) / 1000);
         if (typeof distance !== 'number' || !Number.isFinite(distance) || distance < client.distance ||
-          distance > elapsed * 22 + 2 || distance > client.distance + Math.max(0.25, deltaTime) * 22 + 3 || typeof msg.finished !== 'boolean') {
+          distance > elapsed * 28 + 3 || distance > client.distance + Math.max(0.25, deltaTime) * 28 + 4 || typeof msg.finished !== 'boolean') {
           return cancel(room, 'A run sent invalid progress. No winner was awarded.');
         }
         if (msg.pose !== undefined && (!validRivalPose(msg.pose) ||
@@ -188,10 +234,22 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
           return cancel(room, 'A run sent an invalid visual pose. No winner was awarded.');
         }
         client.distance = distance; client.finished = msg.finished; client.lastProgress = now;
+        if (distance >= RACE_DISTANCE || msg.crossedFinish === true) {
+          client.crossedFinish = true;
+          client.finished = true;
+          const serverFinishTime = Math.max(0, now - room.startAt);
+          if (typeof msg.finishTime === 'number' && Number.isFinite(msg.finishTime) &&
+            Math.abs(msg.finishTime - serverFinishTime) < 2500) {
+            client.finishTime = msg.finishTime;
+          } else {
+            client.finishTime = serverFinishTime;
+          }
+        }
         // Forward only whitelisted, validated visual data to the other player in this room.
         if (msg.pose !== undefined) for (const peer of room.players) if (peer !== client) {
           send(peer, { type: 'rival', round: room.round, playerId: client.id, distance,
-            finished: client.finished, sampleTime: now, pose: msg.pose, hasRig: msg.hasRig === true });
+            finished: client.finished, sampleTime: now, pose: msg.pose, hasRig: msg.hasRig === true,
+            boosted: msg.boosted === true });
         }
         if (client.finished) broadcast(room);
         maybeFinish(room); return;

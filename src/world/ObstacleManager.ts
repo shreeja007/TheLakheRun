@@ -1381,6 +1381,9 @@ export class ObstacleManager {
   }
 
   private spawnHazardRow(z: number): void {
+    // Keep final stretch and finish line open for a clean race sprint
+    if (this.raceCourse && -z >= 1085 && -z <= 1135) return;
+
     // Guaranteed fairness rules:
     // - Never block all 3 lanes.
     // - At least 1 lane is guaranteed open, or accessible via jump/slide.

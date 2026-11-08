@@ -56,6 +56,7 @@ interface RoadTileData {
   riverRoot: Entity;
   hillRoot: Entity;
   gatewayRoot: Entity;
+  finishDecor?: Entity;
   prayerWheels: Entity[];
   waterPlane?: Entity;
 }
@@ -81,6 +82,7 @@ export class RoadView {
   // The two tiles behind the start line (z = 60 and 30) always show Durbar for the intro camera.
   // They never recycle, so they never switch scenery either.
   private readonly INTRO_TILE_COUNT = 2;
+  public raceMode = false;
   private streetArt!: StreetArt;
   private promenadeFigures: Entity[] = [];
   private rootEntity: Entity;
@@ -375,6 +377,9 @@ export class RoadView {
   }
 
   private applyBatchGroup(node: GraphNode, groupId: number): void {
+    if (node.name.startsWith('FinishDecor_')) {
+      return;
+    }
     const entity = node as Entity;
     if (entity.render) {
       entity.render.batchGroupId = groupId;
@@ -491,7 +496,7 @@ export class RoadView {
       // --- 4. CEREMONIAL TORANA GATEWAY ARCH ROOT ---
       const gatewayRoot = new Entity(`GatewayRoot_${i}`);
       tile.addChild(gatewayRoot);
-      this.buildGatewayArch(gatewayRoot, i, roadWidth);
+      const finishDecor = this.buildGatewayArch(gatewayRoot, i, roadWidth);
 
       this.rootEntity.addChild(tile);
 
@@ -501,6 +506,7 @@ export class RoadView {
         riverRoot,
         hillRoot,
         gatewayRoot,
+        finishDecor,
         prayerWheels,
         waterPlane: waterEntity,
       };
@@ -1271,7 +1277,7 @@ export class RoadView {
   }
 
   // --- BUILD CEREMONIAL TORANA GATEWAY ARCH ---
-  private buildGatewayArch(root: Entity, tileIdx: number, roadWidth: number): void {
+  private buildGatewayArch(root: Entity, tileIdx: number, roadWidth: number): Entity {
     const archSpan = roadWidth + 0.6; // ~7.4 span
     const pillarX = archSpan / 2;
 
@@ -1407,6 +1413,39 @@ export class RoadView {
     bellRim.setLocalPosition(0, -0.71, 0);
     if (bellRim.render) bellRim.render.material = this.goldGajurMat;
     bellPivot.addChild(bellRim);
+
+    // Ceremonial Finish Gate Accents (1,120m Festival Victory Gate)
+    const finishDecor = new Entity(`FinishDecor_${tileIdx}`);
+    finishDecor.enabled = false;
+
+    // 1. Golden finish threshold ribbon across the causeway
+    const ribbon = new Entity(`FinishRibbon_${tileIdx}`);
+    ribbon.addComponent('render', { type: 'box' });
+    ribbon.setLocalScale(roadWidth + 0.6, 0.04, 1.2);
+    ribbon.setLocalPosition(0, 0.02, 0);
+    if (ribbon.render) ribbon.render.material = this.goldGajurMat;
+    finishDecor.addChild(ribbon);
+
+    // 2. Ceremonial victory banner spanning beneath the lintel
+    const banner = new Entity(`FinishBanner_${tileIdx}`);
+    banner.addComponent('render', { type: 'box' });
+    banner.setLocalScale(archSpan + 0.4, 0.65, 0.25);
+    banner.setLocalPosition(0, 5.35, 0);
+    if (banner.render) banner.render.material = this.curbMat;
+    finishDecor.addChild(banner);
+
+    // 3. Flanking ceremonial victory banners
+    for (const dir of [-1, 1]) {
+      const pennant = new Entity(`FinishFlag_${tileIdx}_${dir}`);
+      pennant.addComponent('render', { type: 'box' });
+      pennant.setLocalScale(0.85, 0.65, 0.08);
+      pennant.setLocalPosition(dir * (pillarX + 0.7), 6.8, 0);
+      if (pennant.render) pennant.render.material = this.goldGajurMat;
+      finishDecor.addChild(pennant);
+    }
+
+    root.addChild(finishDecor);
+    return finishDecor;
   }
 
   // --- DYNAMIC SCENERY TOGGLING ON TILE RECYCLING ---
@@ -1430,8 +1469,14 @@ export class RoadView {
       tile.gatewayRoot.enabled = true;
       const relZ = -(nextMilestone - tileStartDist);
       tile.gatewayRoot.setLocalPosition(0, 0, relZ);
+      if (tile.finishDecor) {
+        tile.finishDecor.enabled = this.raceMode && (nextMilestone === 1120);
+      }
     } else {
       tile.gatewayRoot.enabled = false;
+      if (tile.finishDecor) {
+        tile.finishDecor.enabled = false;
+      }
     }
   }
 

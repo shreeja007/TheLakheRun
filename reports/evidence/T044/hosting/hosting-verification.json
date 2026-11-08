@@ -1,0 +1,23 @@
+[
+  {
+    "mode": "built",
+    "buildId": "a3b84bc6844a1314",
+    "http": "passed",
+    "websocketRoom": "passed",
+    "sourceIsolation": "passed"
+  },
+  {
+    "mode": "dev",
+    "buildId": "a3b84bc6844a1314",
+    "http": "passed",
+    "websocketRoom": "passed",
+    "sourceIsolation": "development tools intentionally serve source"
+  },
+  {
+    "mode": "preview",
+    "buildId": "a3b84bc6844a1314",
+    "http": "passed",
+    "websocketRoom": "passed",
+    "sourceIsolation": "development tools intentionally serve source"
+  }
+]

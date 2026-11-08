@@ -172,3 +172,25 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   #overlay *, .mobile-dialog * { animation: none !important; transition: none !important; }
   #skill-flash, #confetti-container { display: none; }
 }
+
+.sub-btn.tease-btn.tease-challenge {
+  background: rgba(245, 158, 11, 0.4) !important;
+  border-color: #f59e0b !important;
+  color: #fff !important;
+  animation: teasePulse 0.5s infinite alternate;
+}
+.sub-btn.tease-btn.tease-boost {
+  background: rgba(56, 189, 248, 0.45) !important;
+  border-color: #38bdf8 !important;
+  color: #fff !important;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+}
+.sub-btn.tease-btn.tease-cooldown {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@keyframes teasePulse {
+  0% { transform: scale(1); box-shadow: 0 0 2px rgba(245, 158, 11, 0.3); }
+  100% { transform: scale(1.03); box-shadow: 0 0 10px rgba(245, 158, 11, 0.8); }
+}

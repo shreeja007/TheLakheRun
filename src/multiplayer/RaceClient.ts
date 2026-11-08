@@ -7,6 +7,8 @@ export interface RacePlayer {
   distance: number;
   finished: boolean;
   started: boolean;
+  crossedFinish?: boolean;
+  finishTime?: number;
 }
 export interface RaceRoom {
   type: 'room';
@@ -41,7 +43,12 @@ export class RaceClient {
     if (this.socket?.readyState === WebSocket.OPEN && this.id) return Promise.resolve();
     if (this.connecting) return this.connecting;
     this.id = '';
-    const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/race/ws`);
+    const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const customWs = typeof window !== 'undefined'
+      ? ((window as any).__RACE_WS_URL__ || new URLSearchParams(location.search).get('race_ws'))
+      : undefined;
+    const socketUrl = customWs || `${wsProto}//${location.host}/race/ws`;
+    const socket = new WebSocket(socketUrl);
     this.socket = socket;
     this.connecting = new Promise<void>((resolve, reject) => {
       let failure = 'Cannot reach the race service. Try again when connected, or return to solo play.';

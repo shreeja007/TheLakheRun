@@ -56,7 +56,7 @@ export class FriendRace {
     this.hud = document.createElement('section');
     this.hud.id = 'race-hud'; this.hud.hidden = true;
     this.hud.setAttribute('aria-label', 'Friend race progress');
-    this.hud.innerHTML = `<div class="race-hud-top"><span id="race-live-label">FRIEND RACE</span><button id="race-leave" type="button">Leave race</button></div><div class="race-progress-row"><span>You</span><b id="race-live-you">0 m</b><span>Friend</span><b id="race-live-friend">0 m</b></div><div class="race-track" aria-hidden="true"><i id="race-dot-you"></i><i id="race-dot-friend"></i></div><p id="race-live-status" role="status"></p>`;
+    this.hud.innerHTML = `<div class="race-hud-top"><span id="race-live-label">FRIEND RACE · 1120m</span><button id="race-leave" type="button">Leave race</button></div><div class="race-progress-row"><span>You</span><b id="race-live-you">0 m</b><span>Friend</span><b id="race-live-friend">0 m</b></div><div class="race-track" aria-hidden="true"><i id="race-dot-you"></i><i id="race-dot-friend"></i><span class="race-track-flag">🏁</span></div><p id="race-live-status" role="status"></p>`;
     document.body.append(this.hud);
     document.getElementById('btn-friend-race')?.addEventListener('click', () => this.open());
     this.el('race-create').addEventListener('click', () => { void this.enter(); });
@@ -178,10 +178,13 @@ export class FriendRace {
     // Pose packets are capped at 10 Hz; the ghost interpolates every rendered frame.
     if (this.startedRound === room.round && ['COUNTDOWN', 'RUNNING'].includes(room.phase)) {
       const state = this.game.getState();
-      const finished = state === 'CAUGHT' || state === 'GAME_OVER';
+      const finished = state === 'CAUGHT' || state === 'GAME_OVER' || this.game.isRaceFinished();
       if (this.finishedRound !== room.round && (finished || performance.now() - this.lastProgress >= 100)) {
         const distance = this.game.getRunDistance();
+        const crossedFinish = this.game.hasCrossedFinishLine();
+        const finishTime = this.game.getFinishCrossingTime();
         this.client.send({ type: 'progress', round: room.round, distance, finished,
+          crossedFinish, finishTime, boosted: this.game.isTeaseBoostActive(),
           pose: this.game.getPlayer().getRacePose(), hasRig: this.game.getPlayer().hasRaceRig() });
         this.lastProgress = performance.now();
         if (finished) this.finishedRound = room.round;
@@ -249,10 +252,16 @@ export class FriendRace {
     this.el('race-room-code').textContent = room.code;
     (this.el('race-link') as HTMLInputElement).value = this.inviteLink();
     const result = room.phase === 'RESULT';
+    const isWinner = room.winner === this.client.id;
+    const isTie = room.winner === null;
     this.el('race-title').textContent = result
-      ? room.winner === null ? 'Too close to call. A tie!' : room.winner === this.client.id ? 'You took the lead!' : 'Your friend takes this one.'
+      ? isTie
+        ? 'Too close to call. A tie!'
+        : isWinner
+          ? room.reason?.includes('First to the finish') ? 'Victory at the finish line! You took the lead!' : 'You took the lead!'
+          : room.reason?.includes('First to the finish') ? 'Your friend crossed first. Your friend takes this one.' : 'Your friend takes this one.'
       : room.phase === 'COUNTDOWN' ? 'Ready. Steady…' : room.phase === 'PREPARING' ? 'Getting the course ready…' : 'Your next rival: a friend.';
-    this.el('race-description').textContent = result ? room.reason : 'Share your room, then both choose Ready. Distance decides the winner.';
+    this.el('race-description').textContent = result ? room.reason : 'Share your room, then both choose Ready. First to the 1,120m finish line wins!';
     this.el('race-you-status').textContent = me?.ready ? 'Ready ✓' : result ? 'Finished' : 'Not ready';
     this.el('race-friend-status').textContent = !friend ? 'Waiting to join' : friend.ready ? 'Ready ✓' : result ? 'Finished' : 'Joined · not ready';
     this.el('race-you-distance').textContent = metres(me?.distance ?? 0);
@@ -274,16 +283,29 @@ export class FriendRace {
     const me = this.me, friend = this.friend;
     if (!this.room || !me) return;
     const distance = this.game.getRunDistance();
+    const friendDist = friend?.distance ?? 0;
     this.el('race-live-you').textContent = `${distance.toFixed(0)} m`;
-    this.el('race-live-friend').textContent = `${(friend?.distance ?? 0).toFixed(0)} m`;
-    const scale = Math.max(100, distance, friend?.distance ?? 0);
-    this.el('race-dot-you').style.left = `${Math.min(97, distance / scale * 97)}%`;
-    this.el('race-dot-friend').style.left = `${Math.min(97, (friend?.distance ?? 0) / scale * 97)}%`;
-    this.el('race-live-status').textContent = this.finishedRound === this.room.round
+    this.el('race-live-friend').textContent = `${friendDist.toFixed(0)} m`;
+    const scale = 1120; // Fixed 1,120m course
+    this.el('race-dot-you').style.left = `${Math.min(96, (distance / scale) * 96)}%`;
+    this.el('race-dot-friend').style.left = `${Math.min(96, (friendDist / scale) * 96)}%`;
+    const diff = friendDist - distance;
+    this.el('race-live-status').textContent = this.game.hasCrossedFinishLine()
+      ? '🏆 You crossed the finish line! Victory!'
+      : this.finishedRound === this.room.round
       ? 'You were caught. Waiting for your friend’s result…'
-      : friend?.finished ? `Your friend stopped at ${metres(friend.distance)}. Keep going!`
-      : Math.abs((friend?.distance ?? 0) - distance) < 2.5 ? 'Neck and neck · find your opening!'
-      : (friend?.distance ?? 0) > distance ? `Close the gap · friend ${Math.round(friend!.distance - distance)} m ahead`
-      : `Hold your lead · friend ${Math.round(distance - (friend?.distance ?? 0))} m behind`;
+      : (friend?.crossedFinish || friendDist >= scale)
+      ? '🏁 Your friend crossed the finish line! Keep sprinting!'
+      : friend?.finished
+      ? `Your friend stopped at ${metres(friendDist)}. Run to the 1,120m finish!`
+      : this.game.isTeaseBoostActive()
+      ? '⚡ SPEED BURST ACTIVE! Surging ahead!'
+      : distance >= 1000
+      ? '🏁 FINAL STRETCH! Sprint for the finish line!'
+      : Math.abs(diff) < 2.5
+      ? 'Neck and neck · tease Lakhey to break away!'
+      : diff > 0
+      ? `Close the gap · friend ${Math.round(diff)} m ahead`
+      : `Hold your lead · friend ${Math.round(-diff)} m behind`;
   }
 }

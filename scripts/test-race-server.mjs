@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import WebSocket from 'ws';
-import { attachRaceServer, COURSE, PROTOCOL, RIVAL_POSE_SIZE, validRivalPose } from '../server/race-server.mjs';
+import { attachRaceServer, COURSE, PROTOCOL, RIVAL_POSE_SIZE, validRivalPose, RACE_DISTANCE, TIE_TOLERANCE_MS } from '../server/race-server.mjs';
 
 async function fixture(t, options = {}) {
   const server = createServer((_, res) => res.end('race test'));
@@ -223,4 +223,52 @@ test('late pose packets after cancellation cannot overwrite the cancellation rea
   a.send({ type: 'prepared', round }); a.send({ type: 'ping' });
   await a.wait(m => m.type === 'pong');
   assert.equal(a.inbox.some(m => m.type === 'error'), false);
+});
+
+// T044: Finish-line comparison, tie detection, speed envelopes and race outcomes.
+test('crossing finish line awards first-to-finish with finish time and reason', async t => {
+  const f = await fixture(t);
+  const { a, b } = await f.pair();
+  const round = await f.start(a, b);
+  await new Promise(r => setTimeout(r, 80));
+  a.send({ type: 'progress', round, distance: 1.5, finished: true, crossedFinish: true });
+  b.send({ type: 'progress', round, distance: 1.0, finished: false });
+  const result = await a.wait(m => m.type === 'room' && m.phase === 'RESULT');
+  assert.equal(result.winner, a.id);
+  assert.match(result.reason, /First to the finish line/);
+  assert.equal(result.players[0].crossedFinish, true);
+});
+
+test('photo finish tie detection when both finish within tie tolerance', async t => {
+  const f = await fixture(t);
+  const { a, b } = await f.pair();
+  const round = await f.start(a, b);
+  await new Promise(r => setTimeout(r, 60));
+  a.send({ type: 'progress', round, distance: 1.5, finished: true, crossedFinish: true });
+  b.send({ type: 'progress', round, distance: 1.5, finished: true, crossedFinish: true });
+  const result = await a.wait(m => m.type === 'room' && m.phase === 'RESULT');
+  assert.equal(result.winner, null);
+  assert.match(result.reason, /Photo finish tie/);
+});
+
+test('finisher beats caught player regardless of distance difference', async t => {
+  const f = await fixture(t);
+  const { a, b } = await f.pair();
+  const round = await f.start(a, b);
+  a.send({ type: 'progress', round, distance: 0.5, finished: true, crossedFinish: false });
+  b.send({ type: 'progress', round, distance: 1.0, finished: true, crossedFinish: true });
+  const result = await a.wait(m => m.type === 'room' && m.phase === 'RESULT');
+  assert.equal(result.winner, b.id);
+  assert.match(result.reason, /First to the finish line/);
+});
+
+test('speed boost progress up to 26 m/s is accepted within speed envelope', async t => {
+  const f = await fixture(t);
+  const { a, b } = await f.pair();
+  const round = await f.start(a, b);
+  await new Promise(r => setTimeout(r, 150));
+  a.send({ type: 'progress', round, distance: 2.5, finished: false, boosted: true, pose: validPose() });
+  const rival = await b.wait(m => m.type === 'rival');
+  assert.equal(rival.boosted, true);
+  assert.equal(rival.distance, 2.5);
 });

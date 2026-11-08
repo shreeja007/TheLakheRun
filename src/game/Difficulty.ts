@@ -8,6 +8,9 @@
 export const BASE_RUN_SPEED = 10.5;
 export const EARLY_TOP_SPEED = 15.2;
 export const MAX_RUN_SPEED = 21.0;
+/** Fixed race course length: 1,120 m (~75-85s normal play; exactly 8 Torana biome cycles). */
+export const RACE_TOTAL_DISTANCE = 1120;
+export const FINAL_STRETCH_DISTANCE = 1000;
 const EARLY_RAMP_END = 392; // m: where the original curve reached 15.2 m/s
 const EARLY_SPEED_RATE = 0.012; // m/s gained per metre in the early ramp
 const LATE_SPEED_RATE = 0.004; // m/s gained per metre after the early ramp

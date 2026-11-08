@@ -146,7 +146,7 @@ export class RivalGhost {
     }
     const mix = a === b ? 0 : Math.max(0, Math.min(1, (time - a.sampleTime) / (b.sampleTime - a.sampleTime)));
     const previous = this.samples.at(-2);
-    const speed = previous ? Math.max(0, Math.min(21, (latest.distance - previous.distance) * 1000 /
+    const speed = previous ? Math.max(0, Math.min(28, (latest.distance - previous.distance) * 1000 /
       Math.max(1, latest.sampleTime - previous.sampleTime))) : 0;
     // Tiny bounded visual prediction; never feeds back into score, collisions or results.
     const prediction = latest.finished || stale ? 0 : Math.max(0, Math.min(0.12, (time - latest.sampleTime) / 1000));
@@ -166,7 +166,7 @@ export class RivalGhost {
     const fade = stale ? Math.max(0, 1 - (age - 600) / 400) : latest.finished ? 0.18 : overlap ? 0.28 : 0.46;
     this.setOpacity(fade);
     const relative = Math.abs(gap) < 2 ? 'alongside' : `${Math.round(Math.abs(gap))} m ${gap > 0 ? 'ahead ↑' : 'behind ↓'}`;
-    const text = stale ? 'Friend · syncing…' : latest.finished ? `Friend caught · ${relative}` : `LIVE FRIEND · ${relative}`;
+    const text = stale ? 'Friend · syncing…' : latest.finished ? (latest.distance >= 1120 ? `Friend finished · ${relative}` : `Friend caught · ${relative}`) : latest.boosted ? `FRIEND BOOSTING ⚡ · ${relative}` : `LIVE FRIEND · ${relative}`;
     if (stale || Math.abs(gap) > 55) { this.placeEdge(text); return; }
     // Anchor to the remote head when available; use a readable fallback above the body.
     const headNode = this.nodes[6];

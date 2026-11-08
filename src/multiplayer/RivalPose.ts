@@ -14,4 +14,5 @@ export interface RivalSnapshot {
   sampleTime: number;
   pose: number[];
   hasRig: boolean;
+  boosted?: boolean;
 }
