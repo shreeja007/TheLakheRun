@@ -5,6 +5,7 @@ import { PlayerController } from '../runner/PlayerController';
 import { RoadView } from '../world/RoadView';
 import { ObstacleManager } from '../world/ObstacleManager';
 import { CollectibleManager } from '../world/CollectibleManager';
+import { BlessingManager } from '../world/BlessingManager';
 import { ScoreManager } from './ScoreManager';
 import { GuardianController } from '../runner/GuardianController';
 import { SoundManager } from '../audio/SoundManager';
@@ -35,6 +36,7 @@ export interface GameTelemetryPayload {
   multiplierProgress: number;
   bonusScore: number;
   totalScore: number;
+  isShieldActive?: boolean;
   activeCallout?: SkillCalloutEvent;
   isNewRecordInRun?: boolean;
   currentBiome: BiomeType;
@@ -53,6 +55,10 @@ export class GameManager {
   private road: RoadView;
   private obstacleManager: ObstacleManager;
   private collectibleManager: CollectibleManager;
+  private blessingManager: BlessingManager;
+  private prasadShieldActive = false;
+  private shieldGraceTimer = 0;
+  private offeringDistractionTimer = 0;
   private scoreManager: ScoreManager;
   private guardian: GuardianController;
   private input: InputManager;
@@ -106,6 +112,7 @@ export class GameManager {
     this.road = new RoadView(app);
     this.obstacleManager = new ObstacleManager(app);
     this.collectibleManager = new CollectibleManager(app);
+    this.blessingManager = new BlessingManager(app);
     this.scoreManager = new ScoreManager();
     this.guardian = new GuardianController(app);
     this.player = new PlayerController(app, camera);
@@ -469,6 +476,22 @@ export class GameManager {
         }
       }
 
+      // Update blessing timers: shield invulnerability grace & Lakhey feast distraction
+      if (this.shieldGraceTimer > 0) {
+        this.shieldGraceTimer -= effectiveDt;
+        if (Math.random() < 0.28) {
+          this.player.flashCollision();
+        }
+      }
+
+      if (this.offeringDistractionTimer > 0) {
+        this.offeringDistractionTimer -= effectiveDt;
+        this.guardian.pushBack(0.35 * effectiveDt, 5.8);
+        if (Math.random() < 0.25) {
+          this.fx.emitOfferingTrail(this.player.getX(), 0.3, this.player.getZ() + 0.6);
+        }
+      }
+
       // Check Biome Shift Soundscape Flourish
       const curBiomeInfo = this.road.getCurrentBiome(currentDist);
       if (curBiomeInfo.type !== this.lastBiomeType) {
@@ -755,6 +778,61 @@ export class GameManager {
         }
       }
 
+      // Update sacred Kathmandu blessings (Sel Roti Prasad Shield & Samay Baji feast offering)
+      const blessingResult = this.blessingManager.update(
+        effectiveDt,
+        this.player.getX(),
+        this.player.getY(),
+        this.player.getZ(),
+        this.obstacleManager.getActiveObstacles()
+      );
+
+      if (blessingResult.collectedShield) {
+        this.prasadShieldActive = true;
+        this.player.setShieldActive(true);
+        this.sound.playBlessingPickup();
+        this.haptics.blessingPickup();
+        if (blessingResult.collectedPosition) {
+          this.fx.emitToranaMilestoneCelebration(
+            blessingResult.collectedPosition.x,
+            blessingResult.collectedPosition.y,
+            blessingResult.collectedPosition.z
+          );
+        }
+        const bonusAwarded = this.scoreManager.addSkillBonus(75);
+        this.activeSkillCallout = {
+          type: 'BLESSING_COLLECTED',
+          title: '🛡️ PRASAD SHIELD ACTIVATED!',
+          subtitle: `Sel Roti Blessing · 1-Hit Crash Protection (+${bonusAwarded})`,
+          points: bonusAwarded,
+          multiplier: this.scoreManager.getMultiplier(),
+          timestamp: performance.now(),
+        };
+      }
+
+      if (blessingResult.collectedOffering) {
+        this.sound.playOfferingAppeased();
+        this.haptics.blessingPickup();
+        this.offeringDistractionTimer = 2.8;
+        this.guardian.pushBack(3.2, 5.8);
+        if (blessingResult.collectedPosition) {
+          this.fx.emitOfferingTrail(
+            blessingResult.collectedPosition.x,
+            blessingResult.collectedPosition.y,
+            blessingResult.collectedPosition.z
+          );
+        }
+        const bonusAwarded = this.scoreManager.addSkillBonus(120);
+        this.activeSkillCallout = {
+          type: 'SAMAY_BAJI_OFFERING',
+          title: '🍲 SAMAY BAJI OFFERING!',
+          subtitle: `Lakhey relishes the feast! (+3.2m lead, +${bonusAwarded})`,
+          points: bonusAwarded,
+          multiplier: this.scoreManager.getMultiplier(),
+          timestamp: performance.now(),
+        };
+      }
+
       // 3D AABB Collision query (subdivided when a slow frame moves Tuku further than an obstacle is deep)
       let hit = this.checkSweptCollisions(previousPlayerZ, currentDist);
       // A broken strand cannot end a run, even when Lakhey is already close. Keep querying so
@@ -776,19 +854,56 @@ export class GameManager {
       }
 
       if (hit) {
-        this.collisionCount++;
-        this.player.flashCollision();
+        if (this.shieldGraceTimer > 0) {
+          // In invulnerability grace window after shield absorption: ignore hit
+        } else if (this.prasadShieldActive) {
+          // 🛡️ PRASAD SHIELD ABSORBS DEADLY IMPACT!
+          this.prasadShieldActive = false;
+          this.player.setShieldActive(false);
+          this.shieldGraceTimer = 1.2; // 1.2s invulnerability grace window
+          this.collisionCount++;
+          this.player.flashCollision();
 
-        if (hit.obstacleType === 'ROLLING_MATKA') {
-          this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
-          this.sound.playPotSmash();
-        } else if (hit.obstacleType === 'GHAT_STEPS') {
-          this.fx.emitWaterSplash(this.player.getX(), 0.1, this.player.getZ());
-          this.sound.playWaterSplash();
-        } else if (hit.obstacleType === 'BRIDGE_ROPE') {
-          this.sound.playBridgeRopeSound();
+          if (hit.obstacleType === 'ROLLING_MATKA') {
+            this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
+            this.sound.playPotSmash();
+          } else if (hit.obstacleType === 'GHAT_STEPS') {
+            this.fx.emitWaterSplash(this.player.getX(), 0.1, this.player.getZ());
+            this.sound.playWaterSplash();
+          } else if (hit.obstacleType === 'BRIDGE_ROPE') {
+            this.sound.playBridgeRopeSound();
+          }
+
+          this.sound.playShieldBreak();
+          this.haptics.shieldBreak();
+          this.fx.emitShieldShatter(this.player.getX(), this.player.getY() + 0.5, this.player.getZ());
+          this.triggerHitstop(0.08, 0.35);
+          this.player.triggerCameraShake(0.05, 0.2);
+          this.guardian.pushBack(1.4, 4.8);
+
+          this.activeSkillCallout = {
+            type: 'BLESSING_SAVED',
+            title: '🛡️ PRASAD SHIELD SHATTERED!',
+            subtitle: 'Sacred Blessing Absorbed the Impact!',
+            points: 0,
+            multiplier: this.scoreManager.getMultiplier(),
+            timestamp: performance.now(),
+          };
+        } else {
+          this.collisionCount++;
+          this.player.flashCollision();
+
+          if (hit.obstacleType === 'ROLLING_MATKA') {
+            this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
+            this.sound.playPotSmash();
+          } else if (hit.obstacleType === 'GHAT_STEPS') {
+            this.fx.emitWaterSplash(this.player.getX(), 0.1, this.player.getZ());
+            this.sound.playWaterSplash();
+          } else if (hit.obstacleType === 'BRIDGE_ROPE') {
+            this.sound.playBridgeRopeSound();
+          }
+          this.catchRunner(currentDist, hit.obstacleType, hit.lane);
         }
-        this.catchRunner(currentDist, hit.obstacleType, hit.lane);
       }
     }
 
@@ -900,6 +1015,11 @@ export class GameManager {
     this.road.reset();
     this.obstacleManager.reset();
     this.collectibleManager.reset();
+    this.blessingManager.reset();
+    this.prasadShieldActive = false;
+    this.shieldGraceTimer = 0;
+    this.offeringDistractionTimer = 0;
+    this.player.setShieldActive(false);
     this.scoreManager.resetRun();
     this.activeSkillCallout = undefined;
     this.isRecordBrokenInRun = false;
@@ -933,6 +1053,11 @@ export class GameManager {
     this.road.reset();
     this.obstacleManager.reset(seed);
     this.collectibleManager.reset(seed !== undefined ? seed + 46 : undefined);
+    this.blessingManager.reset(seed !== undefined ? seed + 82 : undefined);
+    this.prasadShieldActive = false;
+    this.shieldGraceTimer = 0;
+    this.offeringDistractionTimer = 0;
+    this.player.setShieldActive(false);
     this.scoreManager.resetRun();
     this.activeSkillCallout = undefined;
     this.isRecordBrokenInRun = false;
@@ -1153,6 +1278,7 @@ export class GameManager {
           multiplierProgress: multProg,
           bonusScore,
           totalScore,
+          isShieldActive: this.prasadShieldActive,
           activeCallout: this.activeSkillCallout,
           isNewRecordInRun: this.isRecordBrokenInRun,
           currentBiome: biomeInfo.type,
@@ -1182,6 +1308,7 @@ export class GameManager {
         p.multiplierProgress = multProg;
         p.bonusScore = bonusScore;
         p.totalScore = totalScore;
+        p.isShieldActive = this.prasadShieldActive;
         p.activeCallout = this.activeSkillCallout;
         p.isNewRecordInRun = this.isRecordBrokenInRun;
         p.currentBiome = biomeInfo.type;
@@ -1204,6 +1331,27 @@ export class GameManager {
   /** UI may consume controls while a modal or first-run guidance is open. */
   public setActionGuard(guard: (action: InputAction) => boolean): void {
     this.actionGuard = guard;
+  }
+
+  public getBlessingManager(): BlessingManager {
+    return this.blessingManager;
+  }
+
+  public isPrasadShieldActive(): boolean {
+    return this.prasadShieldActive;
+  }
+
+  public activatePrasadShield(): void {
+    this.prasadShieldActive = true;
+    this.player.setShieldActive(true);
+  }
+
+  public getShieldGraceTimer(): number {
+    return this.shieldGraceTimer;
+  }
+
+  public getOfferingDistractionTimer(): number {
+    return this.offeringDistractionTimer;
   }
 }
 

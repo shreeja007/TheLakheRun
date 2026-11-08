@@ -1223,6 +1223,127 @@ export class ParticleFxManager {
     }
   }
 
+  /**
+   * Prasad Shield Impact Shatter Explosion
+   * Radial eruption of Sayapatri marigold petals and crystalline brass sparkles
+   * when the Prasad blessing absorbs a solid collision.
+   */
+  public emitShieldShatter(x: number, y: number, z: number): void {
+    // 1. Radial marigold petals
+    const petalCount = 14;
+    for (let i = 0; i < petalCount; i++) {
+      const p = this.getFreeParticle('MOTE');
+      if (!p) break;
+
+      const angle = (i / petalCount) * Math.PI * 2.0;
+      const speed = 2.4 + Math.random() * 2.0;
+
+      p.active = true;
+      p.life = 0;
+      p.maxLife = 0.85 + Math.random() * 0.4;
+      p.x = x;
+      p.y = y;
+      p.z = z;
+      p.vx = Math.cos(angle) * speed;
+      p.vy = 1.2 + Math.random() * 2.2;
+      p.vz = Math.sin(angle) * speed;
+      p.gravity = -4.5;
+      p.scaleStart = 0.28;
+      p.scaleEnd = 0.05;
+      p.currentScale = p.scaleStart;
+
+      const isSaffron = i % 2 === 0;
+      if (isSaffron) {
+        p.material.diffuse.set(0.96, 0.42, 0.08);
+        p.material.emissive.set(0.70, 0.30, 0.06);
+      } else {
+        p.material.diffuse.set(1.0, 0.88, 0.20);
+        p.material.emissive.set(0.85, 0.70, 0.15);
+      }
+      p.material.update();
+
+      p.rotX = Math.random() * 360;
+      p.rotY = Math.random() * 360;
+      p.rotZ = Math.random() * 360;
+      p.rotSpeedX = (Math.random() - 0.5) * 360;
+      p.rotSpeedY = (Math.random() - 0.5) * 420;
+      p.rotSpeedZ = (Math.random() - 0.5) * 360;
+
+      p.entity.enabled = true;
+      p.entity.setPosition(p.x, p.y, p.z);
+      p.entity.setEulerAngles(p.rotX, p.rotY, p.rotZ);
+      p.entity.setLocalScale(p.currentScale, p.currentScale, p.currentScale);
+    }
+
+    // 2. High-speed crystalline sparkles
+    const sparkleCount = 14;
+    for (let i = 0; i < sparkleCount; i++) {
+      const p = this.getFreeParticle('SPARKLE');
+      if (!p) break;
+
+      const angle = (i / sparkleCount) * Math.PI * 2.0 + Math.random() * 0.3;
+      const speed = 3.2 + Math.random() * 2.5;
+
+      p.active = true;
+      p.life = 0;
+      p.maxLife = 0.55;
+      p.x = x;
+      p.y = y;
+      p.z = z;
+      p.vx = Math.cos(angle) * speed;
+      p.vy = 0.8 + Math.random() * 2.0;
+      p.vz = Math.sin(angle) * speed;
+      p.gravity = -2.5;
+      p.scaleStart = 0.30;
+      p.scaleEnd = 0.02;
+      p.currentScale = p.scaleStart;
+
+      p.material.diffuse.set(1.0, 0.98, 0.6);
+      p.material.emissive.set(1.0, 0.90, 0.4);
+      p.material.update();
+
+      p.entity.enabled = true;
+      p.entity.setPosition(p.x, p.y, p.z);
+      p.entity.setEulerAngles(0, 0, 0);
+      p.entity.setLocalScale(p.currentScale, p.currentScale, p.currentScale);
+    }
+  }
+
+  /**
+   * Samay Baji Feast Aroma Sparkle Trail
+   * Floating festive food aroma sparks and golden motes behind Tuku.
+   */
+  public emitOfferingTrail(x: number, y: number, z: number): void {
+    const count = 5;
+    for (let i = 0; i < count; i++) {
+      const p = this.getFreeParticle('SPARKLE');
+      if (!p) break;
+
+      p.active = true;
+      p.life = 0;
+      p.maxLife = 0.65;
+      p.x = x + (Math.random() - 0.5) * 0.6;
+      p.y = y + Math.random() * 0.5;
+      p.z = z + (Math.random() - 0.5) * 0.4;
+      p.vx = (Math.random() - 0.5) * 0.8;
+      p.vy = 0.4 + Math.random() * 0.6;
+      p.vz = 0.6 + Math.random() * 0.4;
+      p.gravity = 0.2;
+      p.scaleStart = 0.22;
+      p.scaleEnd = 0.02;
+      p.currentScale = p.scaleStart;
+
+      p.material.diffuse.set(1.0, 0.82, 0.35);
+      p.material.emissive.set(0.9, 0.65, 0.2);
+      p.material.update();
+
+      p.entity.enabled = true;
+      p.entity.setPosition(p.x, p.y, p.z);
+      p.entity.setEulerAngles(0, 0, 0);
+      p.entity.setLocalScale(p.currentScale, p.currentScale, p.currentScale);
+    }
+  }
+
   public getActiveCount(): number {
     return this.pool.filter(p => p.active).length;
   }

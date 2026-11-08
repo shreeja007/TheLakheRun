@@ -97,7 +97,12 @@ export type SkillCalloutType =
   | 'TEASE_TAUNT'
   | 'PULU_KISI_EVADED'
   | 'FLAG_BRUSH'
-  | 'EDGE_BUMP';
+  | 'EDGE_BUMP'
+  | 'BLESSING_COLLECTED'
+  | 'BLESSING_SAVED'
+  | 'SAMAY_BAJI_OFFERING';
+
+export type BlessingType = 'SEL_ROTI_SHIELD' | 'SAMAY_BAJI_OFFERING';
 
 export interface SkillCalloutEvent {
   type: SkillCalloutType;

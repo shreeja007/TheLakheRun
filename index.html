@@ -192,6 +192,25 @@
     .combo-badge.active {
       display: inline-block;
     }
+    .shield-badge {
+      font-size: 11px;
+      color: #fef08a;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(234, 179, 8, 0.25);
+      border: 1px solid rgba(250, 204, 21, 0.75);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+      animation: pulse-shield 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse-shield {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 8px rgba(250, 204, 21, 0.35); }
+      50% { transform: scale(1.05); box-shadow: 0 0 16px rgba(250, 204, 21, 0.7); }
+    }
 
     /* Top Right Audio & Settings */
     .top-right-bar {
@@ -826,6 +845,10 @@
               <span>🪙</span>
               <span id="hud-coins-val">0</span>
               <span id="hud-combo-badge" class="combo-badge"></span>
+            </div>
+            <div class="shield-badge hidden" id="hud-shield-badge">
+              <span>🛡️</span>
+              <span id="hud-shield-label">PRASAD SHIELD</span>
             </div>
           </div>
         </div>

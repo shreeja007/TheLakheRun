@@ -151,6 +151,7 @@ const hudBestEl = document.getElementById('hud-best-val');
 const hudCoinsEl = document.getElementById('hud-coins-val');
 const hudCoinBadgeEl = document.getElementById('hud-coin-badge');
 const hudComboBadgeEl = document.getElementById('hud-combo-badge');
+const hudShieldBadgeEl = document.getElementById('hud-shield-badge');
 const diagCoinsEl = document.getElementById('diag-coins-val');
 const diagBestCoinsEl = document.getElementById('diag-best-coins-val');
 const diagBiomeEl = document.getElementById('diag-biome-val');
@@ -472,6 +473,15 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
       hudComboBadgeEl.classList.add('active');
     } else {
       hudComboBadgeEl.classList.remove('active');
+    }
+  }
+
+  // Sacred Prasad Shield Active Badge
+  if (hudShieldBadgeEl) {
+    if (payload.isShieldActive) {
+      hudShieldBadgeEl.classList.remove('hidden');
+    } else {
+      hudShieldBadgeEl.classList.add('hidden');
     }
   }
 

@@ -61,9 +61,9 @@ export class GuardianController {
       this.targetFollowDistance >= GuardianController.DEFAULT_FOLLOW_DISTANCE - 0.05;
   }
 
-  public pushBack(amount = 0.8): void {
+  public pushBack(amount = 0.8, maxDistance = 4.8): void {
     if (this.state !== 'TRACKING') return;
-    this.targetFollowDistance = Math.min(4.8, this.targetFollowDistance + amount);
+    this.targetFollowDistance = Math.min(maxDistance, this.targetFollowDistance + amount);
   }
 
   constructor(app: Application) {
@@ -617,6 +617,10 @@ export class GuardianController {
 
   public getFollowDistance(): number {
     return this.followDistance;
+  }
+
+  public getTargetFollowDistance(): number {
+    return this.targetFollowDistance;
   }
 
   public getGuardianState(): GuardianState {

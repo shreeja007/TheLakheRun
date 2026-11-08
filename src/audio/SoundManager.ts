@@ -1699,6 +1699,133 @@ export class SoundManager {
     // 2. Faint distant Bhusya cymbal shimmer (gentle metallic clash)
     this.playNoiseBurst(now + 0.02, 0.22, 1800, 3.2, volume * 0.22);
   }
+
+  /**
+   * Sacred Kathmandu Blessing Pickup (Sel Roti Prasad / Samay Baji)
+   * Celestial 4-note ascending temple bell arpeggio with shimmering golden decay.
+   */
+  public playBlessingPickup(): void {
+    if (!this.initContext() || !this.ctx || !this.masterGain || this.isMutedState) return;
+    const now = this.ctx.currentTime;
+
+    const notes = [
+      { freq: 1046.5, delay: 0.00 }, // C6
+      { freq: 1318.5, delay: 0.035 }, // E6
+      { freq: 1568.0, delay: 0.070 }, // G6
+      { freq: 2093.0, delay: 0.105 }, // C7
+    ];
+
+    for (const note of notes) {
+      const strikeTime = now + note.delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(note.freq, strikeTime);
+
+      gain.gain.setValueAtTime(0.001, strikeTime);
+      gain.gain.linearRampToValueAtTime(0.32, strikeTime + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, strikeTime + 0.45);
+
+      osc.connect(gain);
+      gain.connect(this.out);
+
+      osc.start(strikeTime);
+      osc.stop(strikeTime + 0.48);
+    }
+
+    // High crystalline transient sparkle
+    this.playNoiseBurst(now, 0.03, 7200, 4.0, 0.18);
+  }
+
+  /**
+   * Prasad Shield Impact Shatter
+   * Heavy bronze chime collision + crystalline dissipation whoosh absorbing a lethal crash.
+   */
+  public playShieldBreak(): void {
+    if (!this.initContext() || !this.ctx || !this.masterGain || this.isMutedState) return;
+    const now = this.ctx.currentTime;
+
+    // 1. Heavy resonant bronze strike
+    const frequencies = [440, 443, 880, 1320];
+    for (const f of frequencies) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now);
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      osc.connect(gain);
+      gain.connect(this.out);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    }
+
+    // 2. High crystalline dissipation downsweep
+    const sweepOsc = this.ctx.createOscillator();
+    const sweepGain = this.ctx.createGain();
+    sweepOsc.type = 'triangle';
+    sweepOsc.frequency.setValueAtTime(2600, now);
+    sweepOsc.frequency.exponentialRampToValueAtTime(320, now + 0.35);
+
+    sweepGain.gain.setValueAtTime(0.40, now);
+    sweepGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+    sweepOsc.connect(sweepGain);
+    sweepGain.connect(this.out);
+    sweepOsc.start(now);
+    sweepOsc.stop(now + 0.4);
+
+    // 3. Absorbing impact thud
+    this.playNoiseBurst(now, 0.06, 2200, 2.5, 0.35);
+  }
+
+  /**
+   * Samay Baji Offering Appeased
+   * Warm brass thali gong chime + Lakhey pleased resonant purr/grunt.
+   */
+  public playOfferingAppeased(): void {
+    if (!this.initContext() || !this.ctx || !this.masterGain || this.isMutedState) return;
+    const now = this.ctx.currentTime;
+
+    // 1. Resonant brass thali platter chime
+    const gongModes = [523.25, 659.25, 783.99]; // C5, E5, G5
+    for (const freq of gongModes) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      osc.connect(gain);
+      gain.connect(this.out);
+      osc.start(now);
+      osc.stop(now + 0.65);
+    }
+
+    // 2. Lakhey pleased, warm low resonant rumble (satisfied guardian chuckle)
+    const rumbleOsc = this.ctx.createOscillator();
+    const rumbleGain = this.ctx.createGain();
+    const rumbleFilter = this.ctx.createBiquadFilter();
+
+    rumbleFilter.type = 'lowpass';
+    rumbleFilter.frequency.setValueAtTime(140, now);
+
+    rumbleOsc.type = 'triangle';
+    rumbleOsc.frequency.setValueAtTime(115, now);
+    rumbleOsc.frequency.exponentialRampToValueAtTime(80, now + 0.45);
+
+    rumbleGain.gain.setValueAtTime(0.001, now);
+    rumbleGain.gain.linearRampToValueAtTime(0.38, now + 0.04);
+    rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+    rumbleOsc.connect(rumbleFilter);
+    rumbleFilter.connect(rumbleGain);
+    rumbleGain.connect(this.out);
+
+    rumbleOsc.start(now);
+    rumbleOsc.stop(now + 0.58);
+  }
 }
 
 

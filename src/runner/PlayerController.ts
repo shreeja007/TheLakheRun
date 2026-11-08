@@ -131,6 +131,10 @@ export class PlayerController {
   private totalDistance = 0;
   private collisionFlashTimer = 0;
 
+  // Sacred Prasad Shield Orbiting Aura (T046)
+  private isShieldActive = false;
+  private shieldRingEntity?: Entity;
+
   // Athletic Stride & Footstep cadence
   private strideTime = 0;
   private lastStepPhase = 0;
@@ -242,6 +246,22 @@ export class PlayerController {
         }
       }
     });
+
+    // Sacred Prasad Shield Orbiting Aura Ring (T046)
+    const shieldAuraMat = new StandardMaterial();
+    shieldAuraMat.diffuse = new Color(1.0, 0.84, 0.28);
+    shieldAuraMat.emissive = new Color(0.95, 0.68, 0.15);
+    shieldAuraMat.opacity = 0.55;
+    shieldAuraMat.blendType = 2; // pc.BLEND_NORMAL
+    shieldAuraMat.cull = 0; // Double-sided
+    shieldAuraMat.update();
+
+    this.shieldRingEntity = new Entity('PlayerPrasadShieldRing');
+    this.shieldRingEntity.addComponent('render', { type: 'cylinder', material: shieldAuraMat });
+    this.shieldRingEntity.setLocalScale(1.18, 0.04, 1.18);
+    this.shieldRingEntity.setLocalPosition(0, 0.15, 0);
+    this.shieldRingEntity.enabled = false;
+    this.entity.addChild(this.shieldRingEntity);
 
     app.root.addChild(this.entity);
 
@@ -1446,6 +1466,11 @@ export class PlayerController {
     this.entity.setPosition(this.currentX + bumpOffsetX + pivotX, this.currentY + pivotY, this.currentZ + pivotZ);
     this.entity.setEulerAngles(entityPitch, entityYaw, entityRoll);
 
+    // Dynamic rotation of sacred Prasad Shield aura ring
+    if (this.isShieldActive && this.shieldRingEntity) {
+      this.shieldRingEntity.rotate(24 * dt, 130 * dt, 18 * dt);
+    }
+
     // Apply transform to ground shadow
     // Shadow shrinks slightly as player gets higher to provide altitude depth cue
     const altitude = this.currentY - PlayerController.GROUND_Y;
@@ -1770,6 +1795,7 @@ export class PlayerController {
     this.isTeasing = false;
     this.teaseTime = 0;
     this.teaseYaw = 160.0;
+    this.setShieldActive(false);
 
     this.entity.setPosition(this.currentX, PlayerController.GROUND_Y, 0);
     this.entity.setEulerAngles(0, this.teaseYaw, 0);
@@ -1833,5 +1859,16 @@ export class PlayerController {
     this.isReadyStandoff = false;
     this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
     this.cameraEntity.setPosition(this.currentX * 0.45, 2.75, this.currentZ + 6.6);
+  }
+
+  public setShieldActive(active: boolean): void {
+    this.isShieldActive = active;
+    if (this.shieldRingEntity) {
+      this.shieldRingEntity.enabled = active;
+    }
+  }
+
+  public isShieldProtected(): boolean {
+    return this.isShieldActive;
   }
 }

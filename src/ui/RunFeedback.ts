@@ -50,6 +50,12 @@ export class RunFeedback {
     } else if (activeCallout.type === 'EDGE_BUMP' || activeCallout.type === 'FLAG_BRUSH') {
       // A warning outranks routine skill messages and replaces the location label.
       this.show(activeCallout.title, 2, 1300, 'warning');
+    } else if (activeCallout.type === 'BLESSING_SAVED') {
+      this.show('🛡️ SHIELD SAVED!', 3, 1400, 'warning');
+    } else if (activeCallout.type === 'BLESSING_COLLECTED') {
+      this.show('🛡️ PRASAD SHIELD!', 2, 1100, 'skill', activeCallout.points);
+    } else if (activeCallout.type === 'SAMAY_BAJI_OFFERING') {
+      this.show('🍲 SAMAY BAJI!', 2, 1100, 'skill', activeCallout.points);
     } else {
       const now = performance.now();
       if (now - this.lastRoutineAt < 650) return;
