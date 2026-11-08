@@ -20,6 +20,7 @@
     "test:race:hosting": "node --test scripts/test-race-hosting.mjs",
     "test:race": "node scripts/test-friend-race.mjs",
     "test:escape": "node scripts/test-escape-race.mjs",
+    "test:sensory": "node scripts/test-sensory-juice.mjs",
     "test:ghost": "node scripts/test-rival-ghost.mjs"
   },
   "dependencies": {

@@ -85,6 +85,7 @@ export interface GameOverData {
 
 export type SkillCalloutType =
   | 'CLEAN_VAULT'
+  | 'RAZOR_VAULT'
   | 'CLEAN_SLIDE'
   | 'CLOSE_CALL'
   | 'GATE_EVADED'

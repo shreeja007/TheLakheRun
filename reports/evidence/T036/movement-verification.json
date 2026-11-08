@@ -91,5 +91,79 @@
       "stepPerFrame": 1.52
     }
   },
+  "difficulty": {
+    "curve": [
+      {
+        "distance": 0,
+        "speed": 10.5,
+        "spacing": 23.99,
+        "secondsBetweenRows": 2.284
+      },
+      {
+        "distance": 200,
+        "speed": 12.9,
+        "spacing": 20.4,
+        "secondsBetweenRows": 1.581
+      },
+      {
+        "distance": 392,
+        "speed": 15.2,
+        "spacing": 17.5,
+        "secondsBetweenRows": 1.151
+      },
+      {
+        "distance": 800,
+        "speed": 16.83,
+        "spacing": 18.65,
+        "secondsBetweenRows": 1.108
+      },
+      {
+        "distance": 1200,
+        "speed": 18.43,
+        "spacing": 19.66,
+        "secondsBetweenRows": 1.066
+      },
+      {
+        "distance": 1842,
+        "speed": 21,
+        "spacing": 21,
+        "secondsBetweenRows": 1
+      },
+      {
+        "distance": 3000,
+        "speed": 21,
+        "spacing": 21,
+        "secondsBetweenRows": 1
+      }
+    ],
+    "rows": {
+      "100": {
+        "obstaclesPerRow": 1.33,
+        "pctRowsBlockingTwoPlusLanes": 33,
+        "pctSqueezeRows": 0,
+        "pctPuluKisi": 19
+      },
+      "600": {
+        "obstaclesPerRow": 1.37,
+        "pctRowsBlockingTwoPlusLanes": 32,
+        "pctSqueezeRows": 4,
+        "pctPuluKisi": 0
+      },
+      "1200": {
+        "obstaclesPerRow": 1.57,
+        "pctRowsBlockingTwoPlusLanes": 46,
+        "pctSqueezeRows": 12,
+        "pctPuluKisi": 0
+      },
+      "2000": {
+        "obstaclesPerRow": 1.78,
+        "pctRowsBlockingTwoPlusLanes": 59,
+        "pctSqueezeRows": 19,
+        "pctPuluKisi": 0
+      }
+    },
+    "unfair": [],
+    "unfairCount": 0
+  },
   "pageErrors": []
 }

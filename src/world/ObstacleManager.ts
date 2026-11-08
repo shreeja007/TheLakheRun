@@ -1700,7 +1700,7 @@ export class ObstacleManager {
       // Evaluate only within tight crossing threshold: player right next to or just past obstacle
       if (Math.abs(dz) > 0.65) continue;
 
-      // 1. CLEAN VAULT: Vault cleanly over Low Hurdle, Rolling Pot, or Ghat Boardwalk Steps
+      // 1. CLEAN VAULT / RAZOR VAULT: Vault cleanly over Low Hurdle, Rolling Pot, or Ghat Boardwalk Steps
       if (obs.type === 'LOW_BARRIER' || obs.type === 'ROLLING_MATKA' || obs.type === 'GHAT_STEPS') {
         const obsX = RoadView.LANE_X[obs.lane];
         const dx = Math.abs(playerX - obsX);
@@ -1709,7 +1709,9 @@ export class ObstacleManager {
           if (obs.type === 'GHAT_STEPS' && this.onWaterSplashCb) {
             this.onWaterSplashCb(obsX, 0.05, obs.z);
           }
-          return { type: 'CLEAN_VAULT', obstacleType: obs.type, lateralDir: 0 };
+          // Split-second razor-thin clearance: lower half of jump arc (<1.45m center / <0.95m feet)
+          const isRazor = playerY < 1.45;
+          return { type: isRazor ? 'RAZOR_VAULT' : 'CLEAN_VAULT', obstacleType: obs.type, lateralDir: 0 };
         }
       }
 

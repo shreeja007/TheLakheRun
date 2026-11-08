@@ -122,6 +122,8 @@ export class GameManager {
       if (this.state === 'RUNNING') {
         this.sound.playLandingSound();
         this.fx.emitLandingDust(x, y, z);
+        this.player.triggerCameraShake(0.015, 0.08);
+        this.haptics.landing();
       }
     });
     this.player.onJump((variant: JumpStyle) => {
@@ -150,6 +152,15 @@ export class GameManager {
         this.fx.emitStompShockwave(gx, 0, gz, vol);
         this.fx.emitGuardianFootstep(gx, 0.04, gz);
         const dist = this.guardian.getFollowDistance();
+        // Lakhey Ankle Bells (Ghungroo): Clatter when Lakhey is close (<= 3.5m)
+        if (dist <= 3.5) {
+          const bellVol = Math.max(0.2, (3.5 - dist) / 2.3);
+          this.sound.playGhungrooClatter(bellVol);
+        }
+        // Haptic tremor on close guardian footsteps (<= 2.6m)
+        if (dist <= 2.6) {
+          this.haptics.guardianStomp(vol);
+        }
         if (dist < 3.4) {
           // Camera micro-tremor when guardian stomps in close proximity
           this.player.triggerCameraShake(0.045 * (3.4 - dist), 0.14);
@@ -512,6 +523,19 @@ export class GameManager {
           this.player.triggerCameraShake(0.028, 0.1);
           this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
           this.guardian.pushBack(0.75); // Outpaces Lakhey
+          if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
+        } else if (skill.type === 'RAZOR_VAULT') {
+          title = '⚡ RAZOR VAULT!';
+          subtitle = '+60 Razor-Thin Clearance';
+          pts = 60;
+          this.sound.playNearMissCallout();
+          this.sound.playCleanVaultCallout();
+          this.haptics.nearMiss();
+          this.triggerHitstop(0.080, 0.35);
+          this.player.triggerCameraShake(0.038, 0.14);
+          this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
+          this.fx.emitNearMissFriction(this.player.getX(), this.player.getY(), this.player.getZ(), 0);
+          this.guardian.pushBack(1.0); // Perfect split-second hurdle timing earns substantial lead!
           if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
         } else if (skill.type === 'CLEAN_SLIDE') {
           title = 'CLEAN SLIDE!';
@@ -1025,6 +1049,10 @@ export class GameManager {
   public getRunDistance(): number {
     if (this.raceMode && this.hasCrossedFinish) return GameManager.RACE_DISTANCE;
     return this.pendingGameOverData?.finalDistance ?? this.player.getTelemetry().distance;
+  }
+
+  public getActiveSkillCallout(): SkillCalloutEvent | undefined {
+    return this.activeSkillCallout;
   }
 
   public getScoreManager(): ScoreManager {

@@ -308,6 +308,58 @@ export class SoundManager {
   }
 
   /**
+   * Traditional Newar Ghungroo (Brass Ankle Bell Cluster) Clatter —
+   * Distinct metallic jingle of Lakhey's ceremonial ankle bells when surging or planting feet.
+   * Synthesized procedurally via inharmonic resonant bronze modal frequencies and bead friction noise.
+   */
+  public playGhungrooClatter(volume = 0.5): void {
+    if (!this.initContext() || !this.ctx || !this.masterGain || this.isMutedState) return;
+    const now = this.ctx.currentTime;
+    const vol = Math.max(0.05, Math.min(1.0, volume));
+
+    // 1. High-frequency brass bead clatter rustle (friction & collisions within bell shells)
+    const duration = 0.12;
+    const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(4200, now);
+
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.22 * vol, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(this.out);
+    noise.start(now);
+
+    // 2. Resonant high brass bell shell modes (clustered inharmonic rings)
+    const bellFrequencies = [2940, 3820, 5180, 6840];
+    for (let i = 0; i < bellFrequencies.length; i++) {
+      const osc = this.ctx.createOscillator();
+      const bellGain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(bellFrequencies[i], now);
+
+      const decay = 0.05 + i * 0.02;
+      bellGain.gain.setValueAtTime(0.16 * vol, now);
+      bellGain.gain.exponentialRampToValueAtTime(0.001, now + decay);
+
+      osc.connect(bellGain);
+      bellGain.connect(this.out);
+      osc.start(now);
+      osc.stop(now + decay + 0.02);
+    }
+  }
+
+  /**
    * Athletic Player Sprint Footstep — crisp cobblestone patter
    */
   public playFootstep(): void {
