@@ -227,7 +227,7 @@ test('late pose packets after cancellation cannot overwrite the cancellation rea
 
 // T044: Finish-line comparison, tie detection, speed envelopes and race outcomes.
 test('crossing finish line awards first-to-finish with finish time and reason', async t => {
-  const f = await fixture(t);
+  const f = await fixture(t, { raceDistance: 1.2 }); // short course for a fast test
   const { a, b } = await f.pair();
   const round = await f.start(a, b);
   await new Promise(r => setTimeout(r, 80));
@@ -240,7 +240,7 @@ test('crossing finish line awards first-to-finish with finish time and reason', 
 });
 
 test('photo finish tie detection when both finish within tie tolerance', async t => {
-  const f = await fixture(t);
+  const f = await fixture(t, { raceDistance: 1 }); // short course for a fast test
   const { a, b } = await f.pair();
   const round = await f.start(a, b);
   await new Promise(r => setTimeout(r, 60));
@@ -252,7 +252,7 @@ test('photo finish tie detection when both finish within tie tolerance', async t
 });
 
 test('finisher beats caught player regardless of distance difference', async t => {
-  const f = await fixture(t);
+  const f = await fixture(t, { raceDistance: 1 }); // short course for a fast test
   const { a, b } = await f.pair();
   const round = await f.start(a, b);
   a.send({ type: 'progress', round, distance: 0.5, finished: true, crossedFinish: false });
@@ -271,4 +271,39 @@ test('speed boost progress up to 26 m/s is accepted within speed envelope', asyn
   const rival = await b.wait(m => m.type === 'rival');
   assert.equal(rival.boosted, true);
   assert.equal(rival.distance, 2.5);
+});
+
+// T047: finishes need the finish distance, test hooks are off by default, and client race clocks decide photo finishes.
+test('a finish claim short of the finish distance does not count', async t => {
+  const f = await fixture(t);
+  const { a, b } = await f.pair();
+  const round = await f.start(a, b);
+  a.send({ type: 'progress', round, distance: 1.5, finished: true, crossedFinish: true });
+  b.send({ type: 'progress', round, distance: 1.0, finished: true });
+  const result = await a.wait(m => m.type === 'room' && m.phase === 'RESULT');
+  assert.equal(result.players.find(p => p.id === a.id).crossedFinish, false);
+  assert.equal(result.winner, a.id);
+  assert.match(result.reason, /Farthest distance wins/);
+});
+
+test('test_time_warp is ignored unless test hooks are enabled', async t => {
+  const f = await fixture(t, { allowTestHooks: false });
+  const { a, b } = await f.pair();
+  const round = await f.start(a, b);
+  a.send({ type: 'test_time_warp', round, seconds: 60, distance: 1100 });
+  a.send({ type: 'progress', round, distance: 1110, finished: false });
+  const cancelled = await b.wait(m => m.type === 'cancelled');
+  assert.match(cancelled.reason, /invalid progress/);
+});
+
+test('photo finish uses the clients race clocks, not packet arrival order', async t => {
+  const f = await fixture(t, { raceDistance: 1 });
+  const { a, b } = await f.pair();
+  const round = await f.start(a, b);
+  await new Promise(r => setTimeout(r, 60));
+  a.send({ type: 'progress', round, distance: 1.2, finished: true, finishTime: 120 });
+  await new Promise(r => setTimeout(r, 30));
+  b.send({ type: 'progress', round, distance: 1.2, finished: true, finishTime: 40 });
+  const result = await a.wait(m => m.type === 'room' && m.phase === 'RESULT');
+  assert.equal(result.winner, b.id);
 });

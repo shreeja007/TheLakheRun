@@ -19,9 +19,9 @@ export class Haptics {
   }
   /** Landing impact tap when touching down on stone pavement. */
   public landing(): void { this.pulse(16); }
-  /** Sacred blessing collected (Sel Roti or Samay Baji): crisp double chime pulse. */
+  /** Food power-up collected (Sel Roti or Samay Baji): crisp double chime pulse. */
   public blessingPickup(): void { this.pulse([24, 32, 28]); }
-  /** Prasad shield absorbs impact and shatters: sharp resilient pulse. */
+  /** Sel Roti shield takes a hit: sharp resilient pulse. */
   public shieldBreak(): void { this.pulse([45, 35, 75]); }
 
   private pulse(pattern: number | number[]): void {

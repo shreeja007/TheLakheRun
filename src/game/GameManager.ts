@@ -99,6 +99,8 @@ export class GameManager {
   private isRaceFinishedState = false;
   private hasCrossedFinish = false;
   private finishCrossingTime = 0;
+  /** Race time in seconds on the fixed 120 Hz clock, from the synchronized start. */
+  private raceClock = 0;
   private finalStretchTriggered = false;
   /** Set by an edge bump; a second bump while Lakhey is still close ends the run. */
   private edgeBumpStrike = false;
@@ -389,6 +391,7 @@ export class GameManager {
     }
     const isRunning = this.state === 'RUNNING';
     const isCaught = this.state === 'CAUGHT';
+    if (this.raceMode && isRunning) this.raceClock += dt;
 
     // 0. Micro-Dilation (Hit-stop / Chrono-Freeze on Near-Misses)
     if (this.hitstopTimer > 0) {
@@ -662,7 +665,7 @@ export class GameManager {
         if (currentDist >= GameManager.RACE_DISTANCE && !this.hasCrossedFinish) {
           this.hasCrossedFinish = true;
           this.isRaceFinishedState = true;
-          this.finishCrossingTime = performance.now();
+          this.finishCrossingTime = Math.round(this.raceClock * 1000); // ms since the race started
           this.fx.emitCaughtCelebration(this.player.getX(), 1.5, this.player.getZ());
           this.sound.playHighScoreCelebration();
           this.sound.playGhantiBellChime();
@@ -778,7 +781,7 @@ export class GameManager {
         }
       }
 
-      // Update sacred Kathmandu blessings (Sel Roti Prasad Shield & Samay Baji feast offering)
+      // Update food power-ups (Sel Roti shield & Samay Baji snack)
       const blessingResult = this.blessingManager.update(
         effectiveDt,
         this.player.getX(),
@@ -802,8 +805,8 @@ export class GameManager {
         const bonusAwarded = this.scoreManager.addSkillBonus(75);
         this.activeSkillCallout = {
           type: 'BLESSING_COLLECTED',
-          title: '🛡️ PRASAD SHIELD ACTIVATED!',
-          subtitle: `Sel Roti Blessing · 1-Hit Crash Protection (+${bonusAwarded})`,
+          title: '🛡️ SEL ROTI SHIELD!',
+          subtitle: `Blocks your next crash (+${bonusAwarded})`,
           points: bonusAwarded,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
@@ -825,8 +828,8 @@ export class GameManager {
         const bonusAwarded = this.scoreManager.addSkillBonus(120);
         this.activeSkillCallout = {
           type: 'SAMAY_BAJI_OFFERING',
-          title: '🍲 SAMAY BAJI OFFERING!',
-          subtitle: `Lakhey relishes the feast! (+3.2m lead, +${bonusAwarded})`,
+          title: '🍲 SAMAY BAJI SNACK!',
+          subtitle: `Lakhey stops for a bite! (+3.2m lead, +${bonusAwarded})`,
           points: bonusAwarded,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
@@ -857,7 +860,7 @@ export class GameManager {
         if (this.shieldGraceTimer > 0) {
           // In invulnerability grace window after shield absorption: ignore hit
         } else if (this.prasadShieldActive) {
-          // 🛡️ PRASAD SHIELD ABSORBS DEADLY IMPACT!
+          // The Sel Roti shield takes the hit
           this.prasadShieldActive = false;
           this.player.setShieldActive(false);
           this.shieldGraceTimer = 1.2; // 1.2s invulnerability grace window
@@ -883,8 +886,8 @@ export class GameManager {
 
           this.activeSkillCallout = {
             type: 'BLESSING_SAVED',
-            title: '🛡️ PRASAD SHIELD SHATTERED!',
-            subtitle: 'Sacred Blessing Absorbed the Impact!',
+            title: '🛡️ SHIELD USED UP!',
+            subtitle: 'Your Sel Roti shield took the hit',
             points: 0,
             multiplier: this.scoreManager.getMultiplier(),
             timestamp: performance.now(),
@@ -1097,6 +1100,7 @@ export class GameManager {
   public startPreparedRace(): void {
     if (!this.raceMode || this.state !== 'READY') return;
     this.raceAccumulator = 0;
+    this.raceClock = 0;
     this.player.startIntroPan();
     this.sound.playIntroFlourish();
     this.sound.startMusic();

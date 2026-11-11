@@ -1701,7 +1701,7 @@ export class SoundManager {
   }
 
   /**
-   * Sacred Kathmandu Blessing Pickup (Sel Roti Prasad / Samay Baji)
+   * Food power-up pickup (Sel Roti / Samay Baji)
    * Celestial 4-note ascending temple bell arpeggio with shimmering golden decay.
    */
   public playBlessingPickup(): void {
@@ -1739,7 +1739,7 @@ export class SoundManager {
   }
 
   /**
-   * Prasad Shield Impact Shatter
+   * Sel Roti shield breaks on impact
    * Heavy bronze chime collision + crystalline dissipation whoosh absorbing a lethal crash.
    */
   public playShieldBreak(): void {

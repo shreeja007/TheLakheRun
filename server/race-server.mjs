@@ -23,7 +23,9 @@ export function validRivalPose(pose) {
 /** In-memory private matches. Browser physics is NOT authoritative anti-cheat. */
 export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
   idleMs = 15 * 60_000, raceMs = 5 * 60_000, staleMs = 12_000,
-  maxRooms = 100, maxClients = 200, tickMs = 200 } = {}) {
+  maxRooms = 100, maxClients = 200, tickMs = 200, raceDistance = RACE_DISTANCE,
+  // Test-only commands. Never on unless the server process is started with RACE_TEST_HOOKS=1.
+  allowTestHooks = process.env.RACE_TEST_HOOKS === '1' } = {}) {
   if (!buildId) throw new Error('Race server requires a game build ID');
   const rooms = new Map();
   const clients = new Set();
@@ -215,9 +217,13 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
         if (room.players.every(p => p.started)) { room.phase = 'RUNNING'; broadcast(room); }
         return;
       }
-      if (msg.type === 'test_time_warp' && client.started) {
-        client.startedAt -= (msg.seconds || 55) * 1000;
-        client.distance = msg.distance !== undefined ? msg.distance : client.distance;
+      if (msg.type === 'test_time_warp') {
+        if (!allowTestHooks || !client.started) return;
+        const seconds = typeof msg.seconds === 'number' && Number.isFinite(msg.seconds) ? Math.min(Math.max(msg.seconds, 0), 120) : 55;
+        client.startedAt -= seconds * 1000;
+        if (typeof msg.distance === 'number' && Number.isFinite(msg.distance) && msg.distance >= client.distance) {
+          client.distance = Math.min(msg.distance, raceDistance);
+        }
         client.lastProgress = now;
         return;
       }
@@ -234,12 +240,16 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
           return cancel(room, 'A run sent an invalid visual pose. No winner was awarded.');
         }
         client.distance = distance; client.finished = msg.finished; client.lastProgress = now;
-        if (distance >= RACE_DISTANCE || msg.crossedFinish === true) {
+        // A finish only counts at the finish distance; the claim flag alone is not trusted.
+        if (distance >= raceDistance && !client.crossedFinish) { // clients report exactly the course length
           client.crossedFinish = true;
           client.finished = true;
           const serverFinishTime = Math.max(0, now - room.startAt);
+          // Clients time the crossing on their fixed 120 Hz race clock (ms since start), which removes
+          // network delay from photo finishes. It can only be earlier than the server's receive time
+          // by plausible latency (1.5 s), and not meaningfully later. Not anti-cheat; friend races only.
           if (typeof msg.finishTime === 'number' && Number.isFinite(msg.finishTime) &&
-            Math.abs(msg.finishTime - serverFinishTime) < 2500) {
+            msg.finishTime <= serverFinishTime + 250 && msg.finishTime >= serverFinishTime - 1500) {
             client.finishTime = msg.finishTime;
           } else {
             client.finishTime = serverFinishTime;

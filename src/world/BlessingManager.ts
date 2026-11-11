@@ -34,8 +34,8 @@ export interface BlessingUpdateResult {
 }
 
 /**
- * BlessingManager — Manages in-run sacred Kathmandu blessings:
- * 1. Sel Roti: Golden annular rice bread blessing providing 1-hit Prasad Shield protection.
+ * BlessingManager — Manages in-run food power-ups (everyday-food framing pending cultural review):
+ * 1. Sel Roti: Ring-shaped rice bread giving a one-hit shield protection.
  * 2. Samay Baji: Ceremonial brass platter offering of beaten rice and delicacies that distracts Lakhey.
  */
 export class BlessingManager {

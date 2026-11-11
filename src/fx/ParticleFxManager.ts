@@ -1224,7 +1224,7 @@ export class ParticleFxManager {
   }
 
   /**
-   * Prasad Shield Impact Shatter Explosion
+   * Sel Roti shield break burst
    * Radial eruption of Sayapatri marigold petals and crystalline brass sparkles
    * when the Prasad blessing absorbs a solid collision.
    */

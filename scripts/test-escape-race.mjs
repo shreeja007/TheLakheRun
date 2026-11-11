@@ -1,3 +1,4 @@
+// Needs a race server started with RACE_TEST_HOOKS=1 (it uses the test-only time warp).
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';

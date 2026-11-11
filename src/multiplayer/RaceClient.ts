@@ -44,7 +44,8 @@ export class RaceClient {
     if (this.connecting) return this.connecting;
     this.id = '';
     const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const customWs = typeof window !== 'undefined'
+    // A link must never redirect a player's connection to another server, so only dev builds allow it.
+    const customWs = import.meta.env.DEV
       ? ((window as any).__RACE_WS_URL__ || new URLSearchParams(location.search).get('race_ws'))
       : undefined;
     const socketUrl = customWs || `${wsProto}//${location.host}/race/ws`;

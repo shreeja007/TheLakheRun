@@ -101,7 +101,7 @@ try {
   assert.equal(pickupTest.activeShield, true, 'Prasad shield is active after pickup');
   assert.equal(pickupTest.playerProtected, true, 'PlayerController reflects active shield');
   assert.equal(pickupTest.calloutType, 'BLESSING_COLLECTED', 'Callout type is BLESSING_COLLECTED');
-  assert.ok(pickupTest.calloutTitle?.includes('PRASAD SHIELD'), 'Callout title contains PRASAD SHIELD');
+  assert.ok(pickupTest.calloutTitle?.includes('SEL ROTI SHIELD'), 'Callout title contains SEL ROTI SHIELD');
   assert.equal(pickupTest.shieldBadgeHidden, false, 'HUD shield badge is visible');
   await shot(page, '01-prasad-shield-active');
   record('Prasad Sel Roti blessing pickup and HUD activation');
@@ -143,7 +143,7 @@ try {
   assert.equal(absorptionTest.playerProtected, false, 'PlayerController shield disabled');
   assert.ok(absorptionTest.graceTimer > 0.5, 'Invulnerability grace timer started');
   assert.equal(absorptionTest.calloutType, 'BLESSING_SAVED', 'Callout type is BLESSING_SAVED');
-  assert.ok(absorptionTest.calloutTitle?.includes('SHIELD SHATTERED'), 'Callout announces shield shatter');
+  assert.ok(absorptionTest.calloutTitle?.includes('SHIELD USED UP'), 'Callout announces the shield was used up');
   assert.equal(absorptionTest.shieldBadgeHidden, true, 'HUD shield badge hidden after shatter');
   await shot(page, '02-shield-crash-absorbed');
   record('Prasad shield absorbs lethal collision and grants grace period');

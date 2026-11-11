@@ -7,6 +7,12 @@ import { attachRaceServer, COURSE } from '../server/race-server.mjs';
 export function friendRacePlugin() {
   let buildId;
   const attach = server => {
+    // Only a running race server answers this; static hosting returns 404 and the race button stays hidden.
+    server.middlewares.use('/race/health', (_req, res) => {
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(JSON.stringify({ ok: true, course: COURSE }));
+    });
     if (!server.httpServer) return;
     const race = attachRaceServer(server.httpServer, { buildId });
     server.httpServer.once('close', () => race.close());

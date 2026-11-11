@@ -476,7 +476,7 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
     }
   }
 
-  // Sacred Prasad Shield Active Badge
+  // Sel Roti shield badge
   if (hudShieldBadgeEl) {
     if (payload.isShieldActive) {
       hudShieldBadgeEl.classList.remove('hidden');
@@ -773,7 +773,7 @@ app.on('update', (dt: number) => {
 // road for that render only. Off-screen geometry is clipped, so nothing visible changes.
 let warmUpFrames = 2;
 app.on('race:prepare', () => { warmUpFrames = 2; });
-const warmUpPools = ['ObstaclesRoot', 'ParticleFxRoot', 'BestMarkerRoot']
+const warmUpPools = ['ObstaclesRoot', 'ParticleFxRoot', 'BestMarkerRoot', 'BlessingsRoot']
   .map((name) => app.root.findByName(name) as Entity | null)
   .filter((root): root is Entity => root !== null);
 const warmedEntities: { entity: Entity; position: Vec3 }[] = [];

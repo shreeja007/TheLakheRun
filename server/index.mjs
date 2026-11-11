@@ -15,6 +15,11 @@ const server = createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
   if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }).end(); return; }
+  if (req.url?.split('?')[0] === '/race/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, course: 'friend-race-v1' }));
+    return;
+  }
   let path, fileStat;
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);

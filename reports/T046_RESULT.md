@@ -5,6 +5,8 @@
 **Date:** 2026-11-08  
 **Ticket:** `tasks/T046_KATHMANDU_BLESSINGS_AND_POWERUPS.md`
 
+> **Review note (T047, 2026-11-11):** this report's cultural statements, for example "deep cultural authenticity", that Sel Roti is served during Indra Jatra and that Lakhey dancers are ritually offered feasts, were not sourced or reviewed, and should not be relied on. In-game wording now uses everyday-food framing ("Sel Roti shield", "Samay Baji snack") instead of "Prasad", "sacred blessing" and "offering". Mechanics are unchanged. Cultural review is pending. See `reports/T047_RESULT.md`.
+
 ## Summary
 
 Successfully implemented Phase 2 of the endless runner engagement loops: **Kathmandu Blessings & Power-Ups**, incorporating the proven risk/reward dynamics of *Temple Run* and *Subway Surfers* while maintaining deep cultural authenticity in Kathmandu's Newar traditions:

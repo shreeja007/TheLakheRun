@@ -58,7 +58,13 @@ export class FriendRace {
     this.hud.setAttribute('aria-label', 'Friend race progress');
     this.hud.innerHTML = `<div class="race-hud-top"><span id="race-live-label">FRIEND RACE · 1120m</span><button id="race-leave" type="button">Leave race</button></div><div class="race-progress-row"><span>You</span><b id="race-live-you">0 m</b><span>Friend</span><b id="race-live-friend">0 m</b></div><div class="race-track" aria-hidden="true"><i id="race-dot-you"></i><i id="race-dot-friend"></i><span class="race-track-flag">🏁</span></div><p id="race-live-status" role="status"></p>`;
     document.body.append(this.hud);
-    document.getElementById('btn-friend-race')?.addEventListener('click', () => this.open());
+    const raceButton = document.getElementById('btn-friend-race');
+    raceButton?.addEventListener('click', () => this.open());
+    // Static hosting has no race server: keep the button hidden instead of offering a race that can't connect.
+    fetch('/race/health', { cache: 'no-store' })
+      .then(response => (response.ok ? response.json() : null))
+      .then(health => { if (raceButton && health?.ok === true) raceButton.hidden = false; })
+      .catch(() => { /* offline or static hosting: solo only */ });
     this.el('race-create').addEventListener('click', () => { void this.enter(); });
     this.el('race-join-form').addEventListener('submit', event => {
       event.preventDefault(); void this.enter(this.codeInput.value.trim().toUpperCase());

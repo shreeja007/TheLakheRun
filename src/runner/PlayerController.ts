@@ -131,7 +131,7 @@ export class PlayerController {
   private totalDistance = 0;
   private collisionFlashTimer = 0;
 
-  // Sacred Prasad Shield Orbiting Aura (T046)
+  // Sel Roti shield orbiting aura (T046)
   private isShieldActive = false;
   private shieldRingEntity?: Entity;
 
@@ -247,7 +247,7 @@ export class PlayerController {
       }
     });
 
-    // Sacred Prasad Shield Orbiting Aura Ring (T046)
+    // Sel Roti shield orbiting aura ring (T046)
     const shieldAuraMat = new StandardMaterial();
     shieldAuraMat.diffuse = new Color(1.0, 0.84, 0.28);
     shieldAuraMat.emissive = new Color(0.95, 0.68, 0.15);
@@ -1466,7 +1466,7 @@ export class PlayerController {
     this.entity.setPosition(this.currentX + bumpOffsetX + pivotX, this.currentY + pivotY, this.currentZ + pivotZ);
     this.entity.setEulerAngles(entityPitch, entityYaw, entityRoll);
 
-    // Dynamic rotation of sacred Prasad Shield aura ring
+    // Rotate the shield aura ring
     if (this.isShieldActive && this.shieldRingEntity) {
       this.shieldRingEntity.rotate(24 * dt, 130 * dt, 18 * dt);
     }
