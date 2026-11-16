@@ -1,0 +1,61 @@
+{
+  "cases": {
+    "normalRun": {
+      "label": "normal run",
+      "peak": 0.8546414375305176,
+      "rms": 0.1573331405563872,
+      "samples": 1945600,
+      "over1": 0
+    },
+    "overlapRun": {
+      "label": "Tease + reward + pickup",
+      "peak": 0.8115500807762146,
+      "rms": 0.17903269310867065,
+      "samples": 245760,
+      "over1": 0
+    },
+    "muteRun": {
+      "label": "mute",
+      "peak": 0,
+      "rms": 0,
+      "samples": 145408,
+      "over1": 0
+    },
+    "zeroSliders": {
+      "musicZero": 0,
+      "effectsZero": 0
+    }
+  },
+  "audioBus": {
+    "masterGain": 0.6200000047683716,
+    "musicGain": 0.9957701563835144,
+    "effectsGain": 0.9936898350715637,
+    "hasLimiter": true,
+    "limiterThreshold": -6,
+    "limiterKnee": 0,
+    "limiterRatio": 20,
+    "limiterAttack": 0.0010000000474974513,
+    "limiterRelease": 0.07999999821186066,
+    "audioCalls": {
+      "playDhimeStickCrack": 64,
+      "playNoiseBurst": 391,
+      "playDhimeBass": 85,
+      "playDistantProcessionAmbience": 17,
+      "playGuardianStomp": 59,
+      "playFootstep": 99,
+      "playBhusyaCymbal": 55,
+      "playOfferingAppeased": 1,
+      "playGateSlide": 10,
+      "playCoinPickup": 15,
+      "playMatkaRoll": 40,
+      "playMultiplierUp": 5,
+      "playBiomeEntryFlourish": 2,
+      "playGhantiBellChime": 2,
+      "playTeaseTaunt": 1,
+      "playGuardianRoarExertion": 1,
+      "playBlessingPickup": 1,
+      "playGhungrooClatter": 6
+    }
+  },
+  "passed": true
+}

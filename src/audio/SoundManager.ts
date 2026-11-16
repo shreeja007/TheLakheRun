@@ -14,16 +14,18 @@ import type { JumpStyle, SlideStyle, DodgeStyle } from '../types';
 export class SoundManager {
   private ctx: AudioContext | null = null;
   private isMutedState = false;
-  private masterGain: GainNode | null = null;
+  public masterGain: GainNode | null = null;
+  public limiterNode: DynamicsCompressorNode | null = null;
+  public static readonly DEFAULT_MASTER_GAIN = 0.62;
   // T039: music (drum loop + tension drone) and effects have separate volume buses into masterGain.
   // The drum voices are shared, so they send to whichever bus is active (see routeToMusic).
-  private musicBus: GainNode | null = null;
-  private effectsBus: GainNode | null = null;
+  public musicBus: GainNode | null = null;
+  public effectsBus: GainNode | null = null;
   private musicShaper: WaveShaperNode | null = null;
   private effectsShaper: WaveShaperNode | null = null;
   private routeToMusic = false;
-  private musicVolume = 1;
-  private effectsVolume = 1;
+  public musicVolume = 1;
+  public effectsVolume = 1;
 
   // Music loop state
   private isMusicPlaying = false;
@@ -42,6 +44,14 @@ export class SoundManager {
     // AudioContext will be initialized on first user interaction
   }
 
+  public get outputNode(): AudioNode | null {
+    return this.limiterNode ?? this.masterGain;
+  }
+
+  public get limiter(): DynamicsCompressorNode | null {
+    return this.limiterNode;
+  }
+
   private initContext(): boolean {
     if (!this.ctx) {
       const AudioCtx =
@@ -51,8 +61,19 @@ export class SoundManager {
 
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.isMutedState ? 0 : 0.85;
-      this.masterGain.connect(this.ctx.destination);
+      this.masterGain.gain.value = this.isMutedState ? 0 : SoundManager.DEFAULT_MASTER_GAIN;
+
+      // T053: Master DynamicsCompressorNode limiter stage just before destination.
+      // Brickwall limiter with fast attack catches summed signal peaks and keeps output <= 0.95.
+      this.limiterNode = this.ctx.createDynamicsCompressor();
+      this.limiterNode.threshold.setValueAtTime(-6.0, this.ctx.currentTime);
+      this.limiterNode.knee.setValueAtTime(0.0, this.ctx.currentTime);
+      this.limiterNode.ratio.setValueAtTime(20.0, this.ctx.currentTime);
+      this.limiterNode.attack.setValueAtTime(0.001, this.ctx.currentTime);
+      this.limiterNode.release.setValueAtTime(0.08, this.ctx.currentTime);
+
+      this.masterGain.connect(this.limiterNode);
+      this.limiterNode.connect(this.ctx.destination);
       this.musicBus = this.ctx.createGain();
       this.musicBus.gain.value = this.musicVolume;
       this.musicBus.connect(this.masterGain);
@@ -123,7 +144,10 @@ export class SoundManager {
   public toggleMute(): boolean {
     this.isMutedState = !this.isMutedState;
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setValueAtTime(this.isMutedState ? 0 : 0.85, this.ctx.currentTime);
+      this.masterGain.gain.setValueAtTime(
+        this.isMutedState ? 0 : SoundManager.DEFAULT_MASTER_GAIN,
+        this.ctx.currentTime
+      );
     }
     // START/Resume owns music startup. Unmuting must not restart a paused run.
     return this.isMutedState;
@@ -160,11 +184,11 @@ export class SoundManager {
     if (!this.initContext() || !this.ctx) return;
     const now = this.ctx.currentTime;
     // Dramatic Dhime triplet "Dhā - n - ti - ki - tā!"
-    this.playDhimeBass(now, 1.4);
-    this.playBhusyaCymbal(now, true);
-    this.playDhimeStickCrack(now + 0.12, 1.1);
-    this.playDhimeStickCrack(now + 0.22, 1.2);
-    this.playDhimeBass(now + 0.34, 1.5);
+    this.playDhimeBass(now, 1.2);
+    this.playBhusyaCymbal(now, false);
+    this.playDhimeStickCrack(now + 0.12, 0.9);
+    this.playDhimeStickCrack(now + 0.22, 1.0);
+    this.playDhimeBass(now + 0.34, 1.3);
     this.playBhusyaCymbal(now + 0.34, true);
   }
 
@@ -181,7 +205,7 @@ export class SoundManager {
     subOsc.frequency.setValueAtTime(92 * accent, time);
     subOsc.frequency.exponentialRampToValueAtTime(36, time + 0.35);
 
-    subGain.gain.setValueAtTime(1.1 * accent, time);
+    subGain.gain.setValueAtTime(0.72 * accent, time);
     subGain.gain.exponentialRampToValueAtTime(0.001, time + 0.38);
 
     subOsc.connect(subGain);
@@ -201,7 +225,7 @@ export class SoundManager {
     bodyFilter.type = 'lowpass';
     bodyFilter.frequency.setValueAtTime(190, time);
 
-    bodyGain.gain.setValueAtTime(0.75 * accent, time);
+    bodyGain.gain.setValueAtTime(0.48 * accent, time);
     bodyGain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
 
     bodyOsc.connect(bodyFilter);
@@ -211,7 +235,7 @@ export class SoundManager {
     bodyOsc.stop(time + 0.26);
 
     // 3. Dense impact punch transient (stretched goat/cow leather skin slap)
-    this.playNoiseBurst(time, 0.035, 850, 1.4, 0.6 * accent);
+    this.playNoiseBurst(time, 0.035, 850, 1.4, 0.38 * accent);
   }
 
   /**
@@ -221,7 +245,7 @@ export class SoundManager {
     if (!this.ctx || !this.masterGain) return;
 
     // 1. Sharp wooden rim crack transient
-    this.playNoiseBurst(time, 0.045, 2600, 3.2, 0.55 * accent);
+    this.playNoiseBurst(time, 0.045, 2600, 3.2, 0.36 * accent);
 
     // 2. Resonant high pitch ping
     const osc = this.ctx.createOscillator();
@@ -230,7 +254,7 @@ export class SoundManager {
     osc.frequency.setValueAtTime(460 * accent, time);
     osc.frequency.exponentialRampToValueAtTime(220, time + 0.06);
 
-    gain.gain.setValueAtTime(0.4 * accent, time);
+    gain.gain.setValueAtTime(0.28 * accent, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + 0.07);
 
     osc.connect(gain);
@@ -265,10 +289,10 @@ export class SoundManager {
     metalPeak.type = 'peaking';
     metalPeak.frequency.setValueAtTime(7800, time);
     metalPeak.Q.setValueAtTime(4.0, time);
-    metalPeak.gain.setValueAtTime(8.0, time);
+    metalPeak.gain.setValueAtTime(6.0, time);
 
     const gain = this.ctx.createGain();
-    const vol = isAccent ? 0.55 : 0.28;
+    const vol = isAccent ? 0.36 : 0.20;
     gain.gain.setValueAtTime(vol, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
 
@@ -295,7 +319,7 @@ export class SoundManager {
     osc.frequency.setValueAtTime(65, now);
     osc.frequency.exponentialRampToValueAtTime(32, now + 0.18);
 
-    gain.gain.setValueAtTime(volume * 0.9, now);
+    gain.gain.setValueAtTime(volume * 0.65, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
 
     osc.connect(gain);
@@ -304,7 +328,7 @@ export class SoundManager {
     osc.stop(now + 0.21);
 
     // Low cobblestone rumble
-    this.playNoiseBurst(now, 0.08, 220, 1.2, volume * 0.4);
+    this.playNoiseBurst(now, 0.08, 220, 1.2, volume * 0.28);
   }
 
   /**
@@ -332,7 +356,7 @@ export class SoundManager {
     filter.frequency.setValueAtTime(4200, now);
 
     const noiseGain = this.ctx.createGain();
-    noiseGain.gain.setValueAtTime(0.22 * vol, now);
+    noiseGain.gain.setValueAtTime(0.14 * vol, now);
     noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     noise.connect(filter);
@@ -349,7 +373,7 @@ export class SoundManager {
       osc.frequency.setValueAtTime(bellFrequencies[i], now);
 
       const decay = 0.05 + i * 0.02;
-      bellGain.gain.setValueAtTime(0.16 * vol, now);
+      bellGain.gain.setValueAtTime(0.08 * vol, now);
       bellGain.gain.exponentialRampToValueAtTime(0.001, now + decay);
 
       osc.connect(bellGain);
@@ -365,7 +389,7 @@ export class SoundManager {
   public playFootstep(): void {
     if (!this.initContext() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
-    this.playNoiseBurst(now, 0.025, 1400, 1.8, 0.14);
+    this.playNoiseBurst(now, 0.025, 1400, 1.8, 0.10);
   }
 
   // --- Real Physical Movement Sound Effects (NO CARTOON BOINGS) ---
@@ -399,7 +423,7 @@ export class SoundManager {
       filter.frequency.exponentialRampToValueAtTime(580, now + duration);
 
       const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(0.55, now);
+      gain.gain.setValueAtTime(0.38, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       noise.connect(filter);
@@ -438,8 +462,8 @@ export class SoundManager {
         src.start(startTime);
       };
 
-      playSpinWhip(now, 1800, 3200, 0.48);
-      playSpinWhip(now + 0.07, 3400, 950, 0.52);
+      playSpinWhip(now, 1800, 3200, 0.32);
+      playSpinWhip(now + 0.07, 3400, 950, 0.36);
       return;
     }
 
@@ -461,7 +485,7 @@ export class SoundManager {
     filter.frequency.exponentialRampToValueAtTime(450, now + duration);
 
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.55, now);
+    gain.gain.setValueAtTime(0.38, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     noise.connect(filter);
@@ -490,7 +514,7 @@ export class SoundManager {
       pushOsc.frequency.setValueAtTime(130, now);
       pushOsc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
 
-      pushGain.gain.setValueAtTime(0.50, now);
+      pushGain.gain.setValueAtTime(0.35, now);
       pushGain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
 
       pushOsc.connect(pushGain);
@@ -517,8 +541,8 @@ export class SoundManager {
       filter.frequency.exponentialRampToValueAtTime(750, now + duration);
 
       const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(0.55, now);
-      gain.gain.linearRampToValueAtTime(0.68, now + 0.12);
+      gain.gain.setValueAtTime(0.38, now);
+      gain.gain.linearRampToValueAtTime(0.48, now + 0.12);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       noise.connect(filter);
@@ -535,7 +559,7 @@ export class SoundManager {
       spinOsc.frequency.exponentialRampToValueAtTime(220, now + 0.28);
 
       spinGain.gain.setValueAtTime(0.001, now);
-      spinGain.gain.linearRampToValueAtTime(0.18, now + 0.12);
+      spinGain.gain.linearRampToValueAtTime(0.12, now + 0.12);
       spinGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
 
       spinOsc.connect(spinGain);
@@ -553,7 +577,7 @@ export class SoundManager {
       pushOsc.type = 'sine';
       pushOsc.frequency.setValueAtTime(95, now);
       pushOsc.frequency.exponentialRampToValueAtTime(48, now + 0.1);
-      pushGain.gain.setValueAtTime(0.42, now);
+      pushGain.gain.setValueAtTime(0.30, now);
       pushGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
       pushOsc.connect(pushGain);
       pushGain.connect(this.out);
@@ -577,7 +601,7 @@ export class SoundManager {
       filter.frequency.exponentialRampToValueAtTime(1850, now + duration);
 
       const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(0.46, now);
+      gain.gain.setValueAtTime(0.32, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       noise.connect(filter);
@@ -598,7 +622,7 @@ export class SoundManager {
       chirpFilter.frequency.setValueAtTime(2400, now + 0.08);
 
       chirpGain.gain.setValueAtTime(0.001, now + 0.08);
-      chirpGain.gain.linearRampToValueAtTime(0.22, now + 0.13);
+      chirpGain.gain.linearRampToValueAtTime(0.15, now + 0.13);
       chirpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
 
       chirpOsc.connect(chirpFilter);
@@ -618,7 +642,7 @@ export class SoundManager {
     pushOsc.frequency.setValueAtTime(95, now);
     pushOsc.frequency.exponentialRampToValueAtTime(48, now + 0.1);
 
-    pushGain.gain.setValueAtTime(0.45, now);
+    pushGain.gain.setValueAtTime(0.32, now);
     pushGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
 
     pushOsc.connect(pushGain);
@@ -643,7 +667,7 @@ export class SoundManager {
     filter.frequency.exponentialRampToValueAtTime(1750, now + duration);
 
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.setValueAtTime(0.32, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     noise.connect(filter);
@@ -682,7 +706,7 @@ export class SoundManager {
       filterHigh.frequency.exponentialRampToValueAtTime(950, now + duration);
 
       const gainHigh = this.ctx.createGain();
-      gainHigh.gain.setValueAtTime(0.58, now);
+      gainHigh.gain.setValueAtTime(0.40, now);
       gainHigh.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       noiseHigh.connect(filterHigh);
@@ -701,7 +725,7 @@ export class SoundManager {
       filterMid.frequency.exponentialRampToValueAtTime(420, now + duration);
 
       const gainMid = this.ctx.createGain();
-      gainMid.gain.setValueAtTime(0.42, now);
+      gainMid.gain.setValueAtTime(0.28, now);
       gainMid.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       noiseMid.connect(filterMid);
@@ -723,7 +747,7 @@ export class SoundManager {
       dragFilter.frequency.setValueAtTime(540, now);
       dragFilter.frequency.exponentialRampToValueAtTime(260, now + duration * 0.85);
 
-      dragGain.gain.setValueAtTime(0.24, now);
+      dragGain.gain.setValueAtTime(0.16, now);
       dragGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.85);
 
       dragOsc.connect(dragFilter);
@@ -738,7 +762,7 @@ export class SoundManager {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(75, now);
       osc.frequency.exponentialRampToValueAtTime(32, now + duration);
-      oscGain.gain.setValueAtTime(0.45, now);
+      oscGain.gain.setValueAtTime(0.30, now);
       oscGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(oscGain);
       oscGain.connect(this.out);
@@ -766,7 +790,7 @@ export class SoundManager {
       filter.frequency.exponentialRampToValueAtTime(520, now + duration);
 
       const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(0.48, now);
+      gain.gain.setValueAtTime(0.34, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       noise.connect(filter);
@@ -792,8 +816,8 @@ export class SoundManager {
         thumpOsc.stop(time + 0.10);
       };
 
-      playRollThump(now + 0.03, 120, 50, 0.36); // Forearm/shoulder contact
-      playRollThump(now + 0.13, 95, 42, 0.30);  // Back roll contact
+      playRollThump(now + 0.03, 120, 50, 0.25); // Forearm/shoulder contact
+      playRollThump(now + 0.13, 95, 42, 0.20);  // Back roll contact
       return;
     }
 
@@ -815,7 +839,7 @@ export class SoundManager {
     filter.frequency.exponentialRampToValueAtTime(320, now + duration);
 
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.52, now);
+    gain.gain.setValueAtTime(0.36, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     noise.connect(filter);
@@ -829,7 +853,7 @@ export class SoundManager {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(68, now);
     osc.frequency.exponentialRampToValueAtTime(34, now + duration * 0.8);
-    oscGain.gain.setValueAtTime(0.38, now);
+    oscGain.gain.setValueAtTime(0.26, now);
     oscGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
     osc.connect(oscGain);
     oscGain.connect(this.out);
@@ -862,7 +886,7 @@ export class SoundManager {
     formant.frequency.exponentialRampToValueAtTime(380, now + duration);
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.48, now + 0.08);
+    gain.gain.linearRampToValueAtTime(0.34, now + 0.08);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     osc.connect(formant);
@@ -873,7 +897,7 @@ export class SoundManager {
     osc.stop(now + duration + 0.05);
 
     // Deep sub-bass chest vibration
-    this.playNoiseBurst(now, 0.22, 180, 2.0, 0.35);
+    this.playNoiseBurst(now, 0.22, 180, 2.0, 0.24);
   }
 
   /**
@@ -888,7 +912,7 @@ export class SoundManager {
     const g1 = this.ctx.createGain();
     bell1.type = 'sine';
     bell1.frequency.setValueAtTime(1318.5, now);
-    g1.gain.setValueAtTime(0.35, now);
+    g1.gain.setValueAtTime(0.24, now);
     g1.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
     bell1.connect(g1);
     g1.connect(this.out);
@@ -899,7 +923,7 @@ export class SoundManager {
     const g2 = this.ctx.createGain();
     bell2.type = 'sine';
     bell2.frequency.setValueAtTime(1760.0, now + 0.1);
-    g2.gain.setValueAtTime(0.38, now + 0.1);
+    g2.gain.setValueAtTime(0.26, now + 0.1);
     g2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
     bell2.connect(g2);
     g2.connect(this.out);
@@ -907,7 +931,7 @@ export class SoundManager {
     bell2.stop(now + 0.58);
 
     // 2. Energetic rhythmic Dhime kick
-    this.playDhimeBass(now + 0.08, 1.25);
+    this.playDhimeBass(now + 0.08, 1.0);
   }
 
   /**
@@ -924,7 +948,7 @@ export class SoundManager {
     osc.frequency.setValueAtTime(110, now);
     osc.frequency.exponentialRampToValueAtTime(45, now + 0.12);
 
-    gain.gain.setValueAtTime(0.5, now);
+    gain.gain.setValueAtTime(0.35, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
 
     osc.connect(gain);
@@ -933,7 +957,7 @@ export class SoundManager {
     osc.stop(now + 0.15);
 
     // Pavement slap
-    this.playNoiseBurst(now, 0.05, 950, 1.5, 0.4);
+    this.playNoiseBurst(now, 0.05, 950, 1.5, 0.25);
   }
 
   /**
@@ -944,11 +968,11 @@ export class SoundManager {
     const now = this.ctx.currentTime;
 
     // Rapid thunderous drum rolls
-    this.playDhimeBass(now, 1.2);
-    this.playDhimeStickCrack(now + 0.08, 1.2);
-    this.playDhimeBass(now + 0.16, 1.4);
-    this.playDhimeStickCrack(now + 0.22, 1.3);
-    this.playDhimeBass(now + 0.28, 1.6);
+    this.playDhimeBass(now, 0.9);
+    this.playDhimeStickCrack(now + 0.08, 0.85);
+    this.playDhimeBass(now + 0.16, 1.0);
+    this.playDhimeStickCrack(now + 0.22, 0.9);
+    this.playDhimeBass(now + 0.28, 1.1);
     this.playBhusyaCymbal(now + 0.28, true);
 
     // Deep sub-bass shockwave
@@ -958,7 +982,7 @@ export class SoundManager {
     osc.frequency.setValueAtTime(80, now + 0.28);
     osc.frequency.exponentialRampToValueAtTime(25, now + 0.85);
 
-    gain.gain.setValueAtTime(0.8, now + 0.28);
+    gain.gain.setValueAtTime(0.55, now + 0.28);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
 
     osc.connect(gain);
@@ -993,7 +1017,7 @@ export class SoundManager {
     osc1.frequency.setValueAtTime(baseFreq1, now);
     osc1.frequency.exponentialRampToValueAtTime(endFreq1, now + 0.05);
 
-    gain1.gain.setValueAtTime(0.42, now);
+    gain1.gain.setValueAtTime(0.26, now);
     gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
 
     osc1.connect(gain1);
@@ -1006,7 +1030,7 @@ export class SoundManager {
     osc2.type = 'sine';
     osc2.frequency.setValueAtTime(baseFreq2, now);
 
-    gain2.gain.setValueAtTime(0.28, now);
+    gain2.gain.setValueAtTime(0.16, now);
     gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
 
     osc2.connect(gain2);
@@ -1015,7 +1039,7 @@ export class SoundManager {
     osc2.stop(now + 0.3);
 
     // Micro metallic transient tap
-    this.playNoiseBurst(now, 0.018, Math.min(12000, 6200 * pitchMultiplier), 3.5, 0.22);
+    this.playNoiseBurst(now, 0.018, Math.min(12000, 6200 * pitchMultiplier), 3.5, 0.12);
   }
 
   /**
@@ -1032,7 +1056,7 @@ export class SoundManager {
     osc.frequency.setValueAtTime(180, now);
     osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
 
-    gain.gain.setValueAtTime(0.65, now);
+    gain.gain.setValueAtTime(0.45, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
 
     osc.connect(gain);
@@ -1041,10 +1065,10 @@ export class SoundManager {
     osc.stop(now + 0.18);
 
     // 2. Ceramic crack snap
-    this.playNoiseBurst(now, 0.07, 2800, 2.8, 0.55);
+    this.playNoiseBurst(now, 0.07, 2800, 2.8, 0.38);
 
     // 3. Earthy clay crumb scatter
-    this.playNoiseBurst(now + 0.02, 0.15, 650, 1.4, 0.38);
+    this.playNoiseBurst(now + 0.02, 0.15, 650, 1.4, 0.25);
   }
 
   /**
@@ -1053,7 +1077,7 @@ export class SoundManager {
   public playGateSlide(distance = 5.0): void {
     if (!this.initContext() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
-    const proxVol = Math.max(0.05, Math.min(0.28, (16.0 - distance) / 16.0 * 0.28));
+    const proxVol = Math.max(0.04, Math.min(0.20, (16.0 - distance) / 16.0 * 0.20));
     this.playNoiseBurst(now, 0.12, 380, 2.2, proxVol);
   }
 
@@ -1063,7 +1087,7 @@ export class SoundManager {
   public playMatkaRoll(distance = 5.0): void {
     if (!this.initContext() || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
-    const proxVol = Math.max(0.04, Math.min(0.22, (18.0 - distance) / 18.0 * 0.22));
+    const proxVol = Math.max(0.03, Math.min(0.16, (18.0 - distance) / 18.0 * 0.16));
     this.playNoiseBurst(now, 0.08, 220, 1.5, proxVol);
   }
 
@@ -1075,7 +1099,7 @@ export class SoundManager {
     const now = this.ctx.currentTime;
 
     // 1. Aerodynamic updraft whoosh
-    this.playNoiseBurst(now, 0.16, 1600, 2.0, 0.35);
+    this.playNoiseBurst(now, 0.16, 1600, 2.0, 0.24);
 
     // 2. High harmonic chime (F#6 / C#7 triumphant bell ping)
     const osc1 = this.ctx.createOscillator();
@@ -1084,7 +1108,7 @@ export class SoundManager {
     osc1.frequency.setValueAtTime(1480, now);
     osc1.frequency.exponentialRampToValueAtTime(2220, now + 0.08);
 
-    gain1.gain.setValueAtTime(0.35, now);
+    gain1.gain.setValueAtTime(0.24, now);
     gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
 
     osc1.connect(gain1);
@@ -1117,7 +1141,7 @@ export class SoundManager {
     filter.frequency.exponentialRampToValueAtTime(650, now + duration);
 
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.48, now);
+    gain.gain.setValueAtTime(0.32, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     noise.connect(filter);
@@ -1132,7 +1156,7 @@ export class SoundManager {
     osc.frequency.setValueAtTime(2400, now);
     osc.frequency.exponentialRampToValueAtTime(1800, now + 0.06);
 
-    snapGain.gain.setValueAtTime(0.3, now);
+    snapGain.gain.setValueAtTime(0.20, now);
     snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
 
     osc.connect(snapGain);
@@ -1161,7 +1185,7 @@ export class SoundManager {
     osc1.frequency.setValueAtTime(baseFreq, now);
     osc2.frequency.setValueAtTime(baseFreq * 1.5, now);
 
-    const vol = Math.min(0.42, 0.22 + multTier * 0.025);
+    const vol = Math.min(0.24, 0.13 + multTier * 0.015);
     gain.gain.setValueAtTime(vol, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
 
@@ -1183,13 +1207,13 @@ export class SoundManager {
     const now = this.ctx.currentTime;
 
     // Resonant Bhusya cymbal clashes
-    this.playBhusyaCymbal(now, true);
-    this.playBhusyaCymbal(now + 0.22, true);
+    this.playBhusyaCymbal(now, false);
+    this.playBhusyaCymbal(now + 0.22, false);
 
     // Double thunderous Dhime strike
-    this.playDhimeBass(now, 1.4);
-    this.playDhimeStickCrack(now + 0.1, 1.25);
-    this.playDhimeBass(now + 0.22, 1.6);
+    this.playDhimeBass(now, 1.0);
+    this.playDhimeStickCrack(now + 0.1, 0.85);
+    this.playDhimeBass(now + 0.22, 1.1);
 
     // Ascending brass temple bell arpeggio (C6, E6, G6, C7)
     const notes = [1046.5, 1318.5, 1568.0, 2093.0];
@@ -1200,7 +1224,7 @@ export class SoundManager {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, noteTime);
 
-      gain.gain.setValueAtTime(0.32, noteTime);
+      gain.gain.setValueAtTime(0.20, noteTime);
       gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.4);
 
       osc.connect(gain);
@@ -1227,7 +1251,7 @@ export class SoundManager {
       osc.frequency.setValueAtTime(freq, noteTime);
       osc.frequency.exponentialRampToValueAtTime(freq * 1.08, noteTime + 0.06);
 
-      gain.gain.setValueAtTime(0.24, noteTime);
+      gain.gain.setValueAtTime(0.15, noteTime);
       gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.22);
 
       osc.connect(gain);
@@ -1295,34 +1319,34 @@ export class SoundManager {
       // Galloping Traditional Newar Chase Cadence
       // 0: Massive DHA-CHYA | 2: TAK | 3: GHA | 4: DHA | 6: TAK | 7: TAK | 8: DHA-CHYA | 10: GHA | 12: CHYA | 14: TAK
       if (step === 0) {
-        this.playDhimeBass(this.nextNoteTime, 1.3);
-        this.playBhusyaCymbal(this.nextNoteTime, true);
+        this.playDhimeBass(this.nextNoteTime, 1.05);
+        this.playBhusyaCymbal(this.nextNoteTime, false);
       } else if (step === 2) {
-        this.playDhimeStickCrack(this.nextNoteTime, 0.95);
+        this.playDhimeStickCrack(this.nextNoteTime, 0.75);
       } else if (step === 3) {
-        this.playDhimeBass(this.nextNoteTime, 0.8);
+        this.playDhimeBass(this.nextNoteTime, 0.65);
       } else if (step === 4) {
-        this.playDhimeBass(this.nextNoteTime, 1.1);
+        this.playDhimeBass(this.nextNoteTime, 0.85);
       } else if (step === 6) {
-        this.playDhimeStickCrack(this.nextNoteTime, 0.85);
+        this.playDhimeStickCrack(this.nextNoteTime, 0.70);
       } else if (step === 7) {
-        this.playDhimeStickCrack(this.nextNoteTime, 1.0);
+        this.playDhimeStickCrack(this.nextNoteTime, 0.80);
       } else if (step === 8) {
-        this.playDhimeBass(this.nextNoteTime, 1.25);
+        this.playDhimeBass(this.nextNoteTime, 0.95);
         this.playBhusyaCymbal(this.nextNoteTime, false);
       } else if (step === 10) {
-        this.playDhimeBass(this.nextNoteTime, 0.9);
+        this.playDhimeBass(this.nextNoteTime, 0.75);
       } else if (step === 12) {
-        this.playDhimeBass(this.nextNoteTime, 1.15);
-        this.playBhusyaCymbal(this.nextNoteTime, true);
+        this.playDhimeBass(this.nextNoteTime, 0.90);
+        this.playBhusyaCymbal(this.nextNoteTime, false);
       } else if (step === 14) {
-        this.playDhimeStickCrack(this.nextNoteTime, 0.9);
+        this.playDhimeStickCrack(this.nextNoteTime, 0.75);
       }
 
       // In urgent close chase, add rolling 16th stick drive on off-beats
       if (this.isUrgent) {
         if ([1, 5, 9, 13, 15].includes(step)) {
-          this.playDhimeStickCrack(this.nextNoteTime, 0.65);
+          this.playDhimeStickCrack(this.nextNoteTime, 0.50);
         }
         if (step % 2 === 0) {
           this.playBhusyaCymbal(this.nextNoteTime, false);
@@ -1538,7 +1562,7 @@ export class SoundManager {
     const now = this.ctx.currentTime;
 
     // 1. Initial Metallic Clapper Contact Transient Click (high bandpass metallic snap)
-    this.playNoiseBurst(now, 0.05, 3400, 4.5, 0.42);
+    this.playNoiseBurst(now, 0.05, 3400, 4.5, 0.28);
 
     // 2. Ceremonial Bronze Temple Bell Acoustic Modes (Harmonic Modes)
     const bellModes = [
@@ -1560,7 +1584,7 @@ export class SoundManager {
       osc.frequency.setValueAtTime(mode.freq, now);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(mode.gain * 0.75, now + 0.006); // Fast 6ms strike attack
+      gain.gain.linearRampToValueAtTime(mode.gain * 0.45, now + 0.006); // Fast 6ms strike attack
       gain.gain.exponentialRampToValueAtTime(0.001, now + mode.decay);
 
       osc.connect(gain);
@@ -1571,8 +1595,8 @@ export class SoundManager {
     }
 
     // 3. Celebratory Festival Milestone Fanfare: Resonant Dhime Bass strike & Bhusya cymbal
-    this.playDhimeBass(now + 0.04, 1.4);
-    this.playBhusyaCymbal(now + 0.05, true);
+    this.playDhimeBass(now + 0.04, 1.0);
+    this.playBhusyaCymbal(now + 0.05, false);
   }
 
   /**
@@ -1585,17 +1609,17 @@ export class SoundManager {
     if (distance > 42.0) return; // Beyond audible radius
 
     const distFactor = Math.max(0, 1 - distance / 42.0);
-    const volume = distFactor * distFactor * 0.42;
+    const volume = distFactor * distFactor * 0.28;
     if (volume < 0.005) return;
 
     const now = this.ctx.currentTime;
 
     // 1. Sharp metallic clapper strike transient
-    this.playNoiseBurst(now, 0.025, 4200, 5.0, volume * 0.6);
+    this.playNoiseBurst(now, 0.025, 4200, 5.0, volume * 0.45);
 
     // 2. High resonant brass bell overtones (2150Hz & 3420Hz)
     const bellFrequencies = [2150, 2185, 3420, 4850];
-    const bellGains = [0.45, 0.35, 0.28, 0.15];
+    const bellGains = [0.30, 0.22, 0.18, 0.10];
     const decays = [0.24, 0.22, 0.18, 0.12];
 
     for (let i = 0; i < bellFrequencies.length; i++) {
@@ -1627,7 +1651,7 @@ export class SoundManager {
     if (distance > 36.0) return;
 
     const distFactor = Math.max(0, 1 - distance / 36.0);
-    const volume = distFactor * distFactor * 0.32;
+    const volume = distFactor * distFactor * 0.24;
     if (volume < 0.005) return;
 
     const now = this.ctx.currentTime;
@@ -1668,7 +1692,7 @@ export class SoundManager {
     if (distance > 65.0) return;
 
     const distFactor = Math.max(0, 1 - distance / 65.0);
-    const volume = distFactor * distFactor * 0.28;
+    const volume = distFactor * distFactor * 0.20;
     if (volume < 0.005) return;
 
     const now = this.ctx.currentTime;
@@ -1724,7 +1748,7 @@ export class SoundManager {
       osc.frequency.setValueAtTime(note.freq, strikeTime);
 
       gain.gain.setValueAtTime(0.001, strikeTime);
-      gain.gain.linearRampToValueAtTime(0.32, strikeTime + 0.004);
+      gain.gain.linearRampToValueAtTime(0.20, strikeTime + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.001, strikeTime + 0.45);
 
       osc.connect(gain);
@@ -1735,7 +1759,7 @@ export class SoundManager {
     }
 
     // High crystalline transient sparkle
-    this.playNoiseBurst(now, 0.03, 7200, 4.0, 0.18);
+    this.playNoiseBurst(now, 0.03, 7200, 4.0, 0.12);
   }
 
   /**
@@ -1753,7 +1777,7 @@ export class SoundManager {
       const gain = this.ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(f, now);
-      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.setValueAtTime(0.24, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
       osc.connect(gain);
       gain.connect(this.out);
@@ -1768,7 +1792,7 @@ export class SoundManager {
     sweepOsc.frequency.setValueAtTime(2600, now);
     sweepOsc.frequency.exponentialRampToValueAtTime(320, now + 0.35);
 
-    sweepGain.gain.setValueAtTime(0.40, now);
+    sweepGain.gain.setValueAtTime(0.26, now);
     sweepGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
 
     sweepOsc.connect(sweepGain);
@@ -1777,7 +1801,7 @@ export class SoundManager {
     sweepOsc.stop(now + 0.4);
 
     // 3. Absorbing impact thud
-    this.playNoiseBurst(now, 0.06, 2200, 2.5, 0.35);
+    this.playNoiseBurst(now, 0.06, 2200, 2.5, 0.22);
   }
 
   /**
@@ -1795,7 +1819,7 @@ export class SoundManager {
       const gain = this.ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.setValueAtTime(0.18, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
       osc.connect(gain);
       gain.connect(this.out);
@@ -1816,7 +1840,7 @@ export class SoundManager {
     rumbleOsc.frequency.exponentialRampToValueAtTime(80, now + 0.45);
 
     rumbleGain.gain.setValueAtTime(0.001, now);
-    rumbleGain.gain.linearRampToValueAtTime(0.38, now + 0.04);
+    rumbleGain.gain.linearRampToValueAtTime(0.25, now + 0.04);
     rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
 
     rumbleOsc.connect(rumbleFilter);
