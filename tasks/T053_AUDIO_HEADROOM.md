@@ -35,4 +35,4 @@ Reuse T049's analyser method (tap after the final stage that feeds the destinati
 
 ## Worker note (Gemini)
 
-You probably cannot start a browser or preview server in your sandbox. Do the code change, write `scripts/test-audio-headroom.mjs` following the patterns of `scripts/test-sensory-juice.mjs` and `reports/evidence/T049/scripts/supplement.mjs`, and make sure `npm run build` passes. Try running the test only if you can; otherwise write in the report that the supervisor must run it. Never claim a test passed that you did not run.
+You have **no shell access** in this run: do not try to run any command (npm, node, git, etc.); any attempt ends your run. Use only your file read/search/edit tools. Do the code change, write `scripts/test-audio-headroom.mjs` following the patterns of `scripts/test-sensory-juice.mjs` and `reports/evidence/T049/scripts/supplement.mjs`, add the `test:audio` script to `package.json`, write `reports/T053_RESULT.md` and set the T053 index row to REVIEW. The supervisor runs the build and all tests and will send you any failures. In the report, list the tests as "not run by worker".
