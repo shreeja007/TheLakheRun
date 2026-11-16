@@ -18,6 +18,10 @@ export class GuardianController {
   private leftArmEntity: Entity;
   private rightArmEntity: Entity;
   private eyeMat: StandardMaterial;
+  private currentOpacity = 1.0;
+  private fallbackMaterials: StandardMaterial[] = [];
+  private modelMaterials: StandardMaterial[] = [];
+  private shadowMat?: StandardMaterial;
 
   private modelRoot?: Entity;
   private leftArmNode?: Entity;
@@ -149,6 +153,7 @@ export class GuardianController {
     this.eyeMat.emissive = new Color(1.0, 0.25, 0.02);
     this.eyeMat.gloss = 0.9;
     this.eyeMat.update();
+    this.fallbackMaterials = [robeMat, maneMat, maskMat, trimMat, this.eyeMat];
 
     const leftEye = new Entity('LeftEye');
     leftEye.addComponent('render', { type: 'box' });
@@ -188,6 +193,7 @@ export class GuardianController {
     shadowMat.opacity = 0.6;
     shadowMat.blendType = 2; // pc.BLEND_NORMAL
     shadowMat.update();
+    this.shadowMat = shadowMat;
 
     this.shadowEntity = new Entity('GuardianShadow');
     this.shadowEntity.addComponent('render', { type: 'plane' });
@@ -240,7 +246,23 @@ export class GuardianController {
     leftEye.enabled = false;
     rightEye.enabled = false;
 
+    this.modelMaterials.length = 0;
+    modelEntity.forEach((node: any) => {
+      const render = node.render;
+      if (render) {
+        for (const mi of render.meshInstances) {
+          const mat = mi.material as StandardMaterial;
+          if (mat && !this.modelMaterials.includes(mat)) {
+            this.modelMaterials.push(mat);
+          }
+        }
+      }
+    });
+
     batchArticulatedModel(app, 'LakheyBatch', modelEntity);
+    if (this.currentOpacity < 0.99) {
+      this.setVisualOpacity(this.currentOpacity);
+    }
   }
 
   public triggerCatch(): void {
@@ -331,11 +353,30 @@ export class GuardianController {
       dynamicSurge = 0;
     }
 
-    this.currentY = 0.9 + verticalBob;
+    // S-2: Visual-only near-camera avoidance so Lakhey's mask does not obstruct the road or controls.
+    // Gameplay followDistance and guardian meter remain completely unchanged.
+    let visualYDrop = 0;
+    let visualOpacity = 1.0;
+
+    if (this.state === 'CLOSING' || this.state === 'CAUGHT' || !isRunning) {
+      visualYDrop = 0;
+      visualOpacity = 1.0;
+    } else {
+      // At standard follow distance (4.2m), Lakhey sits just 2.4m in front of the chase camera.
+      // Lower him and fade him while in the camera's near region; as he closes in during danger surges,
+      // smoothly bring him up and fully opaque so the threat is clearly readable.
+      const dangerRatio = Math.max(0, Math.min(1.0, (3.8 - this.followDistance) / 1.4));
+      visualYDrop = (1.0 - dangerRatio) * 0.9;
+      // Supervisor: keep him partly visible at rest so the chase never disappears.
+      visualOpacity = 0.4 + 0.6 * dangerRatio;
+    }
+
+    this.currentY = 0.9 + verticalBob - visualYDrop;
     this.currentZ = playerZ + this.followDistance - dynamicSurge;
 
     // Apply positions
     this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
+    this.setVisualOpacity(visualOpacity);
 
     // Apply arm rotations to fallback boxes
     this.leftArmEntity.setEulerAngles(armSwing, 0, 0);
@@ -614,6 +655,37 @@ export class GuardianController {
       this.torsoNode?.setLocalEulerAngles(0, 0, 0);
     }
     this.shadowEntity.setPosition(0, 0.01, this.currentZ);
+    this.currentOpacity = 1.0;
+    this.setVisualOpacity(1.0);
+  }
+
+  private setVisualOpacity(opacity: number): void {
+    if (Math.abs(this.currentOpacity - opacity) < 0.01) return;
+    this.currentOpacity = opacity;
+
+    const blendType = opacity < 0.98 ? 2 : 0;
+    for (const mat of this.fallbackMaterials) {
+      mat.blendType = blendType;
+      mat.opacity = opacity;
+      mat.update();
+    }
+    for (const mat of this.modelMaterials) {
+      mat.blendType = blendType;
+      mat.opacity = opacity;
+      mat.update();
+    }
+    if (this.shadowMat) {
+      this.shadowMat.opacity = 0.6 * opacity;
+      this.shadowMat.update();
+    }
+  }
+
+  public getOpacity(): number {
+    return this.currentOpacity;
+  }
+
+  public getEntity(): Entity {
+    return this.entity;
   }
 
   public getFollowDistance(): number {

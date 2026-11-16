@@ -43,6 +43,7 @@ export interface GameTelemetryPayload {
   biomeName: string;
   biomeTagline: string;
   biomeProgress: number;
+  hasFlagHazard?: boolean;
 }
 
 export class GameManager {
@@ -1260,6 +1261,7 @@ export class GameManager {
       const runDistance = this.getRunDistance();
       const totalScore = this.scoreManager.getTotalScore(runDistance);
       const biomeInfo = this.road.getCurrentBiome(playerTel.distance);
+      const hasFlagHazard = this.obstacleManager.getActiveObstacles().some(o => o.type === 'PRAYER_FLAG_GALE');
 
       if (!this.cachedPayload) {
         this.cachedPayload = {
@@ -1290,6 +1292,7 @@ export class GameManager {
           biomeName: biomeInfo.name,
           biomeTagline: biomeInfo.tagline,
           biomeProgress: biomeInfo.progress,
+          hasFlagHazard,
         };
       } else {
         const p = this.cachedPayload;
@@ -1320,6 +1323,7 @@ export class GameManager {
         p.biomeName = biomeInfo.name;
         p.biomeTagline = biomeInfo.tagline;
         p.biomeProgress = biomeInfo.progress;
+        p.hasFlagHazard = hasFlagHazard;
       }
       this.onTelemetryCb(this.cachedPayload);
     }

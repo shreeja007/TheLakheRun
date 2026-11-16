@@ -614,6 +614,8 @@ export class ObstacleManager {
       if (foam.render) foam.render.material = riverFoamMat;
       e.addChild(foam);
 
+      art.sign(e, 'JUMP', 0.33, 0.72, 0.10);
+
       e.enabled = false;
       this.rootEntity.addChild(e);
       this.ghatStepsPool.push({
@@ -656,6 +658,31 @@ export class ObstacleManager {
     lanternBronzeMat.metalness = 0.75;
     lanternBronzeMat.gloss = 0.7;
     lanternBronzeMat.update();
+
+    // Shared river blue sign material for bridge rope (distinct from amber street beam)
+    const ropeSignMat = new StandardMaterial();
+    ropeSignMat.name = 'Instruction: BRIDGE_ROPE_SLIDE';
+    const ropeCanvas = document.createElement('canvas');
+    ropeCanvas.width = 512;
+    ropeCanvas.height = 192;
+    const ropeCtx = ropeCanvas.getContext('2d')!;
+    ropeCtx.fillStyle = '#1565c0'; // Distinct river blue, clearly different from beam's amber
+    ropeCtx.fillRect(0, 0, 512, 192);
+    ropeCtx.strokeStyle = '#ffffff';
+    ropeCtx.lineWidth = 18;
+    ropeCtx.strokeRect(9, 9, 494, 174);
+    ropeCtx.fillStyle = '#ffffff';
+    ropeCtx.textAlign = 'center';
+    ropeCtx.textBaseline = 'middle';
+    ropeCtx.font = '900 94px sans-serif';
+    ropeCtx.fillText('SLIDE', 256, 103);
+    const ropeTex = new Texture(this.app.graphicsDevice, { mipmaps: true });
+    ropeTex.setSource(ropeCanvas);
+    ropeSignMat.diffuseMap = ropeTex;
+    ropeSignMat.emissiveMap = ropeTex;
+    ropeSignMat.emissive = new Color(0.2, 0.3, 0.4);
+    ropeSignMat.gloss = 0.08;
+    ropeSignMat.update();
 
     for (let i = 0; i < 6; i++) {
       const e = new Entity(`BridgeRope_${i}`);
@@ -701,6 +728,29 @@ export class ObstacleManager {
         if (lamp.render) lamp.render.material = lanternBronzeMat;
         e.addChild(lamp);
       }
+
+      // Distinct Bridge Rope Action Cue Sign (River blue SLIDE sign)
+      const ropeSign = new Entity('Cue_SLIDE');
+      ropeSign.addComponent('render', { type: 'box', material: ropeSignMat });
+      ropeSign.setLocalScale(1.15, 1.15 * 0.375, 0.025);
+      ropeSign.setLocalPosition(0, 1.48, 0.12);
+      e.addChild(ropeSign);
+
+      // Clearer silhouette at clearance height (0.72m):
+      // Upper suspension drape cables from pylons to central strut
+      const drapeL = new Entity('SuspensionDrapeL');
+      drapeL.addComponent('render', { type: 'box', material: hempCableMat });
+      drapeL.setLocalScale(1.1, 0.06, 0.06);
+      drapeL.setLocalPosition(-0.48, 1.82, 0);
+      drapeL.setLocalEulerAngles(0, 0, -32);
+      e.addChild(drapeL);
+
+      const drapeR = new Entity('SuspensionDrapeR');
+      drapeR.addComponent('render', { type: 'box', material: hempCableMat });
+      drapeR.setLocalScale(1.1, 0.06, 0.06);
+      drapeR.setLocalPosition(0.48, 1.82, 0);
+      drapeR.setLocalEulerAngles(0, 0, 32);
+      e.addChild(drapeR);
 
       e.enabled = false;
       this.rootEntity.addChild(e);
@@ -805,6 +855,8 @@ export class ObstacleManager {
       windRibbon.setLocalPosition(0, 1.12, 0);
       if (windRibbon.render) windRibbon.render.material = windStreamerMat;
       e.addChild(windRibbon);
+
+      art.sign(e, 'SLIDE', 1.62, 1.05, 0.05);
 
       e.enabled = false;
       this.rootEntity.addChild(e);
