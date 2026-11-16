@@ -84,6 +84,7 @@ export class GameManager {
   public static readonly EDGE_BUMP_SURGE_DISTANCE = 2.2;
   /** Tease risk/reward: seconds to clear the next eligible hazard cleanly. */
   public static readonly TEASE_CHALLENGE_WINDOW = 4.5;
+  public static readonly OFFERING_DISTRACTION_DURATION = 2.8;
   /** Speed burst duration in seconds after a successful tease challenge. */
   public static readonly TEASE_BURST_DURATION = 2.6;
   /** Cooldown in seconds before the next tease can be initiated. */
@@ -816,7 +817,7 @@ export class GameManager {
       if (blessingResult.collectedOffering) {
         this.sound.playOfferingAppeased();
         this.haptics.blessingPickup();
-        this.offeringDistractionTimer = 2.8;
+        this.offeringDistractionTimer = GameManager.OFFERING_DISTRACTION_DURATION;
         this.guardian.pushBack(3.2, 5.8);
         if (blessingResult.collectedPosition) {
           this.fx.emitOfferingTrail(

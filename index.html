@@ -893,7 +893,7 @@
         </div>
         <div class="menu-tools">
           <button id="btn-help" class="audio-btn" type="button">How to play</button>
-          <button id="btn-home-screen" class="audio-btn" type="button">Home screen</button>
+          <button id="btn-home-screen" class="audio-btn" type="button">Add to home screen</button>
         </div>
       </div>
     </div>
@@ -914,13 +914,7 @@
         <button id="btn-play" class="retry-btn" type="button">Play</button>
         <button id="btn-friend-race" type="button" hidden>Race a friend ↗</button>
       </div>
-      <div class="controls-hint-row">
-        <span class="hint-pill"><span class="keyboard-hint">← [A / Left]</span><span class="touch-hint">← Swipe left</span></span>
-        <span class="hint-pill"><span class="keyboard-hint">↑ [Space / Up]</span><span class="touch-hint">↑ Swipe up</span></span>
-        <span class="hint-pill"><span class="keyboard-hint">↓ [S / Down]</span><span class="touch-hint">↓ Swipe down</span></span>
-        <span class="hint-pill"><span class="keyboard-hint">→ [D / Right]</span><span class="touch-hint">→ Swipe right</span></span>
-        <span class="hint-pill"><span class="keyboard-hint">😜 [T / E: Tease]</span><span class="touch-hint">😜 Tap Tease</span></span>
-      </div>
+      <p id="home-controls-hint">Arrow keys or WASD · Space to jump</p>
     </div>
 
     <section id="pause-panel" class="menu-card hidden" aria-labelledby="pause-title">
@@ -959,6 +953,7 @@
 
     <!-- Bottom Touch / Click Control Pad -->
     <div class="controls-overlay">
+      <p id="first-minute-hint" role="status" aria-live="polite" hidden></p>
       <div class="dpad-bar">
         <button id="btn-left" class="ctrl-btn" type="button">
           <span>⬅ LEFT</span>
@@ -1014,6 +1009,7 @@
       <input id="setting-effects" type="range" min="0" max="100" step="5" value="100">
     </div>
     <label class="setting-toggle"><input id="setting-shake" type="checkbox"> Reduce screen shake</label>
+    <label class="setting-toggle"><input id="setting-buttons" type="checkbox"> Show on-screen buttons</label>
     <label class="setting-toggle"><input id="setting-vibration" type="checkbox"> Vibration</label>
     <p id="setting-vibration-note" class="support-text" hidden>This browser can’t vibrate (iPhone and iPad browsers don’t support it). Sound and screen feedback still work.</p>
     <p id="settings-status" class="support-text" role="status" aria-live="polite">Saved on this device.</p>

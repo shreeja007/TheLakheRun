@@ -1,4 +1,4 @@
-import type { GameTelemetryPayload } from '../game/GameManager';
+import { GameManager, type GameTelemetryPayload } from '../game/GameManager';
 import type { BiomeType, GameState, SkillCalloutEvent } from '../types';
 
 /** One short HUD message; scoring/audio/3D effects remain owned by the game. */
@@ -13,8 +13,9 @@ export class RunFeedback {
   private lastEvent?: SkillCalloutEvent;
   private state?: GameState;
   private runId?: number;
+  private dare = false;
 
-  public update(payload: GameTelemetryPayload): void {
+  public update(payload: GameTelemetryPayload, dare = false): void {
     const { state, activeCallout } = payload;
     const freshRun = state === 'RUNNING' &&
       ((this.state !== 'RUNNING' && this.state !== 'PAUSED') || payload.runId !== this.runId);
@@ -29,10 +30,21 @@ export class RunFeedback {
     }
     if (state !== 'RUNNING') {
       this.clear();
+      this.dare = false;
       this.lastEvent = activeCallout; // Consume interrupted events; never replay on Resume.
       if (state === 'READY') this.biome = undefined;
       return;
     }
+
+    if (dare) {
+      // Pinned for the entire dare, including biome/record events and pause/resume.
+      this.dare = true;
+      this.biome = payload.currentBiome;
+      this.lastEvent = activeCallout;
+      this.show('Clear the next hazard!', 5, 0, 'dare');
+      return;
+    }
+    if (this.dare) { this.clear(); this.dare = false; }
 
     const locationChanged = this.biome !== payload.currentBiome;
     if (locationChanged) {
@@ -53,9 +65,9 @@ export class RunFeedback {
     } else if (activeCallout.type === 'BLESSING_SAVED') {
       this.show('🛡️ SHIELD SAVED!', 3, 1400, 'warning');
     } else if (activeCallout.type === 'BLESSING_COLLECTED') {
-      this.show('🛡️ SEL ROTI SHIELD!', 2, 1100, 'skill', activeCallout.points);
+      this.show('Sel Roti shield · Blocks one crash', 3, 3200, 'pickup', activeCallout.points);
     } else if (activeCallout.type === 'SAMAY_BAJI_OFFERING') {
-      this.show('🍲 SAMAY BAJI!', 2, 1100, 'skill', activeCallout.points);
+      this.show(`Samay Baji · Lakhey stops for ${GameManager.OFFERING_DISTRACTION_DURATION} s to eat, giving you a lead`, 3, 3200, 'pickup', activeCallout.points);
     } else {
       const now = performance.now();
       if (now - this.lastRoutineAt < 650) return;
@@ -73,7 +85,7 @@ export class RunFeedback {
     this.points.textContent = points > 0 ? `+${points}` : '';
     this.element.dataset.kind = kind;
     this.element.hidden = false;
-    this.timer = window.setTimeout(() => this.clear(), duration);
+    this.timer = duration > 0 ? window.setTimeout(() => this.clear(), duration) : undefined;
     return true;
   }
 

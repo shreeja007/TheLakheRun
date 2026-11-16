@@ -60,7 +60,8 @@ try {
   assert.equal(await page.locator('.hud-panel').isVisible(), false);
   assert.equal(await page.locator('#btn-reset').isVisible(), false);
   assert.equal(await page.locator('#btn-cycle-seed').isVisible(), false);
-  await insideViewport(page, ['.score-board', '#btn-audio-toggle', '#btn-play', '#btn-toggle-run']);
+  await insideViewport(page, ['.score-board', '#btn-audio-toggle', '#btn-play']);
+  assert.equal(await page.locator('.controls-overlay').isVisible(), false);
   await screenshot(page, 'desktop-ready');
   await page.click('#btn-play');
   assert.equal(await page.locator('#controls-tutorial').evaluate(el => el.open), true);
@@ -164,6 +165,8 @@ try {
   await page.goto(`${origin}/?debug=1`);
   await page.waitForFunction(() => Boolean(window.__game));
   assert.equal(await page.locator('.hud-panel').isVisible(), true);
+  assert.equal(await page.locator('.controls-overlay').isVisible(), false);
+  await page.click('#btn-play');
   assert.equal(await page.locator('#btn-cycle-seed').isVisible(), true);
   await page.waitForFunction(() => document.getElementById('fps-val').textContent !== '--');
   await screenshot(page, 'desktop-debug');
@@ -219,7 +222,8 @@ try {
     await mobile.setViewportSize(viewport);
     await mobile.evaluate(() => window.__game.triggerAction('RESET', 'Test layout'));
     assert.equal(await mobile.locator('#run-feedback').isVisible(), false);
-    await insideViewport(mobile, ['.score-board', '#btn-audio-toggle', '#btn-settings', '#btn-help', '#btn-home-screen', '#btn-play', '#btn-toggle-run', '#btn-tease', '#btn-left', '#btn-slide']);
+    await insideViewport(mobile, ['.score-board', '#btn-audio-toggle', '#btn-settings', '#btn-help', '#btn-home-screen', '#btn-play']);
+    assert.equal(await mobile.locator('.controls-overlay').isVisible(), false);
     await mobile.click('#btn-help');
     await insideViewport(mobile, ['#controls-tutorial', '#tutorial-next', '#tutorial-skip']);
     await mobile.click('#tutorial-skip');

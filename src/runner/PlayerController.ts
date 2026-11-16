@@ -85,6 +85,8 @@ export class PlayerController {
   private isReadyStandoff = true;
   private isIntroPanning = false;
   private introPanTime = 0;
+  private hasStartedIntro = false;
+  private introCameraDuration = PlayerController.INTRO_PAN_DURATION;
   private idleTime = 0;
   private teaseYaw = 160.0;
 
@@ -291,6 +293,9 @@ export class PlayerController {
   }
 
   public startIntroPan(): void {
+    // Shorten only the camera on later starts. Intro movement and hazard timing stay identical.
+    this.introCameraDuration = this.hasStartedIntro ? 0.4 : PlayerController.INTRO_PAN_DURATION;
+    this.hasStartedIntro = true;
     this.isReadyStandoff = false;
     this.isIntroPanning = true;
     this.introPanTime = 0;
@@ -1502,10 +1507,10 @@ export class PlayerController {
       if (this.cameraEntity.camera) {
         this.cameraEntity.camera.fov = 54.0;
       }
-    } else if (this.isIntroPanning) {
+    } else if (this.isIntroPanning && this.introPanTime < this.introCameraDuration) {
       // Exhilarating cinematic camera swoop and roll:
       // Orbiting from facing Lakhey around the side into trailing behind Tuku's shoulders
-      const panProgress = Math.min(1.0, this.introPanTime / PlayerController.INTRO_PAN_DURATION);
+      const panProgress = Math.min(1.0, this.introPanTime / this.introCameraDuration);
       const s = panProgress * panProgress * (3.0 - 2.0 * panProgress);
 
       // Wide orbit arc sweeping smoothly along the right flank

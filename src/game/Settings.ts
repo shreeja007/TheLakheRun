@@ -4,9 +4,23 @@ export interface GameSettings {
   effectsVolume: number; // 0–1
   reduceShake: boolean;
   vibration: boolean;
+  showOnScreenButtons: boolean;
 }
 
 const STORAGE_KEY = 'lakhey-run.settings.v1';
+
+export function isTouchDevice(): boolean {
+  return navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+}
+
+// Safe storage access shared by settings and once-only UI guidance. Callers keep session state.
+export function readStoredValue(key: string): string | null {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+export function writeStoredValue(key: string, value: string): boolean {
+  try { localStorage.setItem(key, value); return true; } catch { return false; }
+}
 
 export function defaultSettings(): GameSettings {
   return {
@@ -15,18 +29,20 @@ export function defaultSettings(): GameSettings {
     // Respect the device's reduced-motion preference until the player chooses.
     reduceShake: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
     vibration: true,
+    showOnScreenButtons: !isTouchDevice(),
   };
 }
 
 export function loadSettings(): GameSettings {
   const settings = defaultSettings();
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<GameSettings> | null;
+    const saved = JSON.parse(readStoredValue(STORAGE_KEY) ?? 'null') as Partial<GameSettings> | null;
     if (saved && typeof saved === 'object') {
       if (typeof saved.musicVolume === 'number') settings.musicVolume = clampVolume(saved.musicVolume);
       if (typeof saved.effectsVolume === 'number') settings.effectsVolume = clampVolume(saved.effectsVolume);
       if (typeof saved.reduceShake === 'boolean') settings.reduceShake = saved.reduceShake;
       if (typeof saved.vibration === 'boolean') settings.vibration = saved.vibration;
+      if (typeof saved.showOnScreenButtons === 'boolean') settings.showOnScreenButtons = saved.showOnScreenButtons;
     }
   } catch {
     // Unreadable or blocked storage: keep defaults.
@@ -35,12 +51,7 @@ export function loadSettings(): GameSettings {
 }
 
 export function saveSettings(settings: GameSettings): boolean {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeStoredValue(STORAGE_KEY, JSON.stringify(settings));
 }
 
 function clampVolume(value: number): number {

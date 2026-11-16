@@ -82,8 +82,11 @@ try {
       }
       const clearHeight = milestone.controls.top - milestone.header.bottom;
       assert.ok(clearHeight >= height * (compact ? .54 : .60), JSON.stringify(milestone));
-      // Every gameplay action remains a reachable touch target.
-      for (const id of ['btn-left', 'btn-right', 'btn-jump', 'btn-slide', 'btn-tease', 'btn-toggle-run', 'btn-audio-toggle']) {
+      // Movement buttons default off on touch; the remaining actions remain reachable.
+      for (const id of ['btn-left', 'btn-right', 'btn-jump', 'btn-slide']) {
+        assert.equal(await page.locator(`#${id}`).isVisible(), !compact);
+      }
+      for (const id of [...(compact ? [] : ['btn-left', 'btn-right', 'btn-jump', 'btn-slide']), 'btn-tease', 'btn-toggle-run', 'btn-audio-toggle']) {
         const r = await page.locator(`#${id}`).boundingBox();
         assert.ok(r && r.width >= 44 && r.height >= 44, `${id}: ${JSON.stringify(r)}`);
       }

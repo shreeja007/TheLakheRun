@@ -17,6 +17,8 @@ import { ControlsTutorial } from './ui/ControlsTutorial';
 import { HomeScreen } from './ui/HomeScreen';
 import { RunFeedback } from './ui/RunFeedback';
 import { SettingsPanel } from './ui/SettingsPanel';
+import { isTouchDevice } from './game/Settings';
+import { FirstMinuteHints } from './ui/FirstMinuteHints';
 import { FriendRace } from './multiplayer/FriendRace';
 import './ui/mobile.css';
 
@@ -106,7 +108,13 @@ const game = new GameManager(app, camera, canvas);
 const tutorial = new ControlsTutorial(game);
 const homeScreen = new HomeScreen();
 const runFeedback = new RunFeedback();
-const settingsPanel = new SettingsPanel((settings) => game.applySettings(settings), game.isVibrationSupported());
+const firstMinuteHints = new FirstMinuteHints();
+document.getElementById('home-controls-hint')!.textContent = isTouchDevice()
+  ? 'Swipe to dodge, jump and slide' : 'Arrow keys or WASD · Space to jump';
+const settingsPanel = new SettingsPanel((settings) => {
+  game.applySettings(settings);
+  document.body.classList.toggle('show-movement-buttons', settings.showOnScreenButtons);
+}, game.isVibrationSupported());
 const friendRace = new FriendRace(game, app, camera);
 const pauseForInterruption = () => {
   if (friendRace.isActive()) { friendRace.interrupt(); return; }
@@ -520,7 +528,9 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
     prevMult = payload.multiplier;
   }
 
-  runFeedback.update(payload);
+  const dare = game.getTeaseChallengeState().state === 'CHALLENGE_ACTIVE';
+  runFeedback.update(payload, dare);
+  firstMinuteHints.update(payload, dare);
   if (payload.runId !== decorationRunId) clearDecorations();
   decorationRunId = payload.runId;
   if (payload.activeCallout !== lastDecoratedCallout) {

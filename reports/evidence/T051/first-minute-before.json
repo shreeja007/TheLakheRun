@@ -1,0 +1,9 @@
+{
+  "checks": [
+    {
+      "name": "Before captures",
+      "details": "passed"
+    }
+  ],
+  "errors": []
+}

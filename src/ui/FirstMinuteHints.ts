@@ -1,0 +1,46 @@
+import { GameManager } from '../game/GameManager';
+import { readStoredValue, writeStoredValue } from '../game/Settings';
+import type { GameTelemetryPayload } from '../game/GameManager';
+
+const TEASE_SEEN_KEY = 'lakhey-run.tease-hint.v1';
+export const TEASE_RULE = `Lakhey comes closer — clear the next hazard within ${GameManager.TEASE_CHALLENGE_WINDOW} s for a speed burst`;
+const MULTIPLIER_RULE = '2x skill bonuses · Clear hazards, collect food or chain coins before the meter runs out';
+
+/** Guidance only; no input interception or gameplay timing changes. */
+export class FirstMinuteHints {
+  private element = document.getElementById('first-minute-hint')!;
+  private teaseSeen = readStoredValue(TEASE_SEEN_KEY) === 'seen';
+  private multiplierSeen = false;
+  private multiplierPending = false;
+  private teaseUntil = 0;
+  private multiplierUntil = 0;
+  private runId?: number;
+
+  public update(payload: GameTelemetryPayload, dare: boolean): void {
+    const now = performance.now();
+    if (this.runId !== payload.runId) {
+      this.runId = payload.runId;
+      this.teaseUntil = this.multiplierUntil = 0;
+    }
+    this.element.hidden = true;
+    if (payload.state !== 'RUNNING') return;
+    if (payload.multiplier > 1 && !this.multiplierSeen) this.multiplierPending = true;
+    if (dare && !this.teaseSeen) {
+      this.teaseSeen = true;
+      writeStoredValue(TEASE_SEEN_KEY, 'seen');
+      this.teaseUntil = now + 7000;
+    }
+    let message = '';
+    if (now < this.teaseUntil) message = TEASE_RULE;
+    else if (this.multiplierPending && !dare) {
+      this.multiplierSeen = true;
+      this.multiplierPending = false;
+      this.multiplierUntil = now + 7000;
+    }
+    if (!message && now < this.multiplierUntil) message = MULTIPLIER_RULE;
+    if (message) {
+      if (this.element.textContent !== message) this.element.textContent = message;
+      this.element.hidden = false;
+    }
+  }
+}

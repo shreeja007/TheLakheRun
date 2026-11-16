@@ -18,6 +18,18 @@ button:disabled { opacity: .55; cursor: default; }
 .menu-tools { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .menu-tools .audio-btn { justify-content: center; }
 .controls-overlay { max-width: 400px; }
+/* Start controls belong to the home card; movement buttons are an explicit preference. */
+body:not([data-game-state="RUNNING"]):not([data-game-state="PAUSED"]) .controls-overlay { display: none; }
+body:not(.show-movement-buttons) .dpad-bar { display: none; }
+#home-controls-hint { margin: 12px 0 0; }
+#first-minute-hint {
+  margin: 0; padding: 8px 12px; border: 1px solid #42768a; border-radius: 10px;
+  background: rgba(11, 20, 31, .95); color: #e2e8f0; font-size: 12px; line-height: 1.5;
+  text-align: center; pointer-events: none;
+}
+body[data-game-state="PAUSED"] #first-minute-hint { display: none; }
+.run-feedback[data-kind="pickup"] { height: auto; min-height: 24px; align-items: flex-start; }
+.run-feedback[data-kind="pickup"] #run-feedback-text { white-space: normal; overflow: visible; }
 .dpad-bar { gap: 6px; }
 .ctrl-btn { min-width: 0; min-height: 48px; padding: 8px 4px; font-size: 12px; }
 .ctrl-btn small { display: none; }
@@ -142,8 +154,12 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
 }
 @media (max-height: 500px) and (min-width: 500px) {
   body[data-game-state="RUNNING"] .controls-overlay {
-    width: 100%; max-width: none; flex-direction: row; align-items: stretch; gap: 6px;
+    width: 100%; max-width: none; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 6px;
   }
+  /* Short landscape: float the one-time hint above the buttons so it never adds a control row. */
+  body[data-game-state="RUNNING"] .controls-overlay { position: relative; flex-wrap: nowrap; }
+  body[data-game-state="RUNNING"] #first-minute-hint { position: absolute; bottom: calc(100% + 6px); right: 0; width: min(320px, 100%); }
+  body[data-game-state="RUNNING"]:not(.show-movement-buttons) .controls-overlay { width: 260px; }
   body[data-game-state="RUNNING"] .dpad-bar { flex: 1; }
   body[data-game-state="RUNNING"] .action-row { flex: 0 0 180px; }
   body[data-game-state="RUNNING"] .action-row > button { flex: 1; min-width: 44px; padding: 6px; }

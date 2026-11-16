@@ -9,6 +9,7 @@ export class SettingsPanel {
   private effectsValue = document.getElementById('setting-effects-value')!;
   private shake = document.getElementById('setting-shake') as HTMLInputElement;
   private vibration = document.getElementById('setting-vibration') as HTMLInputElement;
+  private buttons = document.getElementById('setting-buttons') as HTMLInputElement;
   private status = document.getElementById('settings-status')!;
   private settings: GameSettings = loadSettings();
 
@@ -22,6 +23,7 @@ export class SettingsPanel {
     this.effects.addEventListener('input', () => this.update({ effectsVolume: Number(this.effects.value) / 100 }));
     this.shake.addEventListener('change', () => this.update({ reduceShake: this.shake.checked }));
     this.vibration.addEventListener('change', () => this.update({ vibration: this.vibration.checked }));
+    this.buttons.addEventListener('change', () => this.update({ showOnScreenButtons: this.buttons.checked }));
     document.getElementById('settings-done')!.addEventListener('click', () => this.dialog.close());
     document.getElementById('btn-settings')?.addEventListener('click', () => this.open());
   }
@@ -49,5 +51,6 @@ export class SettingsPanel {
     this.effectsValue.textContent = `${effects}%`;
     this.shake.checked = this.settings.reduceShake;
     this.vibration.checked = this.settings.vibration && !this.vibration.disabled;
+    this.buttons.checked = this.settings.showOnScreenButtons;
   }
 }

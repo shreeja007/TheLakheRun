@@ -1,5 +1,6 @@
 import type { GameManager } from '../game/GameManager';
 import type { InputAction } from '../types';
+import { TEASE_RULE } from './FirstMinuteHints';
 
 const STORAGE_KEY = 'lakhey-run.controls.v1';
 const STEPS = [
@@ -17,6 +18,7 @@ export class ControlsTutorial {
   private seen = false;
   private startAfter = false;
   private returnFocus?: HTMLElement;
+  private get stepCount(): number { return STEPS.length + (this.startAfter ? 0 : 1); }
 
   constructor(private game: GameManager) {
     try { this.seen = localStorage.getItem(STORAGE_KEY) === 'seen'; } catch { /* Session-only fallback. */ }
@@ -70,6 +72,7 @@ export class ControlsTutorial {
   }
 
   private practice(action: InputAction): void {
+    if (this.step === STEPS.length) return; // Tease is explanation only, outside the first-run rehearsal.
     if (action === STEPS[this.step].action) this.advance();
     else if (['LEFT', 'RIGHT', 'JUMP', 'SLIDE'].includes(action)) {
       document.getElementById('tutorial-feedback')!.textContent = `Try ${STEPS[this.step].hint.toLowerCase()}`;
@@ -77,19 +80,21 @@ export class ControlsTutorial {
   }
 
   private advance(): void {
-    if (this.step === STEPS.length - 1) this.finish();
+    if (this.step === this.stepCount - 1) this.finish();
     else { this.step++; this.render(); }
   }
 
   private render(): void {
-    const step = STEPS[this.step];
-    document.getElementById('tutorial-progress')!.textContent = `Controls · ${this.step + 1} / ${STEPS.length}`;
+    const tease = this.step === STEPS.length;
+    const step = tease ? { title: 'Tease: take a dare', hint: TEASE_RULE, symbol: '😜', keyboard: 'T, E or tap Tease during a run' } : STEPS[this.step];
+    document.getElementById('tutorial-pad')!.hidden = tease;
+    document.getElementById('tutorial-progress')!.textContent = `Controls · ${this.step + 1} / ${this.stepCount}`;
     document.getElementById('tutorial-title')!.textContent = step.title;
     document.getElementById('tutorial-hint')!.textContent = step.hint;
     document.getElementById('tutorial-symbol')!.textContent = step.symbol;
     document.getElementById('tutorial-keyboard')!.textContent = `${step.keyboard} · or choose Next to review`;
-    document.getElementById('tutorial-feedback')!.textContent = 'Practise here. Gameplay stays still.';
-    document.getElementById('tutorial-next')!.textContent = this.step === STEPS.length - 1
+    document.getElementById('tutorial-feedback')!.textContent = tease ? 'Optional: keep running without Tease if you prefer.' : 'Practise here. Gameplay stays still.';
+    document.getElementById('tutorial-next')!.textContent = this.step === this.stepCount - 1
       ? (this.startAfter ? 'Let’s run' : 'Done') : 'Next';
   }
 

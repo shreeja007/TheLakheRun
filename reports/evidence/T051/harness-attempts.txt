@@ -1,0 +1,16 @@
+T051 verification attempts, 2026-11-17
+
+1. Before capture mode passed and retained the four requested baseline JPEGs.
+2. First post-change invocation ran during the preview restart and failed with
+   page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4191/
+   Raw output is retained in test-first-minute-attempt.log.
+3. The first connected focused invocation failed at the second-Tease assertion:
+   scripts/test-first-minute.mjs:128:16, AssertionError: true !== false.
+   This assertion required the entire guidance region to be hidden. The preceding
+   biome transition had legitimately queued the separate multiplier explanation,
+   which appeared on retry. The assertion now checks that the Tease rule does
+   not repeat, allowing the independent multiplier explanation. No product
+   change was made to satisfy this harness correction. The original failure
+   was observed in tool output; this note retains its details, not a raw log.
+4. Corrected initial focused run: 12 groups passed, no page exceptions, retained
+   in test-first-minute-initial.log. Final-build results are in test-first-minute.log.
