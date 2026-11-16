@@ -707,12 +707,13 @@ export class PlayerController {
         const panProgress = Math.min(1.0, this.introPanTime / PlayerController.INTRO_PAN_DURATION);
         const s = panProgress * panProgress * (3.0 - 2.0 * panProgress);
         this.strideTime += dt * (this.currentSpeed * 1.05) * s;
-        const strideBob = Math.abs(Math.sin(this.strideTime * 2.0)) * 0.045 * s;
+        const strideBob = Math.abs(Math.cos(this.strideTime)) * 0.045 * s;
         this.currentY = PlayerController.GROUND_Y + strideBob - landingSquash;
       } else if (isRunning) {
         // Athletic sprint stride cadence
         this.strideTime += dt * (this.currentSpeed * 1.05);
-        const strideBob = Math.abs(Math.sin(this.strideTime * 2.0)) * 0.048;
+        // Two alternating leg plants per 2π stride; low at each forward-leg plant.
+        const strideBob = Math.abs(Math.cos(this.strideTime)) * 0.048;
 
         let dodgeHopArc = 0;
         if (this.isDodgeActive && this.dodgeVariant === 1) {
@@ -1551,7 +1552,7 @@ export class PlayerController {
     } else {
       // Standard sprint chase trailing camera
       const camSwayX = isRunning && !this.isJumping ? Math.sin(this.strideTime) * 0.035 : 0;
-      const camSwayY = isRunning && !this.isJumping ? Math.abs(Math.cos(this.strideTime * 2.0)) * 0.025 : 0;
+      const camSwayY = isRunning && !this.isJumping ? Math.abs(Math.cos(this.strideTime)) * 0.025 : 0;
       // Ease the slide camera dip in/out (~200 ms) instead of a one-frame 0.42 m pop
       const slideCamTarget = this.isSliding ? -0.42 : 0;
       this.slideCamOffset += (slideCamTarget - this.slideCamOffset) * (1.0 - Math.exp(-15.0 * dt));

@@ -7,6 +7,7 @@ export class InputManager {
   private pointerStartTime = 0;
   private isPointerDown = false;
   private swipeConsumed = false;
+  private lastSwipeAction: InputAction | null = null;
   private activeKeys = new Set<string>();
 
   private readonly SWIPE_THRESHOLD = 30; // pixels
@@ -98,39 +99,37 @@ export class InputManager {
       this.pointerStartTime = performance.now();
       this.isPointerDown = true;
       this.swipeConsumed = false;
+      this.lastSwipeAction = null;
       target.setPointerCapture(e.pointerId);
     });
 
     target.addEventListener('pointermove', (e: PointerEvent) => {
-      if (!e.isPrimary || !this.isPointerDown || this.swipeConsumed) return;
+      if (!e.isPrimary || !this.isPointerDown) return;
 
       const dx = e.clientX - this.pointerStartX;
       const dy = e.clientY - this.pointerStartY;
       const absX = Math.abs(dx);
       const absY = Math.abs(dy);
 
-      // Check if threshold reached
-      if (absX >= this.SWIPE_THRESHOLD || absY >= this.SWIPE_THRESHOLD) {
-        if (absX > absY) {
-          // Horizontal swipe
-          if (dx < -this.SWIPE_THRESHOLD) {
-            this.swipeConsumed = true;
-            this.triggerAction('LEFT', `Swipe Left (${Math.round(absX)}px)`);
-          } else if (dx > this.SWIPE_THRESHOLD) {
-            this.swipeConsumed = true;
-            this.triggerAction('RIGHT', `Swipe Right (${Math.round(absX)}px)`);
-          }
-        } else {
-          // Vertical swipe
-          if (dy < -this.SWIPE_THRESHOLD) {
-            this.swipeConsumed = true;
-            this.triggerAction('JUMP', `Swipe Up / Jump (${Math.round(absY)}px)`);
-          } else if (dy > this.SWIPE_THRESHOLD) {
-            this.swipeConsumed = true;
-            this.triggerAction('SLIDE', `Swipe Down / Slide (${Math.round(absY)}px)`);
-          }
-        }
+      let action: InputAction | null = null;
+      let source = '';
+      if (absX > absY) {
+        if (dx < -this.SWIPE_THRESHOLD) { action = 'LEFT'; source = `Swipe Left (${Math.round(absX)}px)`; }
+        else if (dx > this.SWIPE_THRESHOLD) { action = 'RIGHT'; source = `Swipe Right (${Math.round(absX)}px)`; }
+      } else {
+        if (dy < -this.SWIPE_THRESHOLD) { action = 'JUMP'; source = `Swipe Up / Jump (${Math.round(absY)}px)`; }
+        else if (dy > this.SWIPE_THRESHOLD) { action = 'SLIDE'; source = `Swipe Down / Slide (${Math.round(absY)}px)`; }
       }
+      if (!action) return;
+
+      // Follow continued drags without repeating their action. Re-anchoring also
+      // lets a turn start at the latest position rather than behind a long tail.
+      this.pointerStartX = e.clientX;
+      this.pointerStartY = e.clientY;
+      if (action === this.lastSwipeAction) return;
+      this.swipeConsumed = true;
+      this.lastSwipeAction = action;
+      this.triggerAction(action, source);
     });
 
     const finishPointer = (e: PointerEvent) => {
@@ -139,19 +138,21 @@ export class InputManager {
       const dy = e.clientY - this.pointerStartY;
       const elapsed = performance.now() - this.pointerStartTime;
 
-      // If it wasn't a swipe and was a quick tap (< 300ms, < 15px drift)
+      // If it wasn't a swipe and was a quick tap (< 350ms, < 15px drift)
       if (!this.swipeConsumed && Math.abs(dx) < 15 && Math.abs(dy) < 15 && elapsed < 350) {
         this.triggerAction('START', 'Canvas Tap');
       }
 
       this.isPointerDown = false;
       this.swipeConsumed = false;
+      this.lastSwipeAction = null;
     };
 
     target.addEventListener('pointerup', finishPointer);
     const cancelPointer = () => {
       this.isPointerDown = false;
       this.swipeConsumed = false;
+      this.lastSwipeAction = null;
     };
     target.addEventListener('pointercancel', cancelPointer);
     target.addEventListener('lostpointercapture', cancelPointer);

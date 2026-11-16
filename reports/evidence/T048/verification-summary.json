@@ -1,0 +1,21 @@
+{
+  "build": "PASS",
+  "requiredSuitesPassed": 7,
+  "ticket": "T048",
+  "uiChecks": 18,
+  "physicalDeviceTesting": "Not performed",
+  "movement": {
+    "bodyHeight": 0.04799999999999993,
+    "footsteps": 2,
+    "cameraPeaks": 2,
+    "cameraHeight": 0.02500009536743164,
+    "extraCases": "cancelReset, noTapAfterReturn passed",
+    "requestedCases": "A-G passed",
+    "bodyPeaks": 2
+  },
+  "blessingsChecks": 6,
+  "polishGroups": 6,
+  "sensoryChecks": 5,
+  "acceptance": "PENDING",
+  "requiredSuitesTotal": 7
+}

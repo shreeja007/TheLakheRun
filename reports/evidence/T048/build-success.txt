@@ -1,0 +1,8 @@
+Command: npm run build
+Result: exit 0 (successful retry after sandbox config access failure).
+tsc && vite build
+Vite 6.4.5: 1292 modules transformed; built in 2.99s.
+Main bundle: dist/assets/main-Dr4idu4x.js, 311.37 kB, gzip 76.74 kB.
+Offline game snapshot: 33 files, 7390230 bytes, version 39bec886c7bb61f3.
+Existing warning: some chunks exceed 500 kB after minification.
+This file summarizes the successful command output; build.log retains the failed attempt.

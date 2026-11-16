@@ -40,6 +40,96 @@ async function capture(page, name) {
 }
 
 try {
+  // T048 G: sample actual body/camera transforms and alternating leg plants over 2π.
+  {
+    const { context, page } = await freshRun();
+    results.stride = await page.evaluate(() => {
+      const player = window.__game.getPlayer();
+      const camera = window.__pcApp.root.findComponents('camera')[0].entity;
+      const samples = [];
+      let footsteps = 0;
+      player.onFootstep(() => footsteps++);
+      const n = 360;
+      // Hold speed constant and isolate running animation from world hazards and shake.
+      player.strideTime = 0;
+      player.lastStepPhase = 0;
+      player.update(0, true);
+      for (let i = 0; i < n; i++) {
+        samples.push({ phase: player.strideTime, body: player.getY(), camera: camera.getPosition().y,
+          leftLeg: player.leftLegNode.getLocalEulerAngles().x,
+          rightLeg: player.rightLegNode.getLocalEulerAngles().x });
+        player.update((2 * Math.PI / n) / (player.getSpeed() * 1.05), true);
+      }
+      const peaks = key => samples.filter((s, i) => s[key] > samples[(i + n - 1) % n][key] + 1e-7 &&
+        s[key] > samples[(i + 1) % n][key] + 1e-7).length;
+      const range = key => Math.max(...samples.map(s => s[key])) - Math.min(...samples.map(s => s[key]));
+      return { footsteps, legPlants: peaks('leftLeg') + peaks('rightLeg'),
+        bodyPeaks: peaks('body'), cameraPeaks: peaks('camera'),
+        bodyHeight: range('body'), cameraHeight: range('camera'), samples };
+    });
+    const s = results.stride;
+    assert.equal(s.legPlants, 2);
+    assert.equal(s.footsteps, 2);
+    if (process.env.T048_BASELINE !== '1') {
+      assert.equal(s.bodyPeaks, s.legPlants);
+      assert.equal(s.cameraPeaks, s.legPlants);
+    }
+    assert.ok(Math.abs(s.bodyHeight - 0.048) < 1e-5);
+    assert.ok(Math.abs(s.cameraHeight - 0.025) < 1e-5);
+    await context.close();
+  }
+
+  // T048 A–F: events go through the real canvas InputManager, including action observation.
+  if (process.env.T048_BASELINE !== '1') {
+    const { context, page } = await freshRun();
+    results.swipes = await page.evaluate(() => {
+      const game = window.__game;
+      const canvas = document.querySelector('canvas');
+      // Synthetic pointer events have no native active pointer to capture.
+      canvas.setPointerCapture = () => {};
+      const actions = [];
+      game.input.onAction(action => actions.push(action));
+      const send = (type, x, y) => canvas.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, pointerId: 7, pointerType: 'touch', isPrimary: true,
+        button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y,
+      }));
+      const press = (moves, end = 'pointerup') => {
+        send('pointerdown', 300, 300);
+        let x = 300, y = 300;
+        for (const [dx, dy] of moves) { x += dx; y += dy; send('pointermove', x, y); }
+        send(end, x, y);
+      };
+      const cases = {
+        A: [[[-40, 0], [0, -40]]], B: [[[-40, 0], [40, 0], [0, 40]]],
+        C: [[[-150, 0]]], D: [[[-40, 0], [-40, 0]]], E: [[[5, 5]]],
+        F: [[[-40, 0]], [[-40, 0]]],
+        noTapAfterReturn: [[[-40, 0], [40, 0]]],
+      };
+      const out = {};
+      for (const [name, presses] of Object.entries(cases)) {
+        game.retry();
+        for (let i = 0; i < 120; i++) game.update(1 / 60);
+        actions.length = 0;
+        for (const moves of presses) press(moves);
+        out[name] = { actions: [...actions], lane: game.getPlayer().getTelemetry().targetLane };
+      }
+      actions.length = 0;
+      press([[-40, 0]], 'pointercancel');
+      send('pointermove', 200, 300); // cancelled press cannot emit another action
+      press([[-40, 0]]);
+      out.cancelReset = { actions: [...actions] };
+      return out;
+    });
+    for (const [name, expected] of Object.entries({ A: ['LEFT', 'JUMP'], B: ['LEFT', 'RIGHT', 'SLIDE'],
+      C: ['LEFT'], D: ['LEFT'], E: ['START'], F: ['LEFT', 'LEFT'],
+      noTapAfterReturn: ['LEFT', 'RIGHT'], cancelReset: ['LEFT', 'LEFT'] })) {
+      assert.deepEqual(results.swipes[name].actions, expected, `swipe case ${name}`);
+    }
+    assert.equal(results.swipes.C.lane, -1);
+    assert.equal(results.swipes.D.lane, -1);
+    await context.close();
+  }
+
   // M1: lane change settles without overshoot at any frame rate.
   {
     const { context, page } = await freshRun();
