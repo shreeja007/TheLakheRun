@@ -1,0 +1,479 @@
+{
+  "searchScope": [
+    "src",
+    "scripts",
+    "art-source",
+    "public"
+  ],
+  "assets": [
+    {
+      "path": "public/icons/app-192.png",
+      "bytes": 953,
+      "downloaded": true,
+      "references": [
+        "scripts/generate-app-icons.mjs",
+        "public/icons/PROVENANCE.md"
+      ]
+    },
+    {
+      "path": "public/icons/app-512.png",
+      "bytes": 3088,
+      "downloaded": true,
+      "references": [
+        "scripts/generate-app-icons.mjs",
+        "public/icons/PROVENANCE.md"
+      ]
+    },
+    {
+      "path": "public/icons/app-icon.svg",
+      "bytes": 369,
+      "downloaded": true,
+      "references": [
+        "scripts/generate-app-icons.mjs",
+        "public/icons/PROVENANCE.md"
+      ]
+    },
+    {
+      "path": "public/icons/app-maskable-512.png",
+      "bytes": 3088,
+      "downloaded": true,
+      "references": [
+        "scripts/generate-app-icons.mjs",
+        "public/icons/PROVENANCE.md"
+      ]
+    },
+    {
+      "path": "public/icons/apple-touch-icon.png",
+      "bytes": 786,
+      "downloaded": true,
+      "references": [
+        "scripts/generate-app-icons.mjs",
+        "public/icons/PROVENANCE.md"
+      ]
+    },
+    {
+      "path": "public/icons/PROVENANCE.md",
+      "bytes": 882,
+      "downloaded": false,
+      "references": []
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "bytes": 691,
+      "downloaded": true,
+      "references": [
+        "scripts/pwa-build.mjs",
+        "scripts/test-ui-mobile.mjs",
+        "art-source/building01_blockout_v01/package_verification.json",
+        "art-source/building01_blockout_v01/prepare_handoff.py",
+        "art-source/building02_blockout_v01/HANDOFF.md",
+        "art-source/building02_blockout_v01/package_verification.json",
+        "art-source/building02_blockout_v01/prepare_handoff.py",
+        "art-source/building02_blockout_v01/previous_asset_preservation.json",
+        "art-source/festival_phase2_v01/HANDOFF.md",
+        "art-source/festival_phase2_v01/manifest.json",
+        "art-source/festival_phase2_v01/package_verification.json",
+        "art-source/festival_phase3_v01/HANDOFF.md",
+        "art-source/festival_phase3_v01/manifest.json",
+        "art-source/festival_phase3_v01/package_verification.json",
+        "art-source/gateway_blockout_v01/package_verification.json",
+        "art-source/gateway_blockout_v01/prepare_handoff.py",
+        "art-source/gateway_blockout_v01/previous_asset_preservation.json",
+        "art-source/generate_kathmandu_kit.py",
+        "art-source/pulu_kisi_blockout_v01/HANDOFF.md",
+        "art-source/pulu_kisi_blockout_v01/package_verification.json",
+        "art-source/pulu_kisi_blockout_v01/prepare_handoff.py",
+        "art-source/pulu_kisi_blockout_v01/previous_asset_preservation.json",
+        "art-source/rath_companions_v01/bhairab/package_verification.json",
+        "art-source/rath_companions_v01/ganesh/package_verification.json",
+        "art-source/rath_companions_v01/prepare_handoffs.py",
+        "art-source/rath_companions_v01/README.md"
+      ]
+    },
+    {
+      "path": "public/models/bhairab_rath.glb",
+      "bytes": 663724,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "scripts/pwa-build.mjs",
+        "scripts/test-ui-mobile.mjs",
+        "art-source/festival_phase1_v01/image_verification.json",
+        "art-source/festival_phase1_v01/provenance.json",
+        "art-source/pulu_kisi_blockout_v01/previous_asset_preservation.json",
+        "art-source/rath_companions_v01/bhairab/asset_metrics.json",
+        "art-source/rath_companions_v01/bhairab/export_verification.json",
+        "art-source/rath_companions_v01/bhairab/HANDOFF.md",
+        "art-source/rath_companions_v01/bhairab/package_manifest.json",
+        "art-source/rath_companions_v01/bhairab/package_verification.json",
+        "art-source/rath_companions_v01/bhairab/playcanvas_verification.json",
+        "art-source/rath_companions_v01/bhairab/provenance.json"
+      ]
+    },
+    {
+      "path": "public/models/ganesh_rath.glb",
+      "bytes": 517624,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "scripts/pwa-build.mjs",
+        "scripts/test-ui-mobile.mjs",
+        "art-source/festival_phase1_v01/image_verification.json",
+        "art-source/festival_phase1_v01/provenance.json",
+        "art-source/pulu_kisi_blockout_v01/previous_asset_preservation.json",
+        "art-source/rath_companions_v01/ganesh/asset_metrics.json",
+        "art-source/rath_companions_v01/ganesh/export_verification.json",
+        "art-source/rath_companions_v01/ganesh/HANDOFF.md",
+        "art-source/rath_companions_v01/ganesh/package_manifest.json",
+        "art-source/rath_companions_v01/ganesh/package_verification.json",
+        "art-source/rath_companions_v01/ganesh/playcanvas_verification.json",
+        "art-source/rath_companions_v01/ganesh/provenance.json"
+      ]
+    },
+    {
+      "path": "public/models/kathmandu_env_atlas.png",
+      "bytes": 876712,
+      "downloaded": false,
+      "references": []
+    },
+    {
+      "path": "public/models/kathmandu_facade_variant_a.glb",
+      "bytes": 910388,
+      "downloaded": false,
+      "references": [
+        "art-source/generate_kathmandu_kit.py"
+      ]
+    },
+    {
+      "path": "public/models/kathmandu_facade_variant_b.glb",
+      "bytes": 918460,
+      "downloaded": false,
+      "references": [
+        "art-source/generate_kathmandu_kit.py"
+      ]
+    },
+    {
+      "path": "public/models/kathmandu_obstacle_barrel.glb",
+      "bytes": 929860,
+      "downloaded": false,
+      "references": [
+        "art-source/generate_kathmandu_kit.py"
+      ]
+    },
+    {
+      "path": "public/models/kathmandu_obstacle_hurdle.glb",
+      "bytes": 900388,
+      "downloaded": false,
+      "references": [
+        "art-source/generate_kathmandu_kit.py"
+      ]
+    },
+    {
+      "path": "public/models/kathmandu_road_tile.glb",
+      "bytes": 907872,
+      "downloaded": false,
+      "references": [
+        "art-source/generate_kathmandu_kit.py"
+      ]
+    },
+    {
+      "path": "public/models/kumari_rath.glb",
+      "bytes": 663320,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "scripts/pwa-build.mjs",
+        "scripts/test-ui-mobile.mjs",
+        "art-source/festival_phase1_v01/image_verification.json",
+        "art-source/festival_phase1_v01/provenance.json",
+        "art-source/pulu_kisi_blockout_v01/previous_asset_preservation.json",
+        "art-source/rath_blockout_v01/check_playcanvas.mjs",
+        "art-source/rath_blockout_v01/generate_rath.py",
+        "art-source/rath_blockout_v01/HANDOFF.md",
+        "art-source/rath_blockout_v01/package_verification.json",
+        "art-source/rath_blockout_v01/provenance.json",
+        "art-source/rath_blockout_v01/verify_export.py",
+        "art-source/rath_companions_v01/kumari_preservation.json",
+        "art-source/rath_companions_v01/prepare_handoffs.py"
+      ]
+    },
+    {
+      "path": "public/models/lakhey_blockout_v01.glb",
+      "bytes": 2173100,
+      "downloaded": false,
+      "references": [
+        "src/runner/GuardianController.ts",
+        "art-source/generate_lakhey_blockout.py"
+      ]
+    },
+    {
+      "path": "public/models/lakhey_blockout_v02.glb",
+      "bytes": 1683188,
+      "downloaded": true,
+      "references": [
+        "src/runner/GuardianController.ts",
+        "scripts/optimize-runtime-assets.py",
+        "scripts/pwa-build.mjs",
+        "art-source/generate_lakhey_blockout.py"
+      ]
+    },
+    {
+      "path": "public/models/lakhey_cartoon_atlas.png",
+      "bytes": 1491157,
+      "downloaded": false,
+      "references": []
+    },
+    {
+      "path": "public/models/pulu_kisi.glb",
+      "bytes": 224464,
+      "downloaded": true,
+      "references": [
+        "src/world/ObstacleManager.ts",
+        "scripts/pwa-build.mjs",
+        "scripts/test-ui-mobile.mjs",
+        "art-source/festival_phase1_v01/image_verification.json",
+        "art-source/festival_phase1_v01/provenance.json",
+        "art-source/pulu_kisi_blockout_v01/asset_metrics.json",
+        "art-source/pulu_kisi_blockout_v01/check_playcanvas.mjs",
+        "art-source/pulu_kisi_blockout_v01/export_verification.json",
+        "art-source/pulu_kisi_blockout_v01/generate_pulu.py",
+        "art-source/pulu_kisi_blockout_v01/HANDOFF.md",
+        "art-source/pulu_kisi_blockout_v01/package_manifest.json",
+        "art-source/pulu_kisi_blockout_v01/package_verification.json",
+        "art-source/pulu_kisi_blockout_v01/playcanvas_verification.json",
+        "art-source/pulu_kisi_blockout_v01/prepare_handoff.py",
+        "art-source/pulu_kisi_blockout_v01/provenance.json"
+      ]
+    },
+    {
+      "path": "public/models/street_kit.glb",
+      "bytes": 414968,
+      "downloaded": true,
+      "references": [
+        "src/world/StreetArt.ts",
+        "scripts/build-street-kit.py",
+        "scripts/pwa-build.mjs",
+        "scripts/test-street-art.mjs",
+        "art-source/street_props_v01/HANDOFF.md"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_brick_aged.webp",
+      "bytes": 420,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "src/world/StreetArt.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_brick_dachi.webp",
+      "bytes": 2386,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "src/world/StreetArt.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_bronze_wheel.webp",
+      "bytes": 25540,
+      "downloaded": true,
+      "references": [
+        "src/world/ObstacleManager.ts",
+        "src/world/RoadView.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_hazard_chevron.webp",
+      "bytes": 688,
+      "downloaded": true,
+      "references": [
+        "src/world/ObstacleManager.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_lantern_amber.webp",
+      "bytes": 37692,
+      "downloaded": true,
+      "references": [
+        "src/world/ObstacleManager.ts",
+        "src/world/RoadView.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_matka_pottery.webp",
+      "bytes": 13012,
+      "downloaded": true,
+      "references": [
+        "src/world/ObstacleManager.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_road_flagstone.webp",
+      "bytes": 480,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_road_sandstone.webp",
+      "bytes": 204,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_roof_tiles.webp",
+      "bytes": 730,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "src/world/StreetArt.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_stone_bridge.webp",
+      "bytes": 5316,
+      "downloaded": true,
+      "references": [
+        "src/world/ObstacleManager.ts",
+        "src/world/RoadView.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_stone_mossy.webp",
+      "bytes": 1830,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_street_palette.webp",
+      "bytes": 188,
+      "downloaded": true,
+      "references": [
+        "src/world/StreetArt.ts",
+        "scripts/build-street-kit.py",
+        "art-source/street_props_v01/HANDOFF.md"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_timber_sal.webp",
+      "bytes": 14548,
+      "downloaded": true,
+      "references": [
+        "src/world/ObstacleManager.ts",
+        "src/world/RoadView.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_torana_crest.webp",
+      "bytes": 25142,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_window_akijhya.webp",
+      "bytes": 67532,
+      "downloaded": true,
+      "references": [
+        "src/world/ObstacleManager.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/textures/tex_window_sanjhya.webp",
+      "bytes": 49166,
+      "downloaded": true,
+      "references": [
+        "src/world/RoadView.ts",
+        "scripts/optimize-runtime-assets.py"
+      ]
+    },
+    {
+      "path": "public/models/tuku_blockout_v02.glb",
+      "bytes": 511668,
+      "downloaded": true,
+      "references": [
+        "src/runner/PlayerController.ts",
+        "scripts/optimize-runtime-assets.py",
+        "scripts/pwa-build.mjs",
+        "scripts/test-rival-ghost.mjs",
+        "art-source/generate_tuku_blockout.py"
+      ]
+    },
+    {
+      "path": "public/models/tuku_cartoon_atlas.png",
+      "bytes": 335417,
+      "downloaded": false,
+      "references": []
+    },
+    {
+      "path": "public/models/tuku_refined_v03.glb",
+      "bytes": 305372,
+      "downloaded": false,
+      "references": []
+    }
+  ],
+  "comparison": [
+    {
+      "path": "art-source/comparison_downloaded_back.png",
+      "bytes": 76702,
+      "sha256": "6e6e4d1838332a789fa4bf5c205ffce841f21c8fc00a4e254e6f8405dd87d689",
+      "textReferences": []
+    },
+    {
+      "path": "art-source/comparison_downloaded_front.png",
+      "bytes": 75905,
+      "sha256": "f6e716cefc80d6bfd1589343898183b05e6880b4c92848c5c6f2df7ecc585562",
+      "textReferences": []
+    },
+    {
+      "path": "art-source/comparison_downloaded_hero.png",
+      "bytes": 83103,
+      "sha256": "7c70d73d001b88ceca10bfeb686b5196b6888bf4498e21479d3e86a003e9fcd6",
+      "textReferences": []
+    },
+    {
+      "path": "art-source/comparison_downloaded_sprint.png",
+      "bytes": 80502,
+      "sha256": "0ba017db4a8175a6d6ac6dcbef132ccfd6688222a2d51988e59395b44de537a6",
+      "textReferences": []
+    }
+  ],
+  "explicitProvenanceRecords": [
+    "art-source/building01_blockout_v01/provenance.json",
+    "art-source/building02_blockout_v01/provenance.json",
+    "art-source/festival_phase1_v01/provenance.json",
+    "art-source/festival_phase2_v01/provenance.json",
+    "art-source/festival_phase3_v01/provenance.json",
+    "art-source/gateway_blockout_v01/provenance.json",
+    "art-source/pulu_kisi_blockout_v01/provenance.json",
+    "art-source/rath_blockout_v01/provenance.json",
+    "art-source/rath_companions_v01/bhairab/provenance.json",
+    "art-source/rath_companions_v01/ganesh/provenance.json",
+    "art-source/street_props_v01/provenance.json",
+    "art-source/tuku_refinement_v03/provenance.json",
+    "art-source/tuku_views_v04/provenance.json",
+    "public/icons/PROVENANCE.md"
+  ]
+}

@@ -1,0 +1,635 @@
+{
+  "390": {
+    "scripts": [
+      "http://127.0.0.1:4191/assets/main-Dr4idu4x.js",
+      ""
+    ],
+    "text": "DISTANCE\n0m\n🏆 BEST:\n0m\n🪙\n0\n👹\nLakhey:\n4.2m\n⚙\n🔊\nSound on\nHow to play\nHome screen\n🏃\nTuku: \"Catch me if you can, Lakhey Dai! 👹\"\n\nTHE GUARDIAN'S CHALLENGE\n\nLakhey Run\n\nStay ahead of Lakhey. Find your path.\n\nPlay\n← Swipe left\n↑ Swipe up\n↓ Swipe down\n→ Swipe right\n😜 Tap Tease\n⬅ LEFT\n⬆ JUMP\n⬇ SLIDE\n➡ RIGHT\n😜 Tease (T)\n▶ Play",
+    "buttons": [
+      {
+        "id": "btn-settings",
+        "text": "⚙",
+        "rect": {
+          "x": 231.171875,
+          "y": 12,
+          "width": 44,
+          "height": 44,
+          "top": 12,
+          "right": 275.171875,
+          "bottom": 56,
+          "left": 231.171875
+        }
+      },
+      {
+        "id": "btn-audio-toggle",
+        "text": "🔊\nSound on",
+        "rect": {
+          "x": 281.171875,
+          "y": 12,
+          "width": 96.828125,
+          "height": 44,
+          "top": 12,
+          "right": 378,
+          "bottom": 56,
+          "left": 281.171875
+        }
+      },
+      {
+        "id": "btn-help",
+        "text": "How to play",
+        "rect": {
+          "x": 282.90625,
+          "y": 62,
+          "width": 95.09375,
+          "height": 44,
+          "top": 62,
+          "right": 378,
+          "bottom": 106,
+          "left": 282.90625
+        }
+      },
+      {
+        "id": "btn-home-screen",
+        "text": "Home screen",
+        "rect": {
+          "x": 282.90625,
+          "y": 112,
+          "width": 95.09375,
+          "height": 44,
+          "top": 112,
+          "right": 378,
+          "bottom": 156,
+          "left": 282.90625
+        }
+      },
+      {
+        "id": "btn-play",
+        "text": "Play",
+        "rect": {
+          "x": 37,
+          "y": 442.25,
+          "width": 140,
+          "height": 45,
+          "top": 442.25,
+          "right": 177,
+          "bottom": 487.25,
+          "left": 37
+        }
+      },
+      {
+        "id": "btn-left",
+        "text": "⬅ LEFT",
+        "rect": {
+          "x": 12,
+          "y": 734,
+          "width": 87,
+          "height": 48,
+          "top": 734,
+          "right": 99,
+          "bottom": 782,
+          "left": 12
+        }
+      },
+      {
+        "id": "btn-jump",
+        "text": "⬆ JUMP",
+        "rect": {
+          "x": 105,
+          "y": 734,
+          "width": 87,
+          "height": 48,
+          "top": 734,
+          "right": 192,
+          "bottom": 782,
+          "left": 105
+        }
+      },
+      {
+        "id": "btn-slide",
+        "text": "⬇ SLIDE",
+        "rect": {
+          "x": 198,
+          "y": 734,
+          "width": 87,
+          "height": 48,
+          "top": 734,
+          "right": 285,
+          "bottom": 782,
+          "left": 198
+        }
+      },
+      {
+        "id": "btn-right",
+        "text": "➡ RIGHT",
+        "rect": {
+          "x": 291,
+          "y": 734,
+          "width": 87,
+          "height": 48,
+          "top": 734,
+          "right": 378,
+          "bottom": 782,
+          "left": 291
+        }
+      },
+      {
+        "id": "btn-tease",
+        "text": "😜 Tease (T)",
+        "rect": {
+          "x": 12,
+          "y": 788,
+          "width": 178,
+          "height": 44,
+          "top": 788,
+          "right": 190,
+          "bottom": 832,
+          "left": 12
+        }
+      },
+      {
+        "id": "btn-toggle-run",
+        "text": "▶ Play",
+        "rect": {
+          "x": 198,
+          "y": 788,
+          "width": 180,
+          "height": 44,
+          "top": 788,
+          "right": 378,
+          "bottom": 832,
+          "left": 198
+        }
+      }
+    ],
+    "gameKeys": [
+      "runId",
+      "raceMode",
+      "raceAccumulator",
+      "soloSeed",
+      "state",
+      "player",
+      "road",
+      "obstacleManager",
+      "collectibleManager",
+      "blessingManager",
+      "prasadShieldActive",
+      "shieldGraceTimer",
+      "offeringDistractionTimer",
+      "scoreManager",
+      "guardian",
+      "input",
+      "sound",
+      "fx",
+      "haptics",
+      "bestMarker",
+      "activeSkillCallout",
+      "isRecordBrokenInRun",
+      "timeScale",
+      "hitstopTimer",
+      "lastMilestoneIndex",
+      "collisionCount",
+      "lastBiomeType",
+      "lastInputText",
+      "caughtSequenceTimer",
+      "teaseChallengeState",
+      "teaseTimer",
+      "isRaceFinishedState",
+      "hasCrossedFinish",
+      "finishCrossingTime",
+      "raceClock",
+      "finalStretchTriggered",
+      "edgeBumpStrike",
+      "pendingGameOverData",
+      "onStateChangeCb",
+      "onTelemetryCb",
+      "onGameOverCb",
+      "actionGuard",
+      "cachedPayload"
+    ],
+    "stats": {
+      "draw": 34
+    }
+  },
+  "844": {
+    "scripts": [
+      "http://127.0.0.1:4191/assets/main-Dr4idu4x.js",
+      ""
+    ],
+    "text": "DISTANCE\n0m\n🏆 BEST:\n0m\n🪙\n0\n👹\nLakhey:\n4.2m\n⚙\n🔊\nSound on\nHow to play\nHome screen\n\nTHE GUARDIAN'S CHALLENGE\n\nLakhey Run\n\nStay ahead of Lakhey. Find your path.\n\nPlay\n⬅ LEFT\n⬆ JUMP\n⬇ SLIDE\n➡ RIGHT\n😜 Tease (T)\n▶ Play",
+    "buttons": [
+      {
+        "id": "btn-settings",
+        "text": "⚙",
+        "rect": {
+          "x": 685.171875,
+          "y": 12,
+          "width": 44,
+          "height": 44,
+          "top": 12,
+          "right": 729.171875,
+          "bottom": 56,
+          "left": 685.171875
+        }
+      },
+      {
+        "id": "btn-audio-toggle",
+        "text": "🔊\nSound on",
+        "rect": {
+          "x": 735.171875,
+          "y": 12,
+          "width": 96.828125,
+          "height": 44,
+          "top": 12,
+          "right": 832,
+          "bottom": 56,
+          "left": 735.171875
+        }
+      },
+      {
+        "id": "btn-help",
+        "text": "How to play",
+        "rect": {
+          "x": 736.90625,
+          "y": 62,
+          "width": 95.09375,
+          "height": 44,
+          "top": 62,
+          "right": 832,
+          "bottom": 106,
+          "left": 736.90625
+        }
+      },
+      {
+        "id": "btn-home-screen",
+        "text": "Home screen",
+        "rect": {
+          "x": 736.90625,
+          "y": 112,
+          "width": 95.09375,
+          "height": 44,
+          "top": 112,
+          "right": 832,
+          "bottom": 156,
+          "left": 736.90625
+        }
+      },
+      {
+        "id": "btn-play",
+        "text": "Play",
+        "rect": {
+          "x": 264,
+          "y": 117.5,
+          "width": 140,
+          "height": 45,
+          "top": 117.5,
+          "right": 404,
+          "bottom": 162.5,
+          "left": 264
+        }
+      },
+      {
+        "id": "btn-left",
+        "text": "⬅ LEFT",
+        "rect": {
+          "x": 542,
+          "y": 278,
+          "width": 68,
+          "height": 48,
+          "top": 278,
+          "right": 610,
+          "bottom": 326,
+          "left": 542
+        }
+      },
+      {
+        "id": "btn-jump",
+        "text": "⬆ JUMP",
+        "rect": {
+          "x": 616,
+          "y": 278,
+          "width": 68,
+          "height": 48,
+          "top": 278,
+          "right": 684,
+          "bottom": 326,
+          "left": 616
+        }
+      },
+      {
+        "id": "btn-slide",
+        "text": "⬇ SLIDE",
+        "rect": {
+          "x": 690,
+          "y": 278,
+          "width": 68,
+          "height": 48,
+          "top": 278,
+          "right": 758,
+          "bottom": 326,
+          "left": 690
+        }
+      },
+      {
+        "id": "btn-right",
+        "text": "➡ RIGHT",
+        "rect": {
+          "x": 764,
+          "y": 278,
+          "width": 68,
+          "height": 48,
+          "top": 278,
+          "right": 832,
+          "bottom": 326,
+          "left": 764
+        }
+      },
+      {
+        "id": "btn-tease",
+        "text": "😜 Tease (T)",
+        "rect": {
+          "x": 542,
+          "y": 334,
+          "width": 102,
+          "height": 44,
+          "top": 334,
+          "right": 644,
+          "bottom": 378,
+          "left": 542
+        }
+      },
+      {
+        "id": "btn-toggle-run",
+        "text": "▶ Play",
+        "rect": {
+          "x": 652,
+          "y": 334,
+          "width": 180,
+          "height": 44,
+          "top": 334,
+          "right": 832,
+          "bottom": 378,
+          "left": 652
+        }
+      }
+    ],
+    "gameKeys": [
+      "runId",
+      "raceMode",
+      "raceAccumulator",
+      "soloSeed",
+      "state",
+      "player",
+      "road",
+      "obstacleManager",
+      "collectibleManager",
+      "blessingManager",
+      "prasadShieldActive",
+      "shieldGraceTimer",
+      "offeringDistractionTimer",
+      "scoreManager",
+      "guardian",
+      "input",
+      "sound",
+      "fx",
+      "haptics",
+      "bestMarker",
+      "activeSkillCallout",
+      "isRecordBrokenInRun",
+      "timeScale",
+      "hitstopTimer",
+      "lastMilestoneIndex",
+      "collisionCount",
+      "lastBiomeType",
+      "lastInputText",
+      "caughtSequenceTimer",
+      "teaseChallengeState",
+      "teaseTimer",
+      "isRaceFinishedState",
+      "hasCrossedFinish",
+      "finishCrossingTime",
+      "raceClock",
+      "finalStretchTriggered",
+      "edgeBumpStrike",
+      "pendingGameOverData",
+      "onStateChangeCb",
+      "onTelemetryCb",
+      "onGameOverCb",
+      "actionGuard",
+      "cachedPayload"
+    ],
+    "stats": {
+      "draw": 34
+    }
+  },
+  "1280": {
+    "scripts": [
+      "http://127.0.0.1:4191/assets/main-Dr4idu4x.js",
+      ""
+    ],
+    "text": "DISTANCE\n0m\n🏆 BEST:\n0m\n🪙\n0\n👹\nLakhey:\n4.2m\n⚙\n🔊\nSound on\nHow to play\nHome screen\n🏃\nTuku: \"Catch me if you can, Lakhey Dai! 👹\"\n\nTHE GUARDIAN'S CHALLENGE\n\nLakhey Run\n\nStay ahead of Lakhey. Find your path.\n\nPlay\n← [A / Left]\n↑ [Space / Up]\n↓ [S / Down]\n→ [D / Right]\n😜 [T / E: Tease]\n⬅ LEFT\n⬆ JUMP\n⬇ SLIDE\n➡ RIGHT\n😜 Tease (T)\n▶ Play",
+    "buttons": [
+      {
+        "id": "btn-settings",
+        "text": "⚙",
+        "rect": {
+          "x": 1121.171875,
+          "y": 12,
+          "width": 44,
+          "height": 44,
+          "top": 12,
+          "right": 1165.171875,
+          "bottom": 56,
+          "left": 1121.171875
+        }
+      },
+      {
+        "id": "btn-audio-toggle",
+        "text": "🔊\nSound on",
+        "rect": {
+          "x": 1171.171875,
+          "y": 12,
+          "width": 96.828125,
+          "height": 44,
+          "top": 12,
+          "right": 1268,
+          "bottom": 56,
+          "left": 1171.171875
+        }
+      },
+      {
+        "id": "btn-help",
+        "text": "How to play",
+        "rect": {
+          "x": 1172.90625,
+          "y": 62,
+          "width": 95.09375,
+          "height": 44,
+          "top": 62,
+          "right": 1268,
+          "bottom": 106,
+          "left": 1172.90625
+        }
+      },
+      {
+        "id": "btn-home-screen",
+        "text": "Home screen",
+        "rect": {
+          "x": 1172.90625,
+          "y": 112,
+          "width": 95.09375,
+          "height": 44,
+          "top": 112,
+          "right": 1268,
+          "bottom": 156,
+          "left": 1172.90625
+        }
+      },
+      {
+        "id": "btn-play",
+        "text": "Play",
+        "rect": {
+          "x": 471,
+          "y": 427.25,
+          "width": 150,
+          "height": 45,
+          "top": 427.25,
+          "right": 621,
+          "bottom": 472.25,
+          "left": 471
+        }
+      },
+      {
+        "id": "btn-left",
+        "text": "⬅ LEFT",
+        "rect": {
+          "x": 440,
+          "y": 688,
+          "width": 95.5,
+          "height": 48,
+          "top": 688,
+          "right": 535.5,
+          "bottom": 736,
+          "left": 440
+        }
+      },
+      {
+        "id": "btn-jump",
+        "text": "⬆ JUMP",
+        "rect": {
+          "x": 541.5,
+          "y": 688,
+          "width": 95.5,
+          "height": 48,
+          "top": 688,
+          "right": 637,
+          "bottom": 736,
+          "left": 541.5
+        }
+      },
+      {
+        "id": "btn-slide",
+        "text": "⬇ SLIDE",
+        "rect": {
+          "x": 643,
+          "y": 688,
+          "width": 95.5,
+          "height": 48,
+          "top": 688,
+          "right": 738.5,
+          "bottom": 736,
+          "left": 643
+        }
+      },
+      {
+        "id": "btn-right",
+        "text": "➡ RIGHT",
+        "rect": {
+          "x": 744.5,
+          "y": 688,
+          "width": 95.5,
+          "height": 48,
+          "top": 688,
+          "right": 840,
+          "bottom": 736,
+          "left": 744.5
+        }
+      },
+      {
+        "id": "btn-tease",
+        "text": "😜 Tease (T)",
+        "rect": {
+          "x": 440,
+          "y": 744,
+          "width": 212,
+          "height": 44,
+          "top": 744,
+          "right": 652,
+          "bottom": 788,
+          "left": 440
+        }
+      },
+      {
+        "id": "btn-toggle-run",
+        "text": "▶ Play",
+        "rect": {
+          "x": 660,
+          "y": 744,
+          "width": 180,
+          "height": 44,
+          "top": 744,
+          "right": 840,
+          "bottom": 788,
+          "left": 660
+        }
+      }
+    ],
+    "gameKeys": [
+      "runId",
+      "raceMode",
+      "raceAccumulator",
+      "soloSeed",
+      "state",
+      "player",
+      "road",
+      "obstacleManager",
+      "collectibleManager",
+      "blessingManager",
+      "prasadShieldActive",
+      "shieldGraceTimer",
+      "offeringDistractionTimer",
+      "scoreManager",
+      "guardian",
+      "input",
+      "sound",
+      "fx",
+      "haptics",
+      "bestMarker",
+      "activeSkillCallout",
+      "isRecordBrokenInRun",
+      "timeScale",
+      "hitstopTimer",
+      "lastMilestoneIndex",
+      "collisionCount",
+      "lastBiomeType",
+      "lastInputText",
+      "caughtSequenceTimer",
+      "teaseChallengeState",
+      "teaseTimer",
+      "isRaceFinishedState",
+      "hasCrossedFinish",
+      "finishCrossingTime",
+      "raceClock",
+      "finalStretchTriggered",
+      "edgeBumpStrike",
+      "pendingGameOverData",
+      "onStateChangeCb",
+      "onTelemetryCb",
+      "onGameOverCb",
+      "actionGuard",
+      "cachedPayload"
+    ],
+    "stats": {
+      "draw": 34
+    }
+  }
+}

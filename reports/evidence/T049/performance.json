@@ -1,0 +1,184 @@
+{
+  "browser": "157.0.8103.78",
+  "origin": "http://127.0.0.1:4191",
+  "mode": "performance",
+  "notes": [],
+  "runs": [
+    {
+      "rate": 1,
+      "summary": {
+        "frames": 450,
+        "avgMs": 133.2942222222752,
+        "p95Ms": 183.29999999999563,
+        "maxMs": 216.59999999999854,
+        "over50ms": 448,
+        "drawAvg": 108.66888888888889,
+        "triAvg": 223902.72444444444
+      },
+      "biomes": {
+        "RIVER_CAUSEWAY": {
+          "frames": 184,
+          "avgMs": 123.00489130447741,
+          "p95Ms": 150.09999999999854,
+          "maxMs": 183.40000000000146,
+          "over50ms": 182,
+          "drawAvg": 95.79347826086956,
+          "triAvg": 206550.28260869565
+        },
+        "TEMPLE_HILL": {
+          "frames": 133,
+          "avgMs": 139.6248120300752,
+          "p95Ms": 183.29999999999563,
+          "maxMs": 200.09999999999854,
+          "over50ms": 133,
+          "drawAvg": 126.53383458646617,
+          "triAvg": 252358.03007518797
+        },
+        "DURBAR_ALLEY": {
+          "frames": 133,
+          "avgMs": 141.19849624060151,
+          "p95Ms": 183.40000000000146,
+          "maxMs": 216.59999999999854,
+          "over50ms": 133,
+          "drawAvg": 108.61654135338345,
+          "triAvg": 219453.8045112782
+        }
+      },
+      "events": [
+        {
+          "type": "biome",
+          "t": 11039.7,
+          "biome": "TEMPLE_HILL",
+          "nearbyMaxFrameMs": 150
+        },
+        {
+          "type": "biome",
+          "t": 19039.5,
+          "biome": "DURBAR_ALLEY",
+          "nearbyMaxFrameMs": 166.60000000000218
+        },
+        {
+          "type": "biome",
+          "t": 26939.5,
+          "biome": "RIVER_CAUSEWAY",
+          "nearbyMaxFrameMs": 133.40000000000146
+        },
+        {
+          "type": "biome",
+          "t": 34872.7,
+          "biome": "TEMPLE_HILL",
+          "nearbyMaxFrameMs": 166.60000000000582
+        },
+        {
+          "type": "biome",
+          "t": 45478.7,
+          "biome": "DURBAR_ALLEY",
+          "nearbyMaxFrameMs": 200
+        },
+        {
+          "type": "biome",
+          "t": 56322.4,
+          "biome": "RIVER_CAUSEWAY",
+          "nearbyMaxFrameMs": 183.29999999999563
+        }
+      ],
+      "state": "RUNNING",
+      "distance": 2784.286910443882,
+      "logs": [
+        {
+          "type": "warning",
+          "text": "Service Worker registration blocked by Playwright"
+        },
+        {
+          "type": "warning",
+          "text": "Home-screen offline saving unavailable: TypeError: Cannot read properties of undefined (reading 'installing')\n    at Pl.registerWorker (http://127.0.0.1:4191/assets/main-Dr4idu4x.js:1:268850)"
+        }
+      ]
+    },
+    {
+      "rate": 4,
+      "summary": {
+        "frames": 361,
+        "avgMs": 166.18171745153998,
+        "p95Ms": 216.6999999999971,
+        "maxMs": 449.90000000000146,
+        "over50ms": 358,
+        "drawAvg": 111.89750692520775,
+        "triAvg": 227339.26869806094
+      },
+      "biomes": {
+        "RIVER_CAUSEWAY": {
+          "frames": 123,
+          "avgMs": 151.69674796752813,
+          "p95Ms": 183.3000000000029,
+          "maxMs": 200.09999999999854,
+          "over50ms": 121,
+          "drawAvg": 93.14634146341463,
+          "triAvg": 206921.67479674798
+        },
+        "TEMPLE_HILL": {
+          "frames": 132,
+          "avgMs": 183.4583333333334,
+          "p95Ms": 233.20000000000437,
+          "maxMs": 449.90000000000146,
+          "over50ms": 132,
+          "drawAvg": 131.52272727272728,
+          "triAvg": 252646.75757575757
+        },
+        "DURBAR_ALLEY": {
+          "frames": 106,
+          "avgMs": 161.47547169811313,
+          "p95Ms": 216.70000000000073,
+          "maxMs": 233.40000000000146,
+          "over50ms": 105,
+          "drawAvg": 109.21698113207547,
+          "triAvg": 219516.3962264151
+        }
+      },
+      "events": [
+        {
+          "type": "biome",
+          "t": 12527,
+          "biome": "TEMPLE_HILL",
+          "nearbyMaxFrameMs": 166.70000000000073
+        },
+        {
+          "type": "biome",
+          "t": 23843.6,
+          "biome": "DURBAR_ALLEY",
+          "nearbyMaxFrameMs": 216.70000000000073
+        },
+        {
+          "type": "biome",
+          "t": 33976.7,
+          "biome": "RIVER_CAUSEWAY",
+          "nearbyMaxFrameMs": 166.6999999999971
+        },
+        {
+          "type": "biome",
+          "t": 44926.5,
+          "biome": "TEMPLE_HILL",
+          "nearbyMaxFrameMs": 183.40000000000146
+        },
+        {
+          "type": "biome",
+          "t": 57876.4,
+          "biome": "DURBAR_ALLEY",
+          "nearbyMaxFrameMs": 233.40000000000146
+        }
+      ],
+      "state": "RUNNING",
+      "distance": 2598.5570383716176,
+      "logs": [
+        {
+          "type": "warning",
+          "text": "Service Worker registration blocked by Playwright"
+        },
+        {
+          "type": "warning",
+          "text": "Home-screen offline saving unavailable: TypeError: Cannot read properties of undefined (reading 'installing')\n    at Pl.registerWorker (http://127.0.0.1:4191/assets/main-Dr4idu4x.js:1:268850)"
+        }
+      ]
+    }
+  ]
+}

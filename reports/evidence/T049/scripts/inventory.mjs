@@ -1,0 +1,11 @@
+import {readFileSync,readdirSync,statSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const walk=p=>readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(`${p}/${e.name}`):[`${p}/${e.name}`]);
+const sources=[...walk('src'),...walk('scripts'),...walk('art-source'),...walk('public')].filter(p=>/\.(ts|mjs|js|py|json|md|txt|html)$/.test(p));
+const texts=sources.map(file=>({file,text:readFileSync(file,'utf8')}));
+const load=JSON.parse(readFileSync('reports/evidence/T049/load.json'));
+const downloaded=new Set(load.loads[0].transfers.map(t=>t.url.split('?')[0]));
+const assets=walk('public').map(path=>{const file=path.split('/').at(-1),stem=file.replace(/\.[^.]+$/,'');return{path,bytes:statSync(path).size,downloaded:downloaded.has(path.replace('public','')),references:texts.filter(s=>s.text.includes(file)||s.text.includes(stem)).map(s=>s.file)};});
+const comparison=walk('art-source').filter(p=>p.includes('comparison_downloaded_')).map(path=>({path,bytes:statSync(path).size,sha256:createHash('sha256').update(readFileSync(path)).digest('hex'),textReferences:texts.filter(s=>s.text.includes(path.split('/').at(-1))||s.text.includes('comparison_downloaded')).map(s=>s.file)}));
+writeFileSync('reports/evidence/T049/inventory.json',JSON.stringify({searchScope:['src','scripts','art-source','public'],assets,comparison,explicitProvenanceRecords:sources.filter(p=>/provenance/i.test(p))},null,2));
+console.log('Public assets',assets.length,'not requested',assets.filter(a=>!a.downloaded).length,'comparison references',comparison.map(a=>a.textReferences));

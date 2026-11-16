@@ -1,0 +1,1466 @@
+{
+  "browser": "157.0.8103.78",
+  "origin": "http://127.0.0.1:4191",
+  "mode": "robustness",
+  "notes": [],
+  "endurance": {
+    "wallMs": 180060,
+    "distance": 3030.9896738125503,
+    "state": "RUNNING",
+    "logs": []
+  },
+  "rotate": {
+    "state": "RUNNING",
+    "buttons": [
+      {
+        "id": "btn-audio-toggle",
+        "text": "🔊",
+        "disabled": false,
+        "rect": {
+          "x": 788,
+          "y": 12,
+          "width": 44,
+          "height": 44,
+          "top": 12,
+          "right": 832,
+          "bottom": 56,
+          "left": 788
+        }
+      },
+      {
+        "id": "btn-left",
+        "text": "⬅ LEFT",
+        "disabled": false,
+        "rect": {
+          "x": 12,
+          "y": 325,
+          "width": 154,
+          "height": 53,
+          "top": 325,
+          "right": 166,
+          "bottom": 378,
+          "left": 12
+        }
+      },
+      {
+        "id": "btn-jump",
+        "text": "⬆ JUMP",
+        "disabled": false,
+        "rect": {
+          "x": 172,
+          "y": 325,
+          "width": 154,
+          "height": 53,
+          "top": 325,
+          "right": 326,
+          "bottom": 378,
+          "left": 172
+        }
+      },
+      {
+        "id": "btn-slide",
+        "text": "⬇ SLIDE",
+        "disabled": false,
+        "rect": {
+          "x": 332,
+          "y": 325,
+          "width": 154,
+          "height": 53,
+          "top": 325,
+          "right": 486,
+          "bottom": 378,
+          "left": 332
+        }
+      },
+      {
+        "id": "btn-right",
+        "text": "➡ RIGHT",
+        "disabled": false,
+        "rect": {
+          "x": 492,
+          "y": 325,
+          "width": 154,
+          "height": 53,
+          "top": 325,
+          "right": 646,
+          "bottom": 378,
+          "left": 492
+        }
+      },
+      {
+        "id": "btn-tease",
+        "text": "😜 Tease (T)",
+        "disabled": false,
+        "rect": {
+          "x": 652,
+          "y": 325,
+          "width": 44,
+          "height": 53,
+          "top": 325,
+          "right": 696,
+          "bottom": 378,
+          "left": 652
+        }
+      },
+      {
+        "id": "btn-toggle-run",
+        "text": "⏸ Pause",
+        "disabled": false,
+        "rect": {
+          "x": 702,
+          "y": 325,
+          "width": 130,
+          "height": 53,
+          "top": 325,
+          "right": 832,
+          "bottom": 378,
+          "left": 702
+        }
+      }
+    ],
+    "textLeaves": [
+      {
+        "id": "hud-score-val",
+        "text": "3045m",
+        "rect": {
+          "x": 23,
+          "y": 21.34375,
+          "width": 49.0625,
+          "height": 25.296875,
+          "top": 21.34375,
+          "right": 72.0625,
+          "bottom": 46.640625,
+          "left": 23
+        }
+      },
+      {
+        "id": "",
+        "text": "🪙",
+        "rect": {
+          "x": 90.0625,
+          "y": 26.5,
+          "width": 15.109375,
+          "height": 15,
+          "top": 26.5,
+          "right": 105.171875,
+          "bottom": 41.5,
+          "left": 90.0625
+        }
+      },
+      {
+        "id": "hud-coins-val",
+        "text": "80",
+        "rect": {
+          "x": 108.171875,
+          "y": 27.5,
+          "width": 12.109375,
+          "height": 13,
+          "top": 27.5,
+          "right": 120.28125,
+          "bottom": 40.5,
+          "left": 108.171875
+        }
+      },
+      {
+        "id": "",
+        "text": "🛡️",
+        "rect": {
+          "x": 142.8706817626953,
+          "y": 26.192100524902344,
+          "width": 15.729660034179688,
+          "height": 15.615798950195312,
+          "top": 26.192100524902344,
+          "right": 158.600341796875,
+          "bottom": 41.807899475097656,
+          "left": 142.8706817626953
+        }
+      },
+      {
+        "id": "hud-shield-label",
+        "text": "SEL ROTI SHIELD",
+        "rect": {
+          "x": 161.7235107421875,
+          "y": 20.46630859375,
+          "width": 52.68705749511719,
+          "height": 27.0673828125,
+          "top": 20.46630859375,
+          "right": 214.4105682373047,
+          "bottom": 47.53369140625,
+          "left": 161.7235107421875
+        }
+      },
+      {
+        "id": "",
+        "text": "👹",
+        "rect": {
+          "x": 19,
+          "y": 64,
+          "width": 16.484375,
+          "height": 16,
+          "top": 64,
+          "right": 35.484375,
+          "bottom": 80,
+          "left": 19
+        }
+      },
+      {
+        "id": "",
+        "text": "Lakhey:",
+        "rect": {
+          "x": 40.484375,
+          "y": 65,
+          "width": 35.609375,
+          "height": 14,
+          "top": 65,
+          "right": 76.09375,
+          "bottom": 79,
+          "left": 40.484375
+        }
+      },
+      {
+        "id": "guardian-meter-val",
+        "text": "5.8m",
+        "rect": {
+          "x": 116.625,
+          "y": 65,
+          "width": 23.375,
+          "height": 14,
+          "top": 65,
+          "right": 140,
+          "bottom": 79,
+          "left": 116.625
+        }
+      },
+      {
+        "id": "hud-mult-val",
+        "text": "6x",
+        "rect": {
+          "x": 246,
+          "y": 17,
+          "width": 15.296875,
+          "height": 15,
+          "top": 17,
+          "right": 261.296875,
+          "bottom": 32,
+          "left": 246
+        }
+      },
+      {
+        "id": "audio-icon",
+        "text": "🔊",
+        "rect": {
+          "x": 802.4375,
+          "y": 26.5,
+          "width": 15.109375,
+          "height": 15,
+          "top": 26.5,
+          "right": 817.546875,
+          "bottom": 41.5,
+          "left": 802.4375
+        }
+      },
+      {
+        "id": "",
+        "text": "⬅ LEFT",
+        "rect": {
+          "x": 66.328125,
+          "y": 343.5,
+          "width": 45.328125,
+          "height": 16,
+          "top": 343.5,
+          "right": 111.65625,
+          "bottom": 359.5,
+          "left": 66.328125
+        }
+      },
+      {
+        "id": "",
+        "text": "⬆ JUMP",
+        "rect": {
+          "x": 227.375,
+          "y": 343.5,
+          "width": 43.234375,
+          "height": 16,
+          "top": 343.5,
+          "right": 270.609375,
+          "bottom": 359.5,
+          "left": 227.375
+        }
+      },
+      {
+        "id": "",
+        "text": "⬇ SLIDE",
+        "rect": {
+          "x": 386.375,
+          "y": 343.5,
+          "width": 45.234375,
+          "height": 16,
+          "top": 343.5,
+          "right": 431.609375,
+          "bottom": 359.5,
+          "left": 386.375
+        }
+      },
+      {
+        "id": "",
+        "text": "➡ RIGHT",
+        "rect": {
+          "x": 542.65625,
+          "y": 343.5,
+          "width": 52.671875,
+          "height": 16,
+          "top": 343.5,
+          "right": 595.328125,
+          "bottom": 359.5,
+          "left": 542.65625
+        }
+      },
+      {
+        "id": "btn-tease",
+        "text": "😜 Tease (T)",
+        "rect": {
+          "x": 652,
+          "y": 325,
+          "width": 44,
+          "height": 53,
+          "top": 325,
+          "right": 696,
+          "bottom": 378,
+          "left": 652
+        }
+      },
+      {
+        "id": "btn-toggle-run",
+        "text": "⏸ Pause",
+        "rect": {
+          "x": 702,
+          "y": 325,
+          "width": 130,
+          "height": 53,
+          "top": 325,
+          "right": 832,
+          "bottom": 378,
+          "left": 702
+        }
+      }
+    ],
+    "text": "3045m\n🪙\n80\n🛡️\nSEL ROTI SHIELD\n👹\nLakhey:\n5.8m\n6x\n🔊\n⬅ LEFT\n⬆ JUMP\n⬇ SLIDE\n➡ RIGHT\n😜 Tease (T)\n⏸ Pause",
+    "smallTargets": [],
+    "overflow": {
+      "scrollW": 844,
+      "clientW": 844,
+      "scrollH": 390,
+      "clientH": 390
+    }
+  },
+  "rotateBack": {
+    "state": "RUNNING",
+    "buttons": [
+      {
+        "id": "btn-audio-toggle",
+        "text": "🔊",
+        "disabled": false,
+        "rect": {
+          "x": 334,
+          "y": 12,
+          "width": 44,
+          "height": 44,
+          "top": 12,
+          "right": 378,
+          "bottom": 56,
+          "left": 334
+        }
+      },
+      {
+        "id": "btn-left",
+        "text": "⬅ LEFT",
+        "disabled": false,
+        "rect": {
+          "x": 12,
+          "y": 739,
+          "width": 87,
+          "height": 44,
+          "top": 739,
+          "right": 99,
+          "bottom": 783,
+          "left": 12
+        }
+      },
+      {
+        "id": "btn-jump",
+        "text": "⬆ JUMP",
+        "disabled": false,
+        "rect": {
+          "x": 105,
+          "y": 739,
+          "width": 87,
+          "height": 44,
+          "top": 739,
+          "right": 192,
+          "bottom": 783,
+          "left": 105
+        }
+      },
+      {
+        "id": "btn-slide",
+        "text": "⬇ SLIDE",
+        "disabled": false,
+        "rect": {
+          "x": 198,
+          "y": 739,
+          "width": 87,
+          "height": 44,
+          "top": 739,
+          "right": 285,
+          "bottom": 783,
+          "left": 198
+        }
+      },
+      {
+        "id": "btn-right",
+        "text": "➡ RIGHT",
+        "disabled": false,
+        "rect": {
+          "x": 291,
+          "y": 739,
+          "width": 87,
+          "height": 44,
+          "top": 739,
+          "right": 378,
+          "bottom": 783,
+          "left": 291
+        }
+      },
+      {
+        "id": "btn-tease",
+        "text": "😜 Tease (T)",
+        "disabled": false,
+        "rect": {
+          "x": 12,
+          "y": 788,
+          "width": 180,
+          "height": 44,
+          "top": 788,
+          "right": 192,
+          "bottom": 832,
+          "left": 12
+        }
+      },
+      {
+        "id": "btn-toggle-run",
+        "text": "⏸ Pause",
+        "disabled": false,
+        "rect": {
+          "x": 198,
+          "y": 788,
+          "width": 180,
+          "height": 44,
+          "top": 788,
+          "right": 378,
+          "bottom": 832,
+          "left": 198
+        }
+      }
+    ],
+    "textLeaves": [
+      {
+        "id": "hud-score-val",
+        "text": "3054m",
+        "rect": {
+          "x": 23,
+          "y": 27.84375,
+          "width": 45.9375,
+          "height": 25.296875,
+          "top": 27.84375,
+          "right": 68.9375,
+          "bottom": 53.140625,
+          "left": 23
+        }
+      },
+      {
+        "id": "",
+        "text": "🪙",
+        "rect": {
+          "x": 79.5574951171875,
+          "y": 30.599998474121094,
+          "width": 19.944381713867188,
+          "height": 19.800003051757812,
+          "top": 30.599998474121094,
+          "right": 99.50187683105469,
+          "bottom": 50.400001525878906,
+          "left": 79.5574951171875
+        }
+      },
+      {
+        "id": "hud-coins-val",
+        "text": "82",
+        "rect": {
+          "x": 103.46186828613281,
+          "y": 31.919998168945312,
+          "width": 15.984382629394531,
+          "height": 17.160003662109375,
+          "top": 31.919998168945312,
+          "right": 119.44625091552734,
+          "bottom": 49.08000183105469,
+          "left": 103.46186828613281
+        }
+      },
+      {
+        "id": "hud-combo-badge",
+        "text": "x2",
+        "rect": {
+          "x": 126.04624938964844,
+          "y": 33.900001525878906,
+          "width": 14.396255493164062,
+          "height": 13.199996948242188,
+          "top": 33.900001525878906,
+          "right": 140.4425048828125,
+          "bottom": 47.099998474121094,
+          "left": 126.04624938964844
+        }
+      },
+      {
+        "id": "",
+        "text": "🛡️",
+        "rect": {
+          "x": 156.07720947265625,
+          "y": 32.733856201171875,
+          "width": 15.645553588867188,
+          "height": 15.53228759765625,
+          "top": 32.733856201171875,
+          "right": 171.72276306152344,
+          "bottom": 48.266143798828125,
+          "left": 156.07720947265625
+        }
+      },
+      {
+        "id": "hud-shield-label",
+        "text": "SEL ROTI SHIELD",
+        "rect": {
+          "x": 174.8292236328125,
+          "y": 20.308029174804688,
+          "width": 38.74981689453125,
+          "height": 40.383941650390625,
+          "top": 20.308029174804688,
+          "right": 213.57904052734375,
+          "bottom": 60.69197082519531,
+          "left": 174.8292236328125
+        }
+      },
+      {
+        "id": "",
+        "text": "👹",
+        "rect": {
+          "x": 19,
+          "y": 77,
+          "width": 16.484375,
+          "height": 16,
+          "top": 77,
+          "right": 35.484375,
+          "bottom": 93,
+          "left": 19
+        }
+      },
+      {
+        "id": "",
+        "text": "Lakhey:",
+        "rect": {
+          "x": 40.484375,
+          "y": 78,
+          "width": 35.609375,
+          "height": 14,
+          "top": 78,
+          "right": 76.09375,
+          "bottom": 92,
+          "left": 40.484375
+        }
+      },
+      {
+        "id": "guardian-meter-val",
+        "text": "5.8m",
+        "rect": {
+          "x": 201.21875,
+          "y": 78,
+          "width": 23.375,
+          "height": 14,
+          "top": 78,
+          "right": 224.59375,
+          "bottom": 92,
+          "left": 201.21875
+        }
+      },
+      {
+        "id": "hud-mult-val",
+        "text": "6x",
+        "rect": {
+          "x": 245.59375,
+          "y": 17,
+          "width": 15.296875,
+          "height": 15,
+          "top": 17,
+          "right": 260.890625,
+          "bottom": 32,
+          "left": 245.59375
+        }
+      },
+      {
+        "id": "audio-icon",
+        "text": "🔊",
+        "rect": {
+          "x": 348.4375,
+          "y": 26.5,
+          "width": 15.109375,
+          "height": 15,
+          "top": 26.5,
+          "right": 363.546875,
+          "bottom": 41.5,
+          "left": 348.4375
+        }
+      },
+      {
+        "id": "",
+        "text": "⬅ LEFT",
+        "rect": {
+          "x": 32.828125,
+          "y": 753,
+          "width": 45.328125,
+          "height": 16,
+          "top": 753,
+          "right": 78.15625,
+          "bottom": 769,
+          "left": 32.828125
+        }
+      },
+      {
+        "id": "",
+        "text": "⬆ JUMP",
+        "rect": {
+          "x": 126.875,
+          "y": 753,
+          "width": 43.234375,
+          "height": 16,
+          "top": 753,
+          "right": 170.109375,
+          "bottom": 769,
+          "left": 126.875
+        }
+      },
+      {
+        "id": "",
+        "text": "⬇ SLIDE",
+        "rect": {
+          "x": 218.875,
+          "y": 753,
+          "width": 45.234375,
+          "height": 16,
+          "top": 753,
+          "right": 264.109375,
+          "bottom": 769,
+          "left": 218.875
+        }
+      },
+      {
+        "id": "",
+        "text": "➡ RIGHT",
+        "rect": {
+          "x": 308.15625,
+          "y": 753,
+          "width": 52.671875,
+          "height": 16,
+          "top": 753,
+          "right": 360.828125,
+          "bottom": 769,
+          "left": 308.15625
+        }
+      },
+      {
+        "id": "btn-tease",
+        "text": "😜 Tease (T)",
+        "rect": {
+          "x": 12,
+          "y": 788,
+          "width": 180,
+          "height": 44,
+          "top": 788,
+          "right": 192,
+          "bottom": 832,
+          "left": 12
+        }
+      },
+      {
+        "id": "btn-toggle-run",
+        "text": "⏸ Pause",
+        "rect": {
+          "x": 198,
+          "y": 788,
+          "width": 180,
+          "height": 44,
+          "top": 788,
+          "right": 378,
+          "bottom": 832,
+          "left": 198
+        }
+      }
+    ],
+    "text": "3054m\n🪙\n82\nx2\n🛡️\nSEL ROTI SHIELD\n👹\nLakhey:\n5.8m\n6x\n🔊\n⬅ LEFT\n⬆ JUMP\n⬇ SLIDE\n➡ RIGHT\n😜 Tease (T)\n⏸ Pause",
+    "smallTargets": [],
+    "overflow": {
+      "scrollW": 390,
+      "clientW": 390,
+      "scrollH": 844,
+      "clientH": 844
+    }
+  },
+  "hidden": {
+    "hidden": false,
+    "state": "RUNNING",
+    "distance": 3062.838273812551
+  },
+  "visible": {
+    "hidden": false,
+    "state": "RUNNING",
+    "distance": 3076.488273812552
+  },
+  "storage": {
+    "ui": {
+      "state": "PAUSED",
+      "buttons": [
+        {
+          "id": "btn-settings",
+          "text": "⚙",
+          "disabled": false,
+          "rect": {
+            "x": 231.171875,
+            "y": 12,
+            "width": 44,
+            "height": 44,
+            "top": 12,
+            "right": 275.171875,
+            "bottom": 56,
+            "left": 231.171875
+          }
+        },
+        {
+          "id": "btn-audio-toggle",
+          "text": "🔊\nSound on",
+          "disabled": false,
+          "rect": {
+            "x": 281.171875,
+            "y": 12,
+            "width": 96.828125,
+            "height": 44,
+            "top": 12,
+            "right": 378,
+            "bottom": 56,
+            "left": 281.171875
+          }
+        },
+        {
+          "id": "btn-help",
+          "text": "How to play",
+          "disabled": false,
+          "rect": {
+            "x": 282.90625,
+            "y": 62,
+            "width": 95.09375,
+            "height": 44,
+            "top": 62,
+            "right": 378,
+            "bottom": 106,
+            "left": 282.90625
+          }
+        },
+        {
+          "id": "btn-home-screen",
+          "text": "Home screen",
+          "disabled": false,
+          "rect": {
+            "x": 282.90625,
+            "y": 112,
+            "width": 95.09375,
+            "height": 44,
+            "top": 112,
+            "right": 378,
+            "bottom": 156,
+            "left": 282.90625
+          }
+        },
+        {
+          "id": "btn-resume",
+          "text": "Resume run",
+          "disabled": false,
+          "rect": {
+            "x": 37,
+            "y": 440.75,
+            "width": 316,
+            "height": 45,
+            "top": 440.75,
+            "right": 353,
+            "bottom": 485.75,
+            "left": 37
+          }
+        },
+        {
+          "id": "btn-left",
+          "text": "⬅ LEFT",
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 734,
+            "width": 87,
+            "height": 48,
+            "top": 734,
+            "right": 99,
+            "bottom": 782,
+            "left": 12
+          }
+        },
+        {
+          "id": "btn-jump",
+          "text": "⬆ JUMP",
+          "disabled": false,
+          "rect": {
+            "x": 105,
+            "y": 734,
+            "width": 87,
+            "height": 48,
+            "top": 734,
+            "right": 192,
+            "bottom": 782,
+            "left": 105
+          }
+        },
+        {
+          "id": "btn-slide",
+          "text": "⬇ SLIDE",
+          "disabled": false,
+          "rect": {
+            "x": 198,
+            "y": 734,
+            "width": 87,
+            "height": 48,
+            "top": 734,
+            "right": 285,
+            "bottom": 782,
+            "left": 198
+          }
+        },
+        {
+          "id": "btn-right",
+          "text": "➡ RIGHT",
+          "disabled": false,
+          "rect": {
+            "x": 291,
+            "y": 734,
+            "width": 87,
+            "height": 48,
+            "top": 734,
+            "right": 378,
+            "bottom": 782,
+            "left": 291
+          }
+        },
+        {
+          "id": "btn-tease",
+          "text": "😜 Tease (T)",
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 788,
+            "width": 178,
+            "height": 44,
+            "top": 788,
+            "right": 190,
+            "bottom": 832,
+            "left": 12
+          }
+        },
+        {
+          "id": "btn-toggle-run",
+          "text": "▶ Resume",
+          "disabled": false,
+          "rect": {
+            "x": 198,
+            "y": 788,
+            "width": 180,
+            "height": 44,
+            "top": 788,
+            "right": 378,
+            "bottom": 832,
+            "left": 198
+          }
+        },
+        {
+          "id": "setting-music",
+          "text": "range",
+          "disabled": false,
+          "rect": {
+            "x": 44,
+            "y": 297.15625,
+            "width": 302,
+            "height": 44,
+            "top": 297.15625,
+            "right": 346,
+            "bottom": 341.15625,
+            "left": 44
+          }
+        },
+        {
+          "id": "setting-effects",
+          "text": "range",
+          "disabled": false,
+          "rect": {
+            "x": 44,
+            "y": 378.15625,
+            "width": 302,
+            "height": 44,
+            "top": 378.15625,
+            "right": 346,
+            "bottom": 422.15625,
+            "left": 44
+          }
+        },
+        {
+          "id": "setting-shake",
+          "text": "checkbox",
+          "disabled": false,
+          "rect": {
+            "x": 44,
+            "y": 447.15625,
+            "width": 22,
+            "height": 22,
+            "top": 447.15625,
+            "right": 66,
+            "bottom": 469.15625,
+            "left": 44
+          }
+        },
+        {
+          "id": "setting-vibration",
+          "text": "checkbox",
+          "disabled": false,
+          "rect": {
+            "x": 44,
+            "y": 491.15625,
+            "width": 22,
+            "height": 22,
+            "top": 491.15625,
+            "right": 66,
+            "bottom": 513.15625,
+            "left": 44
+          }
+        },
+        {
+          "id": "settings-done",
+          "text": "Done",
+          "disabled": false,
+          "rect": {
+            "x": 44,
+            "y": 595.34375,
+            "width": 302,
+            "height": 44,
+            "top": 595.34375,
+            "right": 346,
+            "bottom": 639.34375,
+            "left": 44
+          }
+        }
+      ],
+      "textLeaves": [
+        {
+          "id": "",
+          "text": "Distance",
+          "rect": {
+            "x": 51.296875,
+            "y": 21,
+            "width": 55.8125,
+            "height": 14,
+            "top": 21,
+            "right": 107.109375,
+            "bottom": 35,
+            "left": 51.296875
+          }
+        },
+        {
+          "id": "hud-score-val",
+          "text": "13m",
+          "rect": {
+            "x": 59.546875,
+            "y": 35,
+            "width": 39.296875,
+            "height": 24.1875,
+            "top": 35,
+            "right": 98.84375,
+            "bottom": 59.1875,
+            "left": 59.546875
+          }
+        },
+        {
+          "id": "",
+          "text": "🏆 BEST:",
+          "rect": {
+            "x": 25,
+            "y": 64.6875,
+            "width": 42.3125,
+            "height": 14,
+            "top": 64.6875,
+            "right": 67.3125,
+            "bottom": 78.6875,
+            "left": 25
+          }
+        },
+        {
+          "id": "hud-best-val",
+          "text": "0m",
+          "rect": {
+            "x": 70.3125,
+            "y": 64.6875,
+            "width": 14.921875,
+            "height": 14,
+            "top": 64.6875,
+            "right": 85.234375,
+            "bottom": 78.6875,
+            "left": 70.3125
+          }
+        },
+        {
+          "id": "",
+          "text": "🪙",
+          "rect": {
+            "x": 101.234375,
+            "y": 64.1875,
+            "width": 15.109375,
+            "height": 15,
+            "top": 64.1875,
+            "right": 116.34375,
+            "bottom": 79.1875,
+            "left": 101.234375
+          }
+        },
+        {
+          "id": "hud-coins-val",
+          "text": "0",
+          "rect": {
+            "x": 119.34375,
+            "y": 65.1875,
+            "width": 6.0625,
+            "height": 13,
+            "top": 65.1875,
+            "right": 125.40625,
+            "bottom": 78.1875,
+            "left": 119.34375
+          }
+        },
+        {
+          "id": "",
+          "text": "👹",
+          "rect": {
+            "x": 25,
+            "y": 101.1875,
+            "width": 16.484375,
+            "height": 16,
+            "top": 101.1875,
+            "right": 41.484375,
+            "bottom": 117.1875,
+            "left": 25
+          }
+        },
+        {
+          "id": "",
+          "text": "Lakhey:",
+          "rect": {
+            "x": 49.484375,
+            "y": 102.1875,
+            "width": 35.609375,
+            "height": 14,
+            "top": 102.1875,
+            "right": 85.09375,
+            "bottom": 116.1875,
+            "left": 49.484375
+          }
+        },
+        {
+          "id": "guardian-meter-val",
+          "text": "4.2m",
+          "rect": {
+            "x": 171.09375,
+            "y": 102.1875,
+            "width": 23.375,
+            "height": 14,
+            "top": 102.1875,
+            "right": 194.46875,
+            "bottom": 116.1875,
+            "left": 171.09375
+          }
+        },
+        {
+          "id": "",
+          "text": "⚙",
+          "rect": {
+            "x": 245.578125,
+            "y": 25,
+            "width": 15.171875,
+            "height": 18,
+            "top": 25,
+            "right": 260.75,
+            "bottom": 43,
+            "left": 245.578125
+          }
+        },
+        {
+          "id": "audio-icon",
+          "text": "🔊",
+          "rect": {
+            "x": 294.171875,
+            "y": 26.5,
+            "width": 15.109375,
+            "height": 15,
+            "top": 26.5,
+            "right": 309.28125,
+            "bottom": 41.5,
+            "left": 294.171875
+          }
+        },
+        {
+          "id": "audio-label",
+          "text": "Sound on",
+          "rect": {
+            "x": 314.28125,
+            "y": 28,
+            "width": 50.71875,
+            "height": 12,
+            "top": 28,
+            "right": 365,
+            "bottom": 40,
+            "left": 314.28125
+          }
+        },
+        {
+          "id": "btn-help",
+          "text": "How to play",
+          "rect": {
+            "x": 282.90625,
+            "y": 62,
+            "width": 95.09375,
+            "height": 44,
+            "top": 62,
+            "right": 378,
+            "bottom": 106,
+            "left": 282.90625
+          }
+        },
+        {
+          "id": "btn-home-screen",
+          "text": "Home screen",
+          "rect": {
+            "x": 282.90625,
+            "y": 112,
+            "width": 95.09375,
+            "height": 44,
+            "top": 112,
+            "right": 378,
+            "bottom": 156,
+            "left": 282.90625
+          }
+        },
+        {
+          "id": "",
+          "text": "TAKE A BREATHER",
+          "rect": {
+            "x": 37,
+            "y": 358.25,
+            "width": 316,
+            "height": 15,
+            "top": 358.25,
+            "right": 353,
+            "bottom": 373.25,
+            "left": 37
+          }
+        },
+        {
+          "id": "pause-title",
+          "text": "Run paused",
+          "rect": {
+            "x": 37,
+            "y": 373.25,
+            "width": 316,
+            "height": 32,
+            "top": 373.25,
+            "right": 353,
+            "bottom": 405.25,
+            "left": 37
+          }
+        },
+        {
+          "id": "",
+          "text": "Your run is waiting right here.",
+          "rect": {
+            "x": 37,
+            "y": 405.25,
+            "width": 316,
+            "height": 19.5,
+            "top": 405.25,
+            "right": 353,
+            "bottom": 424.75,
+            "left": 37
+          }
+        },
+        {
+          "id": "btn-resume",
+          "text": "Resume run",
+          "rect": {
+            "x": 37,
+            "y": 440.75,
+            "width": 316,
+            "height": 45,
+            "top": 440.75,
+            "right": 353,
+            "bottom": 485.75,
+            "left": 37
+          }
+        },
+        {
+          "id": "",
+          "text": "⬅ LEFT",
+          "rect": {
+            "x": 32.828125,
+            "y": 750,
+            "width": 45.328125,
+            "height": 16,
+            "top": 750,
+            "right": 78.15625,
+            "bottom": 766,
+            "left": 32.828125
+          }
+        },
+        {
+          "id": "",
+          "text": "⬆ JUMP",
+          "rect": {
+            "x": 126.875,
+            "y": 750,
+            "width": 43.234375,
+            "height": 16,
+            "top": 750,
+            "right": 170.109375,
+            "bottom": 766,
+            "left": 126.875
+          }
+        },
+        {
+          "id": "",
+          "text": "⬇ SLIDE",
+          "rect": {
+            "x": 218.875,
+            "y": 750,
+            "width": 45.234375,
+            "height": 16,
+            "top": 750,
+            "right": 264.109375,
+            "bottom": 766,
+            "left": 218.875
+          }
+        },
+        {
+          "id": "",
+          "text": "➡ RIGHT",
+          "rect": {
+            "x": 308.15625,
+            "y": 750,
+            "width": 52.671875,
+            "height": 16,
+            "top": 750,
+            "right": 360.828125,
+            "bottom": 766,
+            "left": 308.15625
+          }
+        },
+        {
+          "id": "btn-tease",
+          "text": "😜 Tease (T)",
+          "rect": {
+            "x": 12,
+            "y": 788,
+            "width": 178,
+            "height": 44,
+            "top": 788,
+            "right": 190,
+            "bottom": 832,
+            "left": 12
+          }
+        },
+        {
+          "id": "btn-toggle-run",
+          "text": "▶ Resume",
+          "rect": {
+            "x": 198,
+            "y": 788,
+            "width": 180,
+            "height": 44,
+            "top": 788,
+            "right": 378,
+            "bottom": 832,
+            "left": 198
+          }
+        },
+        {
+          "id": "",
+          "text": "YOUR GAME, YOUR WAY",
+          "rect": {
+            "x": 44,
+            "y": 204.65625,
+            "width": 302,
+            "height": 15.5,
+            "top": 204.65625,
+            "right": 346,
+            "bottom": 220.15625,
+            "left": 44
+          }
+        },
+        {
+          "id": "settings-title",
+          "text": "Settings",
+          "rect": {
+            "x": 44,
+            "y": 228.15625,
+            "width": 302,
+            "height": 32,
+            "top": 228.15625,
+            "right": 346,
+            "bottom": 260.15625,
+            "left": 44
+          }
+        },
+        {
+          "id": "",
+          "text": "Music volume",
+          "rect": {
+            "x": 44,
+            "y": 274.15625,
+            "width": 265.34375,
+            "height": 19,
+            "top": 274.15625,
+            "right": 309.34375,
+            "bottom": 293.15625,
+            "left": 44
+          }
+        },
+        {
+          "id": "setting-music-value",
+          "text": "35%",
+          "rect": {
+            "x": 321.34375,
+            "y": 275.15625,
+            "width": 24.65625,
+            "height": 17,
+            "top": 275.15625,
+            "right": 346,
+            "bottom": 292.15625,
+            "left": 321.34375
+          }
+        },
+        {
+          "id": "",
+          "text": "Sound effects volume",
+          "rect": {
+            "x": 44,
+            "y": 355.15625,
+            "width": 258.328125,
+            "height": 19,
+            "top": 355.15625,
+            "right": 302.328125,
+            "bottom": 374.15625,
+            "left": 44
+          }
+        },
+        {
+          "id": "setting-effects-value",
+          "text": "100%",
+          "rect": {
+            "x": 314.328125,
+            "y": 356.15625,
+            "width": 31.671875,
+            "height": 17,
+            "top": 356.15625,
+            "right": 346,
+            "bottom": 373.15625,
+            "left": 314.328125
+          }
+        },
+        {
+          "id": "settings-status",
+          "text": "This browser is blocking storage, so these settings reset when the game closes.",
+          "rect": {
+            "x": 44,
+            "y": 536.15625,
+            "width": 302,
+            "height": 37.1875,
+            "top": 536.15625,
+            "right": 346,
+            "bottom": 573.34375,
+            "left": 44
+          }
+        },
+        {
+          "id": "settings-done",
+          "text": "Done",
+          "rect": {
+            "x": 44,
+            "y": 595.34375,
+            "width": 302,
+            "height": 44,
+            "top": 595.34375,
+            "right": 346,
+            "bottom": 639.34375,
+            "left": 44
+          }
+        }
+      ],
+      "text": "DISTANCE\n13m\n🏆 BEST:\n0m\n🪙\n0\n👹\nLakhey:\n4.2m\n⚙\n🔊\nSound on\nHow to play\nHome screen\n\nTAKE A BREATHER\n\nRun paused\n\nYour run is waiting right here.\n\nResume run\n⬅ LEFT\n⬆ JUMP\n⬇ SLIDE\n➡ RIGHT\n😜 Tease (T)\n▶ Resume\n\nYOUR GAME, YOUR WAY\n\nSettings\nMusic volume\n35%\nSound effects volume\n100%\nReduce screen shake\nVibration\n\nThis browser is blocking storage, so these settings reset when the game closes.\n\nDone",
+      "smallTargets": [
+        {
+          "id": "setting-shake",
+          "text": "checkbox",
+          "disabled": false,
+          "rect": {
+            "x": 44,
+            "y": 447.15625,
+            "width": 22,
+            "height": 22,
+            "top": 447.15625,
+            "right": 66,
+            "bottom": 469.15625,
+            "left": 44
+          }
+        },
+        {
+          "id": "setting-vibration",
+          "text": "checkbox",
+          "disabled": false,
+          "rect": {
+            "x": 44,
+            "y": 491.15625,
+            "width": 22,
+            "height": 22,
+            "top": 491.15625,
+            "right": 66,
+            "bottom": 513.15625,
+            "left": 44
+          }
+        }
+      ],
+      "overflow": {
+        "scrollW": 390,
+        "clientW": 390,
+        "scrollH": 844,
+        "clientH": 844
+      }
+    },
+    "logs": [
+      {
+        "type": "warning",
+        "text": "localStorage is unavailable; falling back to session in-memory storage."
+      }
+    ]
+  }
+}

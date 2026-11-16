@@ -1,0 +1,120 @@
+{
+  "homeMenu": {
+    "open": true,
+    "text": "READY WHEN YOU ARE\n\nKeep a shortcut\n\nUse Install when it’s available, or look for Install app / Add to Home screen in your browser menu. You can always play in this tab.\n\nGame saved for offline play on this browser. Browser storage can be cleared or evicted; reconnect if a later launch fails.\n\nBack to game"
+  },
+  "audio": [
+    {
+      "label": "normal run",
+      "peak": 1.6853855848312378,
+      "rms": 0.24367353613504267,
+      "samples": 161792,
+      "over1": 1542
+    },
+    {
+      "label": "Tease + blessing effects",
+      "peak": 1.9456901550292969,
+      "rms": 0.29426360464949913,
+      "samples": 174080,
+      "over1": 2569
+    },
+    {
+      "label": "mute",
+      "peak": 0.41444581747055054,
+      "rms": 0.019482993891548662,
+      "samples": 172032,
+      "over1": 0
+    },
+    {
+      "label": "paused, settled tails",
+      "peak": 0.357723593711853,
+      "rms": 0.01102668217207651,
+      "samples": 155648,
+      "over1": 0
+    }
+  ],
+  "audioBus": {
+    "master": 0.8500000238418579,
+    "music": 1,
+    "effects": 1,
+    "playing": false,
+    "counts": {
+      "playGuardianStomp": 14,
+      "playNoiseBurst": 99,
+      "playDhimeStickCrack": 23,
+      "playFootstep": 23,
+      "playDhimeBass": 23,
+      "playDistantProcessionAmbience": 7,
+      "playBhusyaCymbal": 23,
+      "playTeaseTaunt": 1,
+      "playGuardianRoarExertion": 1,
+      "playBlessingPickup": 1,
+      "playCoinPickup": 1,
+      "playMultiplierUp": 1,
+      "playGhungrooClatter": 4,
+      "playOfferingAppeased": 1,
+      "playGateSlide": 9
+    }
+  },
+  "pausedUnmute": {
+    "state": "PAUSED",
+    "playing": false
+  },
+  "zeroVolumes": {
+    "music": 0,
+    "effects": 0
+  },
+  "offering": {
+    "callout": {
+      "type": "SAMAY_BAJI_OFFERING",
+      "title": "🍲 SAMAY BAJI SNACK!",
+      "subtitle": "Lakhey stops for a bite! (+3.2m lead, +120)",
+      "points": 120,
+      "multiplier": 2,
+      "timestamp": 15438.199999988079
+    },
+    "hud": "🍲 SAMAY BAJI!\n+120",
+    "timer": 2.8
+  },
+  "crossing": {
+    "390": {
+      "speed": 21,
+      "ahead": 3.9834037108746543,
+      "x": -1.0243038113659413,
+      "steps": 106
+    },
+    "844": {
+      "speed": 21,
+      "ahead": 3.9832979438565417,
+      "x": -1.0242766141327113,
+      "steps": 106
+    },
+    "1280": {
+      "speed": 21,
+      "ahead": 3.9834037108746543,
+      "x": -1.0243038113659413,
+      "steps": 106
+    }
+  },
+  "iframe": {
+    "state": "RUNNING",
+    "size": [
+      844,
+      390
+    ],
+    "canvas": [
+      844,
+      390
+    ],
+    "resized": {
+      "size": [
+        390,
+        600
+      ],
+      "canvas": [
+        390,
+        600
+      ]
+    }
+  }
+}

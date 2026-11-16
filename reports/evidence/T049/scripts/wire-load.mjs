@@ -1,0 +1,11 @@
+// Local byte-counting proxy preserves Vite's content encoding and observes SW bootstrap bytes
+// that Playwright request.sizes() reports as zero. No external network or application changes.
+import {createServer,request} from 'node:http';
+import {chromium} from 'playwright';
+import {writeFileSync} from 'node:fs';
+const results={method:'Fresh browser context for each cold load; local pass-through proxy to production Vite preview 4191; count actual compressed upstream response chunks, including service worker bootstrap.',runs:[]};
+let transfers=[];
+const proxy=createServer((req,res)=>{const upstream=request({hostname:'127.0.0.1',port:4191,path:req.url,method:req.method,headers:req.headers},response=>{const item={url:req.url,status:response.statusCode,encoding:response.headers['content-encoding']||'identity',bodyBytes:0};transfers.push(item);res.writeHead(response.statusCode,response.headers);response.on('data',chunk=>{item.bodyBytes+=chunk.length;res.write(chunk);});response.on('end',()=>res.end());});upstream.on('error',()=>res.writeHead(502).end());req.pipe(upstream);});
+await new Promise(r=>proxy.listen(4193,'127.0.0.1',r));
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{for(let i=0;i<3;i++){transfers=[];const ctx=await browser.newContext({viewport:{width:1280,height:800}}),page=await ctx.newPage();const cdp=await ctx.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});await page.goto('http://127.0.0.1:4193',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__game&&document.querySelector('#startup-panel').hidden);const readyMs=await page.evaluate(()=>performance.now()),atReadyBodyBytes=transfers.reduce((s,t)=>s+t.bodyBytes,0);await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForLoadState('networkidle');await page.waitForTimeout(1200);results.runs.push({readyMs,atReadyBodyBytes,totalBodyBytes:transfers.reduce((s,t)=>s+t.bodyBytes,0),transfers:[...transfers]});console.log('Measured cold wire load',i+1,readyMs,results.runs.at(-1).totalBodyBytes);await ctx.close();}}finally{writeFileSync('reports/evidence/T049/wire-load.json',JSON.stringify(results,null,2));await browser.close();await new Promise(r=>proxy.close(r));}
