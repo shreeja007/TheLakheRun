@@ -3,9 +3,12 @@ import type { InputAction } from '../types';
 import type { Application, Entity } from 'playcanvas';
 import { RaceClient, type RaceRoom } from './RaceClient';
 import { RivalGhost } from './RivalGhost';
+import { RACE_TOTAL_DISTANCE } from '../game/Difficulty';
 import './race.css';
 
 const metres = (distance: number): string => `${(Math.round(distance * 10) / 10).toFixed(1)} m`;
+const finishLabel = `${RACE_TOTAL_DISTANCE.toLocaleString('en-US')} m`;
+const raceRules = `First to the ${finishLabel} finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m.`;
 
 /** Two independent guardian challenges, coordinated as one private distance race. */
 export class FriendRace {
@@ -32,7 +35,7 @@ export class FriendRace {
     this.dialog.innerHTML = `
       <div class="race-heading"><p class="race-eyebrow">LAKHEY RUN / FRIEND RACE</p><span class="race-tag">2 PLAYERS</span></div>
       <h2 id="race-title">A little friendly rivalry.</h2>
-      <p id="race-description">Same course. Your own guardian chase. Farthest distance wins.</p>
+      <p id="race-description">Same course. Your own guardian chase. ${raceRules}</p>
       <div id="race-entry">
         <button id="race-create" class="race-primary" type="button">Create a race <span aria-hidden="true">↗</span></button>
         <div class="race-divider"><span>or join your friend</span></div>
@@ -56,7 +59,7 @@ export class FriendRace {
     this.hud = document.createElement('section');
     this.hud.id = 'race-hud'; this.hud.hidden = true;
     this.hud.setAttribute('aria-label', 'Friend race progress');
-    this.hud.innerHTML = `<div class="race-hud-top"><span id="race-live-label">FRIEND RACE · 1120m</span><button id="race-leave" type="button">Leave race</button></div><div class="race-progress-row"><span>You</span><b id="race-live-you">0 m</b><span>Friend</span><b id="race-live-friend">0 m</b></div><div class="race-track" aria-hidden="true"><i id="race-dot-you"></i><i id="race-dot-friend"></i><span class="race-track-flag">🏁</span></div><p id="race-live-status" role="status"></p>`;
+    this.hud.innerHTML = `<div class="race-hud-top"><span id="race-live-label">FRIEND RACE · ${RACE_TOTAL_DISTANCE}m</span><button id="race-leave" type="button">Leave race</button></div><div class="race-progress-row"><span>You</span><b id="race-live-you">0 m</b><span>Friend</span><b id="race-live-friend">0 m</b></div><div class="race-track" aria-hidden="true"><i id="race-dot-you"></i><i id="race-dot-friend"></i><span class="race-track-flag">🏁</span></div><p id="race-live-status" role="status"></p>`;
     document.body.append(this.hud);
     const raceButton = document.getElementById('btn-friend-race');
     raceButton?.addEventListener('click', () => this.open());
@@ -250,7 +253,7 @@ export class FriendRace {
     if (!room) {
       this.el('race-room-code').textContent = '';
       this.el('race-title').textContent = 'A little friendly rivalry.';
-      this.el('race-description').textContent = 'Same course. Your own guardian chase. Farthest distance wins.';
+      this.el('race-description').textContent = `Same course. Your own guardian chase. ${raceRules}`;
       if (this.localNotice) this.status(this.localNotice);
       return;
     }
@@ -267,7 +270,9 @@ export class FriendRace {
           ? room.reason?.includes('First to the finish') ? 'Victory at the finish line! You took the lead!' : 'You took the lead!'
           : room.reason?.includes('First to the finish') ? 'Your friend crossed first. Your friend takes this one.' : 'Your friend takes this one.'
       : room.phase === 'COUNTDOWN' ? 'Ready. Steady…' : room.phase === 'PREPARING' ? 'Getting the course ready…' : 'Your next rival: a friend.';
-    this.el('race-description').textContent = result ? room.reason : 'Share your room, then both choose Ready. First to the 1,120m finish line wins!';
+    this.el('race-description').textContent = result
+      ? `${room.reason.replace('Farthest distance wins.', 'Neither runner reached the finish; the greater distance wins.')} Course: ${finishLabel}.`
+      : `Share your room, then both choose Ready. ${raceRules}`;
     this.el('race-you-status').textContent = me?.ready ? 'Ready ✓' : result ? 'Finished' : 'Not ready';
     this.el('race-friend-status').textContent = !friend ? 'Waiting to join' : friend.ready ? 'Ready ✓' : result ? 'Finished' : 'Joined · not ready';
     this.el('race-you-distance').textContent = metres(me?.distance ?? 0);
@@ -303,7 +308,7 @@ export class FriendRace {
       : (friend?.crossedFinish || friendDist >= scale)
       ? '🏁 Your friend crossed the finish line! Keep sprinting!'
       : friend?.finished
-      ? `Your friend stopped at ${metres(friendDist)}. Run to the 1,120m finish!`
+      ? `Your friend was caught at ${metres(friendDist)}. Pass that distance to win.`
       : this.game.isTeaseBoostActive()
       ? '⚡ SPEED BURST ACTIVE! Surging ahead!'
       : distance >= 1000

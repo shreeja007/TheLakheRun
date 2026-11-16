@@ -1,0 +1,1170 @@
+{
+  "browser": "157.0.8103.78",
+  "checks": [
+    {
+      "name": "H 390",
+      "pass": false,
+      "details": "Draw Calls: 647 | Tris: 0 fwd"
+    },
+    {
+      "name": "E 390",
+      "pass": true,
+      "details": {
+        "x": 44,
+        "y": 586.046875,
+        "width": 302,
+        "height": 44
+      }
+    },
+    {
+      "name": "A 390 6",
+      "pass": false,
+      "details": {
+        "text": "6m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 21.34375,
+            "right": 45.5625,
+            "bottom": 46.640625,
+            "width": 22.5625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 47.19119644165039,
+            "y": 21.45680046081543,
+            "right": 116.19943618774414,
+            "bottom": 46.54319763183594,
+            "width": 69.00823974609375,
+            "height": 25.086397171020508
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 115.71629333496094,
+            "y": 18.967975616455078,
+            "right": 220.70558166503906,
+            "bottom": 49.03202438354492,
+            "width": 104.98928833007812,
+            "height": 30.064048767089844
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 238.59375,
+            "y": 12,
+            "right": 267.890625,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 60,
+            "right": 231.59375,
+            "bottom": 84,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 88,
+            "right": 231.59375,
+            "bottom": 112,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 334,
+            "y": 12,
+            "right": 378,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 390 1234",
+      "pass": false,
+      "details": {
+        "text": "1234m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 27.84375,
+            "right": 70.765625,
+            "bottom": 53.140625,
+            "width": 47.765625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 80.765625,
+            "y": 31,
+            "right": 133.03125,
+            "bottom": 50,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 140.24893188476562,
+            "y": 18.577192306518555,
+            "right": 221.37606811523438,
+            "bottom": 62.42280387878418,
+            "width": 81.12713623046875,
+            "height": 43.845611572265625
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 238.59375,
+            "y": 12,
+            "right": 267.890625,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 73,
+            "right": 231.59375,
+            "bottom": 97,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 101,
+            "right": 231.59375,
+            "bottom": 125,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 334,
+            "y": 12,
+            "right": 378,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 390 12345",
+      "pass": false,
+      "details": {
+        "text": "12345m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 27.84375,
+            "right": 77.546875,
+            "bottom": 53.140625,
+            "width": 54.546875,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 87.546875,
+            "y": 31,
+            "right": 139.8125,
+            "bottom": 50,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 146.36331176757812,
+            "y": 18.1438045501709,
+            "right": 222.04293823242188,
+            "bottom": 62.856191635131836,
+            "width": 75.67962646484375,
+            "height": 44.71238708496094
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 238.59375,
+            "y": 12,
+            "right": 267.890625,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 73,
+            "right": 231.59375,
+            "bottom": 97,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 101,
+            "right": 231.59375,
+            "bottom": 125,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 334,
+            "y": 12,
+            "right": 378,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "B 390",
+      "pass": false,
+      "details": {
+        "contact": {
+          "state": "CAUGHT",
+          "distance": 27.43982117606621,
+          "text": "27m",
+          "z": -27.43982117606621
+        },
+        "ended": {
+          "state": "GAME_OVER",
+          "hud": "29m",
+          "result": "27.4m",
+          "best": "27.4",
+          "z": -25.184566514630326
+        }
+      }
+    },
+    {
+      "name": "C 390",
+      "pass": false,
+      "details": [
+        "#btn-toggle-run",
+        "#btn-modal-retry"
+      ]
+    },
+    {
+      "name": "D 390",
+      "pass": true
+    },
+    {
+      "name": "F 390",
+      "pass": true,
+      "details": {
+        "x": 39,
+        "y": 586.828125,
+        "width": 312,
+        "height": 46
+      }
+    },
+    {
+      "name": "G 390",
+      "pass": false,
+      "details": "Share your room, then both choose Ready. First to the 1,120m finish line wins!"
+    },
+    {
+      "name": "H 844",
+      "pass": false,
+      "details": "Draw Calls: 653 | Tris: 0 fwd"
+    },
+    {
+      "name": "E 844",
+      "pass": false,
+      "details": {
+        "x": 173,
+        "y": 379.09375,
+        "width": 498,
+        "height": 44
+      }
+    },
+    {
+      "name": "A 844 6",
+      "pass": false,
+      "details": {
+        "text": "6m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 21.34375,
+            "right": 45.609375,
+            "bottom": 46.640625,
+            "width": 22.609375,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 46.83208465576172,
+            "y": 21.30921173095703,
+            "right": 116.65229034423828,
+            "bottom": 46.69078826904297,
+            "width": 69.82020568847656,
+            "height": 25.381576538085938
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 115.85429382324219,
+            "y": 18.994091033935547,
+            "right": 221.0207061767578,
+            "bottom": 49.00590896606445,
+            "width": 105.16641235351562,
+            "height": 30.011817932128906
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 60,
+            "right": 147,
+            "bottom": 84,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 88,
+            "right": 232,
+            "bottom": 112,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 788,
+            "y": 12,
+            "right": 832,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": [
+          [
+            "#hud-coin-badge",
+            "#hud-shield-badge"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A 844 1234",
+      "pass": false,
+      "details": {
+        "text": "1234m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 27.84375,
+            "right": 70.875,
+            "bottom": 53.140625,
+            "width": 47.875,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 80.875,
+            "y": 31,
+            "right": 133.140625,
+            "bottom": 50,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 140.77330017089844,
+            "y": 18.802215576171875,
+            "right": 221.36732482910156,
+            "bottom": 62.197784423828125,
+            "width": 80.59402465820312,
+            "height": 43.39556884765625
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 73,
+            "right": 147,
+            "bottom": 97,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 101,
+            "right": 232,
+            "bottom": 125,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 788,
+            "y": 12,
+            "right": 832,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 844 12345",
+      "pass": false,
+      "details": {
+        "text": "12345m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 27.84375,
+            "right": 77.65625,
+            "bottom": 53.140625,
+            "width": 54.65625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 87.65625,
+            "y": 31,
+            "right": 139.921875,
+            "bottom": 50,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 146.55792236328125,
+            "y": 18.197433471679688,
+            "right": 222.36395263671875,
+            "bottom": 62.80256652832031,
+            "width": 75.8060302734375,
+            "height": 44.605133056640625
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 73,
+            "right": 147,
+            "bottom": 97,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 101,
+            "right": 232,
+            "bottom": 125,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 788,
+            "y": 12,
+            "right": 832,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "B 844",
+      "pass": false,
+      "details": {
+        "contact": {
+          "state": "CAUGHT",
+          "distance": 27.43982117606621,
+          "text": "27m",
+          "z": -27.43982117606621
+        },
+        "ended": {
+          "state": "GAME_OVER",
+          "hud": "29m",
+          "result": "27.4m",
+          "best": "27.4",
+          "z": -25.184566514630326
+        }
+      }
+    },
+    {
+      "name": "C 844",
+      "pass": false,
+      "details": [
+        "#btn-toggle-run",
+        "#btn-modal-retry"
+      ]
+    },
+    {
+      "name": "D 844",
+      "pass": true
+    },
+    {
+      "name": "F 844",
+      "pass": false,
+      "details": {
+        "x": 215,
+        "y": 362.515625,
+        "width": 414,
+        "height": 46
+      }
+    },
+    {
+      "name": "G 844",
+      "pass": false,
+      "details": "Share your room, then both choose Ready. First to the 1,120m finish line wins!"
+    },
+    {
+      "name": "H 667",
+      "pass": false,
+      "details": "Draw Calls: 636 | Tris: 0 fwd"
+    },
+    {
+      "name": "E 667",
+      "pass": false,
+      "details": {
+        "x": 84.5,
+        "y": 379.09375,
+        "width": 498,
+        "height": 44
+      }
+    },
+    {
+      "name": "A 667 6",
+      "pass": false,
+      "details": {
+        "text": "6m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 21.34375,
+            "right": 45.609375,
+            "bottom": 46.640625,
+            "width": 22.609375,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 46.433448791503906,
+            "y": 21.16429901123047,
+            "right": 117.0509262084961,
+            "bottom": 46.83570098876953,
+            "width": 70.61747741699219,
+            "height": 25.671401977539062
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 115.83924865722656,
+            "y": 18.989795684814453,
+            "right": 221.03575134277344,
+            "bottom": 49.01020431518555,
+            "width": 105.19650268554688,
+            "height": 30.020408630371094
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 60,
+            "right": 147,
+            "bottom": 84,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 88,
+            "right": 232,
+            "bottom": 112,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 611,
+            "y": 12,
+            "right": 655,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": [
+          [
+            "#hud-coin-badge",
+            "#hud-shield-badge"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A 667 1234",
+      "pass": false,
+      "details": {
+        "text": "1234m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 27.84375,
+            "right": 70.875,
+            "bottom": 53.140625,
+            "width": 47.875,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 80.875,
+            "y": 31,
+            "right": 133.140625,
+            "bottom": 50,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 140.78720092773438,
+            "y": 18.8096981048584,
+            "right": 221.35342407226562,
+            "bottom": 62.190298080444336,
+            "width": 80.56622314453125,
+            "height": 43.38059997558594
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 73,
+            "right": 147,
+            "bottom": 97,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 101,
+            "right": 232,
+            "bottom": 125,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 611,
+            "y": 12,
+            "right": 655,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 667 12345",
+      "pass": false,
+      "details": {
+        "text": "12345m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 27.84375,
+            "right": 77.65625,
+            "bottom": 53.140625,
+            "width": 54.65625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 87.65625,
+            "y": 31,
+            "right": 139.921875,
+            "bottom": 50,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 146.51824951171875,
+            "y": 18.17409324645996,
+            "right": 222.40362548828125,
+            "bottom": 62.82590293884277,
+            "width": 75.8853759765625,
+            "height": 44.65180969238281
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 73,
+            "right": 147,
+            "bottom": 97,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 101,
+            "right": 232,
+            "bottom": 125,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 611,
+            "y": 12,
+            "right": 655,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "B 667",
+      "pass": false,
+      "details": {
+        "contact": {
+          "state": "CAUGHT",
+          "distance": 27.43982117606621,
+          "text": "27m",
+          "z": -27.43982117606621
+        },
+        "ended": {
+          "state": "GAME_OVER",
+          "hud": "29m",
+          "result": "27.4m",
+          "best": "27.4",
+          "z": -25.184566514630326
+        }
+      }
+    },
+    {
+      "name": "C 667",
+      "pass": false,
+      "details": [
+        "#btn-toggle-run",
+        "#btn-modal-retry"
+      ]
+    },
+    {
+      "name": "D 667",
+      "pass": true
+    },
+    {
+      "name": "F 667",
+      "pass": false,
+      "details": {
+        "x": 126.5,
+        "y": 362.515625,
+        "width": 414,
+        "height": 46
+      }
+    },
+    {
+      "name": "G 667",
+      "pass": false,
+      "details": "Share your room, then both choose Ready. First to the 1,120m finish line wins!"
+    },
+    {
+      "name": "H 1280",
+      "pass": false,
+      "details": "Draw Calls: 653 | Tris: 0 fwd"
+    },
+    {
+      "name": "E 1280",
+      "pass": true,
+      "details": {
+        "x": 460,
+        "y": 564.046875,
+        "width": 360,
+        "height": 44
+      }
+    },
+    {
+      "name": "A 1280 6",
+      "pass": false,
+      "details": {
+        "text": "6m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 48.296875,
+            "bottom": 44.296875,
+            "width": 25.296875,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 49.673255920410156,
+            "y": 19.00570297241211,
+            "right": 119.18611907958984,
+            "bottom": 44.27554702758789,
+            "width": 69.51286315917969,
+            "height": 25.26984405517578
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 118.46526336669922,
+            "y": 22.125823974609375,
+            "right": 243.48785400390625,
+            "bottom": 41.155426025390625,
+            "width": 125.02259063720703,
+            "height": 19.02960205078125
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 279,
+            "y": 12,
+            "right": 308.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 55.296875,
+            "right": 272,
+            "bottom": 79.296875,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 83.296875,
+            "right": 272,
+            "bottom": 107.296875,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 1224,
+            "y": 12,
+            "right": 1268,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": [
+          [
+            "#hud-coin-badge",
+            "#hud-shield-badge"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A 1280 1234",
+      "pass": false,
+      "details": {
+        "text": "1234m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 21.34375,
+            "right": 81.0625,
+            "bottom": 46.640625,
+            "width": 58.0625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 91.0625,
+            "y": 24.5,
+            "right": 143.328125,
+            "bottom": 43.5,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 150.69215393066406,
+            "y": 18.826034545898438,
+            "right": 261.635986328125,
+            "bottom": 49.17396545410156,
+            "width": 110.94383239746094,
+            "height": 30.347930908203125
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 279,
+            "y": 12,
+            "right": 308.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 60,
+            "right": 272,
+            "bottom": 84,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 88,
+            "right": 272,
+            "bottom": 112,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 1224,
+            "y": 12,
+            "right": 1268,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 1280 12345",
+      "pass": false,
+      "details": {
+        "text": "12345m",
+        "fits": false,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 21.34375,
+            "right": 89.296875,
+            "bottom": 46.640625,
+            "width": 66.296875,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 99.296875,
+            "y": 24.5,
+            "right": 151.5625,
+            "bottom": 43.5,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 158.11351013183594,
+            "y": 18.571460723876953,
+            "right": 262.448974609375,
+            "bottom": 49.42853927612305,
+            "width": 104.33546447753906,
+            "height": 30.857078552246094
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 279,
+            "y": 12,
+            "right": 308.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 60,
+            "right": 272,
+            "bottom": 84,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 88,
+            "right": 272,
+            "bottom": 112,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 1224,
+            "y": 12,
+            "right": 1268,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "B 1280",
+      "pass": false,
+      "details": {
+        "contact": {
+          "state": "CAUGHT",
+          "distance": 27.43982117606621,
+          "text": "27m",
+          "z": -27.43982117606621
+        },
+        "ended": {
+          "state": "GAME_OVER",
+          "hud": "29m",
+          "result": "27.4m",
+          "best": "27.4",
+          "z": -25.184566514630326
+        }
+      }
+    },
+    {
+      "name": "C 1280",
+      "pass": false,
+      "details": [
+        "#btn-toggle-run",
+        "#btn-modal-retry"
+      ]
+    },
+    {
+      "name": "D 1280",
+      "pass": true
+    },
+    {
+      "name": "F 1280",
+      "pass": true,
+      "details": {
+        "x": 437,
+        "y": 559.796875,
+        "width": 406,
+        "height": 46
+      }
+    },
+    {
+      "name": "G 1280",
+      "pass": false,
+      "details": "Share your room, then both choose Ready. First to the 1,120m finish line wins!"
+    },
+    {
+      "name": "page exceptions",
+      "pass": true,
+      "details": []
+    }
+  ],
+  "errors": []
+}

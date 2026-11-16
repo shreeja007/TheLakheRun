@@ -60,14 +60,17 @@ button:disabled { opacity: .55; cursor: default; }
 body[data-game-state="RUNNING"] .best-badge { display: none; }
 body[data-game-state="RUNNING"] .score-container { width: min(260px, 60%); max-width: 60%; gap: 4px; }
 body[data-game-state="RUNNING"] .score-board {
-  flex-direction: row; align-items: center; gap: 10px; padding: 6px 10px;
+  display: grid; grid-template-columns: minmax(8ch, max-content) max-content;
+  align-items: center; gap: 4px 10px; padding: 6px 10px;
   border-radius: 10px; box-shadow: none; max-width: 100%;
 }
 body[data-game-state="RUNNING"] .score-label { display: none; }
 body[data-game-state="RUNNING"] .score-number {
-  font-size: 23px; letter-spacing: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 23px; letter-spacing: 0; min-width: 8ch; flex-shrink: 0; white-space: nowrap;
 }
-body[data-game-state="RUNNING"] .score-sub-row { margin-top: 0; }
+body[data-game-state="RUNNING"] .score-sub-row { display: contents; }
+body[data-game-state="RUNNING"] .coin-badge { grid-column: 2; grid-row: 1; }
+body[data-game-state="RUNNING"] .shield-badge { grid-column: 1 / -1; width: fit-content; }
 body[data-game-state="RUNNING"] .guardian-bar {
   width: 100%; min-height: 22px; padding: 3px 6px; font-size: 10px; gap: 5px; box-shadow: none;
 }
@@ -167,6 +170,13 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   #tutorial-pad { min-height: 72px; margin: 8px 0; }
   #tutorial-symbol { font-size: 40px; }
   .dialog-actions { margin-top: 10px; }
+  /* Keep exits in view while the dialog body can still scroll above them. */
+  #settings-dialog, #race-dialog { scroll-padding-bottom: 64px; }
+  #settings-dialog .dialog-actions, #race-dialog #race-back {
+    position: sticky; bottom: 0; z-index: 1;
+    background: #0d1c29; box-shadow: 0 -8px 12px #0d1c29;
+  }
+  #race-dialog #race-back { background: #101c28; box-shadow: 0 -8px 12px #101c28; }
 }
 @media (prefers-reduced-motion: reduce) {
   #overlay *, .mobile-dialog * { animation: none !important; transition: none !important; }

@@ -1,0 +1,63 @@
+{
+  "build": {
+    "exitCode": 0,
+    "command": "npm run build -- --configLoader runner",
+    "snapshot": "c314576ba5b06d26"
+  },
+  "suites": [
+    {
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4191",
+      "suite": "ui"
+    },
+    {
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4191",
+      "suite": "movement"
+    },
+    {
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4191",
+      "suite": "obstacles"
+    },
+    {
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4191",
+      "suite": "settings"
+    },
+    {
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4191",
+      "suite": "sensory"
+    },
+    {
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4191",
+      "suite": "blessings"
+    },
+    {
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4192",
+      "suite": "race"
+    },
+    {
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4192",
+      "suite": "escape"
+    },
+    {
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4191",
+      "suite": "polish"
+    },
+    {
+      "suite": "hud",
+      "exitCode": 0,
+      "origin": "http://127.0.0.1:4191"
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "hudChecks": 57,
+  "uiChecks": 18
+}

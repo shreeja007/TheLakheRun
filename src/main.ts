@@ -434,7 +434,7 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
 
   // Live Score Display
   if (hudScoreEl) {
-    const scoreStr = `${Math.floor(currentScore)}m`;
+    const scoreStr = `${state === 'CAUGHT' || state === 'GAME_OVER' ? currentScore.toFixed(1) : Math.floor(currentScore)}m`;
     if (scoreStr !== prevScoreStr) {
       hudScoreEl.textContent = scoreStr;
       prevScoreStr = scoreStr;
@@ -678,6 +678,8 @@ game.onStateChange((state: GameState) => {
   homeScreenButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
   settingsButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
   document.querySelector('.dpad-bar')?.classList.toggle('hidden', state === 'GAME_OVER' || state === 'CAUGHT');
+  btnTease?.classList.toggle('hidden', state === 'GAME_OVER' || state === 'CAUGHT');
+  btnToggleRun?.classList.toggle('hidden', state === 'GAME_OVER');
   if (readyBanner) {
     if (state === 'READY') {
       readyBanner.classList.remove('hidden');
@@ -759,7 +761,7 @@ app.on('update', (dt: number) => {
     }
     if (triEl) {
       const fwd = app.stats.drawCalls ? app.stats.drawCalls.forward : 0;
-      triEl.textContent = `${fwd} fwd`;
+      triEl.textContent = `${fwd}`;
     }
     frameCount = 0;
     lastFpsTime = now;

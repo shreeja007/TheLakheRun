@@ -45,7 +45,7 @@
 | [T047](T047_REVIEW_FIXES_AND_STAGING.md) | Review fixes for T041–T046 (race-server cheats, photo-finish timing, race button only where a server runs, everyday-food wording, warm-up) and one `staging` branch | Direct owner instruction on 2026-11-11 | REVIEW; all suites passed; phone check pending |
 | [T048](T048_SWIPE_CHAINING_AND_RUN_BOUNCE.md) | Chain swipes in one press (different directions only) and one running bounce per footstep (T035 M8, M10) | Direct owner instruction on 2026-11-16; base `staging` | REVIEW; pending director acceptance |
 | [T049](T049_POLISH_AUDIT.md) | Polish audit: first-minute experience, feature overload, readability, UI/visual/audio consistency, performance, robustness; ranked findings, no code changes | Direct owner instruction on 2026-11-16; base staging + T048 | REVIEW; 15 evidenced findings (0 P0, 7 P1, 8 P2), audit and result reports complete; pending director acceptance |
-| [T050](T050_HUD_QUICK_WINS.md) | HUD/state quick wins from T049: readable distance with badges, one distance after catch, race copy, short-landscape dialog buttons, results controls, debug label | Direct owner instruction on 2026-11-16; base staging + T048/T049 | AUTHORIZED; in progress |
+| [T050](T050_HUD_QUICK_WINS.md) | HUD/state quick wins from T049: readable distance with badges, one distance after catch, race copy, short-landscape dialog buttons, results controls, debug label | Direct owner instruction on 2026-11-16; base staging + T048/T049 | REVIEW; six fixes implemented, HUD 57/57 and all 10 required suites pass; pending director/device acceptance |
 
 ## Archived UI and art tickets
 

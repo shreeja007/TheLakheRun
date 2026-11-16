@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "icons": "node scripts/generate-app-icons.mjs",
     "test:ui": "node scripts/test-ui-mobile.mjs",
+    "test:hud": "node scripts/test-hud.mjs",
     "test:movement": "node scripts/test-movement.mjs",
     "test:obstacles": "node scripts/test-obstacles.mjs",
     "test:settings": "node scripts/test-settings.mjs",

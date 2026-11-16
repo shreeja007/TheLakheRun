@@ -1256,7 +1256,7 @@ export class GameManager {
       const mult = this.scoreManager.getMultiplier();
       const multProg = this.scoreManager.getMultiplierProgress();
       const bonusScore = this.scoreManager.getBonusScore();
-      const runDistance = this.raceMode ? this.getRunDistance() : playerTel.distance;
+      const runDistance = this.getRunDistance();
       const totalScore = this.scoreManager.getTotalScore(runDistance);
       const biomeInfo = this.road.getCurrentBiome(playerTel.distance);
 

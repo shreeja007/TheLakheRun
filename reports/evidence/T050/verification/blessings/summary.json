@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-11-16T18:11:56.824Z",
+  "checks": [
+    {
+      "name": "Prasad Sel Roti blessing pickup and HUD activation",
+      "details": "passed"
+    },
+    {
+      "name": "Prasad shield absorbs lethal collision and grants grace period",
+      "details": "passed"
+    },
+    {
+      "name": "Grace period provides collision immunity",
+      "details": "passed"
+    },
+    {
+      "name": "Fatal collision after grace period expires triggers normal catch",
+      "details": "passed"
+    },
+    {
+      "name": "Samay Baji offering pacifies Lakhey and extends follow lead",
+      "details": "passed"
+    },
+    {
+      "name": "Reset cleans all blessing states, buffs, and entity pools",
+      "details": "passed"
+    }
+  ],
+  "errors": []
+}

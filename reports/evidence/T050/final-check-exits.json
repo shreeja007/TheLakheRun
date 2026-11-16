@@ -1,0 +1,10 @@
+[
+  {
+    "suite": "hud",
+    "exitCode": 0
+  },
+  {
+    "suite": "ui",
+    "exitCode": 0
+  }
+]

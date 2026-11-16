@@ -1,0 +1,47 @@
+[
+  {
+    "exitCode": 1,
+    "origin": "http://127.0.0.1:4191",
+    "suite": "ui"
+  },
+  {
+    "exitCode": 0,
+    "origin": "http://127.0.0.1:4191",
+    "suite": "movement"
+  },
+  {
+    "exitCode": 0,
+    "origin": "http://127.0.0.1:4191",
+    "suite": "obstacles"
+  },
+  {
+    "exitCode": 0,
+    "origin": "http://127.0.0.1:4191",
+    "suite": "settings"
+  },
+  {
+    "exitCode": 0,
+    "origin": "http://127.0.0.1:4191",
+    "suite": "sensory"
+  },
+  {
+    "exitCode": 0,
+    "origin": "http://127.0.0.1:4191",
+    "suite": "blessings"
+  },
+  {
+    "exitCode": 0,
+    "origin": "http://127.0.0.1:4192",
+    "suite": "race"
+  },
+  {
+    "exitCode": 0,
+    "origin": "http://127.0.0.1:4192",
+    "suite": "escape"
+  },
+  {
+    "exitCode": 0,
+    "origin": "http://127.0.0.1:4191",
+    "suite": "polish"
+  }
+]
