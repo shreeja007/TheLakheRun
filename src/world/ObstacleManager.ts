@@ -12,6 +12,7 @@ import { rowPatternWeightsAt, rowSpacingAt, runSpeedAt } from '../game/Difficult
 import { batchArticulatedModel } from '../game/Batching';
 import { ObstacleArt } from './ObstacleArt';
 import { gateTravel, crossingTravel, CROSSING_LEAD_TIME, CROSSING_SPEED } from './ObstacleMotion';
+import { assetUrl } from '../utils/assetUrl';
 
 export interface ActiveObstacle {
   id: number;
@@ -943,7 +944,7 @@ export class ObstacleManager {
       };
 
       // Asynchronously load the detailed stylized 3D rigged model
-      this.app.assets.loadFromUrl('/models/pulu_kisi.glb', 'container', (err, asset) => {
+      this.app.assets.loadFromUrl(assetUrl('models/pulu_kisi.glb'), 'container', (err, asset) => {
         if (!err && asset && asset.resource) {
           const modelEntity = (asset.resource as any).instantiateRenderEntity();
           if (modelEntity) {

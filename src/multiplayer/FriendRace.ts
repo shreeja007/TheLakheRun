@@ -64,7 +64,10 @@ export class FriendRace {
     const raceButton = document.getElementById('btn-friend-race');
     raceButton?.addEventListener('click', () => this.open());
     // Static hosting has no race server: keep the button hidden instead of offering a race that can't connect.
-    fetch('/race/health', { cache: 'no-store' })
+    const healthUrl = typeof document !== 'undefined'
+      ? new URL('race/health', document.baseURI).href
+      : '/race/health';
+    fetch(healthUrl, { cache: 'no-store' })
       .then(response => (response.ok ? response.json() : null))
       .then(health => { if (raceButton && health?.ok === true) raceButton.hidden = false; })
       .catch(() => { /* offline or static hosting: solo only */ });

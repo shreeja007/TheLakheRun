@@ -11,6 +11,7 @@ import {
   Vec2,
 } from 'playcanvas';
 import { assignBatchGroup } from '../game/Batching';
+import { assetUrl } from '../utils/assetUrl';
 
 /** A Durbar tile that recycles in place, with the box buildings its new models replace. */
 export interface StreetTile {
@@ -18,7 +19,7 @@ export interface StreetTile {
   durbarRoot: Entity;
 }
 
-const KIT_URL = '/models/street_kit.glb';
+const KIT_URL = 'models/street_kit.glb';
 const TILE_LENGTH = 30;
 const ROAD_FRONT_X = -3.72; // street-side edge of the left building row, just past the curb
 const ALLEY_BACK_X = -8.3;
@@ -86,12 +87,12 @@ export class StreetArt {
     this.bulb.emissive = new Color(1.0, 0.82, 0.5);
     this.bulb.update();
 
-    this.loadTexture('/models/textures/tex_brick_dachi.webp', this.brick, new Vec2(1.5, 2.2));
-    this.loadTexture('/models/textures/tex_roof_tiles.webp', this.roof, new Vec2(1.2, 1.2));
-    this.loadTexture('/models/textures/tex_brick_aged.webp', this.alleyWall);
-    this.loadTexture('/models/textures/tex_street_palette.webp', this.palette, undefined, true);
+    this.loadTexture(assetUrl('models/textures/tex_brick_dachi.webp'), this.brick, new Vec2(1.5, 2.2));
+    this.loadTexture(assetUrl('models/textures/tex_roof_tiles.webp'), this.roof, new Vec2(1.2, 1.2));
+    this.loadTexture(assetUrl('models/textures/tex_brick_aged.webp'), this.alleyWall);
+    this.loadTexture(assetUrl('models/textures/tex_street_palette.webp'), this.palette, undefined, true);
 
-    app.assets.loadFromUrl(KIT_URL, 'container', (err, asset) => {
+    app.assets.loadFromUrl(assetUrl(KIT_URL), 'container', (err, asset) => {
       if (err || !asset?.resource) {
         console.warn('Street kit unavailable; keeping the procedural Durbar facades.', err);
         return;

@@ -21,6 +21,7 @@ import { RoadView } from '../world/RoadView';
 import { EARLY_TOP_SPEED, MAX_RUN_SPEED } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
 import { RIVAL_JOINTS } from '../multiplayer/RivalPose';
+import { assetUrl } from '../utils/assetUrl';
 
 export { JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES };
 
@@ -201,7 +202,7 @@ export class PlayerController {
     this.entity.addChild(scarf);
 
     // Load Tuku v0.2 3D Static Blockout Model
-    app.assets.loadFromUrl('/models/tuku_blockout_v02.glb', 'container', (err, asset) => {
+    app.assets.loadFromUrl(assetUrl('models/tuku_blockout_v02.glb'), 'container', (err, asset) => {
       if (!err && asset && asset.resource) {
         const modelEntity = (asset.resource as any).instantiateRenderEntity();
         if (modelEntity) {

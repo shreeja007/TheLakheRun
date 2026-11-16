@@ -4,6 +4,7 @@ import { gamePwaPlugin } from './scripts/pwa-build.mjs';
 import { friendRacePlugin } from './scripts/race-plugin.mjs';
 
 export default defineConfig({
+  base: './',
   plugins: [gamePwaPlugin(), friendRacePlugin()],
   build: {
     rollupOptions: {

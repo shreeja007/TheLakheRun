@@ -385,7 +385,8 @@ try {
   try {
     const lifecycle = await lifecycleContext.newPage();
     await lifecycle.goto(lifecycleOrigin);
-    await lifecycle.waitForFunction(async () => Boolean((await navigator.serviceWorker.getRegistration())?.active));
+    // Registration is deferred until the game is ready (T054); wait for a real active worker.
+    await lifecycle.evaluate(() => navigator.serviceWorker.ready);
     await lifecycle.reload();
     await lifecycle.waitForFunction(() => Boolean(window.__game && navigator.serviceWorker.controller));
     await lifecycle.click('#btn-play');

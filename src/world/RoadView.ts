@@ -10,6 +10,7 @@ import {
 import { batchArticulatedModel } from '../game/Batching';
 import { StreetArt } from './StreetArt';
 import { BiomeType, BiomeConfig } from '../types';
+import { assetUrl } from '../utils/assetUrl';
 
 export const BIOME_CONFIGS: Record<BiomeType, BiomeConfig> = {
   DURBAR_ALLEY: {
@@ -1665,7 +1666,7 @@ export class RoadView {
 
     let pending = targets.length;
     for (const t of targets) {
-      this.app.assets.loadFromUrl(t.url, 'texture', (err, asset) => {
+      this.app.assets.loadFromUrl(assetUrl(t.url), 'texture', (err, asset) => {
         if (!err && asset && asset.resource) {
           const tex = asset.resource as Texture;
           t.mat.diffuseMap = tex;
@@ -2142,7 +2143,7 @@ export class RoadView {
       boulevardX,
       terraceY,
       -44.0,
-      '/models/ganesh_rath.glb',
+      assetUrl('models/ganesh_rath.glb'),
       this.rathGaneshWheels,
       'GANESH'
     );
@@ -2152,7 +2153,7 @@ export class RoadView {
       boulevardX,
       terraceY,
       -22.0,
-      '/models/bhairab_rath.glb',
+      assetUrl('models/bhairab_rath.glb'),
       this.rathBhairabWheels,
       'BHAIRAB'
     );
@@ -2162,7 +2163,7 @@ export class RoadView {
       boulevardX,
       terraceY,
       0.0,
-      '/models/kumari_rath.glb',
+      assetUrl('models/kumari_rath.glb'),
       this.rathKumariWheels,
       'KUMARI'
     );
@@ -2194,27 +2195,37 @@ export class RoadView {
     const fallback = this.createRathFallback(variant);
     root.addChild(fallback);
 
-    // 2. Load high-fidelity 3D model
-    this.app.assets.loadFromUrl(glbUrl, 'container', (err, asset) => {
-      if (!err && asset && asset.resource) {
-        const modelEntity = (asset.resource as any).instantiateRenderEntity();
-        if (modelEntity) {
-          modelEntity.name = `${name}_Mesh`;
-          root.addChild(modelEntity);
-          fallback.enabled = false;
-          // T038: batch the chariot's 23 parts by material. The chariots get their own group so they
-          // are still culled while off-screen; the group is rebuilt once per chariot load, never mid-run.
-          batchArticulatedModel(this.app, `${name}Batch`, modelEntity);
+    // 2. Load high-fidelity 3D model after the game is playable (deferred background art)
+    const loadModel = () => {
+      this.app.assets.loadFromUrl(glbUrl, 'container', (err, asset) => {
+        if (!err && asset && asset.resource) {
+          const modelEntity = (asset.resource as any).instantiateRenderEntity();
+          if (modelEntity) {
+            modelEntity.name = `${name}_Mesh`;
+            root.addChild(modelEntity);
+            fallback.enabled = false;
+            // T038: batch the chariot's 23 parts by material. The chariots get their own group so they
+            // are still culled while off-screen; the group is rebuilt once per chariot load, never mid-run.
+            batchArticulatedModel(this.app, `${name}Batch`, modelEntity);
 
-          // Collect all wheel nodes for realistic rolling kinematics
-          modelEntity.forEach((node: GraphNode) => {
-            if (node.name && node.name.startsWith('Wheel_')) {
-              wheelArray.push(node as Entity);
-            }
-          });
+            // Collect all wheel nodes for realistic rolling kinematics
+            modelEntity.forEach((node: GraphNode) => {
+              if (node.name && node.name.startsWith('Wheel_')) {
+                wheelArray.push(node as Entity);
+              }
+            });
+          }
         }
-      }
-    });
+      });
+    };
+
+    if ((window as any).__game) {
+      loadModel();
+    } else {
+      window.addEventListener('lakhey-ready', () => {
+        setTimeout(loadModel, 200);
+      }, { once: true });
+    }
 
     return root;
   }

@@ -135,7 +135,7 @@ try {
     await page.evaluate(() => window.__pcApp.off('update'));
     await page.click('#btn-play');
     release();
-    await page.waitForFunction(() => window.__pcApp.assets.getByUrl('/models/street_kit.glb')?.loaded, null, { timeout: 60000 });
+    await page.waitForFunction(() => window.__pcApp.assets.list().find(a => a.file?.url?.split('?')[0].endsWith('models/street_kit.glb'))?.loaded, null, { timeout: 60000 });
     await page.waitForTimeout(300);
     results.lateKit = await page.evaluate(() => {
       const game = window.__game, root = window.__pcApp.root;

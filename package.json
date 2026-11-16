@@ -25,7 +25,8 @@
     "test:sensory": "node scripts/test-sensory-juice.mjs",
     "test:blessings": "node scripts/test-blessings.mjs",
     "test:ghost": "node scripts/test-rival-ghost.mjs",
-    "test:audio": "node scripts/test-audio-headroom.mjs"
+    "test:audio": "node scripts/test-audio-headroom.mjs",
+    "test:delivery": "node scripts/test-delivery.mjs"
   },
   "dependencies": {
     "playcanvas": "^2.23.2",

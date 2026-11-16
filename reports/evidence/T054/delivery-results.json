@@ -1,0 +1,688 @@
+{
+  "runs": [
+    {
+      "run": 1,
+      "readyMs": 2175.699999988079,
+      "atReadyBodyBytes": 5575817,
+      "totalBodyBytes": 5575817,
+      "transferCount": 36,
+      "duplicateCount": 0,
+      "duplicates": [],
+      "transfers": [
+        {
+          "url": "/",
+          "status": 200,
+          "bodyBytes": 7998,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/assets/main-BHXJkSEx.js",
+          "status": 200,
+          "bodyBytes": 78272,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/assets/main-Bdpo3FXZ.css",
+          "status": 200,
+          "bodyBytes": 4556,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/assets/deprecated-CkkuxS7d.js",
+          "status": 200,
+          "bodyBytes": 543038,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/models/textures/tex_road_flagstone.webp",
+          "status": 200,
+          "bodyBytes": 480,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_road_sandstone.webp",
+          "status": 200,
+          "bodyBytes": 204,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_stone_mossy.webp",
+          "status": 200,
+          "bodyBytes": 1830,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_brick_dachi.webp",
+          "status": 200,
+          "bodyBytes": 2386,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_timber_sal.webp",
+          "status": 200,
+          "bodyBytes": 14548,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_window_sanjhya.webp",
+          "status": 200,
+          "bodyBytes": 49166,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_roof_tiles.webp",
+          "status": 200,
+          "bodyBytes": 730,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_lantern_amber.webp",
+          "status": 200,
+          "bodyBytes": 37692,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_stone_bridge.webp",
+          "status": 200,
+          "bodyBytes": 5316,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_brick_aged.webp",
+          "status": 200,
+          "bodyBytes": 420,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_bronze_wheel.webp",
+          "status": 200,
+          "bodyBytes": 25540,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_torana_crest.webp",
+          "status": 200,
+          "bodyBytes": 25142,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_street_palette.webp",
+          "status": 200,
+          "bodyBytes": 188,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/street_kit.glb",
+          "status": 200,
+          "bodyBytes": 414968,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/pulu_kisi.glb",
+          "status": 200,
+          "bodyBytes": 224464,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_hazard_chevron.webp",
+          "status": 200,
+          "bodyBytes": 688,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_matka_pottery.webp",
+          "status": 200,
+          "bodyBytes": 13012,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_window_akijhya.webp",
+          "status": 200,
+          "bodyBytes": 67532,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/lakhey_blockout_v02.glb",
+          "status": 200,
+          "bodyBytes": 1683188,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/tuku_blockout_v02.glb",
+          "status": 200,
+          "bodyBytes": 511668,
+          "encoding": "identity"
+        },
+        {
+          "url": "/race/health",
+          "status": 404,
+          "bodyBytes": 9,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/ganesh_rath.glb",
+          "status": 200,
+          "bodyBytes": 517624,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/bhairab_rath.glb",
+          "status": 200,
+          "bodyBytes": 663724,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/kumari_rath.glb",
+          "status": 200,
+          "bodyBytes": 663320,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/app-icon.svg",
+          "status": 200,
+          "bodyBytes": 228,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/sw.js",
+          "status": 200,
+          "bodyBytes": 1647,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/icons/app-192.png",
+          "status": 200,
+          "bodyBytes": 953,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/app-512.png",
+          "status": 200,
+          "bodyBytes": 3088,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/app-maskable-512.png",
+          "status": 200,
+          "bodyBytes": 3088,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/apple-touch-icon.png",
+          "status": 200,
+          "bodyBytes": 786,
+          "encoding": "identity"
+        },
+        {
+          "url": "/index.html",
+          "status": 200,
+          "bodyBytes": 7998,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/manifest.webmanifest",
+          "status": 200,
+          "bodyBytes": 326,
+          "encoding": "gzip"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "readyMs": 1513.800000011921,
+      "atReadyBodyBytes": 5559578,
+      "totalBodyBytes": 5575817,
+      "transferCount": 36,
+      "duplicateCount": 0,
+      "duplicates": [],
+      "transfers": [
+        {
+          "url": "/",
+          "status": 200,
+          "bodyBytes": 7998,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/assets/main-BHXJkSEx.js",
+          "status": 200,
+          "bodyBytes": 78272,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/assets/main-Bdpo3FXZ.css",
+          "status": 200,
+          "bodyBytes": 4556,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/assets/deprecated-CkkuxS7d.js",
+          "status": 200,
+          "bodyBytes": 543038,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/models/textures/tex_road_flagstone.webp",
+          "status": 200,
+          "bodyBytes": 480,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_road_sandstone.webp",
+          "status": 200,
+          "bodyBytes": 204,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_stone_mossy.webp",
+          "status": 200,
+          "bodyBytes": 1830,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_brick_dachi.webp",
+          "status": 200,
+          "bodyBytes": 2386,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_brick_aged.webp",
+          "status": 200,
+          "bodyBytes": 420,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_timber_sal.webp",
+          "status": 200,
+          "bodyBytes": 14548,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_window_sanjhya.webp",
+          "status": 200,
+          "bodyBytes": 49166,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_roof_tiles.webp",
+          "status": 200,
+          "bodyBytes": 730,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_lantern_amber.webp",
+          "status": 200,
+          "bodyBytes": 37692,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_stone_bridge.webp",
+          "status": 200,
+          "bodyBytes": 5316,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_bronze_wheel.webp",
+          "status": 200,
+          "bodyBytes": 25540,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_torana_crest.webp",
+          "status": 200,
+          "bodyBytes": 25142,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_street_palette.webp",
+          "status": 200,
+          "bodyBytes": 188,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/street_kit.glb",
+          "status": 200,
+          "bodyBytes": 414968,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/pulu_kisi.glb",
+          "status": 200,
+          "bodyBytes": 224464,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_hazard_chevron.webp",
+          "status": 200,
+          "bodyBytes": 688,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_matka_pottery.webp",
+          "status": 200,
+          "bodyBytes": 13012,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_window_akijhya.webp",
+          "status": 200,
+          "bodyBytes": 67532,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/lakhey_blockout_v02.glb",
+          "status": 200,
+          "bodyBytes": 1683188,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/tuku_blockout_v02.glb",
+          "status": 200,
+          "bodyBytes": 511668,
+          "encoding": "identity"
+        },
+        {
+          "url": "/race/health",
+          "status": 404,
+          "bodyBytes": 9,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/ganesh_rath.glb",
+          "status": 200,
+          "bodyBytes": 517624,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/bhairab_rath.glb",
+          "status": 200,
+          "bodyBytes": 663724,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/kumari_rath.glb",
+          "status": 200,
+          "bodyBytes": 663320,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/app-icon.svg",
+          "status": 200,
+          "bodyBytes": 228,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/sw.js",
+          "status": 200,
+          "bodyBytes": 1647,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/icons/app-192.png",
+          "status": 200,
+          "bodyBytes": 953,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/app-512.png",
+          "status": 200,
+          "bodyBytes": 3088,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/app-maskable-512.png",
+          "status": 200,
+          "bodyBytes": 3088,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/apple-touch-icon.png",
+          "status": 200,
+          "bodyBytes": 786,
+          "encoding": "identity"
+        },
+        {
+          "url": "/index.html",
+          "status": 200,
+          "bodyBytes": 7998,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/manifest.webmanifest",
+          "status": 200,
+          "bodyBytes": 326,
+          "encoding": "gzip"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "readyMs": 1235.5999999940395,
+      "atReadyBodyBytes": 5557931,
+      "totalBodyBytes": 5575817,
+      "transferCount": 36,
+      "duplicateCount": 0,
+      "duplicates": [],
+      "transfers": [
+        {
+          "url": "/",
+          "status": 200,
+          "bodyBytes": 7998,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/assets/main-BHXJkSEx.js",
+          "status": 200,
+          "bodyBytes": 78272,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/assets/main-Bdpo3FXZ.css",
+          "status": 200,
+          "bodyBytes": 4556,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/assets/deprecated-CkkuxS7d.js",
+          "status": 200,
+          "bodyBytes": 543038,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/models/textures/tex_road_flagstone.webp",
+          "status": 200,
+          "bodyBytes": 480,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_road_sandstone.webp",
+          "status": 200,
+          "bodyBytes": 204,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_stone_mossy.webp",
+          "status": 200,
+          "bodyBytes": 1830,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_brick_dachi.webp",
+          "status": 200,
+          "bodyBytes": 2386,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_brick_aged.webp",
+          "status": 200,
+          "bodyBytes": 420,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_timber_sal.webp",
+          "status": 200,
+          "bodyBytes": 14548,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_window_sanjhya.webp",
+          "status": 200,
+          "bodyBytes": 49166,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_roof_tiles.webp",
+          "status": 200,
+          "bodyBytes": 730,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_lantern_amber.webp",
+          "status": 200,
+          "bodyBytes": 37692,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_stone_bridge.webp",
+          "status": 200,
+          "bodyBytes": 5316,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_bronze_wheel.webp",
+          "status": 200,
+          "bodyBytes": 25540,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_torana_crest.webp",
+          "status": 200,
+          "bodyBytes": 25142,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_street_palette.webp",
+          "status": 200,
+          "bodyBytes": 188,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/street_kit.glb",
+          "status": 200,
+          "bodyBytes": 414968,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/pulu_kisi.glb",
+          "status": 200,
+          "bodyBytes": 224464,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_hazard_chevron.webp",
+          "status": 200,
+          "bodyBytes": 688,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_matka_pottery.webp",
+          "status": 200,
+          "bodyBytes": 13012,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/textures/tex_window_akijhya.webp",
+          "status": 200,
+          "bodyBytes": 67532,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/lakhey_blockout_v02.glb",
+          "status": 200,
+          "bodyBytes": 1683188,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/tuku_blockout_v02.glb",
+          "status": 200,
+          "bodyBytes": 511668,
+          "encoding": "identity"
+        },
+        {
+          "url": "/race/health",
+          "status": 404,
+          "bodyBytes": 9,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/ganesh_rath.glb",
+          "status": 200,
+          "bodyBytes": 517624,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/bhairab_rath.glb",
+          "status": 200,
+          "bodyBytes": 663724,
+          "encoding": "identity"
+        },
+        {
+          "url": "/models/kumari_rath.glb",
+          "status": 200,
+          "bodyBytes": 663320,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/app-icon.svg",
+          "status": 200,
+          "bodyBytes": 228,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/sw.js",
+          "status": 200,
+          "bodyBytes": 1647,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/icons/app-192.png",
+          "status": 200,
+          "bodyBytes": 953,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/app-512.png",
+          "status": 200,
+          "bodyBytes": 3088,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/app-maskable-512.png",
+          "status": 200,
+          "bodyBytes": 3088,
+          "encoding": "identity"
+        },
+        {
+          "url": "/icons/apple-touch-icon.png",
+          "status": 200,
+          "bodyBytes": 786,
+          "encoding": "identity"
+        },
+        {
+          "url": "/index.html",
+          "status": 200,
+          "bodyBytes": 7998,
+          "encoding": "gzip"
+        },
+        {
+          "url": "/manifest.webmanifest",
+          "status": 200,
+          "bodyBytes": 326,
+          "encoding": "gzip"
+        }
+      ]
+    }
+  ],
+  "offlineTest": "passed",
+  "subpathTest": "passed",
+  "rootTest": "passed"
+}

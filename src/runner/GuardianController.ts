@@ -6,6 +6,7 @@ import {
 } from 'playcanvas';
 import { GuardianState } from '../types';
 import { batchArticulatedModel } from '../game/Batching';
+import { assetUrl } from '../utils/assetUrl';
 
 export class GuardianController {
   public static readonly DEFAULT_FOLLOW_DISTANCE = 4.2; // Meters behind runner
@@ -164,14 +165,14 @@ export class GuardianController {
     this.entity.addChild(rightEye);
 
     // 7. Load Lakhey Articulated 3D Model (v0.2 preferred, with v01 fallback)
-    const glbUrl = '/models/lakhey_blockout_v02.glb';
+    const glbUrl = assetUrl('models/lakhey_blockout_v02.glb');
     app.assets.loadFromUrl(glbUrl, 'container', (err, asset) => {
       const targetAsset = (!err && asset && asset.resource) ? asset : null;
       if (targetAsset) {
         this.initModelEntity(app, targetAsset, torso, mane, mask, belt, leftEye, rightEye);
       } else {
         // Fallback to v01 if v02 fails (network only: v01 is not in the offline snapshot)
-        app.assets.loadFromUrl('/models/lakhey_blockout_v01.glb', 'container', (fallbackErr, fallbackAsset) => {
+        app.assets.loadFromUrl(assetUrl('models/lakhey_blockout_v01.glb'), 'container', (fallbackErr, fallbackAsset) => {
           if (!fallbackErr && fallbackAsset && fallbackAsset.resource) {
             this.initModelEntity(app, fallbackAsset, torso, mane, mask, belt, leftEye, rightEye);
           }

@@ -24,7 +24,7 @@ export function gamePwaPlugin() {
       }
       // Follow only the game entry's dependencies; do not download inspector bundles.
       const html = readFileSync(resolve(output, 'index.html'), 'utf8');
-      const gameAssets = new Set([...html.matchAll(/(?:src|href)="\/(assets\/[^"]+)"/g)].map(match => match[1]));
+      const gameAssets = new Set([...html.matchAll(/(?:src|href)="(?:\.?\/)?(assets\/[^"]+)"/g)].map(match => match[1]));
       function addImports(file) {
         const chunk = builtChunks[file];
         if (chunk?.type !== 'chunk') return;

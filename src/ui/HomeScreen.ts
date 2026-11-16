@@ -40,7 +40,18 @@ export class HomeScreen {
       this.status.textContent = 'Development preview: offline saving is disabled.';
     } else if ('serviceWorker' in navigator && window.isSecureContext) {
       this.status.textContent = 'Saving the game for offline play… Keep this tab open until saving finishes.';
-      void this.registerWorker();
+      const onReady = () => {
+        if ('requestIdleCallback' in window) {
+          (window as any).requestIdleCallback(() => void this.registerWorker(), { timeout: 1000 });
+        } else {
+          setTimeout(() => void this.registerWorker(), 50);
+        }
+      };
+      if ((window as any).__game) {
+        onReady();
+      } else {
+        window.addEventListener('lakhey-ready', onReady, { once: true });
+      }
     } else {
       this.status.textContent = 'Online play is available. Home-screen installation and offline saving need HTTPS or localhost in a supporting browser.';
     }
@@ -70,7 +81,13 @@ export class HomeScreen {
 
   private async registerWorker(): Promise<void> {
     try {
-      const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
+      const swUrl = typeof document !== 'undefined'
+        ? new URL('sw.js', document.baseURI).href
+        : '/sw.js';
+      const swScope = typeof document !== 'undefined'
+        ? new URL('./', document.baseURI).pathname
+        : '/';
+      const registration = await navigator.serviceWorker.register(swUrl, { scope: swScope, updateViaCache: 'none' });
       let savingFailed = false;
       const updateStatus = () => {
         this.status.textContent = savingFailed && !registration.active
