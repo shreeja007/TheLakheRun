@@ -508,6 +508,7 @@ export class GuardianController {
    */
   public updateCaught(dt: number, progress: number, playerX: number, playerZ: number): void {
     this.state = 'CAUGHT';
+    this.setVisualOpacity(1.0); // review F-04: never stay faded during the catch
     this.catchAnimProgress = progress;
 
     // 1. Lateral smooth alignment to player lane

@@ -1066,7 +1066,7 @@ export class ObstacleManager {
     tint?: Color;
   }[]): void {
     for (const t of targets) {
-      this.app.assets.loadFromUrl(t.url, 'texture', (err, asset) => {
+      this.app.assets.loadFromUrl(assetUrl(t.url), 'texture', (err, asset) => {
         if (!err && asset && asset.resource) {
           const tex = asset.resource as Texture;
           t.mat.diffuseMap = tex;
@@ -1580,6 +1580,7 @@ export class ObstacleManager {
       obs.flagBreakTime = undefined;
       obs.entity.findByName('FlagCord')!.enabled = true;
       obs.entity.findByName('WindRibbon')!.enabled = true;
+      const flagCue = obs.entity.findByName('Cue_SLIDE'); if (flagCue) flagCue.enabled = true;
       for (let f = 0; f < 5; f++) {
         const flag = obs.entity.findByName(`Flag_${f}`)!;
         flag.setLocalPosition(-0.64 + f * 0.32, 1.08, 0);
@@ -1724,6 +1725,7 @@ export class ObstacleManager {
           obs.hasTriggeredSkillCheck = true;
           obs.entity.findByName('FlagCord')!.enabled = false;
           obs.entity.findByName('WindRibbon')!.enabled = false;
+          const flagCue = obs.entity.findByName('Cue_SLIDE'); if (flagCue) flagCue.enabled = false;
         }
         return {
           collided: true,

@@ -1,7 +1,7 @@
 # Lakhey Run — production planning repository
 
-**Updated:** 2026-11-07  
-**State:** Playable game built. Owner-hosted build: <https://thelakherun.vercel.app/> (T035–T039 reported working by the owner; formal acceptance and cultural/rights review still open).  
+**Updated:** 2026-11-17  
+**State:** Playable game built. Work branch `claude/staging-work` incorporates local `staging` (T041–T047) and overnight polish (T048–T055); all automated test suites pass locally. Live Vercel build (<https://thelakherun.vercel.app/>) hosts earlier build. T035–T055 are pending formal Game Director acceptance, physical device checks, and cultural/rights sign-off.  
 **Owner:** Game Director / Product Owner  
 **Planning:** ChatGPT management conversation  
 **Implementation:** Codex in VS Code, ticket by ticket
@@ -69,6 +69,35 @@ npm run dev        # Launch Vite development server
 npm run build      # Compile TypeScript and bundle production assets
 npm run preview    # Preview production bundle with network access
 ```
+
+### Automated test suites
+
+Run automated verification against a running preview instance (`UI_TEST_URL` defaults to `http://127.0.0.1:4190` or can be specified via environment variable):
+
+```bash
+npm run test:ui             # UI layout, touch emulation, offline service worker, responsive viewports
+npm run test:hud            # HUD nonshrinking distance, shield row, latched catch telemetry, sticky dialog exits
+npm run test:first-minute   # Single home Play button, default-hidden touch buttons, hint queues, retry camera
+npm run test:movement       # Gesture A–G cases, swipe chaining, single bounce/bob per footstep
+npm run test:obstacles      # Obstacle collision boxes, clearance rules, 24 crossing scenarios
+npm run test:hazard-clarity # Action cues on all 9 hazards, flag hint once per session, Lakhey occlusion/closing checks
+npm run test:settings       # Settings panel, volume sliders, screen shake, vibration, local storage fallback
+npm run test:street         # Durbar street kit, asset loading, building textures
+npm run test:race:server    # Node test runner suite for local race WebSocket server
+npm run test:race:hosting   # Race server hosting integration checks
+npm run test:race           # Two-client race lifecycle, room codes, finish/tie handling
+npm run test:escape         # 1,120m escape race (requires preview started with RACE_TEST_HOOKS=1)
+npm run test:sensory        # Ghungroo audio, haptics, landing tap, razor vault
+npm run test:blessings      # Sel Roti Prasad Shield, Samay Baji offering, lead boost
+npm run test:ghost          # Translucent rival ghost, pose relay, race-only camera
+npm run test:audio          # Audio headroom, master limiter (< 0.95 peak, 0 samples > 1.0, RMS >= 0.12), mute settling
+npm run test:delivery       # First-visit transfer (< 7 MB, 0 duplicate URLs), deferred raths, subpath and root serving
+node scripts/test-polish.mjs # Multi-viewport polish audit assertions and storage-denial robustness
+```
+
+> **Note:** `npm run test:escape` tests the finish-line escape race and requires the preview server to be started with `RACE_TEST_HOOKS=1`.
+
+Before deploying or releasing, complete all verification steps in [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md).
 
 ## Existing-game audit and polish (T034, accepted, D-016)
 

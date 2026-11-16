@@ -1,11 +1,19 @@
 # Project status — read first
 
-**As of:** 2026-11-07  
-**Phase:** Playable browser-3D runner built and **accepted by the Game Director** (D-016) after personal playtesting on Windows desktop (Chrome/Edge) and a physical Android phone (Chrome).  
-**Latest:** T035–T039 are merged and pushed to `master`. The owner hosted the game at <https://thelakherun.vercel.app/> and reported on 2026-11-07 that it tested flawless. Formal acceptance of T035–T039 is not yet logged in `10_DECISIONS.md`. T040 (street art on the Durbar street) is built on branch `feat/t040-street-art`, awaiting review and not yet on the live site.  
-**Near-term aim:** cultural/rights review, iPhone/Safari check, release QA (T015), and owner review of T040.
+**As of:** 2026-11-17  
+**Work branch:** `claude/staging-work` (built on local `staging` with T041–T047, plus T048–T054 overnight polish and T055 release documentation).  
+**Current state:** All automated test suites pass on supervisor test runs. Nothing has been pushed or deployed; the live Vercel site (<https://thelakherun.vercel.app/>) still hosts the older build. Formal Game Director acceptance of all tickets from T035 onward remains pending.
 
-> *Earlier header (2026-10-09): "Concept / game design / planning; implementation not started" — superseded by the built and accepted game above. The sections below are preserved as originally recorded.*
+### Overnight polish changes (T048–T054) — what changed for the player:
+- **T048 (Swipe chaining & bounce cadence):** Players can chain direction changes in a single continuous touch press without lifting, and running cadence is corrected to one body/camera bounce per footstep.
+- **T049 (Polish audit):** Systematic audit identifying 15 evidenced findings (0 P0, 7 P1, 8 P2) across first-minute UX, HUD readability, hazard cues, audio headroom, and delivery.
+- **T050 (HUD quick wins):** Distance remains readable and unclipped with the shield badge on its own row, catch distance is latched to match results, early-catch race rules are clarified, and landscape dialog exits stay visible.
+- **T051 (First-minute clarity):** Clean home screen with a single Play button, touch movement buttons hidden by default (toggleable in Settings), plain-language Tease and food pickup explanations, once-per-session multiplier hint, and a snappier 0.40s retry intro.
+- **T052 (Hazard clarity):** Action cues (`JUMP`, `DODGE`, `SLIDE`) on all themed hazards, first-flag-in-session explanation rule, and Lakhey is dropped/faded at rest so the road behind Tuku stays clear while surging into view when closing.
+- **T053 (Audio headroom):** Added master limiter and calibrated master gain (0.62) with trimmed effect peaks, preventing digital clipping while keeping Newar festival audio lively.
+- **T054 (Delivery & portal readiness):** Eliminated duplicate first-visit downloads (halving transfer from ~11.1 MB to ~5.6 MB), deferred rath procession background meshes, added production cache headers in `vercel.json`, and enabled subpath/portal readiness via relative paths.
+
+> *Earlier history (as of 2026-11-07): Playable browser-3D runner built and accepted by the Game Director (D-016) after personal playtesting on Windows desktop (Chrome/Edge) and a physical Android phone (Chrome). T035–T039 were merged and pushed to `master`; the owner hosted the game at <https://thelakherun.vercel.app/> and reported it tested flawless, with formal acceptance not yet logged in `10_DECISIONS.md`. T040 (street art) was built on branch `feat/t040-street-art`. Earlier header (2026-10-09) and older sections below are preserved as earlier history.*
 
 ## Accepted build (2026-11-02)
 

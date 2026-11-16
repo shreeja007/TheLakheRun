@@ -2,7 +2,9 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 const gzipCache = new Map();
+const etagCache = new Map();
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 
@@ -91,10 +93,19 @@ const server = createServer((req, res) => {
     encoding = 'gzip';
   }
 
+  // Real static hosts (Vercel, Netlify, portal CDNs) send ETags and answer revalidation with 304.
+  if (!etagCache.has(filePath)) etagCache.set(filePath, `"${createHash('sha1').update(rawBytes).digest('hex')}"`);
+  const etag = etagCache.get(filePath);
+  if (req.headers['if-none-match'] === etag) {
+    transfers.push({ url: req.url, status: 304, bodyBytes: 0, encoding: 'identity' });
+    res.writeHead(304, { ETag: etag, 'Cache-Control': cacheControl }).end();
+    return;
+  }
   const headers = {
     'Content-Type': contentType,
     'Cache-Control': cacheControl,
     'Content-Length': body.length,
+    ETag: etag,
   };
   if (encoding !== 'identity') {
     headers['Content-Encoding'] = encoding;
@@ -164,7 +175,8 @@ try {
     // Calculate duplicate URLs (ignoring navigation request and sw.js itself)
     const runtimeTransfers = transfers.filter(t => {
       const u = t.url.split('?')[0];
-      return u !== '/' && u !== '/index.html' && u !== '/sw.js';
+      // A 304 revalidation has no body, so it is not a second download.
+      return t.status === 200 && u !== '/' && u !== '/index.html' && u !== '/sw.js';
     });
     const urlCounts = {};
     for (const t of runtimeTransfers) {
@@ -259,7 +271,8 @@ try {
     await page.waitForFunction(() => window.__game.getState() === 'RUNNING');
 
     // The race health probe is expected to 404 on a static host (no race server); the race button stays hidden.
-    const subpath404s = notFoundUrls.filter(u => u.includes('/lakhey/test/') && !u.includes('/race/'));
+    // Review F-01: any 404 (also root-absolute URLs that escaped the subpath) fails, except the expected race probe.
+    const subpath404s = notFoundUrls.filter(u => !u.includes('/race/'));
     assert.equal(subpath404s.length, 0, `404 errors under subpath: ${JSON.stringify(subpath404s)}`);
 
     console.log(`PASS: Subpath /lakhey/test/ reached RUNNING, no 404s, worker scope: ${scope}`);

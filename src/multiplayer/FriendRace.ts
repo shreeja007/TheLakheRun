@@ -65,7 +65,7 @@ export class FriendRace {
     raceButton?.addEventListener('click', () => this.open());
     // Static hosting has no race server: keep the button hidden instead of offering a race that can't connect.
     const healthUrl = typeof document !== 'undefined'
-      ? new URL('race/health', document.baseURI).href
+      ? new URL('/race/health', location.href).href
       : '/race/health';
     fetch(healthUrl, { cache: 'no-store' })
       .then(response => (response.ok ? response.json() : null))

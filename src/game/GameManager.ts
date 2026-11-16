@@ -1261,7 +1261,8 @@ export class GameManager {
       const runDistance = this.getRunDistance();
       const totalScore = this.scoreManager.getTotalScore(runDistance);
       const biomeInfo = this.road.getCurrentBiome(playerTel.distance);
-      const hasFlagHazard = this.obstacleManager.getActiveObstacles().some(o => o.type === 'PRAYER_FLAG_GALE');
+      let hasFlagHazard = false;
+      for (const o of this.obstacleManager.getActiveObstacles()) { if (o.type === 'PRAYER_FLAG_GALE') { hasFlagHazard = true; break; } }
 
       if (!this.cachedPayload) {
         this.cachedPayload = {

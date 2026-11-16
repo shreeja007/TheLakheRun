@@ -1,6 +1,6 @@
 # Codex task queue
 
-**As of 2026-11-07:** Tickets marked ACCEPTED below were accepted by the Game Director (`docs/10_DECISIONS.md` D-016). T035–T039 are merged; the owner reported them flawless on the Vercel build, and formal acceptance is not yet logged. T040 (street art) is built and awaiting review. Remaining: T015 (planned), T014 decision, T028 research decisions, cultural/rights review. Codex must not start the next ticket automatically.
+**As of 2026-11-17:** Tickets marked ACCEPTED below were accepted by the Game Director (`docs/10_DECISIONS.md` D-016 on 2026-11-02). Tickets T035–T047 from staging and overnight polish tickets T048–T055 are built on branch `claude/staging-work`, but none is director-accepted yet. All automated test suites pass on supervisor test runs; physical Android/iPhone playtesting, cultural/rights sign-off, and formal Game Director acceptance remain open. Codex must not start the next ticket automatically.
 
 **Current direct authorization:** T044 is assigned to Antigravity with delegated local design/implementation decisions, iterative improvements and full-game audit/polish while the owner sleeps. Execute the linked handoff without routine approval pauses; this does not authorize deployment or imply director acceptance.
 

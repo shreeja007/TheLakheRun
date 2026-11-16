@@ -10,7 +10,8 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE_NAME);
     // addAll is atomic: an incomplete game is never advertised as saved.
     // Default cache mode reuses HTTP cache responses already fetched by the page, preventing double downloads.
-    await cache.addAll(PRECACHE_URLS);
+    // Review F-03: 'no-cache' revalidates each file (cheap 304 if unchanged) so an update never saves stale copies.
+    await cache.addAll(PRECACHE_URLS.map(url => new Request(url, { cache: 'no-cache' })));
   })());
   // Deliberately no skipWaiting: updates must not change assets during a run.
 });

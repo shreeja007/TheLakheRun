@@ -45,7 +45,7 @@ export class RaceClient {
     this.id = '';
     const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = typeof document !== 'undefined'
-      ? new URL('race/ws', document.baseURI)
+      ? new URL('/race/ws', location.href)
       : new URL('/race/ws', location.href);
     wsUrl.protocol = wsProto;
     // A link must never redirect a player's connection to another server, so only dev builds allow it.
