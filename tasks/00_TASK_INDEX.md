@@ -44,6 +44,7 @@
 | [T046](T046_KATHMANDU_BLESSINGS_AND_POWERUPS.md) | Kathmandu blessings and power-ups: Sel Roti Prasad Shield (1-hit crash protection) & Samay Baji Lakhey feasting distraction offering | Direct autonomous enhancement delegation; branch `feat/t046-kathmandu-blessings-powerups` | REVIEW; Sel Roti Prasad Shield (1-hit crash absorption, marigold burst, 1.2s grace window), Samay Baji feast offering (+3.2m lead, 2.8s pacification), procedural audio/haptics and HUD badge verified across 12 test suites; report in reports/T046_RESULT.md |
 | [T047](T047_REVIEW_FIXES_AND_STAGING.md) | Review fixes for T041–T046 (race-server cheats, photo-finish timing, race button only where a server runs, everyday-food wording, warm-up) and one `staging` branch | Direct owner instruction on 2026-11-11 | REVIEW; all suites passed; phone check pending |
 | [T048](T048_SWIPE_CHAINING_AND_RUN_BOUNCE.md) | Chain swipes in one press (different directions only) and one running bounce per footstep (T035 M8, M10) | Direct owner instruction on 2026-11-16; base `staging` | REVIEW; pending director acceptance |
+| [T049](T049_POLISH_AUDIT.md) | Polish audit: first-minute experience, feature overload, readability, UI/visual/audio consistency, performance, robustness; ranked findings, no code changes | Direct owner instruction on 2026-11-16; base staging + T048 | AUTHORIZED; in progress |
 
 ## Archived UI and art tickets
 
