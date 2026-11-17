@@ -1,9 +1,9 @@
-# T050 — Lakhey redesign from research (character phase 3)
+# T060 — Lakhey redesign from research (character phase 3)
 
 **Implementation state:** COMPLETE  
 **Director review state:** PENDING (art review in game)  
 **Date:** 2026-11-12  
-**Ticket:** `tasks/T050_LAKHEY_RESEARCH_REDESIGN.md` · **Branch:** `staging` (uncommitted)
+**Ticket:** `tasks/T060_LAKHEY_RESEARCH_REDESIGN.md` · **Branch:** `staging` (uncommitted)
 
 ## Summary
 
@@ -32,15 +32,15 @@ Unchanged:
 
 ## Size and performance
 - Runtime model 1.68 MB → 1.84 MB (offline snapshot 7.39 MB → 7.57 MB).
-- GPU probe on this PC (Intel, D3D11, 1,500 m, `reports/evidence/T050/perf/`):
+- GPU probe on this PC (Intel, D3D11, 1,500 m, `reports/evidence/T060/perf/`):
   - median frame 2.2 ms, p99 4.3 ms, max 14.9 ms
   - 0 frames over 16 ms; 0 batch rebuilds
   - draw calls 98–136
 - The T047 probe saw draw calls of 84–144 and one 22–34 ms frame at the first power-up. That frame did not appear in this run.
 
 ## Evidence
-`reports/evidence/T050/`:
-- `lakhey-180/135/90/0/270.png` (after) vs `reports/evidence/T049/lakhey-*.png` (before)
+`reports/evidence/T060/`:
+- `lakhey-180/135/90/0/270.png` (after) vs `reports/evidence/T059/lakhey-*.png` (before)
 - `06b-lakhey-hop.png`, `lakhey-hop-135.png`
 - `02-running.png`, `08-catch-b.png`
 

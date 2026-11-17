@@ -119,7 +119,7 @@ export class StreetArt {
 
   /**
    * Spectators rise on their toes now and then; a batch keeps this to one small transform per figure.
-   * T052: as Tuku (and Lakhey just behind him) runs past, nearby spectators jump higher and turn to
+   * T062: as Tuku (and Lakhey just behind him) runs past, nearby spectators jump higher and turn to
    * watch him go.
    */
   public update(time: number, playerZ = 0): void {

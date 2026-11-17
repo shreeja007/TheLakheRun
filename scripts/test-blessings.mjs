@@ -287,7 +287,7 @@ try {
   record('Reset cleans all blessing states, buffs, and entity pools');
 
   // -------------------------------------------------------------
-  // Test 7 (T048): The shield also blocks the catching edge bump
+  // Test 7 (T058): The shield also blocks the catching edge bump
   // -------------------------------------------------------------
   const edgeShieldTest = await page.evaluate(() => {
     const g = window.__game;

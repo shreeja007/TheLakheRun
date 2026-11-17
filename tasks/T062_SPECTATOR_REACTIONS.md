@@ -1,4 +1,4 @@
-# T052 — Spectators react as Tuku passes (character phase 4b)
+# T062 — Spectators react as Tuku passes (character phase 4b)
 
 **Status:** REVIEW — implementation complete  
 **Authorization:** Owner on 2026-11-11 (phase 4 of the character plan).  

@@ -2,7 +2,7 @@
  * Short vibration cues (T039). Uses the Vibration API, which Android browsers support; iPhone/iPad
  * browsers do not, so there the game keeps its existing sound and camera feedback only.
  *
- * T048 (owner decision): vibrate only on big moments, and gently (no pulse longer than 60 ms), so
+ * T058 (owner decision): vibrate only on big moments, and gently (no pulse longer than 60 ms), so
  * players get used to it and never mistake it for a phone fault. Landings, Lakhey's footsteps,
  * close calls and the tease dare no longer vibrate.
  */

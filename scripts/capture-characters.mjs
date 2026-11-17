@@ -1,4 +1,4 @@
-// Character evidence capture (T049–T052): in-game phone views of Tuku and Lakhey, action poses and
+// Character evidence capture (T059–T062): in-game phone views of Tuku and Lakhey, action poses and
 // close-up turnarounds. Usage: node scripts/capture-characters.mjs <output-dir>
 // Runs against a production preview (default http://127.0.0.1:4190, or UI_TEST_URL).
 import { chromium, devices } from 'playwright';
@@ -90,7 +90,7 @@ await studio(false);
 
 await step(50, 'g => g.getGuardian().surgeCloser(1.9)');
 await shot('06-lakhey-close');
-// Lakhey's three hops (T050): top of the first hop, in game and from the side
+// Lakhey's three hops (T060): top of the first hop, in game and from the side
 await step(12, 'g => g.getGuardian().triggerTripleHop()');
 await shot('06b-lakhey-hop');
 await studio(true);

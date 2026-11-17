@@ -1,9 +1,9 @@
-# T049 — Tuku personality and locked look (character phases 0–2)
+# T059 — Tuku personality and locked look (character phases 0–2)
 
 **Implementation state:** COMPLETE  
 **Director review state:** PENDING (phone feel check)  
 **Date:** 2026-11-12  
-**Ticket:** `tasks/T049_TUKU_PERSONALITY_AND_LOOK.md` · **Branch:** `staging` (uncommitted at time of writing)
+**Ticket:** `tasks/T059_TUKU_PERSONALITY_AND_LOOK.md` · **Branch:** `staging` (uncommitted at time of writing)
 
 ## Summary
 
@@ -33,10 +33,10 @@ These replace the old fixed 28° head turn when Lakhey was close.
 - Docs: `AGENTS.md`, `docs/CHARACTER_RESEARCH.md` (new), docs 00/03/04/05/10/11.
 
 ## Verification
-See `reports/T052_RESULT.md` for the full suite run shared by T049–T052. `node scripts/test-characters.mjs`, check 1 (reactions): PASS.
+See `reports/T062_RESULT.md` for the full suite run shared by T059–T062. `node scripts/test-characters.mjs`, check 1 (reactions): PASS.
 
 ## Evidence
-`reports/evidence/T049/`:
+`reports/evidence/T059/`:
 - `03-look-back.png`, `04-cheer.png`, `05-edge-stumble.png`
 - `tuku-*.png` (turnaround)
 - `tuku-back-readability.png`

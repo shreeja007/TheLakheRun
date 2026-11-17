@@ -3,7 +3,7 @@ const path = require('path');
 const { GLBBuilder } = require('./glb_builder.cjs');
 
 function buildModernCartoonLakheyV5() {
-  console.log('Building Next-Gen Authentic Modern Cartoon Lakhey Guardian 3D Character (v0.5, T050)...');
+  console.log('Building Next-Gen Authentic Modern Cartoon Lakhey Guardian 3D Character (v0.5, T060)...');
 
   const builder = new GLBBuilder();
 
@@ -59,7 +59,7 @@ function buildModernCartoonLakheyV5() {
     metallic: 0.1
   });
 
-  // T050 yak-hair mane colors
+  // T060 yak-hair mane colors
   const matHairRed = builder.addMaterial('Mat_HairRed', { baseColor: [0.50, 0.05, 0.04, 1.0], roughness: 0.85, metallic: 0.0 });
   const matHairBlack = builder.addMaterial('Mat_HairBlack', { baseColor: [0.09, 0.07, 0.08, 1.0], roughness: 0.9, metallic: 0.0 });
   const matHairWhite = builder.addMaterial('Mat_HairWhite', { baseColor: [0.93, 0.90, 0.84, 1.0], roughness: 0.85, metallic: 0.0 });
@@ -453,7 +453,7 @@ function buildModernCartoonLakheyV5() {
     });
   }
 
-  // D2. T050 bulging 3D eyes over the painted ones (research: bulging eyes)
+  // D2. T060 bulging 3D eyes over the painted ones (research: bulging eyes)
   for (const side of [1, -1]) {
     headMesh.addSphere({
       radius: 0.056,
@@ -590,7 +590,7 @@ function buildModernCartoonLakheyV5() {
   // =========================================================================
   const { mesh: maneMesh, index: maneMeshIdx } = builder.createMesh('Mane_Mesh');
 
-  // T050 (v05): long yak-tail hair locks instead of one big ball. Research: a mane of red, white or
+  // T060 (v05): long yak-tail hair locks instead of one big ball. Research: a mane of red, white or
   // black hair made from yak tails, falling over the shoulders and back (docs/CHARACTER_RESEARCH.md).
   // A. Compact crown cap so lock roots never show gaps
   maneMesh.addSphere({
@@ -713,7 +713,7 @@ function buildModernCartoonLakheyV5() {
     outlineThickness: OUTLINE_BODY
   });
 
-  // T050: striped cloth panel along the outer side of each upper arm (research: brightly colored
+  // T060: striped cloth panel along the outer side of each upper arm (research: brightly colored
   // batik cloth attached to the arms, which looks like wings when the arms rise).
   const CLOTH_STRIPES = [UV_SKIN_RED, UV_RIBBON_YELLOW, UV_RIBBON_GREEN, UV_RIBBON_BLUE, UV_RIBBON_PINK];
   const addArmCloth = (mesh, side) => {
@@ -1382,7 +1382,7 @@ function buildModernCartoonLakheyV5() {
 
   fs.writeFileSync(artGlbPath, glbBuffer); // runtime copy: python scripts/optimize-runtime-assets.py
 
-  console.log(`Successfully built Lakhey v0.5 GLB (T050)!`);
+  console.log(`Successfully built Lakhey v0.5 GLB (T060)!`);
   console.log(`Saved to: ${artGlbPath} (${(glbBuffer.length / 1024).toFixed(1)} KB)`);
 }
 

@@ -1,9 +1,9 @@
-# T048 — Gentle vibration on big moments; shield blocks the edge bump
+# T058 — Gentle vibration on big moments; shield blocks the edge bump
 
 **Implementation state:** COMPLETE  
 **Director review state:** PENDING (phone feel check)  
 **Date:** 2026-11-11  
-**Ticket:** `tasks/T048_GENTLE_HAPTICS_AND_EDGE_SHIELD.md`  
+**Ticket:** `tasks/T058_GENTLE_HAPTICS_AND_EDGE_SHIELD.md`  
 **Branch:** `staging` (not committed or pushed at time of writing; `master` untouched)
 
 ## Summary
@@ -15,7 +15,7 @@ Two owner decisions from the T047 questions:
 
 ### Vibration before and after
 
-| Moment | Before (T039/T045/T046) | After (T048) |
+| Moment | Before (T039/T045/T046) | After (T058) |
 |---|---|---|
 | First edge bump (Lakhey closer) | 45 ms | 30 ms |
 | Flag brush (Lakhey closer) | 45 ms | 30 ms |
@@ -45,7 +45,7 @@ No single pulse is longer than 60 ms. The Settings vibration switch still turns 
 | `scripts/test-settings.mjs` | New patterns; a jump and landing must not vibrate |
 | `scripts/test-sensory-juice.mjs` | Footsteps and landings must not vibrate |
 | `scripts/test-blessings.mjs` | New check 7: the shield blocks the catching edge bump, and without it the bump still catches |
-| `tasks/T048_*.md`, `tasks/00_TASK_INDEX.md`, `reports/T048_RESULT.md` | Tracking |
+| `tasks/T058_*.md`, `tasks/00_TASK_INDEX.md`, `reports/T058_RESULT.md` | Tracking |
 
 Not changed: obstacle rules, race logic, sounds, camera shake and visuals.
 
@@ -58,7 +58,7 @@ Not changed: obstacle rules, race logic, sounds, camera shake and visuals.
   - `test:sensory`: 5/5
   - `test:obstacles`, `test:escape` (10/10) and `test:ui` (18 checks)
 - `test:escape` first timed out joining a race room. The preview server had been started before the rebuild, so it carried the old build ID and refused the new client. After restarting the preview it passed 10/10. This is a test-setup issue, not a game bug.
-- Evidence: `reports/evidence/T048/` (blessings `05-edge-bump-shield.png`, plus summaries). Older T032/T044 evidence that the suites overwrite was restored.
+- Evidence: `reports/evidence/T058/` (blessings `05-edge-bump-shield.png`, plus summaries). Older T032/T044 evidence that the suites overwrite was restored.
 
 ## Browser and device tests
 
@@ -72,4 +72,4 @@ Not changed: obstacle rules, race logic, sounds, camera shake and visuals.
 
 ## Suggested next ticket
 
-Phone check of `staging`, then T047 and T048 acceptance. Character options are listed in the chat summary. Not started.
+Phone check of `staging`, then T047 and T058 acceptance. Character options are listed in the chat summary. Not started.

@@ -137,7 +137,7 @@ try {
     await context.close();
   }
 
-  // 3. Vibration cues (T048: big moments only, gentle): first edge bump and catch vibrate, jumps
+  // 3. Vibration cues (T058: big moments only, gentle): first edge bump and catch vibrate, jumps
   // and landings do not, and nothing vibrates when switched off.
   {
     const { context, page } = await openGame({ mobile: false });

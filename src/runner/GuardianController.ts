@@ -46,7 +46,7 @@ export class GuardianController {
   private introStompTriggered = false;
   private onStompCb?: (volume: number, x: number, z: number) => void;
 
-  // T050: three hops (research: the dancer jumps three times at major crossroads, and the teasing
+  // T060: three hops (research: the dancer jumps three times at major crossroads, and the teasing
   // boy makes him dance harder). Played at torana milestones and on Tuku's tease.
   public static readonly HOP_COUNT = 3;
   public static readonly HOP_DURATION = 0.4; // seconds per hop
@@ -309,7 +309,7 @@ export class GuardianController {
     let verticalBob = 0;
     let armSwing = 0;
     let dynamicSurge = 0;
-    // T050 crouched, swaying dance-run (research: wild, crouching, unpredictable movement).
+    // T060 crouched, swaying dance-run (research: wild, crouching, unpredictable movement).
     // Two sines at unrelated rates give a sway that never quite repeats.
     const swayPhase = this.runCycleTime * 0.5;
     const sway = isRunning && this.state === 'TRACKING'

@@ -27,6 +27,6 @@ Tuku moves lightly and quickly; Lakhey moves with commanding weight and rhythm. 
 2. Model and movement improvements, with front/side/back and in-game phone-view screenshots.
 3. Owner review in the game; real-phone QA.
 
-`../tasks/T009_LAKHEY_HERO_CONCEPT.md` is superseded by this research-led approach (T050).
+`../tasks/T009_LAKHEY_HERO_CONCEPT.md` is superseded by this research-led approach (T060).
 
 **Related:** `03_STORY_AND_CULTURE.md`, `06_WORLD_AND_ASSET_PIPELINE.md`.

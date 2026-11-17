@@ -1,4 +1,4 @@
-# T049 — Tuku personality and locked look (character phases 1–2)
+# T059 — Tuku personality and locked look (character phases 1–2)
 
 **Status:** REVIEW — implementation complete; phone feel check pending  
 **Authorization:** Owner on 2026-11-11, approving the four-phase character plan: "option 1, 2 and 3 … and 4 all are so well thought and great (apply all of this phase by phase)". Also: "lets remove the design rule in the proj, lets search the internet and then do the improving" (recorded as D-017; Tuku outfit lock D-018).  

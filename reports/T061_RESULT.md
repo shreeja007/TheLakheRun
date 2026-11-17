@@ -1,9 +1,9 @@
-# T051 — Pulu Kisi boss charge and fly-away (character phase 4a)
+# T061 — Pulu Kisi boss charge and fly-away (character phase 4a)
 
 **Implementation state:** COMPLETE  
 **Director review state:** PENDING (phone feel check)  
 **Date:** 2026-11-12  
-**Ticket:** `tasks/T051_PULU_KISI_CHARGE.md` · **Branch:** `staging` (uncommitted)
+**Ticket:** `tasks/T061_PULU_KISI_CHARGE.md` · **Branch:** `staging` (uncommitted)
 
 ## Summary (owner decisions D-019)
 
@@ -41,10 +41,10 @@
 - staying in the lane: CAUGHT with fly-away, max height above 2.5 m, Lakhey still tracking, then GAME_OVER with the Pulu Kisi cause, landing off to the side
 - spawn rules (street only, after 250 m, rare); crossings 6.5% of street rows
 
-`test:obstacles` (24 crossing cases) and the race/escape/ghost suites still pass (see the T052 report).
+`test:obstacles` (24 crossing cases) and the race/escape/ghost suites still pass (see the T062 report).
 
 ## Evidence
-`reports/evidence/T051/`: `01-charge-windup.png`, `02-flung-midair.png`, `03-landed-dazed.png`, `04-game-over.png`.
+`reports/evidence/T061/`: `01-charge-windup.png`, `02-flung-midair.png`, `03-landed-dazed.png`, `04-game-over.png`.
 
 ## Known limitations
 - Race courses differ from older builds, because the spawn rule uses extra random numbers. The build-ID check already keeps old and new clients apart.

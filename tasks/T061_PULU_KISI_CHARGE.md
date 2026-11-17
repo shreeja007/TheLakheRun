@@ -1,4 +1,4 @@
-# T051 — Pulu Kisi boss charge and fly-away (character phase 4a)
+# T061 — Pulu Kisi boss charge and fly-away (character phase 4a)
 
 **Status:** REVIEW — implementation complete; phone feel check pending  
 **Authorization:** Owner decisions on the Pulu Kisi revamp (D-019) and the 2026-11-11 phase plan.  

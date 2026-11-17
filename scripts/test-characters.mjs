@@ -1,4 +1,4 @@
-// T049–T052 checks: Tuku reactions, Lakhey's three hops, the Pulu Kisi charge and fly-away,
+// T059–T062 checks: Tuku reactions, Lakhey's three hops, the Pulu Kisi charge and fly-away,
 // rarer crossings, and spectators turning to watch. Runs against a production preview
 // (default http://127.0.0.1:4190); the automatic update loop is stopped and the game is stepped.
 import { chromium, devices } from 'playwright';
@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const origin = process.env.UI_TEST_URL || 'http://127.0.0.1:4190';
-const directory = resolve(process.env.CHARACTERS_EVIDENCE_DIR || 'reports/evidence/T051');
+const directory = resolve(process.env.CHARACTERS_EVIDENCE_DIR || 'reports/evidence/T061');
 mkdirSync(directory, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -44,7 +44,7 @@ try {
   const { context, page } = await openGame();
   await freshRun(page);
 
-  // 1. Tuku reactions (T049)
+  // 1. Tuku reactions (T059)
   const tuku = await page.evaluate(() => {
     const g = window.__game; const p = g.getPlayer();
     g.triggerAction('RIGHT', 'test');
@@ -61,7 +61,7 @@ try {
   assert.deepEqual(tuku, { lookOnBump: true, lookEnds: true, cheering: true, cheerEnds: true, state: 'RUNNING' });
   record('Tuku looks back on an edge bump and cheers, and both reactions end on their own');
 
-  // 2. Lakhey's three hops at a torana milestone (T050)
+  // 2. Lakhey's three hops at a torana milestone (T060)
   await freshRun(page);
   const hops = await page.evaluate(() => {
     const g = window.__game; const guardian = g.getGuardian();
@@ -83,7 +83,7 @@ try {
   assert.equal(hops.hopStomps, 3, 'one stomp per hop landing');
   record('Lakhey does three hops (three landing stomps) at the torana milestone');
 
-  // 3. Pulu Kisi charge: locks on, warns, can be dodged for a bonus (T051)
+  // 3. Pulu Kisi charge: locks on, warns, can be dodged for a bonus (T061)
   await freshRun(page);
   const dodge = await page.evaluate(() => {
     const g = window.__game; const om = g.getObstacleManager(); const p = g.getPlayer();
@@ -118,7 +118,7 @@ try {
   assert.equal(dodged.puluState, 'EXIT', 'after passing, Pulu Kisi veers off the road');
   record('Pulu Kisi charge locks onto Tuku\'s lane, warns, and a lane change dodges it for a bonus');
 
-  // 4. Staying in the lane: Tuku is flung clear, Lakhey does not scoop, run ends (T051)
+  // 4. Staying in the lane: Tuku is flung clear, Lakhey does not scoop, run ends (T061)
   await freshRun(page);
   const flung = await page.evaluate(() => {
     const g = window.__game; const om = g.getObstacleManager(); const p = g.getPlayer();
@@ -186,7 +186,7 @@ try {
   assert.ok(crossShare > 0.04 && crossShare < 0.1, `crossings ~7 % of street rows (${(crossShare * 100).toFixed(1)} %)`);
   record(`Charges: ${spawns.charges.length} in ${spawns.rows} rows over 8 seeds (street only, after 250 m); crossings ${(crossShare * 100).toFixed(1)} % of street rows`, JSON.stringify(cycles));
 
-  // 6. Spectators turn to watch Tuku pass (T052)
+  // 6. Spectators turn to watch Tuku pass (T062)
   const crowd = await page.evaluate(() => {
     const g = window.__game; g.reset();
     const art = g.road.streetArt; art.attach();

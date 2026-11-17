@@ -41,7 +41,7 @@ export interface ActiveObstacle {
   puluAnimTime?: number;
   puluBellTimer?: number;
   puluStepTimer?: number;
-  // T051 boss charge (D-019): Pulu Kisi waits in a lane searching, locks onto Tuku's lane and charges
+  // T061 boss charge (D-019): Pulu Kisi waits in a lane searching, locks onto Tuku's lane and charges
   puluMode?: 'CROSS' | 'CHARGE';
   puluChargeState?: 'SEARCH' | 'WINDUP' | 'CHARGE' | 'EXIT';
   puluStateTime?: number;
@@ -84,7 +84,7 @@ export class ObstacleManager {
   private static readonly PULU_PARK_Y = -400;
   private puluBatchGroups = new Map<ActiveObstacle, number>();
 
-  // T051 Pulu Kisi charge tuning. The lane locks when Tuku is CHARGE_REACT_TIME seconds away, which
+  // T061 Pulu Kisi charge tuning. The lane locks when Tuku is CHARGE_REACT_TIME seconds away, which
   // leaves time for one lane change at every run speed; WINDUP_TIME of that is the rear-up telegraph.
   public static readonly CHARGE_SPEED = 7.0; // m/s toward Tuku
   public static readonly CHARGE_REACT_TIME = 1.3;
@@ -1431,7 +1431,7 @@ export class ObstacleManager {
       return;
     }
 
-    // Option 0 (T051): rare Pulu Kisi charge on the street, at most once per 420 m cycle
+    // Option 0 (T061): rare Pulu Kisi charge on the street, at most once per 420 m cycle
     const cycle = Math.floor(dist / RoadView.TOTAL_CYCLE_LENGTH);
     if (biomeIdx === 0 && dist >= ObstacleManager.CHARGE_MIN_DISTANCE && cycle !== this.lastChargeCycle &&
       this.puluKisiPool.length > 0 && this.random() < ObstacleManager.CHARGE_ROW_CHANCE) {
@@ -1684,7 +1684,7 @@ export class ObstacleManager {
     this.activeObstacles.push(obs);
   }
 
-  /** T051: Pulu Kisi stands in a lane facing Tuku, searching, until it locks on and charges. */
+  /** T061: Pulu Kisi stands in a lane facing Tuku, searching, until it locks on and charges. */
   public activatePuluCharge(z: number, lane: LaneIndex): void {
     if (this.puluKisiPool.length === 0) return;
     const obs = this.puluKisiPool.pop()!;
@@ -1952,7 +1952,7 @@ export class ObstacleManager {
       // 6. PULU KISI EVADED: Weaving closely past the lively festival white elephant
       if (obs.type === 'PULU_KISI_CROSSING') {
         const dx = Math.abs(playerX - obs.slideX);
-        // A charge is dodged from the next lane (2 m away), so its window is wider (T051)
+        // A charge is dodged from the next lane (2 m away), so its window is wider (T061)
         if (dx >= 0.85 && dx <= (obs.puluMode === 'CHARGE' ? 2.7 : 1.95)) {
           obs.hasTriggeredSkillCheck = true;
           const lateralDir = Math.sign(playerX - obs.slideX) || 1;

@@ -77,7 +77,7 @@ export class PlayerController {
   private edgeBumpTimer = 0;
   private edgeBumpDir: -1 | 1 = 1;
 
-  // T049 personality: over-the-shoulder look back at Lakhey, cheeky fist pump after a near miss
+  // T059 personality: over-the-shoulder look back at Lakhey, cheeky fist pump after a near miss
   public static readonly LOOK_BACK_DURATION = 0.75;
   public static readonly CHEER_DURATION = 0.55;
   private lookBackTimer = 0;
@@ -1289,7 +1289,7 @@ export class PlayerController {
         // Elbow angle flexes to ~75° on forward punch, opens to ~55° on backswing
         const leftElbowBend = 68.0 - Math.sin(strideAngle) * 20.0;
         const rightElbowBend = 68.0 + Math.sin(strideAngle) * 20.0;
-        // T049 overlays. Edge stumble: arms flail out for balance. Cheer: right fist pumps up.
+        // T059 overlays. Edge stumble: arms flail out for balance. Cheer: right fist pumps up.
         let leftArmPitch = armSwing, leftArmRoll = dodgeArmLeftRoll, leftElbow = leftElbowBend;
         let rightArmPitch = -armSwing, rightArmRoll = dodgeArmRightRoll, rightElbow = rightElbowBend;
         const stumble = this.edgeBumpTimer > 0
@@ -1724,7 +1724,7 @@ export class PlayerController {
     return this.isCaughtSequence;
   }
 
-  // T051 (D-019): a Pulu Kisi hit flings Tuku clear in a cartoon arc; he lands sitting, dazed but fine.
+  // T061 (D-019): a Pulu Kisi hit flings Tuku clear in a cartoon arc; he lands sitting, dazed but fine.
   private flyDir: -1 | 1 = 1;
   private flyStartX = 0;
   private flyStartZ = 0;

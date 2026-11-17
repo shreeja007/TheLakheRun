@@ -26,7 +26,7 @@
 
 1. Director records acceptance of T035–T039, or requests changes.
 2. Director reviews T040 (buildings, gateway, lights, cart and spectators in the game).
-3. Character phases T049–T052 (Tuku, Lakhey, Pulu Kisi, spectators); rights/provenance table filled.
+3. Character phases T059–T062 (Tuku, Lakhey, Pulu Kisi, spectators); rights/provenance table filled.
 4. T015 release review once those are done.
 
 See `tasks/00_TASK_INDEX.md` for live ticket states and links.

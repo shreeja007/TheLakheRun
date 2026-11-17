@@ -78,7 +78,7 @@ export class GameManager {
   private lastInputText = 'Initialized (Ready to Run)';
   private caughtSequenceTimer = 0;
   public static readonly CAUGHT_DURATION = 2.6;
-  // T051: Pulu Kisi hit sequence (Tuku flung clear) instead of Lakhey's scoop
+  // T061: Pulu Kisi hit sequence (Tuku flung clear) instead of Lakhey's scoop
   private flungByPulu = false;
   private flungAtZ = 0;
   private flungSpeed = 10.5;
@@ -205,7 +205,7 @@ export class GameManager {
     this.obstacleManager.onPuluKisiGallop((dist) => {
       if (this.state === 'RUNNING') this.sound.playPuluKisiGallop(dist);
     });
-    // T051: a charging Pulu Kisi has locked onto Tuku's lane
+    // T061: a charging Pulu Kisi has locked onto Tuku's lane
     this.obstacleManager.onPuluKisiCharge(() => {
       if (this.state !== 'RUNNING') return;
       this.sound.playPuluKisiBell(0);
@@ -305,7 +305,7 @@ export class GameManager {
             this.sound.playTeaseTaunt();
             // Provoke Lakhey: angry roar & surge closer (to 2.0m for intense danger!)
             this.guardian.surgeCloser(2.0);
-            this.guardian.triggerTripleHop(); // the tease makes him dance harder (T050)
+            this.guardian.triggerTripleHop(); // the tease makes him dance harder (T060)
             this.sound.playGuardianRoarExertion();
 
             const titles = [
@@ -757,7 +757,7 @@ export class GameManager {
           };
         }
 
-        // 7. Friendly Guardian Surge Pushback; Lakhey does his three hops at the gateway (T050)
+        // 7. Friendly Guardian Surge Pushback; Lakhey does his three hops at the gateway (T060)
         this.guardian.pushBack(0.65);
         this.guardian.triggerTripleHop();
       }
@@ -1023,7 +1023,7 @@ export class GameManager {
     if (this.edgeBumpStrike && !this.guardian.hasRecoveredFollowDistance() && this.shieldGraceTimer <= 0) {
       this.edgeBumpStrike = false;
       if (this.prasadShieldActive) {
-        // T048 (owner decision): the Sel Roti shield also blocks the catching edge bump.
+        // T058 (owner decision): the Sel Roti shield also blocks the catching edge bump.
         this.sound.playLandingSound();
         this.useShield();
         return;

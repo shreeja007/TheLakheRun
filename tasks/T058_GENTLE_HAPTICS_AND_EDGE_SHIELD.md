@@ -1,4 +1,4 @@
-# T048 — Gentle vibration on big moments; shield blocks the edge bump
+# T058 — Gentle vibration on big moments; shield blocks the edge bump
 
 **Status:** REVIEW — implementation complete; phone feel check pending  
 **Authorization:** Owner decisions on 2026-11-11, answering the T047 questions: vibration "big moments, small vibration so the user gets used to it, otherwise the user may think abnormal"; shield blocks the edge bump: "yes".  
@@ -13,6 +13,6 @@
 
 ## Exclusions
 
-- Character design changes (discussion only; see the T048 report).
+- Character design changes (discussion only; see the T058 report).
 - Online race hosting (owner: later).
 - No push, `master` merge or deployment.

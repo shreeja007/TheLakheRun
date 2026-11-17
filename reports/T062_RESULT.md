@@ -1,9 +1,9 @@
-# T052 — Spectators react as Tuku passes (character phase 4b), plus the shared T048–T052 verification
+# T062 — Spectators react as Tuku passes (character phase 4b), plus the shared T058–T062 verification
 
 **Implementation state:** COMPLETE  
 **Director review state:** PENDING  
 **Date:** 2026-11-12  
-**Ticket:** `tasks/T052_SPECTATOR_REACTIONS.md` · **Branch:** `staging` (uncommitted)
+**Ticket:** `tasks/T062_SPECTATOR_REACTIONS.md` · **Branch:** `staging` (uncommitted)
 
 ## Summary
 - Street spectators within about 7 m of Tuku bounce higher and faster and turn up to 75° to watch him, peaking just after he passes, then settle back to face the road.
@@ -12,7 +12,7 @@
 
 **Changed files:** `src/world/StreetArt.ts` (`update(time, playerZ)`), `src/world/RoadView.ts` (passes Tuku's position).
 
-## Shared verification (all of T048–T052, 2026-11-12)
+## Shared verification (all of T058–T062, 2026-11-12)
 Against a `RACE_TEST_HOOKS=1 vite preview` on port 4190, built from the final code:
 
 | Command | Result |
@@ -29,9 +29,9 @@ Against a `RACE_TEST_HOOKS=1 vite preview` on port 4190, built from the final co
 | `node scripts/test-polish.mjs` | PASS |
 | `npm run test:race:server` | 20/20 |
 | `npm run test:race:hosting` | 3/3 |
-| GPU probe | See the T050 report: no frames over 16 ms |
+| GPU probe | See the T060 report: no frames over 16 ms |
 
-Older evidence folders that the suites overwrite (T032, T034, T036, T041, T044) were restored. New runs are in `reports/evidence/T052-regression/`.
+Older evidence folders that the suites overwrite (T032, T034, T036, T041, T044) were restored. New runs are in `reports/evidence/T062-regression/`.
 
 **Tested:** Windows, headless Chrome 157 (SwiftShader for the suites; Intel GPU for the probe).  
 **Not tested:** real phones.
