@@ -1,5 +1,12 @@
 # Project status — read first
 
+### 2026-11-18 — branch `feat/character-environment-polish` (pending Game Director review)
+
+Built on `staging` (T048–T057) plus the main-folder WIP, merged and renumbered T058–T062 (gentle haptics + shield blocks edge bump, Tuku look-back/fist pump/stumble, Lakhey v0.5, Pulu Kisi charge, spectators). Then:
+- **T063 character/animation:** audit (12 findings) and fixes. When Lakhey closes in, the camera rises and he crouches, so Tuku stays visible. The catch camera no longer clips through Lakhey; torana hops are visible; particles are frame-rate independent; cloth clipping and spectator jitter are fixed.
+- **T064 environment:** audit (12 findings) and fixes: visible lane gutters, real procedural brick/sandstone/slate textures (no more "plank" sidewalks), dusk sky dome, palette separation, relative texture paths. A per-biome batching change was measured worse and reverted.
+- All 22 automated suites + polish pass on supervisor runs. Not pushed, not merged into `staging`/`master`, not deployed. Reports: `reports/T063_RESULT.md`, `reports/T064_RESULT.md`.
+
 **As of:** 2026-11-17  
 **Work branch:** `claude/staging-work` (built on local `staging` with T041–T047, plus T048–T054 overnight polish and T055 release documentation).  
 **Current state:** All automated test suites pass on supervisor test runs. Nothing has been pushed or deployed; the live Vercel site (<https://thelakherun.vercel.app/>) still hosts the older build. Formal Game Director acceptance of all tickets from T035 onward remains pending.

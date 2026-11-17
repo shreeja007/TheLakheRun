@@ -1,0 +1,64 @@
+{
+  "phone-00-home": {
+    "drawCalls": 39,
+    "tris": null,
+    "dist": 0
+  },
+  "phone-01-durbar": {
+    "drawCalls": 39,
+    "tris": null,
+    "dist": 22
+  },
+  "phone-02-ghat": {
+    "drawCalls": 129,
+    "tris": null,
+    "dist": 212
+  },
+  "phone-03-pine": {
+    "drawCalls": 129,
+    "tris": null,
+    "dist": 349
+  },
+  "phone-04-durbar-loop": {
+    "drawCalls": 153,
+    "tris": null,
+    "dist": 470
+  },
+  "phone-05-side-street": {
+    "drawCalls": 122,
+    "tris": null,
+    "dist": 470
+  },
+  "phone-errors": [],
+  "desktop-00-home": {
+    "drawCalls": 37,
+    "tris": null,
+    "dist": 0
+  },
+  "desktop-01-durbar": {
+    "drawCalls": 37,
+    "tris": null,
+    "dist": 22
+  },
+  "desktop-02-ghat": {
+    "drawCalls": 139,
+    "tris": null,
+    "dist": 212
+  },
+  "desktop-03-pine": {
+    "drawCalls": 124,
+    "tris": null,
+    "dist": 349
+  },
+  "desktop-04-durbar-loop": {
+    "drawCalls": 126,
+    "tris": null,
+    "dist": 470
+  },
+  "desktop-05-side-street": {
+    "drawCalls": 125,
+    "tris": null,
+    "dist": 470
+  },
+  "desktop-errors": []
+}

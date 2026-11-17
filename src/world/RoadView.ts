@@ -17,37 +17,37 @@ export const BIOME_CONFIGS: Record<BiomeType, BiomeConfig> = {
     type: 'DURBAR_ALLEY',
     name: 'Durbar Royal Alley',
     tagline: 'Ancient Red Brick Sanctuary',
-    fogColor: { r: 0.08, g: 0.10, b: 0.18 },
-    clearColor: { r: 0.08, g: 0.10, b: 0.18 },
+    fogColor: { r: 0.22, g: 0.14, b: 0.16 },
+    clearColor: { r: 0.14, g: 0.12, b: 0.18 },
     sunColor: { r: 1.0, g: 0.88, b: 0.72 },
     sunIntensity: 1.45,
-    ambientColor: { r: 0.38, g: 0.38, b: 0.58 },
-    fogStart: 40,
-    fogEnd: 140,
+    ambientColor: { r: 0.44, g: 0.42, b: 0.60 },
+    fogStart: 50,
+    fogEnd: 145,
   },
   RIVER_CAUSEWAY: {
     type: 'RIVER_CAUSEWAY',
     name: 'Sacred River Causeway',
     tagline: 'Ghat Bridge & Prayer Flags',
-    fogColor: { r: 0.06, g: 0.15, b: 0.20 },
-    clearColor: { r: 0.07, g: 0.16, b: 0.22 },
-    sunColor: { r: 0.92, g: 0.96, b: 1.0 },
+    fogColor: { r: 0.15, g: 0.20, b: 0.24 },
+    clearColor: { r: 0.10, g: 0.16, b: 0.22 },
+    sunColor: { r: 0.94, g: 0.96, b: 1.0 },
     sunIntensity: 1.55,
-    ambientColor: { r: 0.28, g: 0.44, b: 0.52 },
-    fogStart: 45,
+    ambientColor: { r: 0.34, g: 0.46, b: 0.54 },
+    fogStart: 55,
     fogEnd: 155,
   },
   TEMPLE_HILL: {
     type: 'TEMPLE_HILL',
     name: 'Himalayan Temple Hill',
     tagline: 'Mountain Pass & Bronze Wheels',
-    fogColor: { r: 0.18, g: 0.11, b: 0.09 },
-    clearColor: { r: 0.18, g: 0.11, b: 0.09 },
-    sunColor: { r: 1.0, g: 0.78, b: 0.55 },
+    fogColor: { r: 0.24, g: 0.16, b: 0.14 },
+    clearColor: { r: 0.16, g: 0.12, b: 0.14 },
+    sunColor: { r: 1.0, g: 0.80, b: 0.58 },
     sunIntensity: 1.50,
-    ambientColor: { r: 0.45, g: 0.30, b: 0.25 },
-    fogStart: 38,
-    fogEnd: 145,
+    ambientColor: { r: 0.48, g: 0.34, b: 0.28 },
+    fogStart: 50,
+    fogEnd: 150,
   },
 };
 
@@ -98,6 +98,7 @@ export class RoadView {
   private roadMatSandstone!: StandardMaterial;
   private roadMatMoss!: StandardMaterial;
   private stoneJointMat!: StandardMaterial;
+  private laneGutterMat!: StandardMaterial;
   private curbMat!: StandardMaterial;
   private curbLipMat!: StandardMaterial;
   private brickMat1!: StandardMaterial;
@@ -131,7 +132,7 @@ export class RoadView {
   // Arch Lantern & Details
   private archLanternMat!: StandardMaterial;
   private archCrestMat!: StandardMaterial;
-  private batchGroupId?: number;
+  private roadGroupId?: number;
 
   // --- T020: Background Procession Spectacle (The Raths of Kumari, Bhairab & Ganesh) ---
   private processionRoot!: Entity;
@@ -167,52 +168,58 @@ export class RoadView {
   }
 
   private initMaterials(): void {
-    // 1. Weathered Flagstone Causeway Palettes (3-Tone Stone Texture Variation)
+    // 1. Weathered Flagstone Causeway Palettes (Slate Granite Runway & Warm Sandstone Plazas)
     this.roadMat = new StandardMaterial();
-    this.roadMat.diffuse = new Color(0.20, 0.21, 0.24); // Weathered slate granite
+    this.roadMat.diffuse = new Color(0.18, 0.19, 0.22); // Weathered slate granite
     this.roadMat.gloss = 0.22;
     this.roadMat.update();
 
     this.roadMatSandstone = new StandardMaterial();
-    this.roadMatSandstone.diffuse = new Color(0.26, 0.21, 0.19); // Terracotta sandstone pavers
+    this.roadMatSandstone.diffuse = new Color(0.56, 0.52, 0.46); // Neutral warm grey-beige sandstone pavers (not red-brown)
     this.roadMatSandstone.gloss = 0.20;
     this.roadMatSandstone.update();
 
     this.roadMatMoss = new StandardMaterial();
-    this.roadMatMoss.diffuse = new Color(0.20, 0.24, 0.20); // Moss-tinted alpine pavers
+    this.roadMatMoss.diffuse = new Color(0.24, 0.28, 0.24); // Moss-tinted alpine pavers
     this.roadMatMoss.gloss = 0.18;
     this.roadMatMoss.update();
 
-    // Dark flagstone joints (chiseled mortar lines between paving slabs)
+    // Longitudinal light granite lane gutters (0.14m wide strips dividing the 3 runways)
+    this.laneGutterMat = new StandardMaterial();
+    this.laneGutterMat.diffuse = new Color(0.48, 0.49, 0.52); // Light carved granite gutter
+    this.laneGutterMat.gloss = 0.25;
+    this.laneGutterMat.update();
+
+    // Dark flagstone joints (chiseled mortar lines between paving slabs, toned down)
     this.stoneJointMat = new StandardMaterial();
-    this.stoneJointMat.diffuse = new Color(0.11, 0.12, 0.14);
+    this.stoneJointMat.diffuse = new Color(0.14, 0.15, 0.17);
     this.stoneJointMat.gloss = 0.1;
     this.stoneJointMat.update();
 
-    // Carved stone curb
+    // Carved stone curb (neutral stone border, not red-brown)
     this.curbMat = new StandardMaterial();
-    this.curbMat.diffuse = new Color(0.32, 0.22, 0.18); // Terracotta stone border
+    this.curbMat.diffuse = new Color(0.38, 0.36, 0.34);
     this.curbMat.gloss = 0.2;
     this.curbMat.update();
 
     this.curbLipMat = new StandardMaterial();
-    this.curbLipMat.diffuse = new Color(0.24, 0.16, 0.12);
+    this.curbLipMat.diffuse = new Color(0.28, 0.26, 0.24);
     this.curbLipMat.gloss = 0.15;
     this.curbLipMat.update();
 
-    // 2. Durbar Alley Architecture
+    // 2. Durbar Alley Architecture (Authentic Newar Dachi Appa red brick & lime-plaster upper storeys)
     this.brickMat1 = new StandardMaterial();
-    this.brickMat1.diffuse = new Color(0.52, 0.22, 0.13); // Terracotta Red
+    this.brickMat1.diffuse = new Color(0.48, 0.20, 0.14); // Newar Dachi Appa fired clay brick
     this.brickMat1.gloss = 0.2;
     this.brickMat1.update();
 
     this.brickMat2 = new StandardMaterial();
-    this.brickMat2.diffuse = new Color(0.43, 0.18, 0.11); // Aged Red Clay
+    this.brickMat2.diffuse = new Color(0.72, 0.62, 0.48); // Warm lime-plaster / ochre upper storey wash
     this.brickMat2.gloss = 0.2;
     this.brickMat2.update();
 
     this.timberMat = new StandardMaterial();
-    this.timberMat.diffuse = new Color(0.18, 0.11, 0.08); // Carved dark Sal wood
+    this.timberMat.diffuse = new Color(0.14, 0.09, 0.06); // Carved dark Sal wood (high contrast)
     this.timberMat.gloss = 0.25;
     this.timberMat.update();
 
@@ -223,7 +230,7 @@ export class RoadView {
     this.windowMat.update();
 
     this.roofMat = new StandardMaterial();
-    this.roofMat.diffuse = new Color(0.36, 0.14, 0.09); // Nepalese clay tile
+    this.roofMat.diffuse = new Color(0.26, 0.12, 0.08); // Darker weathered Nepalese clay tile
     this.roofMat.gloss = 0.15;
     this.roofMat.update();
 
@@ -262,7 +269,7 @@ export class RoadView {
 
     // 3. Biome 2: River Causeway & Bridge
     this.stoneBalustradeMat = new StandardMaterial();
-    this.stoneBalustradeMat.diffuse = new Color(0.32, 0.33, 0.36); // Weathered bridge parapet
+    this.stoneBalustradeMat.diffuse = new Color(0.45, 0.44, 0.42); // Weathered bridge parapet
     this.stoneBalustradeMat.gloss = 0.2;
     this.stoneBalustradeMat.update();
 
@@ -367,26 +374,35 @@ export class RoadView {
   }
 
   private initBatching(): void {
-    if (this.app.batcher) {
-      const group = this.app.batcher.addGroup('RoadBatchGroup', true, 1000); // > 420 m runway: one batch per material
-      if (group) {
-        this.batchGroupId = group.id;
-        this.applyBatchGroup(this.rootEntity, group.id);
-        this.app.batcher.generate([group.id]);
-      }
+    if (!this.app.batcher) return;
+    // One static group for the whole road (> 420 m runway: one batch per material). T064 tried one group
+    // per biome (E-02); that raised draw calls by ~40 % because shared materials can no longer merge
+    // across groups, so the single group stays. The later-biome draw-call rise is mostly gameplay content
+    // (deferred raths, Lakhey up close, more hazards), not missing batching.
+    const group = this.app.batcher.addGroup('RoadBatchGroup', true, 1000);
+    if (group) {
+      this.roadGroupId = group.id;
+      this.assignBatchGroup(this.rootEntity, group.id);
+      this.generateAllBatches();
     }
   }
 
-  private applyBatchGroup(node: GraphNode, groupId: number): void {
-    if (node.name.startsWith('FinishDecor_')) {
+  private generateAllBatches(): void {
+    if (this.app.batcher && this.roadGroupId !== undefined) this.app.batcher.generate([this.roadGroupId]);
+  }
+
+  private assignBatchGroup(node: GraphNode, groupId: number, filter?: (entity: Entity) => boolean): void {
+    if (node.name && node.name.startsWith('FinishDecor_')) {
       return;
     }
     const entity = node as Entity;
     if (entity.render) {
-      entity.render.batchGroupId = groupId;
+      if (!filter || filter(entity)) {
+        entity.render.batchGroupId = groupId;
+      }
     }
     for (const child of node.children) {
-      this.applyBatchGroup(child, groupId);
+      this.assignBatchGroup(child, groupId, filter);
     }
   }
 
@@ -398,8 +414,8 @@ export class RoadView {
       const zPos = (2 - i) * this.TILE_LENGTH;
       tile.setPosition(0, 0, zPos);
 
-      // --- BASE FLAGSTONE CAUSEWAY (3-Tone Stone Slab Paving) ---
-      // Center Lane Flagstone (Charcoal Granite)
+      // --- BASE FLAGSTONE CAUSEWAY (Slate Granite Runway with 3 Distinct Lanes) ---
+      // Center Lane Flagstone (Slate Granite)
       const centerSlab = new Entity('CenterSlab');
       centerSlab.addComponent('render', { type: 'plane' });
       centerSlab.setLocalScale(RoadView.LANE_WIDTH, 1, this.TILE_LENGTH);
@@ -407,43 +423,44 @@ export class RoadView {
       if (centerSlab.render) centerSlab.render.material = this.roadMat;
       tile.addChild(centerSlab);
 
-      // Left Lane Flagstone (Warm Terracotta Sandstone)
+      // Left Lane Flagstone (Slate Granite Runway)
       const leftSlab = new Entity('LeftSlab');
       leftSlab.addComponent('render', { type: 'plane' });
       leftSlab.setLocalScale(RoadView.LANE_WIDTH + 0.4, 1, this.TILE_LENGTH);
       leftSlab.setLocalPosition(-RoadView.LANE_WIDTH - 0.2, 0, -this.TILE_LENGTH / 2);
-      if (leftSlab.render) leftSlab.render.material = this.roadMatSandstone;
+      if (leftSlab.render) leftSlab.render.material = this.roadMat;
       tile.addChild(leftSlab);
 
-      // Right Lane Flagstone (Warm Terracotta Sandstone)
+      // Right Lane Flagstone (Slate Granite Runway)
       const rightSlab = new Entity('RightSlab');
       rightSlab.addComponent('render', { type: 'plane' });
       rightSlab.setLocalScale(RoadView.LANE_WIDTH + 0.4, 1, this.TILE_LENGTH);
       rightSlab.setLocalPosition(RoadView.LANE_WIDTH + 0.2, 0, -this.TILE_LENGTH / 2);
-      if (rightSlab.render) rightSlab.render.material = this.roadMatSandstone;
+      if (rightSlab.render) rightSlab.render.material = this.roadMat;
       tile.addChild(rightSlab);
 
-      // Longitudinal carved stone joint strips dividing lanes (X = -1.0 and X = +1.0)
+      // Longitudinal carved stone gutter strips dividing lanes (X = -1.0 and X = +1.0)
+      // E-01: 0.14m wide light stone gutters with slight relief (Y = 0.008) for phone chase camera readability
       const jointLeft = new Entity('JointL');
       jointLeft.addComponent('render', { type: 'plane' });
-      jointLeft.setLocalScale(0.06, 1, this.TILE_LENGTH);
-      jointLeft.setLocalPosition(-RoadView.LANE_WIDTH / 2, 0.003, -this.TILE_LENGTH / 2);
-      if (jointLeft.render) jointLeft.render.material = this.stoneJointMat;
+      jointLeft.setLocalScale(0.14, 1, this.TILE_LENGTH);
+      jointLeft.setLocalPosition(-RoadView.LANE_WIDTH / 2, 0.008, -this.TILE_LENGTH / 2);
+      if (jointLeft.render) jointLeft.render.material = this.laneGutterMat;
       tile.addChild(jointLeft);
 
       const jointRight = new Entity('JointR');
       jointRight.addComponent('render', { type: 'plane' });
-      jointRight.setLocalScale(0.06, 1, this.TILE_LENGTH);
-      jointRight.setLocalPosition(RoadView.LANE_WIDTH / 2, 0.003, -this.TILE_LENGTH / 2);
-      if (jointRight.render) jointRight.render.material = this.stoneJointMat;
+      jointRight.setLocalScale(0.14, 1, this.TILE_LENGTH);
+      jointRight.setLocalPosition(RoadView.LANE_WIDTH / 2, 0.008, -this.TILE_LENGTH / 2);
+      if (jointRight.render) jointRight.render.material = this.laneGutterMat;
       tile.addChild(jointRight);
 
-      // Transverse stone paving slab joints every 3m
+      // Transverse stone paving slab joints every 3m (toned down so lanes read as three runways)
       const numTransverse = Math.floor(this.TILE_LENGTH / 3.0);
       for (let t = 0; t < numTransverse; t++) {
         const tj = new Entity(`StoneTrans_${t}`);
         tj.addComponent('render', { type: 'plane' });
-        tj.setLocalScale(roadWidth, 1, 0.05);
+        tj.setLocalScale(roadWidth, 1, 0.025);
         tj.setLocalPosition(0, 0.004, -t * 3.0 - 1.5);
         if (tj.render) tj.render.material = this.stoneJointMat;
         tile.addChild(tj);
@@ -1633,35 +1650,35 @@ export class RoadView {
 
     const targets: TexTarget[] = [
       // 1. Durbar Alley & Causeway Road Paving
-      { url: '/models/textures/tex_road_flagstone.webp', mat: this.roadMat, repeat: new Vec2(1, 6) },
-      { url: '/models/textures/tex_road_sandstone.webp', mat: this.roadMatSandstone, repeat: new Vec2(1, 6) },
-      { url: '/models/textures/tex_stone_mossy.webp', mat: this.roadMatMoss, repeat: new Vec2(1, 6) },
-      { url: '/models/textures/tex_brick_dachi.webp', mat: this.curbMat, repeat: new Vec2(1, 8) },
-      { url: '/models/textures/tex_brick_aged.webp', mat: this.curbLipMat, repeat: new Vec2(1, 8) },
+      { url: 'models/textures/tex_road_flagstone.webp', mat: this.roadMat, repeat: new Vec2(3, 13) },
+      { url: 'models/textures/tex_road_sandstone.webp', mat: this.roadMatSandstone, repeat: new Vec2(3, 24) },
+      { url: 'models/textures/tex_stone_mossy.webp', mat: this.roadMatMoss, repeat: new Vec2(2, 24) },
+      { url: 'models/textures/tex_brick_dachi.webp', mat: this.curbMat, repeat: new Vec2(1, 16) },
+      { url: 'models/textures/tex_brick_aged.webp', mat: this.curbLipMat, repeat: new Vec2(1, 16) },
 
       // 2. Durbar Alley Architecture & Facades
-      { url: '/models/textures/tex_brick_dachi.webp', mat: this.brickMat1, repeat: new Vec2(2, 4) },
-      { url: '/models/textures/tex_brick_aged.webp', mat: this.brickMat2, repeat: new Vec2(2, 4) },
-      { url: '/models/textures/tex_timber_sal.webp', mat: this.timberMat, repeat: new Vec2(1, 4) },
-      { url: '/models/textures/tex_window_sanjhya.webp', mat: this.windowMat, repeat: new Vec2(1, 1), emissive: true, emissiveColor: new Color(0.85, 0.55, 0.15) },
-      { url: '/models/textures/tex_roof_tiles.webp', mat: this.roofMat, repeat: new Vec2(3, 2) },
-      { url: '/models/textures/tex_lantern_amber.webp', mat: this.lanternMat, repeat: new Vec2(1, 1), emissive: true, emissiveColor: new Color(0.95, 0.7, 0.2) },
+      { url: 'models/textures/tex_brick_dachi.webp', mat: this.brickMat1, repeat: new Vec2(4, 8) },
+      { url: 'models/textures/tex_brick_aged.webp', mat: this.brickMat2, repeat: new Vec2(4, 8) },
+      { url: 'models/textures/tex_timber_sal.webp', mat: this.timberMat, repeat: new Vec2(1, 4) },
+      { url: 'models/textures/tex_window_sanjhya.webp', mat: this.windowMat, repeat: new Vec2(1, 1), emissive: true, emissiveColor: new Color(0.85, 0.55, 0.15) },
+      { url: 'models/textures/tex_roof_tiles.webp', mat: this.roofMat, repeat: new Vec2(4, 4) },
+      { url: 'models/textures/tex_lantern_amber.webp', mat: this.lanternMat, repeat: new Vec2(1, 1), emissive: true, emissiveColor: new Color(0.95, 0.7, 0.2) },
 
       // 3. River Causeway & Bridge
-      { url: '/models/textures/tex_stone_bridge.webp', mat: this.stoneBalustradeMat, repeat: new Vec2(2, 6) },
-      { url: '/models/textures/tex_stone_bridge.webp', mat: this.stoneLionMat, repeat: new Vec2(1, 1) },
-      { url: '/models/textures/tex_stone_bridge.webp', mat: this.bridgePierMat, repeat: new Vec2(1, 4) },
+      { url: 'models/textures/tex_stone_bridge.webp', mat: this.stoneBalustradeMat, repeat: new Vec2(2, 6) },
+      { url: 'models/textures/tex_stone_bridge.webp', mat: this.stoneLionMat, repeat: new Vec2(1, 1) },
+      { url: 'models/textures/tex_stone_bridge.webp', mat: this.bridgePierMat, repeat: new Vec2(1, 4) },
 
       // 4. Temple Hill & Mountain Pass
-      { url: '/models/textures/tex_stone_mossy.webp', mat: this.mossStoneMat, repeat: new Vec2(2, 6) },
-      { url: '/models/textures/tex_stone_mossy.webp', mat: this.boulderMat, repeat: new Vec2(1, 1) },
-      { url: '/models/textures/tex_timber_sal.webp', mat: this.pineTrunkMat, repeat: new Vec2(1, 3) },
-      { url: '/models/textures/tex_bronze_wheel.webp', mat: this.bronzeWheelMat, repeat: new Vec2(1, 1), metalness: 0.65, gloss: 0.7 },
-      { url: '/models/textures/tex_bronze_wheel.webp', mat: this.goldGajurMat, repeat: new Vec2(1, 1), metalness: 0.75, gloss: 0.8 },
+      { url: 'models/textures/tex_stone_mossy.webp', mat: this.mossStoneMat, repeat: new Vec2(4, 8) },
+      { url: 'models/textures/tex_stone_mossy.webp', mat: this.boulderMat, repeat: new Vec2(1, 1) },
+      { url: 'models/textures/tex_timber_sal.webp', mat: this.pineTrunkMat, repeat: new Vec2(1, 3) },
+      { url: 'models/textures/tex_bronze_wheel.webp', mat: this.bronzeWheelMat, repeat: new Vec2(1, 1), metalness: 0.65, gloss: 0.7 },
+      { url: 'models/textures/tex_bronze_wheel.webp', mat: this.goldGajurMat, repeat: new Vec2(1, 1), metalness: 0.75, gloss: 0.8 },
 
       // 5. Gateway Arch & Torana Crest
-      { url: '/models/textures/tex_lantern_amber.webp', mat: this.archLanternMat, repeat: new Vec2(1, 1), emissive: true, emissiveColor: new Color(0.95, 0.7, 0.2) },
-      { url: '/models/textures/tex_torana_crest.webp', mat: this.archCrestMat, repeat: new Vec2(1, 1) },
+      { url: 'models/textures/tex_lantern_amber.webp', mat: this.archLanternMat, repeat: new Vec2(1, 1), emissive: true, emissiveColor: new Color(0.95, 0.7, 0.2) },
+      { url: 'models/textures/tex_torana_crest.webp', mat: this.archCrestMat, repeat: new Vec2(1, 1) },
     ];
 
     let pending = targets.length;
@@ -1689,8 +1706,8 @@ export class RoadView {
           t.mat.update();
         }
         pending--;
-        if (pending === 0 && this.batchGroupId !== undefined && this.app.batcher) {
-          this.app.batcher.generate([this.batchGroupId]);
+        if (pending === 0) {
+          this.generateAllBatches();
         }
       });
     }

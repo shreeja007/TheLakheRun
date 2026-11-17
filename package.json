@@ -11,6 +11,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "icons": "node scripts/generate-app-icons.mjs",
+    "textures": "node scripts/generate-street-textures.mjs",
     "test:ui": "node scripts/test-ui-mobile.mjs",
     "test:hud": "node scripts/test-hud.mjs",
     "test:first-minute": "node scripts/test-first-minute.mjs",
@@ -31,7 +32,8 @@
     "test:character-polish": "node scripts/test-character-polish.mjs",
     "test:ghost": "node scripts/test-rival-ghost.mjs",
     "test:audio": "node scripts/test-audio-headroom.mjs",
-    "test:delivery": "node scripts/test-delivery.mjs"
+    "test:delivery": "node scripts/test-delivery.mjs",
+    "test:environment": "node scripts/test-environment.mjs"
   },
   "dependencies": {
     "playcanvas": "^2.23.2",

@@ -1,12 +1,16 @@
 import {
   Application,
   Color,
+  CULLFACE_NONE,
   Entity,
   FILLMODE_FILL_WINDOW,
   FOG_LINEAR,
   Keyboard,
   Mouse,
+  PIXELFORMAT_RGBA8,
   RESOLUTION_AUTO,
+  StandardMaterial,
+  Texture,
   TouchDevice,
   Vec3,
 } from 'playcanvas';
@@ -47,18 +51,62 @@ app.setCanvasResolution(RESOLUTION_AUTO);
 // Camera
 const camera = new Entity('MainCamera');
 camera.addComponent('camera', {
-  clearColor: new Color(0.08, 0.1, 0.18), // Deep twilight Kathmandu evening sapphire
+  clearColor: new Color(0.14, 0.12, 0.18), // Atmospheric twilight clear
   fov: 56,
   nearClip: 0.1,
   farClip: 160,
 });
 app.root.addChild(camera);
 
-// Kathmandu Twilight Scene Fog
+// Kathmandu Twilight Scene Fog (elevated start, matching warm horizon glow)
 app.scene.fog.type = FOG_LINEAR;
-app.scene.fog.color = new Color(0.08, 0.1, 0.18);
-app.scene.fog.start = 40;
-app.scene.fog.end = 135;
+app.scene.fog.color = new Color(0.22, 0.14, 0.16);
+app.scene.fog.start = 50;
+app.scene.fog.end = 145;
+
+// E-03 Atmospheric Dusk Sky Dome (inverted sphere, vertical dusk gradient, unaffected by fog)
+const skyDome = new Entity('SkyDome');
+const skyMat = new StandardMaterial();
+skyMat.name = 'SkyDomeMaterial';
+skyMat.useLighting = false;
+skyMat.useFog = false;
+skyMat.depthWrite = false;
+skyMat.cull = CULLFACE_NONE;
+
+const skyCanvas = document.createElement('canvas');
+skyCanvas.width = 16;
+skyCanvas.height = 256;
+const skyCtx = skyCanvas.getContext('2d')!;
+const skyGrad = skyCtx.createLinearGradient(0, 0, 0, 256);
+skyGrad.addColorStop(0.0, '#0c1024'); // deep indigo zenith
+skyGrad.addColorStop(0.35, '#1b1a38'); // twilight sapphire
+skyGrad.addColorStop(0.68, '#622e38'); // dusky warm rose
+skyGrad.addColorStop(0.85, '#a45230'); // warm sunset amber
+skyGrad.addColorStop(1.0, '#ce7635'); // golden horizon glow
+skyCtx.fillStyle = skyGrad;
+skyCtx.fillRect(0, 0, 16, 256);
+
+const skyTex = new Texture(app.graphicsDevice, {
+  width: 16,
+  height: 256,
+  format: PIXELFORMAT_RGBA8,
+  mipmaps: false,
+});
+skyTex.setSource(skyCanvas);
+// Unlit: the gradient drives emissive; diffuse black so scene lights never add to it.
+skyMat.emissiveMap = skyTex;
+skyMat.emissive = new Color(1, 1, 1);
+skyMat.diffuse = new Color(0, 0, 0);
+skyMat.update();
+
+skyDome.addComponent('render', {
+  type: 'sphere',
+  material: skyMat,
+  castShadows: false,
+  receiveShadows: false,
+});
+skyDome.setLocalScale(290, 160, 290);
+app.root.addChild(skyDome);
 
 // Lighting (Warm Sunset Festival Lantern & Sunlight)
 const sunLight = new Entity('SunLight');
@@ -74,9 +122,9 @@ app.root.addChild(sunLight);
 const ambientFill = new Entity('AmbientFill');
 ambientFill.addComponent('light', {
   type: 'directional',
-  color: new Color(0.38, 0.38, 0.58), // Cool evening skylight fill
+  color: new Color(0.44, 0.42, 0.60), // Cool evening skylight fill
   castShadows: false,
-  intensity: 0.55,
+  intensity: 0.65, // Raised fill for character contrast against environment
 });
 ambientFill.setEulerAngles(-40, -140, 0);
 app.root.addChild(ambientFill);
@@ -93,10 +141,10 @@ introFrontLight.setEulerAngles(35, -150, 0);
 app.root.addChild(introFrontLight);
 
 // Dynamic Atmospheric Color State (Zero heap allocation lerping)
-const currentFogColor = new Color(0.08, 0.1, 0.18);
-const currentClearColor = new Color(0.08, 0.1, 0.18);
+const currentFogColor = new Color(0.22, 0.14, 0.16);
+const currentClearColor = new Color(0.14, 0.12, 0.18);
 const currentSunColor = new Color(1.0, 0.88, 0.72);
-const currentAmbientColor = new Color(0.38, 0.38, 0.58);
+const currentAmbientColor = new Color(0.44, 0.42, 0.60);
 
 const targetFogColorScratch = new Color();
 const targetClearColorScratch = new Color();
@@ -761,6 +809,18 @@ app.on('update', (dt: number) => {
   }
   app.scene.fog.start += (targetConfig.fogStart - app.scene.fog.start) * lerpFactor;
   app.scene.fog.end += (targetConfig.fogEnd - app.scene.fog.end) * lerpFactor;
+
+  // Sky dome follows camera in X/Z and tints per biome
+  const camPos = camera.getPosition();
+  skyDome.setPosition(camPos.x, 0, camPos.z);
+  if (skyMat.emissive) {
+    skyMat.emissive.set(
+      0.72 + currentSunColor.r * 0.28,
+      0.72 + currentSunColor.g * 0.28,
+      0.72 + currentSunColor.b * 0.28
+    );
+    skyMat.update();
+  }
 
   frameCount++;
   const now = performance.now();
