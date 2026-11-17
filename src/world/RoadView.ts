@@ -1521,7 +1521,7 @@ export class RoadView {
 
   public update(playerZ: number, dt = 0.016): void {
     this.animTime += dt;
-    this.streetArt.update(this.animTime);
+    this.streetArt.update(this.animTime, playerZ);
 
     // Loop tiles infinitely ahead of the player
     for (let tileIndex = 0; tileIndex < this.tiles.length; tileIndex++) {

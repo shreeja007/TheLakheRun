@@ -15,9 +15,10 @@ You are the **implementation agent**, not the product owner or art director. Wor
 - Do **not** silently make product decisions, lock unapproved proposals, or build future features.
 - **No entire-game implementation request**: implement the smallest verifiable increment.
 - Placeholder shapes come before polished characters and scenery. Avoid adding Laravel, accounts, online leaderboards, coins, slide mechanics or extra mini-games unless a later ticket explicitly approves them.
-- Maintain a friendly, nonviolent guardian framing for Lakhey. Do not invent sacred choreography, ceremonial costumes, masks, symbols or historical stories.
+- Maintain a friendly, nonviolent guardian framing for Lakhey.
+- Character and festival designs (Lakhey, Pulu Kisi, Tuku, crowds) are based on public research recorded with sources in `docs/CHARACTER_RESEARCH.md` (owner decision D-017, 2026-11-11: no separate cultural-review gate). The game is a stylized, playful interpretation: never claim it is an authentic reenactment or that any community endorses it.
 - Do not copy online images/models/music into the game without a verified usage license and provenance record. Research photos are **reference only**.
-- For Blender asset tickets, supply editable `.blend`/script, `.glb`, previews and provenance; never claim procedural models are culturally authentic without review.
+- For Blender asset tickets, supply editable `.blend`/script, `.glb`, previews and provenance; never claim procedural models are culturally authentic.
 - Use TypeScript and a code-first PlayCanvas/Vite *only as a feasibility candidate* until the owner approves the engine based on T001 evidence. Do not lock the stack just because it's named here.
 - Never upload, deploy, alter DNS, add paid services, or modify the owner's server without a specifically authorized deployment ticket and credentials provided through an approved secure workflow.
 - Keep gameplay framerate independent; pay attention to device pixel ratio, touch input, browser resize, and failure states.

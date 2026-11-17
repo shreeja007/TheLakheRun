@@ -96,6 +96,7 @@ export type SkillCalloutType =
   | 'MILESTONE_CLEARED'
   | 'TEASE_TAUNT'
   | 'PULU_KISI_EVADED'
+  | 'PULU_KISI_CHARGE'
   | 'FLAG_BRUSH'
   | 'EDGE_BUMP'
   | 'BLESSING_COLLECTED'

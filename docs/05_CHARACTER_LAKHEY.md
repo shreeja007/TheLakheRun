@@ -1,7 +1,7 @@
 # Lakhey — guardian role and visual approval
 
 **Approved narrative role:** powerful, slightly intimidating, energetic but **non-malicious** guardian in a playful fictional chase.  
-**Not approved yet:** exact Lakhey mask, costume, facial proportions, performer movement, audio signatures or full hero asset.
+**Design basis (D-017, 2026-11-11):** mask, mane, costume and movement follow the cited public research in `CHARACTER_RESEARCH.md`, as a stylized game interpretation. There is no separate cultural-review gate.
 
 ## Feel
 
@@ -21,14 +21,12 @@ Tuku moves lightly and quickly; Lakhey moves with commanding weight and rhythm. 
 - If final culturally accurate model is expensive, prioritize one reviewed hero asset rather than a large group of under-researched characters.
 - Tuku is fictional, and we must not depict their interaction as a certified reenactment of Lakhey–Jhyalincha tradition.
 
-## Separate approval gates
+## Steps (research-led, D-017)
 
-1. Research board with contextual citations and licensing note.
-2. Culturally informed review of concept art and movement direction.
-3. Owner-approved front/side/back concept sheet.
-4. Blender hero blockout and in-game mobile-view screenshots.
-5. Rig/animation, lighting and final QA on actual devices.
+1. Research notes with citations: `CHARACTER_RESEARCH.md`.
+2. Model and movement improvements, with front/side/back and in-game phone-view screenshots.
+3. Owner review in the game; real-phone QA.
 
-Do not combine all five into a single Codex assignment. The next specific ticket, `../tasks/T009_LAKHEY_HERO_CONCEPT.md`, is **blocked on a cultural review contact and director art brief**.
+`../tasks/T009_LAKHEY_HERO_CONCEPT.md` is superseded by this research-led approach (T050).
 
 **Related:** `03_STORY_AND_CULTURE.md`, `06_WORLD_AND_ASSET_PIPELINE.md`.

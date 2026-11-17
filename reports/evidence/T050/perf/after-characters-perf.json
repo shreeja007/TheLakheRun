@@ -1,0 +1,45 @@
+{
+  "label": "after-characters",
+  "origin": "http://127.0.0.1:4190",
+  "renderer": "ANGLE (Intel, Intel(R) Graphics (0x00007DD1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": "390x844 @1x",
+  "samples": [
+    {
+      "distance": 20,
+      "drawCalls": 134,
+      "triangles": 234474,
+      "batchRebuildsSincePrevious": 0
+    },
+    {
+      "distance": 300,
+      "drawCalls": 129,
+      "triangles": 236690,
+      "batchRebuildsSincePrevious": 0
+    },
+    {
+      "distance": 700,
+      "drawCalls": 136,
+      "triangles": 224344,
+      "batchRebuildsSincePrevious": 0
+    },
+    {
+      "distance": 1500,
+      "drawCalls": 98,
+      "triangles": 189132,
+      "batchRebuildsSincePrevious": 0
+    }
+  ],
+  "frameCost": {
+    "frames": 5774,
+    "medianMs": 2.2,
+    "p95Ms": 3.6,
+    "p99Ms": 4.3,
+    "maxMs": 14.9,
+    "framesOver33ms": 0,
+    "framesOver16ms": 0,
+    "spikes": [],
+    "batchRebuilds": 0,
+    "batchRebuildMs": 0
+  },
+  "pageErrors": []
+}

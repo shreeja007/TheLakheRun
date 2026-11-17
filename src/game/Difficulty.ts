@@ -51,14 +51,16 @@ export interface RowPatternWeights {
 }
 
 /**
- * Chance of each hazard-row pattern. At distance 0 these equal the original mix
- * (18 / 20.5 / 31.5 / 30 / 0 %); by full difficulty single-lane rows are rare and squeeze rows common.
+ * Chance of each hazard-row pattern. At distance 0: 7 / 20.5 / 42.5 / 30 / 0 % (the Pulu Kisi
+ * crossing was 18 % before T051); by full difficulty single-lane rows are rare and squeeze rows common.
  * Squeeze rows start appearing after ~250 m.
  */
 export function rowPatternWeightsAt(distance: number): RowPatternWeights {
   const k = difficultyAt(distance);
   const squeeze = 0.22 * clamp01((distance - 250) / (FULL_DIFFICULTY_DISTANCE - 250));
-  const puluKisi = 0.18 - 0.03 * k;
+  // T051 (D-019): the sideways Pulu Kisi crossing is rarer (was 18% → 15%); the rare charge is spawned
+  // separately by ObstacleManager.
+  const puluKisi = 0.07;
   const slidingGate = 0.205 - 0.025 * k;
   const double = 0.30 + 0.05 * k;
   return { puluKisi, slidingGate, single: 1 - puluKisi - slidingGate - double - squeeze, double, squeeze };

@@ -1,0 +1,26 @@
+{
+  "origin": "http://127.0.0.1:4190",
+  "results": [
+    {
+      "name": "Lakhey Ghungroo ankle bells trigger within proximity thresholds; footsteps do not vibrate",
+      "details": "passed"
+    },
+    {
+      "name": "Jump landing produces physical pavement sound without vibration",
+      "details": "passed"
+    },
+    {
+      "name": "Split-second hurdle clearance triggers RAZOR VAULT near-miss with score bonus and callout",
+      "details": "passed"
+    },
+    {
+      "name": "Generous peak jump clearance triggers standard CLEAN VAULT",
+      "details": "passed"
+    },
+    {
+      "name": "RAZOR VAULT cleanly satisfies Tease Dare, launching Speed Burst and pushing Lakhey back",
+      "details": "passed"
+    }
+  ],
+  "errors": []
+}

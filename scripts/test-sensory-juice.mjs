@@ -116,9 +116,9 @@ try {
   assert.equal(proximityTest.midGhungroo, 1, 'Ghungroo clatters when Lakhey is <= 3.5m');
   assert.equal(proximityTest.midVibrations.length, 0, 'No haptic rumble at 3.0m (>2.6m)');
   assert.equal(proximityTest.closeGhungroo, 2, 'Ghungroo clatters at close proximity');
-  assert.ok(proximityTest.closeVibrations.length > 0, 'Haptic tremor pulses on stomps when Lakhey is <= 2.6m');
+  assert.equal(proximityTest.closeVibrations.length, 0, 'T048: Lakhey footsteps never vibrate (big moments only)');
   assert.ok(proximityTest.lastGhungrooVol > 0.4, 'Ghungroo volume scales with proximity');
-  record('Lakhey Ghungroo ankle bells and stomp haptics trigger exclusively within proximity thresholds');
+  record('Lakhey Ghungroo ankle bells trigger within proximity thresholds; footsteps do not vibrate');
 
   // -------------------------------------------------------------
   // Test 2: Landing Impact & Haptics
@@ -151,8 +151,8 @@ try {
   });
 
   assert.equal(landingTest.landingSoundPlayed, true, 'Landing sound triggered on pavement touchdown');
-  assert.ok(landingTest.vibrations.includes(16), 'Landing haptic tap (16ms) triggered on touchdown');
-  record('Jump landing produces physical pavement sound and tactile landing haptic tap');
+  assert.deepEqual(landingTest.vibrations, [], 'T048: landings do not vibrate (big moments only)');
+  record('Jump landing produces physical pavement sound without vibration');
 
   // -------------------------------------------------------------
   // Test 3: Razor-Thin Vertical Near-Miss (RAZOR_VAULT)

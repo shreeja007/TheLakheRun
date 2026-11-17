@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-11-11T18:45:17.034Z",
+  "checks": [
+    {
+      "name": "Tuku looks back on an edge bump and cheers, and both reactions end on their own",
+      "details": "passed"
+    },
+    {
+      "name": "Lakhey does three hops (three landing stomps) at the torana milestone",
+      "details": "passed"
+    },
+    {
+      "name": "Pulu Kisi charge locks onto Tuku's lane, warns, and a lane change dodges it for a bonus",
+      "details": "passed"
+    },
+    {
+      "name": "Staying in the charge lane flings Tuku clear in a cartoon arc; Lakhey does not scoop; the run ends",
+      "details": "passed"
+    },
+    {
+      "name": "Charges: 45 in 1672 rows over 8 seeds (street only, after 250 m); crossings 6.5 % of street rows",
+      "details": "[\"3\",\"4\",\"5\",\"6\",\"9\",\"1\",\"2\",\"3\",\"5\",\"7\",\"9\",\"1\",\"2\",\"5\",\"6\",\"7\",\"1\",\"2\",\"4\",\"6\",\"1\",\"2\",\"3\",\"4\",\"6\",\"7\",\"8\",\"1\",\"6\",\"7\",\"9\",\"1\",\"2\",\"3\",\"4\",\"7\",\"8\",\"9\",\"1\",\"2\",\"4\",\"6\",\"7\",\"8\",\"9\"]"
+    },
+    {
+      "name": "Spectators turn to watch Tuku as he passes",
+      "details": "passed"
+    }
+  ],
+  "errors": []
+}

@@ -46,6 +46,22 @@ export class GuardianController {
   private introStompTriggered = false;
   private onStompCb?: (volume: number, x: number, z: number) => void;
 
+  // T050: three hops (research: the dancer jumps three times at major crossroads, and the teasing
+  // boy makes him dance harder). Played at torana milestones and on Tuku's tease.
+  public static readonly HOP_COUNT = 3;
+  public static readonly HOP_DURATION = 0.4; // seconds per hop
+  private hopTimer = 0;
+  private lastHopIndex = 0;
+
+  /** Lakhey does his three hops. Ignored while already hopping or once the catch starts. */
+  public triggerTripleHop(): void {
+    if (this.state !== 'TRACKING' || this.hopTimer > 0) return;
+    this.hopTimer = GuardianController.HOP_COUNT * GuardianController.HOP_DURATION;
+    this.lastHopIndex = 0;
+  }
+
+  public isHopping(): boolean { return this.hopTimer > 0; }
+
   public onStomp(cb: (volume: number, x: number, z: number) => void): void {
     this.onStompCb = cb;
   }
@@ -293,6 +309,22 @@ export class GuardianController {
     let verticalBob = 0;
     let armSwing = 0;
     let dynamicSurge = 0;
+    // T050 crouched, swaying dance-run (research: wild, crouching, unpredictable movement).
+    // Two sines at unrelated rates give a sway that never quite repeats.
+    const swayPhase = this.runCycleTime * 0.5;
+    const sway = isRunning && this.state === 'TRACKING'
+      ? Math.sin(swayPhase) * 0.7 + Math.sin(swayPhase * 2.3 + 1.1) * 0.3 : 0;
+    let hop = 0; // 0..1 height of the current hop
+    if (this.hopTimer > 0 && this.state === 'TRACKING') {
+      this.hopTimer = Math.max(0, this.hopTimer - dt);
+      const elapsed = GuardianController.HOP_COUNT * GuardianController.HOP_DURATION - this.hopTimer;
+      const index = Math.min(GuardianController.HOP_COUNT, Math.floor(elapsed / GuardianController.HOP_DURATION));
+      hop = this.hopTimer > 0 ? Math.sin(((elapsed / GuardianController.HOP_DURATION) % 1) * Math.PI) : 0;
+      if (index > this.lastHopIndex) { // landed a hop: heavy stomp
+        this.lastHopIndex = index;
+        this.onStompCb?.(0.7, this.currentX, this.currentZ);
+      }
+    }
 
     if (isRunning && this.state === 'TRACKING') {
       // Stride cadence quickens as Lakhey charges closer
@@ -330,11 +362,11 @@ export class GuardianController {
       dynamicSurge = 0;
     }
 
-    this.currentY = 0.9 + verticalBob;
-    this.currentZ = playerZ + this.followDistance - dynamicSurge;
+    this.currentY = 0.9 + verticalBob * (1.0 - hop) - (isRunning && this.state === 'TRACKING' ? 0.05 : 0) + hop * 0.3;
+    this.currentZ = playerZ + this.followDistance - dynamicSurge * (1.0 - hop);
 
-    // Apply positions
-    this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
+    // Apply positions (the sway shifts him a little sideways without changing his lane-follow target)
+    this.entity.setPosition(this.currentX + sway * 0.12, this.currentY, this.currentZ);
 
     // Apply arm rotations to fallback boxes
     this.leftArmEntity.setEulerAngles(armSwing, 0, 0);
@@ -348,38 +380,40 @@ export class GuardianController {
 
         // Forward charge lean pitches forward aggressively when close (5.0° -> 16.5°)
         const pitchX = 5.0 + reachFactor * 11.5;
-        // Rhythmic lateral roll into each heavy ground strike (±4.2°)
-        const rollZ = Math.sin(legPhase) * 4.2;
-        this.modelRoot.setLocalEulerAngles(pitchX, 0, rollZ);
+        // Rhythmic lateral roll into each heavy ground strike (±4.2°), plus the dance sway
+        const rollZ = Math.sin(legPhase) * 4.2 + sway * 7.0;
+        this.modelRoot.setLocalEulerAngles(pitchX * (1.0 - hop), sway * 10.0, rollZ * (1.0 - hop));
 
-        // A. Heavy festival stride: legs swing from hip with knee recovery flexion
-        const legSwing = Math.sin(legPhase) * 28.0;
-        this.leftLegNode?.setLocalEulerAngles(legSwing, 0, 0);
-        this.rightLegNode?.setLocalEulerAngles(-legSwing, 0, 0);
+        // A. Heavy festival stride from a crouch: legs swing from hip with knee recovery flexion.
+        // During a hop both knees tuck.
+        const legSwing = Math.sin(legPhase) * 28.0 * (1.0 - hop);
+        this.leftLegNode?.setLocalEulerAngles(legSwing + 8.0 + hop * 22.0, 0, 0);
+        this.rightLegNode?.setLocalEulerAngles(-legSwing + 8.0 + hop * 22.0, 0, 0);
 
         // Knee recovery flexion: bend knee backward when swinging forward, lock firm on ground plant
         const leftRecovery = Math.max(0, Math.sin(legPhase));
-        const leftKneeAngle = -Math.pow(leftRecovery, 0.8) * 52.0;
+        const leftKneeAngle = -Math.pow(leftRecovery, 0.8) * 52.0 * (1.0 - hop) - 14.0 - hop * 46.0;
         this.leftKneeNode?.setLocalEulerAngles(leftKneeAngle, 0, 0);
 
         const rightRecovery = Math.max(0, -Math.sin(legPhase));
-        const rightKneeAngle = -Math.pow(rightRecovery, 0.8) * 52.0;
+        const rightKneeAngle = -Math.pow(rightRecovery, 0.8) * 52.0 * (1.0 - hop) - 14.0 - hop * 46.0;
         this.rightKneeNode?.setLocalEulerAngles(rightKneeAngle, 0, 0);
 
         // B. Left Arm: Powerful bent-elbow athletic drive with reach surge
-        const leftShoulderPitch = -legSwing * 0.95 + 24.0 + reachFactor * 32.0;
-        const leftShoulderRoll = -14.0 + reachFactor * 6.0;
+        // During a hop both arms fling up and out, spreading the striped arm cloth like wings.
+        const leftShoulderPitch = (-legSwing * 0.95 + 24.0 + reachFactor * 32.0) * (1.0 - hop) + 135.0 * hop;
+        const leftShoulderRoll = (-14.0 + reachFactor * 6.0) * (1.0 - hop) - 40.0 * hop;
         this.leftArmNode?.setLocalEulerAngles(leftShoulderPitch, 0, leftShoulderRoll);
 
-        const leftElbowAngle = 58.0 + Math.sin(legPhase) * 20.0 + reachFactor * 18.0;
+        const leftElbowAngle = (58.0 + Math.sin(legPhase) * 20.0 + reachFactor * 18.0) * (1.0 - hop) + 20.0 * hop;
         this.leftElbowNode?.setLocalEulerAngles(leftElbowAngle, 0, 0);
 
         // C. Right Arm: Holds Chāmara (fly-whisk) aloft in authoritative ceremonial flourish
-        const rightShoulderPitch = legSwing * 0.6 + 22.0 + reachFactor * 16.0;
-        const rightShoulderRoll = 16.0 - reachFactor * 6.0;
+        const rightShoulderPitch = (legSwing * 0.6 + 22.0 + reachFactor * 16.0) * (1.0 - hop) + 135.0 * hop;
+        const rightShoulderRoll = (16.0 - reachFactor * 6.0) * (1.0 - hop) + 40.0 * hop;
         this.rightArmNode?.setLocalEulerAngles(rightShoulderPitch, 0, rightShoulderRoll);
 
-        const rightElbowAngle = 66.0 + Math.cos(legPhase) * 16.0;
+        const rightElbowAngle = (66.0 + Math.cos(legPhase) * 16.0) * (1.0 - hop) + 20.0 * hop;
         this.rightElbowNode?.setLocalEulerAngles(rightElbowAngle, 0, 0);
 
         // Chamara fluid trailing wave arcs
@@ -387,16 +421,17 @@ export class GuardianController {
         const chamaraSway = Math.cos(legPhase * 1.1);
         this.chamaraNode?.setLocalEulerAngles(-18.0 + chamaraWave * 16.0, chamaraSway * 14.0, chamaraWave * 10.0);
 
-        // D. Cascading mane secondary inertia oscillation
-        const maneWobble = Math.sin(legPhase * 1.5 - 0.4) * 8.0;
-        this.maneNode?.setLocalEulerAngles(maneWobble, 0, 0);
+        // D. Cascading mane secondary inertia: lags the head swings and flies up on each hop
+        const maneWobble = Math.sin(legPhase * 1.5 - 0.4) * 8.0 - hop * 18.0;
+        const swayLag = Math.sin(swayPhase - 0.5) * 0.7 + Math.sin((swayPhase - 0.5) * 2.3 + 1.1) * 0.3;
+        this.maneNode?.setLocalEulerAngles(maneWobble, -swayLag * 12.0, -swayLag * 9.0);
 
-        // E. Head nod synchronized with drum cadence
-        const headNod = 3.0 + Math.sin(legPhase * 2.0) * 4.5 + reachFactor * 4.5;
-        this.headNode?.setLocalEulerAngles(headNod, 0, 0);
+        // E. Head nod synchronized with drum cadence, swinging side to side with the sway
+        const headNod = 3.0 + Math.sin(legPhase * 2.0) * 4.5 + reachFactor * 4.5 - hop * 10.0;
+        this.headNode?.setLocalEulerAngles(headNod, -sway * 16.0, sway * 6.0);
 
         // F. Pelvic / torso counter-twist
-        const torsoTwist = Math.sin(legPhase) * 4.2;
+        const torsoTwist = Math.sin(legPhase) * 4.2 - sway * 4.0;
         this.torsoNode?.setLocalEulerAngles(0, torsoTwist, 0);
 
       } else if (this.state === 'CLOSING' || this.state === 'CAUGHT') {
@@ -593,6 +628,8 @@ export class GuardianController {
     this.catchAnimProgress = 0;
     this.lastSurgePhase = 0;
     this.introStompTriggered = false;
+    this.hopTimer = 0;
+    this.lastHopIndex = 0;
 
     this.entity.setPosition(0, 0.9, this.currentZ);
     this.leftArmEntity.setEulerAngles(0, 0, 0);

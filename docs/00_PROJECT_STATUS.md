@@ -42,7 +42,7 @@
 
 ## Blocking owner decisions
 
-See `docs/13_OPEN_QUESTIONS.md`. Top priorities: mobile orientation; input/camera/obstacle behavior; which visual details are approved; real device target; cultural reviewer before final Lakhey depiction; engine confirmation only after T001 results.
+See `docs/13_OPEN_QUESTIONS.md`. Top priorities: mobile orientation; input/camera/obstacle behavior; which visual details are approved; real device target; engine confirmation only after T001 results.
 
 ## Next authorized action
 
@@ -50,7 +50,7 @@ See `docs/13_OPEN_QUESTIONS.md`. Top priorities: mobile orientation; input/camer
 
 **T043 live rival ghost was directly authorized on 2026-11-07** after the owner reported that T042 worked on two phones but did not feel sufficiently multiplayer. The requested visible challenger is implemented and locally verified on `feat/t043-live-rival-ghost`, based on T042. See `../tasks/T043_LIVE_RIVAL_GHOST.md`, `../reports/T043_RESULT.md` and `MULTIPLAYER_LOCAL.md`. Live runner poses, a translucent existing-model ghost, position labels and wider race-only framing are **pending director/two-phone acceptance**. No deployment, remote push, formal acceptance or follow-up ticket is implied.
 
-T042's private-room base remains available alongside solo; its results are in `../reports/T042_RESULT.md`. Owner-reported two-phone functionality is recorded as feedback, not a decision-log approval. T041 obstacle clarity also remains pending director/device acceptance. Remaining release work: owner decision on whether Vercel replaces T014 server staging, T015 final QA/release review, cultural/rights sign-off, T028 income decisions, cultural reviewer contact and decisions on engine (D-009), orientation, "Tuku" name and total-score meaning.
+T042's private-room base remains available alongside solo; its results are in `../reports/T042_RESULT.md`. Owner-reported two-phone functionality is recorded as feedback, not a decision-log approval. T041 obstacle clarity also remains pending director/device acceptance. Remaining release work: owner decision on whether Vercel replaces T014 server staging, T015 final QA/release review, rights sign-off, T028 income decisions and decisions on engine (D-009), orientation, "Tuku" name and total-score meaning.
 
 *Earlier (2026-10-09): proposed first assignment was T001 feasibility; superseded — T001 is implemented and accepted.*
 
