@@ -1,0 +1,62 @@
+
+> lakhey-run@0.1.0 test:hud
+> node scripts/test-hud.mjs
+
+PASS H 390
+PASS E 390
+PASS A 390 6
+PASS A 390 1234
+PASS A 390 12345
+PASS B 390
+PASS C 390
+PASS D 390
+PASS F 390
+PASS entry copy 390
+PASS G 390
+PASS result copy 390 Farthest distance wins.
+PASS result copy 390 First to the finish line in 65.00s!
+PASS result copy 390 A tie to the nearest tenth of a metre.
+PASS H 844
+PASS E 844
+PASS A 844 6
+PASS A 844 1234
+PASS A 844 12345
+PASS B 844
+PASS C 844
+PASS D 844
+PASS F 844
+PASS entry copy 844
+PASS G 844
+PASS result copy 844 Farthest distance wins.
+PASS result copy 844 First to the finish line in 65.00s!
+PASS result copy 844 A tie to the nearest tenth of a metre.
+PASS H 667
+PASS E 667
+PASS A 667 6
+PASS A 667 1234
+PASS A 667 12345
+PASS B 667
+PASS C 667
+PASS D 667
+PASS F 667
+PASS entry copy 667
+PASS G 667
+PASS result copy 667 Farthest distance wins.
+PASS result copy 667 First to the finish line in 65.00s!
+PASS result copy 667 A tie to the nearest tenth of a metre.
+PASS H 1280
+PASS E 1280
+PASS A 1280 6
+PASS A 1280 1234
+PASS A 1280 12345
+PASS B 1280
+PASS C 1280
+PASS D 1280
+PASS F 1280
+PASS entry copy 1280
+PASS G 1280
+PASS result copy 1280 Farthest distance wins.
+PASS result copy 1280 First to the finish line in 65.00s!
+PASS result copy 1280 A tie to the nearest tenth of a metre.
+PASS page exceptions
+57/57 checks passed

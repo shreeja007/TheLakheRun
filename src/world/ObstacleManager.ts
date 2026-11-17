@@ -35,6 +35,7 @@ export interface ActiveObstacle {
   slideAmplitude: number;
   dustTimer: number;
   flagBreakTime?: number;
+  clearedByShield?: boolean;
 
   // Dynamic kinematics for Pulu Kisi (The White Elephant Crossroad Runner)
   puluDirection?: number; // +1: Left-to-Right (-7.5 to +7.5), -1: Right-to-Left (+7.5 to -7.5)
@@ -55,6 +56,11 @@ export interface ActiveObstacle {
     blLegNode?: Entity;
     brLegNode?: Entity;
   };
+}
+
+/** Keep the exact contact so shield clearing cannot remove a neighbouring hazard. */
+export interface ObstacleCollisionInfo extends CollisionInfo {
+  obstacle: ActiveObstacle;
 }
 
 export class ObstacleManager {
@@ -1156,7 +1162,7 @@ export class ObstacleManager {
     // getBatches is public in the engine but marked private in its type definitions.
     const batcher = this.app.batcher as unknown as { getBatches(id: number): { meshInstance: { visible: boolean } }[] };
     for (const [obs, groupId] of this.puluBatchGroups) {
-      const visible = this.activeObstacles.includes(obs);
+      const visible = this.activeObstacles.includes(obs) && !obs.clearedByShield;
       for (const batch of batcher.getBatches(groupId)) batch.meshInstance.visible = visible;
     }
   }
@@ -1166,6 +1172,7 @@ export class ObstacleManager {
 
     // 1. Update dynamic kinematics for all active obstacles
     for (const obs of this.activeObstacles) {
+      if (obs.clearedByShield) continue;
       const distToPlayer = Math.abs(obs.z - playerZ);
 
       if (obs.type === 'ROLLING_MATKA') {
@@ -1573,6 +1580,7 @@ export class ObstacleManager {
     obs.z = z;
     obs.hasTriggeredCollision = false;
     obs.hasTriggeredSkillCheck = false;
+    obs.clearedByShield = false;
     obs.rollPitch = 0;
     obs.rollSpeedZ = type === 'ROLLING_MATKA' ? -(1.8 + this.random() * 1.0) : 0;
     obs.dustTimer = 0;
@@ -1640,6 +1648,7 @@ export class ObstacleManager {
     obs.z = z;
     obs.hasTriggeredCollision = false;
     obs.hasTriggeredSkillCheck = false;
+    obs.clearedByShield = false;
     obs.slideCenter = slideCenter;
     obs.slideX = slideCenter;
     obs.slidePhase = this.random() * Math.PI * 2;
@@ -1680,6 +1689,7 @@ export class ObstacleManager {
     obs.z = z;
     obs.hasTriggeredCollision = false;
     obs.hasTriggeredSkillCheck = false;
+    obs.clearedByShield = false;
     obs.slideX = startX;
     obs.slideSpeed = CROSSING_SPEED;
     obs.puluDirection = dir;
@@ -1704,8 +1714,19 @@ export class ObstacleManager {
     this.activeObstacles.push(obs);
   }
 
+  /** Clear protected contacts visually and physically; normal recycling still owns the pool. */
+  public clearShieldHit(obs: ActiveObstacle): void {
+    obs.clearedByShield = true;
+    obs.hasTriggeredCollision = true;
+    obs.hasTriggeredSkillCheck = true;
+    this.deactivateEntity(obs);
+    if (obs.guideTrackEntity) obs.guideTrackEntity.enabled = false;
+    // Pulu Kisi stays enabled below the road to preserve its existing dynamic batch.
+    this.updatePuluBatchVisibility();
+  }
+
   // Check 3D AABB intersection with player
-  public checkCollisions(playerBounds: BoundingBox3D, distance: number): CollisionInfo | null {
+  public checkCollisions(playerBounds: BoundingBox3D, distance: number): ObstacleCollisionInfo | null {
     for (const obs of this.activeObstacles) {
       if (obs.hasTriggeredCollision) continue;
 
@@ -1729,6 +1750,7 @@ export class ObstacleManager {
         }
         return {
           collided: true,
+          obstacle: obs,
           obstacleType: obs.type,
           lane: obs.lane,
           distance,

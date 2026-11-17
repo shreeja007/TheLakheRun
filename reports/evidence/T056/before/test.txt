@@ -1,0 +1,307 @@
+LOW_BARRIER/standing: shield hit; stumble=2.500s, min pace=0.350
+LOW_BARRIER/lane-change: shield hit; stumble=2.500s, min pace=0.350
+LOW_BARRIER/jump: shield hit; stumble=2.500s, min pace=0.350
+LOW_BARRIER/slide: shield hit; stumble=2.500s, min pace=0.350
+TALL_BLOCK/standing: shield hit; stumble=2.500s, min pace=0.350
+TALL_BLOCK/lane-change: shield hit; stumble=2.500s, min pace=0.350
+TALL_BLOCK/jump: shield hit; stumble=2.500s, min pace=0.350
+TALL_BLOCK/slide: shield hit; stumble=2.500s, min pace=0.350
+ROLLING_MATKA/standing: shield hit; stumble=2.500s, min pace=0.350
+ROLLING_MATKA/lane-change: shield hit; stumble=2.500s, min pace=0.350
+ROLLING_MATKA/jump: shield hit; stumble=2.500s, min pace=0.350
+ROLLING_MATKA/slide: shield hit; stumble=2.500s, min pace=0.350
+OVERHEAD_BEAM/standing: shield hit; stumble=2.500s, min pace=0.350
+OVERHEAD_BEAM/lane-change: shield hit; stumble=2.500s, min pace=0.350
+OVERHEAD_BEAM/jump: shield hit; stumble=2.500s, min pace=0.350
+OVERHEAD_BEAM/slide: cleared underneath; stumble=-1.000s, min pace=0.380
+GHAT_STEPS/standing: shield hit; stumble=2.500s, min pace=0.350
+GHAT_STEPS/lane-change: shield hit; stumble=2.500s, min pace=0.350
+GHAT_STEPS/jump: shield hit; stumble=2.500s, min pace=0.350
+GHAT_STEPS/slide: shield hit; stumble=2.500s, min pace=0.350
+BRIDGE_ROPE/standing: shield hit; stumble=2.500s, min pace=0.350
+BRIDGE_ROPE/lane-change: shield hit; stumble=2.500s, min pace=0.350
+BRIDGE_ROPE/jump: shield hit; stumble=2.500s, min pace=0.350
+BRIDGE_ROPE/slide: cleared underneath; stumble=-1.000s, min pace=0.380
+PRAYER_FLAG_GALE/standing: soft flag; stumble=-1.000s, min pace=1.000
+PRAYER_FLAG_GALE/lane-change: soft flag; stumble=-1.000s, min pace=1.000
+PRAYER_FLAG_GALE/jump: soft flag; stumble=-1.000s, min pace=1.000
+PRAYER_FLAG_GALE/slide: cleared underneath; stumble=-1.000s, min pace=0.350
+SLIDING_GATE/standing: shield hit; stumble=2.500s, min pace=0.350
+SLIDING_GATE/lane-change: shield hit; stumble=2.500s, min pace=0.350
+SLIDING_GATE/jump: shield hit; stumble=2.500s, min pace=0.350
+SLIDING_GATE/slide: shield hit; stumble=2.500s, min pace=0.350
+PULU_KISI_CROSSING/standing: shield hit; stumble=2.500s, min pace=0.350
+PULU_KISI_CROSSING/lane-change: shield hit; stumble=2.500s, min pace=0.350
+PULU_KISI_CROSSING/jump: shield hit; stumble=2.500s, min pace=0.350
+PULU_KISI_CROSSING/slide: shield hit; stumble=2.500s, min pace=0.350
+133/223 shield checks passed (36 scenarios).
+FAIL LOW_BARRIER/standing: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL LOW_BARRIER/standing: continuous x/z and normal pace: minimum pace 0.3499755017148752
+FAIL LOW_BARRIER/standing: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL LOW_BARRIER/lane-change: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL LOW_BARRIER/lane-change: continuous x/z and normal pace: minimum pace 0.34997550171487496
+FAIL LOW_BARRIER/lane-change: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL LOW_BARRIER/jump: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL LOW_BARRIER/jump: continuous x/z and normal pace: minimum pace 0.349975501714875
+FAIL LOW_BARRIER/jump: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL LOW_BARRIER/slide: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL LOW_BARRIER/slide: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL LOW_BARRIER/slide: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL TALL_BLOCK/standing: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL TALL_BLOCK/standing: continuous x/z and normal pace: minimum pace 0.3499755017148752
+FAIL TALL_BLOCK/standing: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL TALL_BLOCK/lane-change: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL TALL_BLOCK/lane-change: continuous x/z and normal pace: minimum pace 0.34997550171487496
+FAIL TALL_BLOCK/lane-change: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL TALL_BLOCK/jump: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL TALL_BLOCK/jump: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL TALL_BLOCK/jump: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL TALL_BLOCK/slide: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL TALL_BLOCK/slide: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL TALL_BLOCK/slide: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL ROLLING_MATKA/standing: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL ROLLING_MATKA/standing: continuous x/z and normal pace: minimum pace 0.3499755017148752
+FAIL ROLLING_MATKA/standing: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL ROLLING_MATKA/lane-change: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL ROLLING_MATKA/lane-change: continuous x/z and normal pace: minimum pace 0.34997550171487496
+FAIL ROLLING_MATKA/lane-change: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL ROLLING_MATKA/jump: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL ROLLING_MATKA/jump: continuous x/z and normal pace: minimum pace 0.349975501714875
+FAIL ROLLING_MATKA/jump: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL ROLLING_MATKA/slide: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL ROLLING_MATKA/slide: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL ROLLING_MATKA/slide: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL OVERHEAD_BEAM/standing: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL OVERHEAD_BEAM/standing: continuous x/z and normal pace: minimum pace 0.3499755017148752
+FAIL OVERHEAD_BEAM/standing: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL OVERHEAD_BEAM/lane-change: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL OVERHEAD_BEAM/lane-change: continuous x/z and normal pace: minimum pace 0.34997550171487496
+FAIL OVERHEAD_BEAM/lane-change: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL OVERHEAD_BEAM/jump: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL OVERHEAD_BEAM/jump: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL OVERHEAD_BEAM/jump: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL GHAT_STEPS/standing: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL GHAT_STEPS/standing: continuous x/z and normal pace: minimum pace 0.3499755017148752
+FAIL GHAT_STEPS/standing: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL GHAT_STEPS/lane-change: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL GHAT_STEPS/lane-change: continuous x/z and normal pace: minimum pace 0.34997550171487496
+FAIL GHAT_STEPS/lane-change: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL GHAT_STEPS/jump: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL GHAT_STEPS/jump: continuous x/z and normal pace: minimum pace 0.349975501714875
+FAIL GHAT_STEPS/jump: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL GHAT_STEPS/slide: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL GHAT_STEPS/slide: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL GHAT_STEPS/slide: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL BRIDGE_ROPE/standing: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL BRIDGE_ROPE/standing: continuous x/z and normal pace: minimum pace 0.3499755017148752
+FAIL BRIDGE_ROPE/standing: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL BRIDGE_ROPE/lane-change: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL BRIDGE_ROPE/lane-change: continuous x/z and normal pace: minimum pace 0.34997550171487496
+FAIL BRIDGE_ROPE/lane-change: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL BRIDGE_ROPE/jump: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL BRIDGE_ROPE/jump: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL BRIDGE_ROPE/jump: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL SLIDING_GATE/standing: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL SLIDING_GATE/standing: continuous x/z and normal pace: minimum pace 0.3499755017148752
+FAIL SLIDING_GATE/standing: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL SLIDING_GATE/lane-change: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL SLIDING_GATE/lane-change: continuous x/z and normal pace: minimum pace 0.34997550171487496
+FAIL SLIDING_GATE/lane-change: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL SLIDING_GATE/jump: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL SLIDING_GATE/jump: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL SLIDING_GATE/jump: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL SLIDING_GATE/slide: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL SLIDING_GATE/slide: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL SLIDING_GATE/slide: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL PULU_KISI_CROSSING/standing: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL PULU_KISI_CROSSING/standing: continuous x/z and normal pace: minimum pace 0.3499755017148752
+FAIL PULU_KISI_CROSSING/standing: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL PULU_KISI_CROSSING/lane-change: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL PULU_KISI_CROSSING/lane-change: continuous x/z and normal pace: minimum pace 0.34997550171487496
+FAIL PULU_KISI_CROSSING/lane-change: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL PULU_KISI_CROSSING/jump: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL PULU_KISI_CROSSING/jump: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL PULU_KISI_CROSSING/jump: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+
+FAIL PULU_KISI_CROSSING/slide: obstacle cleared immediately: The expression evaluated to a falsy value:
+
+  assert.ok(!contact.obstacle.enabled || contact.obstacle.y < -100 || !contact.obstacle.active)
+
+FAIL PULU_KISI_CROSSING/slide: continuous x/z and normal pace: minimum pace 0.34997550171487873
+FAIL PULU_KISI_CROSSING/slide: action finishes and run pose restored within 0.4s: Expected values to be strictly equal:
+
+true !== false
+

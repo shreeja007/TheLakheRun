@@ -50,7 +50,7 @@
 | [T052](T052_HAZARD_CLARITY.md) | Themed hazard action signs, flag rule hint, Lakhey no longer hides the road (T049 P-03, S-2) | Owner overnight delegation on 2026-11-16; visual choices pending acceptance | REVIEW; all suites pass (supervisor re-run); phone check pending |
 | [T053](T053_AUDIO_HEADROOM.md) | Audio headroom from T049 P-05: master limiter/headroom, peaks below full scale, mix kept lively | Owner overnight delegation on 2026-11-16 to fix all T049 findings | REVIEW; all suites pass (supervisor re-run); phone check pending |
 | [T054](T054_DELIVERY_AND_PORTAL_READINESS.md) | First-visit download without duplicates, deferred background art, cache headers, subpath-ready relative URLs (T049 P-06 and release paths) | Owner overnight delegation on 2026-11-16; no deployment | REVIEW; all suites pass (supervisor re-run); phone check pending |
-| [T056](T056_SHIELD_COLLISION_BUG.md) | Fix Tuku glitching when the Sel Roti shield absorbs a hazard hit | Owner playtest report on 2026-11-17 | AUTHORIZED; in progress |
+| [T056](T056_SHIELD_COLLISION_BUG.md) | Fix Tuku glitching when the Sel Roti shield absorbs a hazard hit | Owner playtest report on 2026-11-17 | REVIEW; bug reproduced and fixed, all suites pass (supervisor re-run); phone check pending |
 
 ## Archived UI and art tickets
 

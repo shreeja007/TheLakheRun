@@ -1,0 +1,12 @@
+
+> lakhey-run@0.1.0 test:blessings
+> node scripts/test-blessings.mjs
+
+PASS Prasad Sel Roti blessing pickup and HUD activation
+PASS Prasad shield absorbs lethal collision and grants grace period
+PASS Grace period provides collision immunity
+PASS Fatal collision after grace period expires triggers normal catch
+PASS Samay Baji offering pacifies Lakhey and extends follow lead
+PASS Reset cleans all blessing states, buffs, and entity pools
+
+ALL 6 BLESSING & POWER-UP CHECKS PASSED.

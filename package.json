@@ -25,6 +25,7 @@
     "test:escape": "node scripts/test-escape-race.mjs",
     "test:sensory": "node scripts/test-sensory-juice.mjs",
     "test:blessings": "node scripts/test-blessings.mjs",
+    "test:shield": "node scripts/test-shield-hit.mjs",
     "test:ghost": "node scripts/test-rival-ghost.mjs",
     "test:audio": "node scripts/test-audio-headroom.mjs",
     "test:delivery": "node scripts/test-delivery.mjs"

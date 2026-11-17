@@ -1,0 +1,41 @@
+
+> lakhey-run@0.1.0 test:shield
+> node scripts/test-shield-hit.mjs
+
+LOW_BARRIER/standing: shield hit; stumble=-1.000s, min pace=1.000
+LOW_BARRIER/lane-change: shield hit; stumble=-1.000s, min pace=1.000
+LOW_BARRIER/jump: shield hit; stumble=-1.000s, min pace=1.000
+LOW_BARRIER/slide: shield hit; stumble=-1.000s, min pace=1.000
+TALL_BLOCK/standing: shield hit; stumble=-1.000s, min pace=1.000
+TALL_BLOCK/lane-change: shield hit; stumble=-1.000s, min pace=1.000
+TALL_BLOCK/jump: shield hit; stumble=-1.000s, min pace=1.000
+TALL_BLOCK/slide: shield hit; stumble=-1.000s, min pace=1.000
+ROLLING_MATKA/standing: shield hit; stumble=-1.000s, min pace=1.000
+ROLLING_MATKA/lane-change: shield hit; stumble=-1.000s, min pace=1.000
+ROLLING_MATKA/jump: shield hit; stumble=-1.000s, min pace=1.000
+ROLLING_MATKA/slide: shield hit; stumble=-1.000s, min pace=1.000
+OVERHEAD_BEAM/standing: shield hit; stumble=-1.000s, min pace=1.000
+OVERHEAD_BEAM/lane-change: shield hit; stumble=-1.000s, min pace=1.000
+OVERHEAD_BEAM/jump: shield hit; stumble=-1.000s, min pace=1.000
+OVERHEAD_BEAM/slide: cleared underneath; stumble=-1.000s, min pace=0.380
+GHAT_STEPS/standing: shield hit; stumble=-1.000s, min pace=1.000
+GHAT_STEPS/lane-change: shield hit; stumble=-1.000s, min pace=1.000
+GHAT_STEPS/jump: shield hit; stumble=-1.000s, min pace=1.000
+GHAT_STEPS/slide: shield hit; stumble=-1.000s, min pace=1.000
+BRIDGE_ROPE/standing: shield hit; stumble=-1.000s, min pace=1.000
+BRIDGE_ROPE/lane-change: shield hit; stumble=-1.000s, min pace=1.000
+BRIDGE_ROPE/jump: shield hit; stumble=-1.000s, min pace=1.000
+BRIDGE_ROPE/slide: cleared underneath; stumble=-1.000s, min pace=0.380
+PRAYER_FLAG_GALE/standing: soft flag; stumble=-1.000s, min pace=1.000
+PRAYER_FLAG_GALE/lane-change: soft flag; stumble=-1.000s, min pace=1.000
+PRAYER_FLAG_GALE/jump: soft flag; stumble=-1.000s, min pace=1.000
+PRAYER_FLAG_GALE/slide: cleared underneath; stumble=-1.000s, min pace=0.350
+SLIDING_GATE/standing: shield hit; stumble=-1.000s, min pace=1.000
+SLIDING_GATE/lane-change: shield hit; stumble=-1.000s, min pace=1.000
+SLIDING_GATE/jump: shield hit; stumble=-1.000s, min pace=1.000
+SLIDING_GATE/slide: shield hit; stumble=-1.000s, min pace=1.000
+PULU_KISI_CROSSING/standing: shield hit; stumble=-1.000s, min pace=1.000
+PULU_KISI_CROSSING/lane-change: shield hit; stumble=-1.000s, min pace=1.000
+PULU_KISI_CROSSING/jump: shield hit; stumble=-1.000s, min pace=1.000
+PULU_KISI_CROSSING/slide: shield hit; stumble=-1.000s, min pace=1.000
+238/238 shield checks passed (36 scenarios).

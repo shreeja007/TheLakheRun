@@ -1,0 +1,16 @@
+
+> lakhey-run@0.1.0 test:escape
+> node scripts/test-escape-race.mjs
+
+PASS Tease dare triggers Lakhey surge and active challenge state
+PASS Tease anti-spam ignored during active challenge window
+PASS Clean hazard clear during dare unlocks Speed Burst and pushes Lakhey back
+PASS Burst transitions smoothly to cooldown; tease locked during cooldown
+PASS Cooldown expires and returns cleanly to IDLE
+PASS Race HUD displays 1,120m course and finish flag
+PASS Final stretch fanfare callout triggers at 1,000m
+PASS Finish line sprint corridor (1,085m - 1,135m) is kept clear of random hazards
+PASS First across 1,120m finish line triggers victory sequence and opens result dialog
+PASS Rematch cleanses finish state, distance, and tease dare state without leaks
+
+All 10 escape race verification checks passed!

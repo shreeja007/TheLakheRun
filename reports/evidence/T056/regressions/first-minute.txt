@@ -1,0 +1,16 @@
+
+> lakhey-run@0.1.0 test:first-minute
+> node scripts/test-first-minute.mjs
+
+PASS A/H home 390
+PASS I camera timing / unchanged start movement
+PASS E persistent first Tease / dare priority / pause
+PASS F real food pickups / G multiplier once across retries
+PASS How to play includes Tease
+PASS B/D run controls 390
+PASS A/H home 844
+PASS B/D run controls 844
+PASS A/H home 1280
+PASS B/D run controls 1280
+PASS C settings persisted
+PASS C settings blocked storage / session Tease fallback

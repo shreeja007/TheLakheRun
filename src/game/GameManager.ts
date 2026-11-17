@@ -1,9 +1,9 @@
 import { Application, Entity } from 'playcanvas';
-import { CollisionInfo, GameState, GameOverData, GuardianState, InputAction, LaneIndex, PlayerTelemetry, SkillCalloutEvent, BiomeType, JumpStyle, SlideStyle, DodgeStyle, JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES } from '../types';
+import { GameState, GameOverData, GuardianState, InputAction, LaneIndex, PlayerTelemetry, SkillCalloutEvent, BiomeType, JumpStyle, SlideStyle, DodgeStyle, JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES } from '../types';
 import { InputManager } from '../input/InputManager';
 import { PlayerController } from '../runner/PlayerController';
 import { RoadView } from '../world/RoadView';
-import { ObstacleManager } from '../world/ObstacleManager';
+import { ObstacleManager, ObstacleCollisionInfo } from '../world/ObstacleManager';
 import { CollectibleManager } from '../world/CollectibleManager';
 import { BlessingManager } from '../world/BlessingManager';
 import { ScoreManager } from './ScoreManager';
@@ -484,9 +484,6 @@ export class GameManager {
       // Update blessing timers: shield invulnerability grace & Lakhey feast distraction
       if (this.shieldGraceTimer > 0) {
         this.shieldGraceTimer -= effectiveDt;
-        if (Math.random() < 0.28) {
-          this.player.flashCollision();
-        }
       }
 
       if (this.offeringDistractionTimer > 0) {
@@ -860,14 +857,16 @@ export class GameManager {
 
       if (hit) {
         if (this.shieldGraceTimer > 0) {
-          // In invulnerability grace window after shield absorption: ignore hit
+          // Protected contacts must not leave a solid-looking object in Tuku's path.
+          this.obstacleManager.clearShieldHit(hit.obstacle);
         } else if (this.prasadShieldActive) {
           // The Sel Roti shield takes the hit
           this.prasadShieldActive = false;
           this.player.setShieldActive(false);
           this.shieldGraceTimer = 1.2; // 1.2s invulnerability grace window
           this.collisionCount++;
-          this.player.flashCollision();
+          // Shield feedback must preserve the run/action pose and normal movement clock.
+          this.obstacleManager.clearShieldHit(hit.obstacle);
 
           if (hit.obstacleType === 'ROLLING_MATKA') {
             this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
@@ -882,7 +881,6 @@ export class GameManager {
           this.sound.playShieldBreak();
           this.haptics.shieldBreak();
           this.fx.emitShieldShatter(this.player.getX(), this.player.getY() + 0.5, this.player.getZ());
-          this.triggerHitstop(0.08, 0.35);
           this.player.triggerCameraShake(0.05, 0.2);
           this.guardian.pushBack(1.4, 4.8);
 
@@ -915,7 +913,7 @@ export class GameManager {
     this.notifyTelemetry();
   }
 
-  private checkSweptCollisions(previousZ: number, distance: number): CollisionInfo | null {
+  private checkSweptCollisions(previousZ: number, distance: number): ObstacleCollisionInfo | null {
     const bounds = this.player.getBounds();
     const step = previousZ - this.player.getZ(); // forward motion is toward -Z
     const samples = Math.min(4, Math.floor(step / GameManager.MAX_COLLISION_STEP));

@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-17",
+  "branch": "claude/staging-work",
+  "preview": "http://127.0.0.1:4196",
+  "raceTestHooks": "1",
+  "previewLoader": "Vite API configFile:false with repository friendRacePlugin",
+  "browser": "Chrome 157.0.8103.78 headless SwiftShader",
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "warning": "Existing chunks exceed 500kB"
+  },
+  "suites": [
+    {
+      "command": "npm run test:shield",
+      "checks": 238,
+      "scenarios": 36,
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:blessings",
+      "checks": 6,
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:obstacles",
+      "resultGroups": 7,
+      "crossingConfigurations": 24,
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:movement",
+      "resultGroups": 9,
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:hazard-clarity",
+      "checks": 7,
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:sensory",
+      "checks": 5,
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:hud",
+      "checks": 57,
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:first-minute",
+      "checks": 12,
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:escape",
+      "checks": 10,
+      "exitCode": 0
+    }
+  ],
+  "gitDiffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0
+  },
+  "physicalDevicesTested": [],
+  "acceptance": "Pending Game Director",
+  "committed": false
+}

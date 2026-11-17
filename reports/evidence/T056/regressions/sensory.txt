@@ -1,0 +1,11 @@
+
+> lakhey-run@0.1.0 test:sensory
+> node scripts/test-sensory-juice.mjs
+
+PASS Lakhey Ghungroo ankle bells and stomp haptics trigger exclusively within proximity thresholds
+PASS Jump landing produces physical pavement sound and tactile landing haptic tap
+PASS Split-second hurdle clearance triggers RAZOR VAULT near-miss with score bonus and callout
+PASS Generous peak jump clearance triggers standard CLEAN VAULT
+PASS RAZOR VAULT cleanly satisfies Tease Dare, launching Speed Burst and pushing Lakhey back
+
+All 5 sensory juice & near-miss verification checks passed!
