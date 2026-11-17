@@ -1,0 +1,1231 @@
+{
+  "browser": "157.0.8103.78",
+  "checks": [
+    {
+      "name": "H 390",
+      "pass": true,
+      "details": "Draw Calls: 683 | Forward draws: 0"
+    },
+    {
+      "name": "E 390",
+      "pass": true,
+      "details": {
+        "x": 44,
+        "y": 608.046875,
+        "width": 302,
+        "height": 44
+      }
+    },
+    {
+      "name": "A 390 6",
+      "pass": true,
+      "details": {
+        "text": "6m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 23,
+            "y": 48.296875,
+            "right": 147.828125,
+            "bottom": 67.296875,
+            "width": 124.828125,
+            "height": 19
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 238.59375,
+            "y": 12,
+            "right": 267.890625,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 231.59375,
+            "bottom": 102.296875,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 231.59375,
+            "bottom": 130.296875,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 334,
+            "y": 12,
+            "right": 378,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 390 1234",
+      "pass": true,
+      "details": {
+        "text": "1234m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 22.183944702148438,
+            "y": 48.172664642333984,
+            "right": 148.64418029785156,
+            "bottom": 67.42108917236328,
+            "width": 126.46023559570312,
+            "height": 19.248424530029297
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 238.59375,
+            "y": 12,
+            "right": 267.890625,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 231.59375,
+            "bottom": 102.296875,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 231.59375,
+            "bottom": 130.296875,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 334,
+            "y": 12,
+            "right": 378,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 390 12345",
+      "pass": true,
+      "details": {
+        "text": "12345m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 20.89452362060547,
+            "y": 47.976402282714844,
+            "right": 149.93358612060547,
+            "bottom": 67.61734771728516,
+            "width": 129.0390625,
+            "height": 19.640945434570312
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 238.59375,
+            "y": 12,
+            "right": 267.890625,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 231.59375,
+            "bottom": 102.296875,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 231.59375,
+            "bottom": 130.296875,
+            "width": 219.59375,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 334,
+            "y": 12,
+            "right": 378,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "B 390",
+      "pass": true,
+      "details": {
+        "contact": {
+          "state": "CAUGHT",
+          "distance": 27.43982117606621,
+          "text": "27.4m",
+          "z": -27.43982117606621
+        },
+        "ended": {
+          "state": "GAME_OVER",
+          "hud": "27.4m",
+          "result": "27.4m",
+          "best": "27.4",
+          "z": -25.184566514630326
+        }
+      }
+    },
+    {
+      "name": "C 390",
+      "pass": true,
+      "details": [
+        "#btn-modal-retry"
+      ]
+    },
+    {
+      "name": "D 390",
+      "pass": true
+    },
+    {
+      "name": "F 390",
+      "pass": true,
+      "details": {
+        "x": 39,
+        "y": 617.03125,
+        "width": 312,
+        "height": 46
+      }
+    },
+    {
+      "name": "entry copy 390",
+      "pass": true,
+      "details": "Same course. Your own guardian chase. First to the 1,120 m finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m."
+    },
+    {
+      "name": "G 390",
+      "pass": true,
+      "details": "Share your room, then both choose Ready. First to the 1,120 m finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m."
+    },
+    {
+      "name": "result copy 390 Farthest distance wins.",
+      "pass": true,
+      "details": "Neither runner reached the finish; the greater distance wins. Course: 1,120 m."
+    },
+    {
+      "name": "result copy 390 First to the finish line in 65.00s!",
+      "pass": true,
+      "details": "First to the finish line in 65.00s! Course: 1,120 m."
+    },
+    {
+      "name": "result copy 390 A tie to the nearest tenth of a metre.",
+      "pass": true,
+      "details": "A tie to the nearest tenth of a metre. Course: 1,120 m."
+    },
+    {
+      "name": "H 844",
+      "pass": true,
+      "details": "Draw Calls: 666 | Forward draws: 0"
+    },
+    {
+      "name": "E 844",
+      "pass": true,
+      "details": {
+        "x": 173,
+        "y": 315,
+        "width": 498,
+        "height": 44
+      }
+    },
+    {
+      "name": "A 844 6",
+      "pass": true,
+      "details": {
+        "text": "6m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 125.42794036865234,
+            "y": 18.96764373779297,
+            "right": 195.15017700195312,
+            "bottom": 44.31360626220703,
+            "width": 69.72223663330078,
+            "height": 25.345962524414062
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 22.976333618164062,
+            "y": 48.29327392578125,
+            "right": 147.85179138183594,
+            "bottom": 67.30047607421875,
+            "width": 124.87545776367188,
+            "height": 19.0072021484375
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 147,
+            "bottom": 102.296875,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 232,
+            "bottom": 130.296875,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 788,
+            "y": 12,
+            "right": 832,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 844 1234",
+      "pass": true,
+      "details": {
+        "text": "1234m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 22.18399429321289,
+            "y": 48.172672271728516,
+            "right": 148.64413833618164,
+            "bottom": 67.42108154296875,
+            "width": 126.46014404296875,
+            "height": 19.248409271240234
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 147,
+            "bottom": 102.296875,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 232,
+            "bottom": 130.296875,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 788,
+            "y": 12,
+            "right": 832,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 844 12345",
+      "pass": true,
+      "details": {
+        "text": "12345m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 20.515060424804688,
+            "y": 47.918643951416016,
+            "right": 150.3130645751953,
+            "bottom": 67.67510986328125,
+            "width": 129.79800415039062,
+            "height": 19.756465911865234
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 147,
+            "bottom": 102.296875,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 232,
+            "bottom": 130.296875,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 788,
+            "y": 12,
+            "right": 832,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "B 844",
+      "pass": true,
+      "details": {
+        "contact": {
+          "state": "CAUGHT",
+          "distance": 27.43982117606621,
+          "text": "27.4m",
+          "z": -27.43982117606621
+        },
+        "ended": {
+          "state": "GAME_OVER",
+          "hud": "27.4m",
+          "result": "27.4m",
+          "best": "27.4",
+          "z": -25.184566514630326
+        }
+      }
+    },
+    {
+      "name": "C 844",
+      "pass": true,
+      "details": [
+        "#btn-modal-retry"
+      ]
+    },
+    {
+      "name": "D 844",
+      "pass": true
+    },
+    {
+      "name": "F 844",
+      "pass": true,
+      "details": {
+        "x": 215,
+        "y": 319,
+        "width": 414,
+        "height": 46
+      }
+    },
+    {
+      "name": "entry copy 844",
+      "pass": true,
+      "details": "Same course. Your own guardian chase. First to the 1,120 m finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m."
+    },
+    {
+      "name": "G 844",
+      "pass": true,
+      "details": "Share your room, then both choose Ready. First to the 1,120 m finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m."
+    },
+    {
+      "name": "result copy 844 Farthest distance wins.",
+      "pass": true,
+      "details": "Neither runner reached the finish; the greater distance wins. Course: 1,120 m."
+    },
+    {
+      "name": "result copy 844 First to the finish line in 65.00s!",
+      "pass": true,
+      "details": "First to the finish line in 65.00s! Course: 1,120 m."
+    },
+    {
+      "name": "result copy 844 A tie to the nearest tenth of a metre.",
+      "pass": true,
+      "details": "A tie to the nearest tenth of a metre. Course: 1,120 m."
+    },
+    {
+      "name": "H 667",
+      "pass": true,
+      "details": "Draw Calls: 677 | Forward draws: 0"
+    },
+    {
+      "name": "E 667",
+      "pass": true,
+      "details": {
+        "x": 84.5,
+        "y": 300,
+        "width": 498,
+        "height": 44
+      }
+    },
+    {
+      "name": "A 667 6",
+      "pass": true,
+      "details": {
+        "text": "6m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 125.14608764648438,
+            "y": 18.865184783935547,
+            "right": 195.43203735351562,
+            "bottom": 44.41606521606445,
+            "width": 70.28594970703125,
+            "height": 25.550880432128906
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 22.933124542236328,
+            "y": 48.28669738769531,
+            "right": 147.8950080871582,
+            "bottom": 67.30705261230469,
+            "width": 124.96188354492188,
+            "height": 19.020355224609375
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 147,
+            "bottom": 102.296875,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 232,
+            "bottom": 130.296875,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 611,
+            "y": 12,
+            "right": 655,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 667 1234",
+      "pass": true,
+      "details": {
+        "text": "1234m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 21.880294799804688,
+            "y": 48.12644577026367,
+            "right": 148.9478302001953,
+            "bottom": 67.46730041503906,
+            "width": 127.06753540039062,
+            "height": 19.34085464477539
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 147,
+            "bottom": 102.296875,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 232,
+            "bottom": 130.296875,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 611,
+            "y": 12,
+            "right": 655,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 667 12345",
+      "pass": true,
+      "details": {
+        "text": "12345m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 20.514907836914062,
+            "y": 47.91862106323242,
+            "right": 150.31321716308594,
+            "bottom": 67.67513275146484,
+            "width": 129.79830932617188,
+            "height": 19.756511688232422
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 239,
+            "y": 12,
+            "right": 268.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 147,
+            "bottom": 102.296875,
+            "width": 135,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 232,
+            "bottom": 130.296875,
+            "width": 220,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 611,
+            "y": 12,
+            "right": 655,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "B 667",
+      "pass": true,
+      "details": {
+        "contact": {
+          "state": "CAUGHT",
+          "distance": 27.43982117606621,
+          "text": "27.4m",
+          "z": -27.43982117606621
+        },
+        "ended": {
+          "state": "GAME_OVER",
+          "hud": "27.4m",
+          "result": "27.4m",
+          "best": "27.4",
+          "z": -25.184566514630326
+        }
+      }
+    },
+    {
+      "name": "C 667",
+      "pass": true,
+      "details": [
+        "#btn-modal-retry"
+      ]
+    },
+    {
+      "name": "D 667",
+      "pass": true
+    },
+    {
+      "name": "F 667",
+      "pass": true,
+      "details": {
+        "x": 126.5,
+        "y": 304,
+        "width": 414,
+        "height": 46
+      }
+    },
+    {
+      "name": "entry copy 667",
+      "pass": true,
+      "details": "Same course. Your own guardian chase. First to the 1,120 m finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m."
+    },
+    {
+      "name": "G 667",
+      "pass": true,
+      "details": "Share your room, then both choose Ready. First to the 1,120 m finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m."
+    },
+    {
+      "name": "result copy 667 Farthest distance wins.",
+      "pass": true,
+      "details": "Neither runner reached the finish; the greater distance wins. Course: 1,120 m."
+    },
+    {
+      "name": "result copy 667 First to the finish line in 65.00s!",
+      "pass": true,
+      "details": "First to the finish line in 65.00s! Course: 1,120 m."
+    },
+    {
+      "name": "result copy 667 A tie to the nearest tenth of a metre.",
+      "pass": true,
+      "details": "A tie to the nearest tenth of a metre. Course: 1,120 m."
+    },
+    {
+      "name": "H 1280",
+      "pass": true,
+      "details": "Draw Calls: 679 | Forward draws: 0"
+    },
+    {
+      "name": "E 1280",
+      "pass": true,
+      "details": {
+        "x": 460,
+        "y": 586.046875,
+        "width": 360,
+        "height": 44
+      }
+    },
+    {
+      "name": "A 1280 6",
+      "pass": true,
+      "details": {
+        "text": "6m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 23,
+            "y": 48.296875,
+            "right": 147.828125,
+            "bottom": 67.296875,
+            "width": 124.828125,
+            "height": 19
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 279,
+            "y": 12,
+            "right": 308.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 272,
+            "bottom": 102.296875,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 272,
+            "bottom": 130.296875,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 1224,
+            "y": 12,
+            "right": 1268,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 1280 1234",
+      "pass": true,
+      "details": {
+        "text": "1234m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 22.276718139648438,
+            "y": 48.18678283691406,
+            "right": 148.55140686035156,
+            "bottom": 67.40696716308594,
+            "width": 126.27468872070312,
+            "height": 19.220184326171875
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 279,
+            "y": 12,
+            "right": 308.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 272,
+            "bottom": 102.296875,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 272,
+            "bottom": 130.296875,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 1224,
+            "y": 12,
+            "right": 1268,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "A 1280 12345",
+      "pass": true,
+      "details": {
+        "text": "12345m",
+        "fits": true,
+        "inside": true,
+        "boxes": [
+          {
+            "selector": "#hud-score-val",
+            "x": 23,
+            "y": 19,
+            "right": 124.15625,
+            "bottom": 44.296875,
+            "width": 101.15625,
+            "height": 25.296875
+          },
+          {
+            "selector": "#hud-coin-badge",
+            "x": 134.15625,
+            "y": 22.140625,
+            "right": 186.421875,
+            "bottom": 41.140625,
+            "width": 52.265625,
+            "height": 19
+          },
+          {
+            "selector": "#hud-shield-badge",
+            "x": 20.894744873046875,
+            "y": 47.97643280029297,
+            "right": 149.93338012695312,
+            "bottom": 67.6173095703125,
+            "width": 129.03863525390625,
+            "height": 19.64087677001953
+          },
+          {
+            "selector": "#hud-multiplier-pill",
+            "x": 279,
+            "y": 12,
+            "right": 308.296875,
+            "bottom": 45,
+            "width": 29.296875,
+            "height": 33
+          },
+          {
+            "selector": ".guardian-bar",
+            "x": 12,
+            "y": 78.296875,
+            "right": 272,
+            "bottom": 102.296875,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": "#run-feedback",
+            "x": 12,
+            "y": 106.296875,
+            "right": 272,
+            "bottom": 130.296875,
+            "width": 260,
+            "height": 24
+          },
+          {
+            "selector": ".top-right-bar",
+            "x": 1224,
+            "y": 12,
+            "right": 1268,
+            "bottom": 56,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "overlaps": []
+      }
+    },
+    {
+      "name": "B 1280",
+      "pass": true,
+      "details": {
+        "contact": {
+          "state": "CAUGHT",
+          "distance": 27.43982117606621,
+          "text": "27.4m",
+          "z": -27.43982117606621
+        },
+        "ended": {
+          "state": "GAME_OVER",
+          "hud": "27.4m",
+          "result": "27.4m",
+          "best": "27.4",
+          "z": -25.184566514630326
+        }
+      }
+    },
+    {
+      "name": "C 1280",
+      "pass": true,
+      "details": [
+        "#btn-modal-retry"
+      ]
+    },
+    {
+      "name": "D 1280",
+      "pass": true
+    },
+    {
+      "name": "F 1280",
+      "pass": true,
+      "details": {
+        "x": 437,
+        "y": 590,
+        "width": 406,
+        "height": 46
+      }
+    },
+    {
+      "name": "entry copy 1280",
+      "pass": true,
+      "details": "Same course. Your own guardian chase. First to the 1,120 m finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m."
+    },
+    {
+      "name": "G 1280",
+      "pass": true,
+      "details": "Share your room, then both choose Ready. First to the 1,120 m finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m."
+    },
+    {
+      "name": "result copy 1280 Farthest distance wins.",
+      "pass": true,
+      "details": "Neither runner reached the finish; the greater distance wins. Course: 1,120 m."
+    },
+    {
+      "name": "result copy 1280 First to the finish line in 65.00s!",
+      "pass": true,
+      "details": "First to the finish line in 65.00s! Course: 1,120 m."
+    },
+    {
+      "name": "result copy 1280 A tie to the nearest tenth of a metre.",
+      "pass": true,
+      "details": "A tie to the nearest tenth of a metre. Course: 1,120 m."
+    },
+    {
+      "name": "page exceptions",
+      "pass": true,
+      "details": []
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,66 @@
+{
+  "checks": [
+    {
+      "name": "A/H home 390",
+      "details": "Swipe to dodge, jump and slide"
+    },
+    {
+      "name": "I camera timing / unchanged start movement",
+      "details": {
+        "first": 1.45,
+        "retry": 0.4
+      }
+    },
+    {
+      "name": "E persistent first Tease / dare priority / pause",
+      "details": "passed"
+    },
+    {
+      "name": "F real food pickups / G multiplier once across retries",
+      "details": {
+        "callout": {
+          "type": "SAMAY_BAJI_OFFERING",
+          "title": "🍲 SAMAY BAJI SNACK!",
+          "subtitle": "Lakhey stops for a bite! (+3.2m lead, +120)",
+          "points": 120,
+          "multiplier": 2,
+          "timestamp": 16369.200000017881
+        },
+        "distraction": 2.8
+      }
+    },
+    {
+      "name": "How to play includes Tease",
+      "details": "passed"
+    },
+    {
+      "name": "B/D run controls 390",
+      "details": "passed"
+    },
+    {
+      "name": "A/H home 844",
+      "details": "Swipe to dodge, jump and slide"
+    },
+    {
+      "name": "B/D run controls 844",
+      "details": "passed"
+    },
+    {
+      "name": "A/H home 1280",
+      "details": "Arrow keys or WASD · Space to jump"
+    },
+    {
+      "name": "B/D run controls 1280",
+      "details": "passed"
+    },
+    {
+      "name": "C settings persisted",
+      "details": "passed"
+    },
+    {
+      "name": "C settings blocked storage / session Tease fallback",
+      "details": "passed"
+    }
+  ],
+  "errors": []
+}

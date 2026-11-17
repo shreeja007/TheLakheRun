@@ -220,3 +220,28 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   0% { transform: scale(1); box-shadow: 0 0 2px rgba(245, 158, 11, 0.3); }
   100% { transform: scale(1.03); box-shadow: 0 0 10px rgba(245, 158, 11, 0.8); }
 }
+
+/* T057: a quiet home card leaves the street standoff as the main attraction. */
+#ready-banner, #ready-banner:hover {
+  left: 18px; top: 50%; bottom: auto; transform: translateY(-50%);
+  width: min(300px, 34vw); max-height: calc(100dvh - 150px);
+  margin: 0; padding: 18px; transition: none;
+}
+#ready-banner .tease-bubble { animation: none; }
+@media (orientation: portrait) {
+  #ready-banner, #ready-banner:hover {
+    left: 50%; top: auto; bottom: max(18px, env(safe-area-inset-bottom));
+    transform: translateX(-50%); width: min(380px, calc(100% - 32px));
+    max-height: 38dvh; padding: 14px 18px;
+  }
+  #ready-banner h1 { font-size: 30px; margin: 4px 0; }
+  #ready-banner .tease-bubble { margin-bottom: 8px; }
+  #ready-banner #btn-play { margin-top: 10px; }
+  #ready-banner #home-controls-hint { margin-top: 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #ready-banner, #ready-banner:hover {
+    top: auto; bottom: 14px; transform: none; max-height: calc(100dvh - 100px);
+    padding: 12px 16px;
+  }
+}

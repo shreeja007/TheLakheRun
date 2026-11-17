@@ -46,6 +46,7 @@ export class GuardianController {
   private state: GuardianState = 'TRACKING';
   private runCycleTime = 0;
   private idleTime = 0;
+  private readonly idleMotion = matchMedia('(prefers-reduced-motion: reduce)');
   private catchAnimProgress = 0;
   private lastSurgePhase = 0;
   private introStompTriggered = false;
@@ -272,6 +273,8 @@ export class GuardianController {
   }
 
   public update(dt: number, playerX: number, playerZ: number, isRunning: boolean): void {
+    if (!isRunning && document.hidden) return;
+    if (!isRunning && this.state === 'TRACKING') this.idleTime += dt;
     // 1. Follow distance interpolation
     const distDiff = this.targetFollowDistance - this.followDistance;
     if (Math.abs(distDiff) > 0.02) {
@@ -372,6 +375,12 @@ export class GuardianController {
     }
 
     this.currentY = 0.9 + verticalBob - visualYDrop;
+    if (!isRunning && this.state === 'TRACKING') {
+      const phase = this.idleTime * Math.PI * 2 / 3.2;
+      const motion = this.idleMotion.matches ? 0.2 : 1;
+      this.currentY += (1 - Math.cos(phase * 2)) * 0.045 * motion;
+      this.currentX = playerX + Math.sin(phase) * 0.18 * motion;
+    }
     this.currentZ = playerZ + this.followDistance - dynamicSurge;
 
     // Apply positions
@@ -467,32 +476,25 @@ export class GuardianController {
         this.torsoNode?.setLocalEulerAngles(0, 0, 0);
 
       } else {
-        this.idleTime += dt;
-        // Majestic festival guardian ready pose facing the cheeky runner
-        const breath = Math.sin(this.idleTime * 1.8) * 1.8;
-        this.modelRoot.setLocalEulerAngles(2.0, 0, breath);
-
-        // Alert guardian pose: Left claw raised in challenge
-        const leftArmWave = Math.sin(this.idleTime * 2.4) * 4.0;
-        this.leftArmNode?.setLocalEulerAngles(28.0 + leftArmWave, 0, -18.0);
-        this.leftElbowNode?.setLocalEulerAngles(54.0, 0, 0);
-
-        // Right arm: Holds Chāmara (yak-tail whisk) aloft, flicking rhythmically in anticipation
-        const whiskFlick = Math.sin(this.idleTime * 3.8) * 16.0;
-        const whiskTilt = Math.cos(this.idleTime * 2.6) * 10.0;
-        this.rightArmNode?.setLocalEulerAngles(32.0 + Math.cos(this.idleTime * 1.8) * 4.0, 0, 20.0);
-        this.rightElbowNode?.setLocalEulerAngles(68.0, 0, 0);
-        this.chamaraNode?.setLocalEulerAngles(-24.0 + whiskFlick, whiskTilt, 0);
-
-        this.leftLegNode?.setLocalEulerAngles(4.0, 0, -3.0);
-        this.rightLegNode?.setLocalEulerAngles(-4.0, 0, 3.0);
-        this.leftKneeNode?.setLocalEulerAngles(-8.0, 0, 0);
-        this.rightKneeNode?.setLocalEulerAngles(-8.0, 0, 0);
-
-        // Flowing mane and attentive head tilt focused on Tuku's antics
-        this.maneNode?.setLocalEulerAngles(Math.sin(this.idleTime * 1.6) * 6.0, 0, 0);
-        this.headNode?.setLocalEulerAngles(4.0 + Math.sin(this.idleTime * 2.2) * 2.5, -4.0, 0);
-        this.torsoNode?.setLocalEulerAngles(0, 0, 0);
+        // Fictional, non-ritual play: weight shifts, knee bounce, free-hand beckon.
+        // The existing carried prop stays still; no ceremonial movement is authored here.
+        const motion = this.idleMotion.matches ? 0.2 : 1;
+        const phase = this.idleTime * Math.PI * 2 / 3.2;
+        const sway = Math.sin(phase) * motion;
+        const call = Math.max(0, Math.sin(phase));
+        this.modelRoot.setLocalEulerAngles(2.0, 0, sway * 7);
+        this.leftArmNode?.setLocalEulerAngles(28 + call * 28 * motion, 0, -24);
+        this.leftElbowNode?.setLocalEulerAngles(54 + Math.sin(phase * 4) * call * 28 * motion, 0, 0);
+        this.rightArmNode?.setLocalEulerAngles(12, 0, 12);
+        this.rightElbowNode?.setLocalEulerAngles(20, 0, 0);
+        this.chamaraNode?.setLocalEulerAngles(0, 0, 0);
+        this.leftLegNode?.setLocalEulerAngles(4 + sway * 10, 0, -3);
+        this.rightLegNode?.setLocalEulerAngles(-4 - sway * 10, 0, 3);
+        this.leftKneeNode?.setLocalEulerAngles(-8 - call * 16 * motion, 0, 0);
+        this.rightKneeNode?.setLocalEulerAngles(-8 - Math.max(0, -Math.sin(phase)) * 16 * motion, 0, 0);
+        this.maneNode?.setLocalEulerAngles(Math.sin(phase * 3) * 10 * motion, 0, sway * 8);
+        this.headNode?.setLocalEulerAngles(4 + Math.sin(phase * 2) * 6 * motion, -4 - sway * 10, 0);
+        this.torsoNode?.setLocalEulerAngles(0, sway * 8, 0);
       }
     }
 

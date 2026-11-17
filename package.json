@@ -14,6 +14,7 @@
     "test:ui": "node scripts/test-ui-mobile.mjs",
     "test:hud": "node scripts/test-hud.mjs",
     "test:first-minute": "node scripts/test-first-minute.mjs",
+    "test:home": "node scripts/test-home-standoff.mjs",
     "test:movement": "node scripts/test-movement.mjs",
     "test:obstacles": "node scripts/test-obstacles.mjs",
     "test:hazard-clarity": "node scripts/test-hazard-clarity.mjs",

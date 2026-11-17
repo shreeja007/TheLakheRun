@@ -1,0 +1,315 @@
+{
+  "checks": [
+    {
+      "name": "CASE_A_HAZARD_ACTION_CUES",
+      "details": [
+        {
+          "type": "LOW_BARRIER",
+          "action": "JUMP",
+          "expectedCue": "Cue_JUMP",
+          "cueFound": true,
+          "nodeName": "Cue_JUMP",
+          "materialName": null
+        },
+        {
+          "type": "TALL_BLOCK",
+          "action": "DODGE",
+          "expectedCue": "Cue_DODGE",
+          "cueFound": true,
+          "nodeName": "Cue_DODGE",
+          "materialName": null
+        },
+        {
+          "type": "ROLLING_MATKA",
+          "action": "JUMP",
+          "expectedCue": "Cue_! JUMP",
+          "cueFound": true,
+          "nodeName": "Cue_! JUMP",
+          "materialName": "Instruction: ! JUMP"
+        },
+        {
+          "type": "SLIDING_GATE",
+          "action": "DODGE",
+          "expectedCue": "Cue_DODGE",
+          "cueFound": true,
+          "nodeName": "Cue_DODGE",
+          "materialName": "Instruction: DODGE"
+        },
+        {
+          "type": "OVERHEAD_BEAM",
+          "action": "SLIDE",
+          "expectedCue": "Cue_SLIDE",
+          "cueFound": true,
+          "nodeName": "Cue_SLIDE",
+          "materialName": null
+        },
+        {
+          "type": "GHAT_STEPS",
+          "action": "JUMP",
+          "expectedCue": "Cue_JUMP",
+          "cueFound": true,
+          "nodeName": "Cue_JUMP",
+          "materialName": "Instruction: JUMP"
+        },
+        {
+          "type": "BRIDGE_ROPE",
+          "action": "SLIDE",
+          "expectedCue": "Cue_SLIDE",
+          "cueFound": true,
+          "nodeName": "Cue_SLIDE",
+          "materialName": "Instruction: BRIDGE_ROPE_SLIDE"
+        },
+        {
+          "type": "PRAYER_FLAG_GALE",
+          "action": "SLIDE",
+          "expectedCue": "Cue_SLIDE",
+          "cueFound": true,
+          "nodeName": "Cue_SLIDE",
+          "materialName": "Instruction: SLIDE"
+        },
+        {
+          "type": "PULU_KISI_CROSSING",
+          "action": "DODGE",
+          "expectedCue": "Cue_CROSSING",
+          "cueFound": true,
+          "nodeName": "Cue_CROSSING",
+          "materialName": null
+        }
+      ]
+    },
+    {
+      "name": "CASE_B_BRIDGE_ROPE_DISTINCTION",
+      "details": {
+        "ropeMatName": "Instruction: BRIDGE_ROPE_SLIDE",
+        "distinctMaterial": true,
+        "distinctName": true,
+        "hasSuspensionDrapes": true
+      }
+    },
+    {
+      "name": "CASE_C_FLAG_RULE_ONCE",
+      "details": {
+        "beforeText": "",
+        "beforeHidden": true,
+        "firstFlagText": "Flags bring Lakhey closer instead of ending your run · Slide to clear",
+        "firstFlagHidden": false,
+        "expiredHidden": false,
+        "secondFlagText": "2x skill bonuses · Clear hazards, collect food or chain coins before the meter runs out",
+        "secondFlagHidden": false
+      }
+    },
+    {
+      "name": "CASE_D_LAKHEY_SCREEN_OCCLUSION",
+      "details": {
+        "beforePercent": 54.1,
+        "afterPercent": 0,
+        "normalFollowDistance": 4.2,
+        "normalOpacity": 0.4
+      }
+    },
+    {
+      "name": "CASE_E_LAKHEY_CLOSING_VISIBILITY",
+      "details": {
+        "state": "CLOSING",
+        "opacity": 1,
+        "screenPos": {
+          "x": 197.1,
+          "y": 636.3
+        },
+        "onScreen": true
+      }
+    },
+    {
+      "name": "CASE_F_COLLISION_OUTCOMES_UNCHANGED",
+      "details": {
+        "LOW_BARRIER": {
+          "state": "RUNNING",
+          "cleared": true
+        },
+        "ROLLING_MATKA": {
+          "state": "RUNNING",
+          "cleared": true
+        },
+        "OVERHEAD_BEAM": {
+          "state": "RUNNING",
+          "cleared": true
+        },
+        "GHAT_STEPS": {
+          "state": "RUNNING",
+          "cleared": true
+        },
+        "BRIDGE_ROPE": {
+          "state": "RUNNING",
+          "cleared": true
+        },
+        "PRAYER_FLAG_GALE": {
+          "state": "RUNNING",
+          "cleared": true
+        },
+        "flagBrush": {
+          "state": "RUNNING",
+          "callout": "FLAG_BRUSH",
+          "runContinues": true
+        }
+      }
+    },
+    {
+      "name": "CASE_G_DRAW_CALLS_BUDGET",
+      "details": {
+        "measured": {
+          "durbarMean": 87,
+          "riverMean": 87,
+          "templeMean": 87
+        },
+        "budget": {
+          "durbar": 118.62,
+          "river": 105.79,
+          "temple": 136.53
+        }
+      }
+    }
+  ],
+  "results": {
+    "caseA": [
+      {
+        "type": "LOW_BARRIER",
+        "action": "JUMP",
+        "expectedCue": "Cue_JUMP",
+        "cueFound": true,
+        "nodeName": "Cue_JUMP",
+        "materialName": null
+      },
+      {
+        "type": "TALL_BLOCK",
+        "action": "DODGE",
+        "expectedCue": "Cue_DODGE",
+        "cueFound": true,
+        "nodeName": "Cue_DODGE",
+        "materialName": null
+      },
+      {
+        "type": "ROLLING_MATKA",
+        "action": "JUMP",
+        "expectedCue": "Cue_! JUMP",
+        "cueFound": true,
+        "nodeName": "Cue_! JUMP",
+        "materialName": "Instruction: ! JUMP"
+      },
+      {
+        "type": "SLIDING_GATE",
+        "action": "DODGE",
+        "expectedCue": "Cue_DODGE",
+        "cueFound": true,
+        "nodeName": "Cue_DODGE",
+        "materialName": "Instruction: DODGE"
+      },
+      {
+        "type": "OVERHEAD_BEAM",
+        "action": "SLIDE",
+        "expectedCue": "Cue_SLIDE",
+        "cueFound": true,
+        "nodeName": "Cue_SLIDE",
+        "materialName": null
+      },
+      {
+        "type": "GHAT_STEPS",
+        "action": "JUMP",
+        "expectedCue": "Cue_JUMP",
+        "cueFound": true,
+        "nodeName": "Cue_JUMP",
+        "materialName": "Instruction: JUMP"
+      },
+      {
+        "type": "BRIDGE_ROPE",
+        "action": "SLIDE",
+        "expectedCue": "Cue_SLIDE",
+        "cueFound": true,
+        "nodeName": "Cue_SLIDE",
+        "materialName": "Instruction: BRIDGE_ROPE_SLIDE"
+      },
+      {
+        "type": "PRAYER_FLAG_GALE",
+        "action": "SLIDE",
+        "expectedCue": "Cue_SLIDE",
+        "cueFound": true,
+        "nodeName": "Cue_SLIDE",
+        "materialName": "Instruction: SLIDE"
+      },
+      {
+        "type": "PULU_KISI_CROSSING",
+        "action": "DODGE",
+        "expectedCue": "Cue_CROSSING",
+        "cueFound": true,
+        "nodeName": "Cue_CROSSING",
+        "materialName": null
+      }
+    ],
+    "caseB": {
+      "ropeMatName": "Instruction: BRIDGE_ROPE_SLIDE",
+      "distinctMaterial": true,
+      "distinctName": true,
+      "hasSuspensionDrapes": true
+    },
+    "caseC": {
+      "beforeText": "",
+      "beforeHidden": true,
+      "firstFlagText": "Flags bring Lakhey closer instead of ending your run · Slide to clear",
+      "firstFlagHidden": false,
+      "expiredHidden": false,
+      "secondFlagText": "2x skill bonuses · Clear hazards, collect food or chain coins before the meter runs out",
+      "secondFlagHidden": false
+    },
+    "caseD": {
+      "beforePercent": 54.1,
+      "afterPercent": 0,
+      "normalFollowDistance": 4.2,
+      "normalOpacity": 0.4
+    },
+    "caseE": {
+      "state": "CLOSING",
+      "opacity": 1,
+      "screenPos": {
+        "x": 197.1,
+        "y": 636.3
+      },
+      "onScreen": true
+    },
+    "caseF": {
+      "LOW_BARRIER": {
+        "state": "RUNNING",
+        "cleared": true
+      },
+      "ROLLING_MATKA": {
+        "state": "RUNNING",
+        "cleared": true
+      },
+      "OVERHEAD_BEAM": {
+        "state": "RUNNING",
+        "cleared": true
+      },
+      "GHAT_STEPS": {
+        "state": "RUNNING",
+        "cleared": true
+      },
+      "BRIDGE_ROPE": {
+        "state": "RUNNING",
+        "cleared": true
+      },
+      "PRAYER_FLAG_GALE": {
+        "state": "RUNNING",
+        "cleared": true
+      },
+      "flagBrush": {
+        "state": "RUNNING",
+        "callout": "FLAG_BRUSH",
+        "runContinues": true
+      }
+    },
+    "caseG": {
+      "durbarMean": 87,
+      "riverMean": 87,
+      "templeMean": 87
+    }
+  },
+  "errors": []
+}

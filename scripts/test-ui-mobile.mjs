@@ -207,11 +207,21 @@ try {
 
   await mobile.evaluate(() => window.__game.triggerAction('RESET', 'Test cancelled/multi-touch'));
   const touchSession = await mobileContext.newCDPSession(mobile);
-  // Use the exposed canvas below the Ready card, not the zoomable menu surface.
-  const firstTouch = { x: 80, y: 610, id: 1 };
+  // T057 moves the card below the characters. Keep this canvas-input check in the
+  // open stage, and assert its hit targets so a layout change cannot pinch-zoom the menu.
+  const touchY = await mobile.evaluate(() => {
+    const top = document.querySelector('.top-header').getBoundingClientRect().bottom;
+    const bottom = document.querySelector('#ready-banner').getBoundingClientRect().top;
+    const y = (top + bottom) / 2;
+    if (bottom <= top || [80, 180, 260].some(x => document.elementFromPoint(x, y)?.id !== 'application-canvas')) {
+      throw new Error('Multitouch test requires exposed canvas between header and home card');
+    }
+    return y;
+  });
+  const firstTouch = { x: 80, y: touchY, id: 1 };
   await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [firstTouch] });
-  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [firstTouch, { x: 180, y: 610, id: 2 }] });
-  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [firstTouch, { x: 260, y: 610, id: 2 }] });
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [firstTouch, { x: 180, y: touchY, id: 2 }] });
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [firstTouch, { x: 260, y: touchY, id: 2 }] });
   assert.equal(await state(mobile), 'READY');
   await touchSession.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
   assert.equal(await state(mobile), 'READY');

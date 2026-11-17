@@ -1,0 +1,1462 @@
+{
+  "phase": "after",
+  "scenarios": 36,
+  "checks": [
+    {
+      "name": "LOW_BARRIER/standing: contact classification",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/standing: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/standing: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/standing: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/standing: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/standing: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/standing: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/lane-change: contact classification",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/lane-change: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/lane-change: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/lane-change: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/lane-change: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/lane-change: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/lane-change: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/jump: contact classification",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/jump: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/jump: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/jump: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/jump: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/jump: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/jump: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/slide: contact classification",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/slide: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/slide: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/slide: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/slide: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/slide: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER/slide: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/standing: contact classification",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/standing: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/standing: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/standing: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/standing: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/standing: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/standing: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/lane-change: contact classification",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/lane-change: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/lane-change: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/lane-change: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/lane-change: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/lane-change: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/lane-change: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/jump: contact classification",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/jump: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/jump: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/jump: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/jump: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/jump: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/jump: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/slide: contact classification",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/slide: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/slide: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/slide: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/slide: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/slide: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK/slide: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/standing: contact classification",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/standing: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/standing: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/standing: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/standing: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/standing: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/standing: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/lane-change: contact classification",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/lane-change: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/lane-change: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/lane-change: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/lane-change: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/lane-change: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/lane-change: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/jump: contact classification",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/jump: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/jump: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/jump: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/jump: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/jump: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/jump: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/slide: contact classification",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/slide: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/slide: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/slide: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/slide: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/slide: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA/slide: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/standing: contact classification",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/standing: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/standing: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/standing: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/standing: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/standing: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/standing: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/lane-change: contact classification",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/lane-change: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/lane-change: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/lane-change: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/lane-change: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/lane-change: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/lane-change: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/jump: contact classification",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/jump: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/jump: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/jump: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/jump: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/jump: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/jump: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/slide: contact classification",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM/slide: existing duck/soft-flag rules preserved",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/standing: contact classification",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/standing: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/standing: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/standing: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/standing: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/standing: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/standing: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/lane-change: contact classification",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/lane-change: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/lane-change: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/lane-change: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/lane-change: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/lane-change: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/lane-change: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/jump: contact classification",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/jump: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/jump: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/jump: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/jump: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/jump: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/jump: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/slide: contact classification",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/slide: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/slide: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/slide: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/slide: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/slide: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS/slide: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/standing: contact classification",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/standing: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/standing: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/standing: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/standing: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/standing: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/standing: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/lane-change: contact classification",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/lane-change: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/lane-change: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/lane-change: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/lane-change: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/lane-change: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/lane-change: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/jump: contact classification",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/jump: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/jump: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/jump: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/jump: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/jump: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/jump: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/slide: contact classification",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE/slide: existing duck/soft-flag rules preserved",
+      "passed": true
+    },
+    {
+      "name": "PRAYER_FLAG_GALE/standing: contact classification",
+      "passed": true
+    },
+    {
+      "name": "PRAYER_FLAG_GALE/standing: existing duck/soft-flag rules preserved",
+      "passed": true
+    },
+    {
+      "name": "PRAYER_FLAG_GALE/lane-change: contact classification",
+      "passed": true
+    },
+    {
+      "name": "PRAYER_FLAG_GALE/lane-change: existing duck/soft-flag rules preserved",
+      "passed": true
+    },
+    {
+      "name": "PRAYER_FLAG_GALE/jump: contact classification",
+      "passed": true
+    },
+    {
+      "name": "PRAYER_FLAG_GALE/jump: existing duck/soft-flag rules preserved",
+      "passed": true
+    },
+    {
+      "name": "PRAYER_FLAG_GALE/slide: contact classification",
+      "passed": true
+    },
+    {
+      "name": "PRAYER_FLAG_GALE/slide: existing duck/soft-flag rules preserved",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/standing: contact classification",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/standing: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/standing: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/standing: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/standing: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/standing: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/standing: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/lane-change: contact classification",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/lane-change: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/lane-change: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/lane-change: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/lane-change: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/lane-change: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/lane-change: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/jump: contact classification",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/jump: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/jump: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/jump: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/jump: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/jump: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/jump: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/slide: contact classification",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/slide: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/slide: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/slide: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/slide: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/slide: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE/slide: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/standing: contact classification",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/standing: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/standing: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/standing: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/standing: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/standing: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/standing: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/lane-change: contact classification",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/lane-change: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/lane-change: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/lane-change: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/lane-change: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/lane-change: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/lane-change: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/jump: contact classification",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/jump: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/jump: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/jump: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/jump: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/jump: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/jump: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/slide: contact classification",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/slide: running at 1.5s, shield spent, grace expired",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/slide: obstacle cleared immediately",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/slide: continuous x/z and normal pace",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/slide: action finishes and run pose restored within 0.4s",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/slide: no repeat hit in 2.5s",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING/slide: new unshielded hazard at +2s catches",
+      "passed": true
+    },
+    {
+      "name": "LOW_BARRIER: hidden until recycle, pool restored and unshielded reuse catches",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK: hidden until recycle, pool restored and unshielded reuse catches",
+      "passed": true
+    },
+    {
+      "name": "ROLLING_MATKA: hidden until recycle, pool restored and unshielded reuse catches",
+      "passed": true
+    },
+    {
+      "name": "OVERHEAD_BEAM: hidden until recycle, pool restored and unshielded reuse catches",
+      "passed": true
+    },
+    {
+      "name": "GHAT_STEPS: hidden until recycle, pool restored and unshielded reuse catches",
+      "passed": true
+    },
+    {
+      "name": "BRIDGE_ROPE: hidden until recycle, pool restored and unshielded reuse catches",
+      "passed": true
+    },
+    {
+      "name": "SLIDING_GATE: hidden until recycle, pool restored and unshielded reuse catches",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING: hidden until recycle, pool restored and unshielded reuse catches",
+      "passed": true
+    },
+    {
+      "name": "Grace clears only the next contacted hazard while preserving immunity",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK at 24fps: normal pace, pose and no repeat hit",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING at 24fps: normal pace, pose and no repeat hit",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK at 30fps: normal pace, pose and no repeat hit",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING at 30fps: normal pace, pose and no repeat hit",
+      "passed": true
+    },
+    {
+      "name": "TALL_BLOCK at 120fps: normal pace, pose and no repeat hit",
+      "passed": true
+    },
+    {
+      "name": "PULU_KISI_CROSSING at 120fps: normal pace, pose and no repeat hit",
+      "passed": true
+    },
+    {
+      "name": "No browser errors",
+      "passed": true
+    }
+  ],
+  "metrics": [
+    {
+      "type": "LOW_BARRIER",
+      "mode": "standing",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.19209384935697374
+    },
+    {
+      "type": "LOW_BARRIER",
+      "mode": "lane-change",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.23290941732893838
+    },
+    {
+      "type": "LOW_BARRIER",
+      "mode": "jump",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.20821372914177178
+    },
+    {
+      "type": "LOW_BARRIER",
+      "mode": "slide",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.20346063104875758
+    },
+    {
+      "type": "TALL_BLOCK",
+      "mode": "standing",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.18564550975398048
+    },
+    {
+      "type": "TALL_BLOCK",
+      "mode": "lane-change",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.21757679345215836
+    },
+    {
+      "type": "TALL_BLOCK",
+      "mode": "jump",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.21681574709723422
+    },
+    {
+      "type": "TALL_BLOCK",
+      "mode": "slide",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.20346063104875758
+    },
+    {
+      "type": "ROLLING_MATKA",
+      "mode": "standing",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.18455350310685864
+    },
+    {
+      "type": "ROLLING_MATKA",
+      "mode": "lane-change",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.21731069334365943
+    },
+    {
+      "type": "ROLLING_MATKA",
+      "mode": "jump",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.1998577200599536
+    },
+    {
+      "type": "ROLLING_MATKA",
+      "mode": "slide",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.20346063104875758
+    },
+    {
+      "type": "OVERHEAD_BEAM",
+      "mode": "standing",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.18746696501764512
+    },
+    {
+      "type": "OVERHEAD_BEAM",
+      "mode": "lane-change",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.23028077166220404
+    },
+    {
+      "type": "OVERHEAD_BEAM",
+      "mode": "jump",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.1900734356086018
+    },
+    {
+      "type": "OVERHEAD_BEAM",
+      "mode": "slide",
+      "absorbed": false,
+      "passUnder": true,
+      "soft": false,
+      "lastStumble": -1,
+      "minForwardRatio": 0.3799711221947119,
+      "maxForwardRatio": 0.9998000399920187,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0.3410793013700584,
+      "maxCameraStep": 0.20346504786366845
+    },
+    {
+      "type": "GHAT_STEPS",
+      "mode": "standing",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.19490642576157313
+    },
+    {
+      "type": "GHAT_STEPS",
+      "mode": "lane-change",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.21611217157309787
+    },
+    {
+      "type": "GHAT_STEPS",
+      "mode": "jump",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.1915109653154633
+    },
+    {
+      "type": "GHAT_STEPS",
+      "mode": "slide",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.20631496761925933
+    },
+    {
+      "type": "BRIDGE_ROPE",
+      "mode": "standing",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.19006306914544893
+    },
+    {
+      "type": "BRIDGE_ROPE",
+      "mode": "lane-change",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.22991271348108178
+    },
+    {
+      "type": "BRIDGE_ROPE",
+      "mode": "jump",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.1945267494626894
+    },
+    {
+      "type": "BRIDGE_ROPE",
+      "mode": "slide",
+      "absorbed": false,
+      "passUnder": true,
+      "soft": false,
+      "lastStumble": -1,
+      "minForwardRatio": 0.3799711221947119,
+      "maxForwardRatio": 0.9998000399920187,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0.3410793013700584,
+      "maxCameraStep": 0.20346504786366845
+    },
+    {
+      "type": "PRAYER_FLAG_GALE",
+      "mode": "standing",
+      "absorbed": false,
+      "passUnder": false,
+      "soft": true,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.19012561074508944
+    },
+    {
+      "type": "PRAYER_FLAG_GALE",
+      "mode": "lane-change",
+      "absorbed": false,
+      "passUnder": false,
+      "soft": true,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.20673048137889546
+    },
+    {
+      "type": "PRAYER_FLAG_GALE",
+      "mode": "jump",
+      "absorbed": false,
+      "passUnder": false,
+      "soft": true,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.19208463780383603
+    },
+    {
+      "type": "PRAYER_FLAG_GALE",
+      "mode": "slide",
+      "absorbed": false,
+      "passUnder": true,
+      "soft": false,
+      "lastStumble": -1,
+      "minForwardRatio": 0.34997550171487873,
+      "maxForwardRatio": 0.9998000399920209,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0.4767436750251619,
+      "maxCameraStep": 0.20347281589086655
+    },
+    {
+      "type": "SLIDING_GATE",
+      "mode": "standing",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.19255743153654115
+    },
+    {
+      "type": "SLIDING_GATE",
+      "mode": "lane-change",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.21952112766959053
+    },
+    {
+      "type": "SLIDING_GATE",
+      "mode": "jump",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.18811661823189965
+    },
+    {
+      "type": "SLIDING_GATE",
+      "mode": "slide",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.20346063104875758
+    },
+    {
+      "type": "PULU_KISI_CROSSING",
+      "mode": "standing",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.18667777622415138
+    },
+    {
+      "type": "PULU_KISI_CROSSING",
+      "mode": "lane-change",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920203,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.2312290989143009
+    },
+    {
+      "type": "PULU_KISI_CROSSING",
+      "mode": "jump",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.20636792371679144
+    },
+    {
+      "type": "PULU_KISI_CROSSING",
+      "mode": "slide",
+      "absorbed": true,
+      "passUnder": false,
+      "soft": false,
+      "contactTime": 0,
+      "lastStumble": -1,
+      "minForwardRatio": 0.9998000399919837,
+      "maxForwardRatio": 0.9998000399920212,
+      "maxXDeviation": 0,
+      "maxZDeviation": 0,
+      "maxCameraStep": 0.20346063104875758
+    }
+  ],
+  "errors": []
+}

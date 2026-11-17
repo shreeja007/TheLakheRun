@@ -1,0 +1,34 @@
+[
+  {
+    "command": "npm run test:home",
+    "exitCode": 0
+  },
+  {
+    "command": "npm run test:ui",
+    "exitCode": 1
+  },
+  {
+    "command": "npm run test:hud",
+    "exitCode": 0
+  },
+  {
+    "command": "npm run test:movement",
+    "exitCode": 0
+  },
+  {
+    "command": "npm run test:hazard-clarity",
+    "exitCode": 0
+  },
+  {
+    "command": "npm run test:shield",
+    "exitCode": 0
+  },
+  {
+    "command": "npm run test:escape",
+    "exitCode": 0
+  },
+  {
+    "command": "node ../../../scripts/test-polish.mjs (cwd reports/evidence/T057)",
+    "exitCode": 0
+  }
+]

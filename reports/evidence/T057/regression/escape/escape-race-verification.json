@@ -1,0 +1,46 @@
+{
+  "origin": "http://127.0.0.1:4197",
+  "results": [
+    {
+      "name": "Tease dare triggers Lakhey surge and active challenge state",
+      "details": "passed"
+    },
+    {
+      "name": "Tease anti-spam ignored during active challenge window",
+      "details": "passed"
+    },
+    {
+      "name": "Clean hazard clear during dare unlocks Speed Burst and pushes Lakhey back",
+      "details": "passed"
+    },
+    {
+      "name": "Burst transitions smoothly to cooldown; tease locked during cooldown",
+      "details": "passed"
+    },
+    {
+      "name": "Cooldown expires and returns cleanly to IDLE",
+      "details": "passed"
+    },
+    {
+      "name": "Race HUD displays 1,120m course and finish flag",
+      "details": "passed"
+    },
+    {
+      "name": "Final stretch fanfare callout triggers at 1,000m",
+      "details": "passed"
+    },
+    {
+      "name": "Finish line sprint corridor (1,085m - 1,135m) is kept clear of random hazards",
+      "details": "passed"
+    },
+    {
+      "name": "First across 1,120m finish line triggers victory sequence and opens result dialog",
+      "details": "passed"
+    },
+    {
+      "name": "Rematch cleanses finish state, distance, and tease dare state without leaks",
+      "details": "passed"
+    }
+  ],
+  "errors": []
+}

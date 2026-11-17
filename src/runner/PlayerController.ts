@@ -89,6 +89,9 @@ export class PlayerController {
   private hasStartedIntro = false;
   private introCameraDuration = PlayerController.INTRO_PAN_DURATION;
   private idleTime = 0;
+  private readonly idleMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  private readonly standoffCameraPosition = new Vec3();
+  private readonly standoffLookTarget = new Vec3();
   private teaseYaw = 160.0;
 
   // Mid-Run Playful Tease / Taunt State
@@ -286,11 +289,29 @@ export class PlayerController {
     this.entity.setEulerAngles(0, this.teaseYaw, 0);
 
     // Initialize camera into cinematic standoff framing with Lakhey commanding the scene
-    this.cameraEntity.setPosition(1.25, 2.05, -2.75);
-    this.cameraEntity.lookAt(new Vec3(0, 1.45, 3.4));
-    if (this.cameraEntity.camera) {
-      this.cameraEntity.camera.fov = 54.0;
-    }
+    this.frameStandoff();
+  }
+
+  /** Keep the pair in the open stage above/beside the home card. */
+  private frameStandoff(): void {
+    const camera = this.cameraEntity.camera;
+    if (!camera) return;
+    const aspect = innerWidth / innerHeight;
+    const portrait = aspect < 1;
+    const distance = Math.max(10.5, 6.8 / aspect);
+    const direction = new Vec3(0.45, 0.36, -0.83).normalize();
+    const target = new Vec3(0.3, 1.2, this.currentZ + 2.1);
+    const position = direction.mulScalar(distance).add(target);
+    camera.fov = 42;
+    this.cameraEntity.setPosition(position);
+    this.cameraEntity.lookAt(target);
+    const halfHeight = Math.tan(21 * Math.PI / 180) * distance;
+    const offset = this.cameraEntity.right.clone().mulScalar(portrait ? 0 : -0.40 * halfHeight * aspect);
+    offset.add(this.cameraEntity.up.clone().mulScalar(portrait ? -0.30 * halfHeight : 0));
+    this.standoffCameraPosition.copy(position).add(offset);
+    this.standoffLookTarget.copy(target).add(offset);
+    this.cameraEntity.setPosition(this.standoffCameraPosition);
+    this.cameraEntity.lookAt(this.standoffLookTarget);
   }
 
   public startIntroPan(): void {
@@ -535,6 +556,8 @@ export class PlayerController {
   }
 
   public update(dt: number, isRunning: boolean, guardianDistance = 4.2): void {
+    if (this.isReadyStandoff && document.hidden) return;
+    if (this.isReadyStandoff) this.idleTime += dt;
     // 1. Forward progression
     let speedFactor = 1.0;
     if (this.isReadyStandoff) {
@@ -613,9 +636,11 @@ export class PlayerController {
     const omega = 26.0;
     const offset = -dx;
     const c = this.lateralVelocity + omega * offset;
-    const decay = Math.exp(-omega * dt);
-    this.currentX = targetX + (offset + c * dt) * decay;
-    this.lateralVelocity = (c - omega * (offset + c * dt)) * decay;
+    // The home pose has a fixed lateral mark; the lane spring starts with the chase.
+    const lateralDt = this.isReadyStandoff ? 0 : dt;
+    const decay = Math.exp(-omega * lateralDt);
+    this.currentX = targetX + (offset + c * lateralDt) * decay;
+    this.lateralVelocity = (c - omega * (offset + c * lateralDt)) * decay;
 
     if (Math.abs(dx) < 0.003 && Math.abs(this.lateralVelocity) < 0.04) {
       this.currentX = targetX;
@@ -1298,14 +1323,15 @@ export class PlayerController {
         const torsoMicroPitch = Math.abs(Math.sin(strideAngle * 2.0)) * 2.0;
         this.torsoNode?.setLocalEulerAngles(torsoMicroPitch, torsoCounterTwist, -pelvicRoll * 0.5);
       } else if (this.isReadyStandoff) {
-        // Expressive festival ready teasing standoff: Tuku faces Lakhey and playfully waves & bounces
-        this.idleTime += dt;
-        const bounceTime = this.idleTime * 4.2;
-        const bounceY = Math.abs(Math.sin(bounceTime)) * 0.04;
+        // Fictional call-and-response: Lakhey sways first, Tuku answers with a wave/hop.
+        const motion = this.idleMotion.matches ? 0.2 : 1;
+        const phase = this.idleTime * Math.PI * 2 / 3.2;
+        const answer = Math.max(0, -Math.sin(phase));
+        const bounceY = answer * answer * 0.14 * motion;
         this.currentY = PlayerController.GROUND_Y + bounceY;
 
         // Right Arm: Playful teasing "Come on, catch me!" wave towards Lakhey
-        const teaseWave = Math.sin(this.idleTime * 5.2) * 26.0;
+        const teaseWave = Math.sin(phase * 4) * answer * 34.0 * motion;
         this.rightArmNode?.setLocalEulerAngles(-78.0 + teaseWave * 0.2, 0, 34.0);
         this.rightElbowNode?.setLocalEulerAngles(-85.0 + teaseWave, 0, 0);
 
@@ -1314,12 +1340,12 @@ export class PlayerController {
         this.leftElbowNode?.setLocalEulerAngles(-72.0, 0, 0);
 
         // Torso & Pelvis swagger sway
-        const torsoSway = Math.sin(this.idleTime * 2.1) * 4.5;
+        const torsoSway = Math.sin(phase) * 7.0 * motion;
         this.torsoNode?.setLocalEulerAngles(torsoSway * 0.5, torsoSway, -4.0);
 
         // Head: Nodding & tilting cheekily at Lakhey with an expressive grin
-        const headNod = Math.sin(this.idleTime * 4.2) * 6.0;
-        const headTilt = Math.sin(this.idleTime * 2.1) * 8.0;
+        const headNod = Math.sin(phase * 2) * 8.0 * motion;
+        const headTilt = Math.sin(phase) * 8.0 * motion;
         this.headNode?.setLocalEulerAngles(headNod - 4.0, headTilt - 12.0, 8.0);
 
         // Legs: Bouncing rhythmically to the festival beat (natural backward knee flexion)
@@ -1329,7 +1355,7 @@ export class PlayerController {
         this.rightKneeNode?.setLocalEulerAngles(-(22.0 + bounceY * 180.0), 0, 0);
 
         // Scarf tail & Satchel
-        this.scarfTailNode?.setLocalEulerAngles(-14.0 + Math.sin(this.idleTime * 3.2) * 14.0, Math.cos(this.idleTime * 2.1) * 10.0, 0);
+        this.scarfTailNode?.setLocalEulerAngles(-14.0 + Math.sin(phase * 2) * 14.0 * motion, Math.cos(phase) * 10.0 * motion, 0);
         this.satchelNode?.setLocalEulerAngles(6.0, -10.0, 0);
       } else if (this.isIntroPanning && this.introPanTime < 0.42) {
         // Intro Phase 1: The Climax Tease Leap ("Catch me if you can!")
@@ -1497,17 +1523,7 @@ export class PlayerController {
     }
 
     if (this.isReadyStandoff) {
-      // Cinematic standoff tableau framing Lakhey front-and-center in his full guardian glory
-      // framed against the towering Durbar Palace Gateway and soaring Pagoda backdrop!
-      // Tuku is in the lower foreground, turned back playfully to face the guardian.
-      const idleCamSwayX = Math.sin(this.idleTime * 1.5) * 0.04;
-      const idleCamBobY = Math.cos(this.idleTime * 1.8) * 0.02;
-
-      this.cameraEntity.setPosition(1.25 + idleCamSwayX, 2.05 + idleCamBobY, this.currentZ - 2.75);
-      this.cameraEntity.lookAt(new Vec3(0, 1.45, this.currentZ + 3.4));
-      if (this.cameraEntity.camera) {
-        this.cameraEntity.camera.fov = 54.0;
-      }
+      this.frameStandoff();
     } else if (this.isIntroPanning && this.introPanTime < this.introCameraDuration) {
       // Exhilarating cinematic camera swoop and roll:
       // Orbiting from facing Lakhey around the side into trailing behind Tuku's shoulders
@@ -1518,30 +1534,30 @@ export class PlayerController {
       const arcBulgeX = Math.sin(s * Math.PI) * 1.65;
       const arcBulgeY = Math.sin(s * Math.PI) * 0.45;
 
-      const startCamX = 1.25;
+      const startCamX = this.standoffCameraPosition.x;
       const endCamX = this.currentX * (this.raceView ? 0.15 : 0.35) + shakeOffsetX;
       const camX = (startCamX + (endCamX - startCamX) * s) + arcBulgeX;
 
-      const startCamY = 2.05;
+      const startCamY = this.standoffCameraPosition.y;
       const endCamY = (this.raceView ? 4.8 : 4.2) + shakeOffsetY;
       const camY = (startCamY + (endCamY - startCamY) * s) + arcBulgeY;
 
-      const startCamRelZ = -2.75;
+      const startCamRelZ = this.standoffCameraPosition.z;
       const endCamRelZ = this.raceView ? 9.8 : 6.6;
       const camZ = this.currentZ + (startCamRelZ + (endCamRelZ - startCamRelZ) * s);
 
       this.cameraEntity.setPosition(camX, camY, camZ);
 
       // LookAt target smoothly tracks from Lakhey's mask down to Tuku's sprinting back
-      const startLookX = 0.0;
+      const startLookX = this.standoffLookTarget.x;
       const endLookX = this.currentX * 0.2;
       const lookX = startLookX + (endLookX - startLookX) * s;
 
-      const startLookY = 1.45;
+      const startLookY = this.standoffLookTarget.y;
       const endLookY = 0.8;
       const lookY = startLookY + (endLookY - startLookY) * s;
 
-      const startLookRelZ = 3.4;
+      const startLookRelZ = this.standoffLookTarget.z;
       const endLookRelZ = -4.5;
       const lookZ = this.currentZ + (startLookRelZ + (endLookRelZ - startLookRelZ) * s);
 
@@ -1553,7 +1569,7 @@ export class PlayerController {
       this.cameraEntity.rotateLocal(0, 0, rollAngle);
 
       if (this.cameraEntity.camera) {
-        this.cameraEntity.camera.fov = 54.0 + ((this.raceView ? 62 : 56) - 54.0) * s;
+        this.cameraEntity.camera.fov = 42.0 + ((this.raceView ? 62 : 56) - 42.0) * s;
       }
     } else {
       // Standard sprint chase trailing camera
@@ -1823,9 +1839,7 @@ export class PlayerController {
     this.satchelNode?.setLocalEulerAngles(6.0, -10.0, 0);
     this.scarfTailNode?.setLocalEulerAngles(-14.0, 0, 0);
 
-    this.cameraEntity.setPosition(1.25, 2.05, -2.75);
-    this.cameraEntity.lookAt(new Vec3(0, 1.45, 3.4));
-    if (this.cameraEntity.camera) this.cameraEntity.camera.fov = 54.0;
+    this.frameStandoff();
   }
 
   public getTelemetry(): PlayerTelemetry {
