@@ -79,6 +79,10 @@ export class GameManager {
   private lastInputText = 'Initialized (Ready to Run)';
   private caughtSequenceTimer = 0;
   public static readonly CAUGHT_DURATION = 2.6;
+  // T061: Pulu Kisi hit sequence (Tuku flung clear) instead of Lakhey's scoop
+  private flungByPulu = false;
+  private flungAtZ = 0;
+  private flungSpeed = 10.5;
   /** Longest Z step tested as one collision sample; larger frame steps are subdivided. */
   public static readonly MAX_COLLISION_STEP = 0.5;
   /** Follow distance Lakhey surges to when Tuku bumps into the road edge. */
@@ -134,7 +138,6 @@ export class GameManager {
         this.sound.playLandingSound();
         this.fx.emitLandingDust(x, y, z);
         this.player.triggerCameraShake(0.015, 0.08);
-        this.haptics.landing();
       }
     });
     this.player.onJump((variant: JumpStyle) => {
@@ -167,10 +170,6 @@ export class GameManager {
         if (dist <= 3.5) {
           const bellVol = Math.max(0.2, (3.5 - dist) / 2.3);
           this.sound.playGhungrooClatter(bellVol);
-        }
-        // Haptic tremor on close guardian footsteps (<= 2.6m)
-        if (dist <= 2.6) {
-          this.haptics.guardianStomp(vol);
         }
         if (dist < 3.4) {
           // Camera micro-tremor when guardian stomps in close proximity
@@ -207,6 +206,20 @@ export class GameManager {
     });
     this.obstacleManager.onPuluKisiGallop((dist) => {
       if (this.state === 'RUNNING') this.sound.playPuluKisiGallop(dist);
+    });
+    // T061: a charging Pulu Kisi has locked onto Tuku's lane
+    this.obstacleManager.onPuluKisiCharge(() => {
+      if (this.state !== 'RUNNING') return;
+      this.sound.playPuluKisiBell(0);
+      this.player.triggerCameraShake(0.06, 0.25);
+      this.activeSkillCallout = {
+        type: 'PULU_KISI_CHARGE',
+        title: '🐘 Pulu Kisi charges! Change lanes!',
+        subtitle: 'Searching for its master: get out of the way',
+        points: 0,
+        multiplier: this.scoreManager.getMultiplier(),
+        timestamp: performance.now(),
+      };
     });
 
     // Hook distant chariot procession spectacle audio (Dhime drum & Bhusya bronze cymbals)
@@ -294,8 +307,8 @@ export class GameManager {
             this.sound.playTeaseTaunt();
             // Provoke Lakhey: angry roar & surge closer (to 2.0m for intense danger!)
             this.guardian.surgeCloser(2.0);
+            this.guardian.triggerTripleHop(); // the tease makes him dance harder (T060)
             this.sound.playGuardianRoarExertion();
-            this.haptics.bump();
 
             const titles = [
               '😜 "CATCH ME IF YOU CAN!"',
@@ -410,8 +423,18 @@ export class GameManager {
       this.caughtSequenceTimer -= effectiveDt;
       const progress = Math.min(1.0, 1.0 - Math.max(0, this.caughtSequenceTimer / GameManager.CAUGHT_DURATION));
 
-      this.player.updateCaught(effectiveDt, progress, this.guardian.getX());
-      this.guardian.updateCaught(effectiveDt, progress, this.player.getX(), this.player.getZ());
+      if (this.flungByPulu) {
+        // Tuku tumbles clear; Lakhey stops to watch; Pulu Kisi carries on its search
+        const wasFlying = this.player.getCaughtProgress() < 0.55;
+        this.player.updateFlyAway(progress);
+        // Landing thump only: dust particles look like big blocks this close to the camera
+        if (wasFlying && progress >= 0.55) this.sound.playLandingSound();
+        this.guardian.update(effectiveDt, this.guardian.getX(), this.flungAtZ, false);
+        this.obstacleManager.update(effectiveDt, this.flungAtZ, this.flungSpeed, this.player.getX());
+      } else {
+        this.player.updateCaught(effectiveDt, progress, this.guardian.getX());
+        this.guardian.updateCaught(effectiveDt, progress, this.player.getX(), this.player.getZ());
+      }
       this.fx.update(effectiveDt);
 
       if (this.caughtSequenceTimer <= 0) {
@@ -512,7 +535,7 @@ export class GameManager {
       const gDist = this.guardian.getFollowDistance();
       this.sound.updateProximityTension(gDist);
 
-      this.obstacleManager.update(effectiveDt, this.player.getZ(), dynamicSpeed);
+      this.obstacleManager.update(effectiveDt, this.player.getZ(), dynamicSpeed, this.player.getX());
 
       // Update combo multiplier timer decay
       this.scoreManager.update(effectiveDt);
@@ -555,11 +578,11 @@ export class GameManager {
           pts = 60;
           this.sound.playNearMissCallout();
           this.sound.playCleanVaultCallout();
-          this.haptics.nearMiss();
           this.triggerHitstop(0.080, 0.35);
           this.player.triggerCameraShake(0.038, 0.14);
           this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
           this.fx.emitNearMissFriction(this.player.getX(), this.player.getY(), this.player.getZ(), 0);
+          this.player.triggerCheer();
           this.guardian.pushBack(1.0); // Perfect split-second hurdle timing earns substantial lead!
           if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
         } else if (skill.type === 'CLEAN_SLIDE') {
@@ -592,11 +615,11 @@ export class GameManager {
           subtitle = '+35 Near Miss';
           pts = 35;
           this.sound.playNearMissCallout();
-          this.haptics.nearMiss();
           this.triggerHitstop(0.075, 0.32);
           this.player.triggerCameraShake(0.048, 0.14);
           this.fx.emitNearMissFriction(this.player.getX(), this.player.getY(), this.player.getZ(), skill.lateralDir);
           // Hair-raising close brush makes Lakhey surge closer with a fierce roar!
+          this.player.triggerCheer();
           this.guardian.surgeCloser(2.5);
           this.sound.playGuardianRoarExertion();
         } else if (skill.type === 'GATE_EVADED') {
@@ -618,7 +641,8 @@ export class GameManager {
           this.triggerHitstop(0.08, 0.35);
           this.player.triggerCameraShake(0.042, 0.15);
           this.fx.emitNearMissFriction(this.player.getX(), this.player.getY(), this.player.getZ(), skill.lateralDir);
-          this.guardian.pushBack(1.1); // Dashing past sacred elephant outpaces Lakhey
+          this.player.triggerCheer();
+          this.guardian.pushBack(1.1); // Dashing past Pulu Kisi outpaces Lakhey
           if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
         }
 
@@ -732,8 +756,9 @@ export class GameManager {
           };
         }
 
-        // 7. Friendly Guardian Surge Pushback
+        // 7. Friendly Guardian Surge Pushback; Lakhey does his three hops at the gateway (T060)
         this.guardian.pushBack(0.65);
+        this.guardian.triggerTripleHop();
       }
 
       // Update brass coins, magnetic attraction, and collection
@@ -860,11 +885,6 @@ export class GameManager {
           // Protected contacts must not leave a solid-looking object in Tuku's path.
           this.obstacleManager.clearShieldHit(hit.obstacle);
         } else if (this.prasadShieldActive) {
-          // The Sel Roti shield takes the hit
-          this.prasadShieldActive = false;
-          this.player.setShieldActive(false);
-          this.shieldGraceTimer = 1.2; // 1.2s invulnerability grace window
-          this.collisionCount++;
           // Shield feedback must preserve the run/action pose and normal movement clock.
           this.obstacleManager.clearShieldHit(hit.obstacle);
 
@@ -877,21 +897,7 @@ export class GameManager {
           } else if (hit.obstacleType === 'BRIDGE_ROPE') {
             this.sound.playBridgeRopeSound();
           }
-
-          this.sound.playShieldBreak();
-          this.haptics.shieldBreak();
-          this.fx.emitShieldShatter(this.player.getX(), this.player.getY() + 0.5, this.player.getZ());
-          this.player.triggerCameraShake(0.05, 0.2);
-          this.guardian.pushBack(1.4, 4.8);
-
-          this.activeSkillCallout = {
-            type: 'BLESSING_SAVED',
-            title: '🛡️ SHIELD USED UP!',
-            subtitle: 'Your Sel Roti shield took the hit',
-            points: 0,
-            multiplier: this.scoreManager.getMultiplier(),
-            timestamp: performance.now(),
-          };
+          this.useShield();
         } else {
           this.collisionCount++;
           this.player.flashCollision();
@@ -937,14 +943,51 @@ export class GameManager {
     return this.obstacleManager.checkCollisions(bounds, distance);
   }
 
-  /** Friendly, nonviolent catch shared by obstacle hits and the repeated edge bump. */
+  /** The Sel Roti shield takes a hit that would have ended the run (obstacle or repeated edge bump). */
+  private useShield(): void {
+    this.prasadShieldActive = false;
+    this.player.setShieldActive(false);
+    this.shieldGraceTimer = 1.2; // 1.2s invulnerability grace window
+    this.collisionCount++;
+    // T056: no flashCollision() or hitstop here — they froze Tuku in the stumble pose and
+    // broke the movement clock. Shield feedback keeps the run/action pose.
+    this.sound.playShieldBreak();
+    this.haptics.shieldBreak();
+    this.fx.emitShieldShatter(this.player.getX(), this.player.getY() + 0.5, this.player.getZ());
+    this.player.triggerCameraShake(0.05, 0.2);
+    this.guardian.pushBack(1.4, 4.8);
+    this.activeSkillCallout = {
+      type: 'BLESSING_SAVED',
+      title: '🛡️ SHIELD USED UP!',
+      subtitle: 'Your Sel Roti shield took the hit',
+      points: 0,
+      multiplier: this.scoreManager.getMultiplier(),
+      timestamp: performance.now(),
+    };
+  }
+
+  /**
+   * Friendly, nonviolent end of a run, shared by obstacle hits and the repeated edge bump.
+   * A Pulu Kisi hit (D-019) flings Tuku clear in a cartoon arc instead of Lakhey's scoop.
+   */
   private catchRunner(currentDist: number, cause: GameOverData['obstacleType'], lane?: LaneIndex): void {
-    this.guardian.triggerCatch();
-    this.player.triggerCaughtSequence();
+    this.flungByPulu = cause === 'PULU_KISI_CROSSING';
+    if (this.flungByPulu) {
+      const x = this.player.getX();
+      const dir: -1 | 1 = x > 0.5 ? 1 : (x < -0.5 ? -1 : (this.player.getTelemetry().targetLane < 0 ? -1 : 1));
+      this.flungAtZ = this.player.getZ();
+      this.flungSpeed = this.player.getSpeed();
+      this.player.triggerFlyAway(dir);
+      this.sound.playPuluKisiBell(0);
+      this.sound.playLandingSound();
+    } else {
+      this.guardian.triggerCatch();
+      this.player.triggerCaughtSequence();
+      this.sound.playGuardianRoarExertion();
+      this.fx.emitCaughtCelebration(this.player.getX(), 1.2, this.player.getZ());
+    }
     this.haptics.catch();
     this.sound.playCatchFlourish();
-    this.sound.playGuardianRoarExertion();
-    this.fx.emitCaughtCelebration(this.player.getX(), 1.2, this.player.getZ());
     this.sound.stopMusic();
 
     // Record high score and high coins
@@ -979,8 +1022,15 @@ export class GameManager {
     if (this.state !== 'RUNNING') return;
     const telemetry = this.player.getTelemetry();
 
-    if (this.edgeBumpStrike && !this.guardian.hasRecoveredFollowDistance()) {
+    // Within the shield's grace window a repeat bump only warns (same as an obstacle hit).
+    if (this.edgeBumpStrike && !this.guardian.hasRecoveredFollowDistance() && this.shieldGraceTimer <= 0) {
       this.edgeBumpStrike = false;
+      if (this.prasadShieldActive) {
+        // T058 (owner decision): the Sel Roti shield also blocks the catching edge bump.
+        this.sound.playLandingSound();
+        this.useShield();
+        return;
+      }
       this.collisionCount++;
       this.player.flashCollision();
       this.sound.playLandingSound();
@@ -989,6 +1039,7 @@ export class GameManager {
     }
 
     this.edgeBumpStrike = true;
+    this.player.triggerLookBack(); // "Is he right behind me?"
     this.haptics.bump();
     this.guardian.surgeCloser(GameManager.EDGE_BUMP_SURGE_DISTANCE);
     this.sound.playLandingSound();
@@ -1030,6 +1081,7 @@ export class GameManager {
     this.lastMilestoneIndex = 0;
     this.timeScale = 1.0;
     this.caughtSequenceTimer = 0;
+    this.flungByPulu = false;
     this.pendingGameOverData = undefined;
     this.guardian.reset(0);
     this.collisionCount = 0;
@@ -1068,6 +1120,7 @@ export class GameManager {
     this.lastMilestoneIndex = 0;
     this.timeScale = 1.0;
     this.caughtSequenceTimer = 0;
+    this.flungByPulu = false;
     this.pendingGameOverData = undefined;
     this.guardian.reset(0);
     this.collisionCount = 0;

@@ -77,6 +77,14 @@ export class PlayerController {
   private slideCamOffset = 0;
   private edgeBumpTimer = 0;
   private edgeBumpDir: -1 | 1 = 1;
+
+  // T059 personality: over-the-shoulder look back at Lakhey, cheeky fist pump after a near miss
+  public static readonly LOOK_BACK_DURATION = 0.75;
+  public static readonly CHEER_DURATION = 0.55;
+  private lookBackTimer = 0;
+  private lookBackSide: -1 | 1 = 1;
+  private lookBackCooldown = 0;
+  private cheerTimer = 0;
   private onEdgeBumpCb?: (dir: -1 | 1) => void;
   private readonly pivotQuat = new Quat();
   private readonly pivotVec = new Vec3();
@@ -368,6 +376,23 @@ export class PlayerController {
     if (this.onEdgeBumpCb) this.onEdgeBumpCb(dir);
   }
 
+  /** Tuku glances over a shoulder at Lakhey (alternating sides). Ignored while a glance is playing. */
+  public triggerLookBack(): void {
+    if (this.lookBackTimer > 0 || this.isCaughtSequence) return;
+    this.lookBackSide = this.lookBackSide === 1 ? -1 : 1;
+    this.lookBackTimer = PlayerController.LOOK_BACK_DURATION;
+    this.lookBackCooldown = 2.4;
+  }
+
+  /** A quick cheeky fist pump after a close call or a tight vault. */
+  public triggerCheer(): void {
+    if (this.isCaughtSequence) return;
+    this.cheerTimer = PlayerController.CHEER_DURATION;
+  }
+
+  public isLookingBack(): boolean { return this.lookBackTimer > 0; }
+  public isCheering(): boolean { return this.cheerTimer > 0; }
+
   public onEdgeBump(cb: (dir: -1 | 1) => void): void {
     this.onEdgeBumpCb = cb;
   }
@@ -558,6 +583,9 @@ export class PlayerController {
   public update(dt: number, isRunning: boolean, guardianDistance = 4.2): void {
     if (this.isReadyStandoff && document.hidden) return;
     if (this.isReadyStandoff) this.idleTime += dt;
+    if (this.lookBackTimer > 0) this.lookBackTimer = Math.max(0, this.lookBackTimer - dt);
+    if (this.lookBackCooldown > 0) this.lookBackCooldown = Math.max(0, this.lookBackCooldown - dt);
+    if (this.cheerTimer > 0) this.cheerTimer = Math.max(0, this.cheerTimer - dt);
     // 1. Forward progression
     let speedFactor = 1.0;
     if (this.isReadyStandoff) {
@@ -1293,10 +1321,31 @@ export class PlayerController {
         // Elbow angle flexes to ~75° on forward punch, opens to ~55° on backswing
         const leftElbowBend = 68.0 - Math.sin(strideAngle) * 20.0;
         const rightElbowBend = 68.0 + Math.sin(strideAngle) * 20.0;
-        this.leftArmNode?.setLocalEulerAngles(armSwing, 0, dodgeArmLeftRoll);
-        this.rightArmNode?.setLocalEulerAngles(-armSwing, 0, dodgeArmRightRoll);
-        this.leftElbowNode?.setLocalEulerAngles(leftElbowBend, 0, 0);
-        this.rightElbowNode?.setLocalEulerAngles(rightElbowBend, 0, 0);
+        // T059 overlays. Edge stumble: arms flail out for balance. Cheer: right fist pumps up.
+        let leftArmPitch = armSwing, leftArmRoll = dodgeArmLeftRoll, leftElbow = leftElbowBend;
+        let rightArmPitch = -armSwing, rightArmRoll = dodgeArmRightRoll, rightElbow = rightElbowBend;
+        const stumble = this.edgeBumpTimer > 0
+          ? Math.sin((1.0 - this.edgeBumpTimer / PlayerController.EDGE_BUMP_DURATION) * Math.PI) : 0;
+        if (stumble > 0) {
+          leftArmPitch += (-55.0 - leftArmPitch) * stumble;
+          leftArmRoll += (-70.0 - leftArmRoll) * stumble;
+          leftElbow += (15.0 - leftElbow) * stumble;
+          rightArmPitch += (-35.0 - rightArmPitch) * stumble;
+          rightArmRoll += (70.0 - rightArmRoll) * stumble;
+          rightElbow += (25.0 - rightElbow) * stumble;
+        }
+        const cheerP = 1.0 - this.cheerTimer / PlayerController.CHEER_DURATION;
+        const cheer = this.cheerTimer > 0 ? Math.sin(cheerP * Math.PI) : 0;
+        if (cheer > 0 && stumble === 0) {
+          const pump = Math.sin(cheerP * Math.PI * 3.0) * 10.0;
+          rightArmPitch += (-160.0 + pump - rightArmPitch) * cheer;
+          rightArmRoll += (12.0 - rightArmRoll) * cheer;
+          rightElbow += (-40.0 - rightElbow) * cheer;
+        }
+        this.leftArmNode?.setLocalEulerAngles(leftArmPitch, 0, leftArmRoll);
+        this.rightArmNode?.setLocalEulerAngles(rightArmPitch, 0, rightArmRoll);
+        this.leftElbowNode?.setLocalEulerAngles(leftElbow, 0, 0);
+        this.rightElbowNode?.setLocalEulerAngles(rightElbow, 0, 0);
 
         // Satchel inertia: lags behind pelvic bounce + lateral inertia
         const satchelWobble = Math.sin(strideAngle * 2.0 - 0.4) * 14.0;
@@ -1308,20 +1357,38 @@ export class PlayerController {
         const windDrift = Math.cos(strideAngle * 2.6) * 10.0;
         this.scarfTailNode?.setLocalEulerAngles(-32.0 - speedRatio * 22.0 + windFlutter, windDrift, 0);
 
-        // Focused running head nod & in-chase glance when Lakhey surges close
+        // Focused running head nod. When Lakhey is close Tuku looks back over a shoulder now and then
+        // (and on every surge, via triggerLookBack), which reads clearly from the chase camera.
+        if (guardianDistance < 3.0 && this.lookBackCooldown <= 0) this.triggerLookBack();
         const headNod = Math.sin(strideAngle * 2.0) * 3.8;
-        if (guardianDistance < 3.2) {
-          const proximityRatio = Math.min(1.0, (3.2 - guardianDistance) / 1.6);
-          const glanceYaw = -28.0 * proximityRatio + Math.sin(strideAngle * 0.5) * 4.0;
-          this.headNode?.setLocalEulerAngles(headNod - 2.0 * proximityRatio, glanceYaw, 0);
-        } else {
-          this.headNode?.setLocalEulerAngles(headNod - 5.0, 0, 0); // Compensates for torso sprint lean, keeping eyes focused ahead!
+        let headPitch = headNod - 5.0; // Compensates for torso sprint lean, keeping eyes focused ahead
+        let headYaw = 0;
+        let headRoll = 0;
+        let lookTwist = 0;
+        if (this.lookBackTimer > 0) {
+          const p = 1.0 - this.lookBackTimer / PlayerController.LOOK_BACK_DURATION;
+          // Fast turn, short hold, quick return
+          const look = p < 0.3 ? Math.sin((p / 0.3) * Math.PI * 0.5)
+            : (p < 0.6 ? 1.0 : Math.cos(((p - 0.6) / 0.4) * Math.PI * 0.5));
+          headYaw = this.lookBackSide * 78.0 * look;
+          headPitch += 6.0 * look;
+          headRoll = -this.lookBackSide * 6.0 * look;
+          lookTwist = this.lookBackSide * 20.0 * look;
         }
+        if (stumble > 0) {
+          headRoll += this.edgeBumpDir * 14.0 * stumble; // head snaps away from the wall
+          headPitch += 8.0 * stumble;
+        }
+        if (cheer > 0) {
+          headPitch -= 10.0 * cheer; // chin up
+          headRoll += 6.0 * cheer;
+        }
+        this.headNode?.setLocalEulerAngles(headPitch, headYaw, headRoll);
 
         // Spine counter-rotation: shoulders rotate opposite to pelvis to maintain angular balance!
-        const torsoCounterTwist = Math.sin(strideAngle) * 5.5 + cutYaw;
+        const torsoCounterTwist = Math.sin(strideAngle) * 5.5 + cutYaw + lookTwist;
         const torsoMicroPitch = Math.abs(Math.sin(strideAngle * 2.0)) * 2.0;
-        this.torsoNode?.setLocalEulerAngles(torsoMicroPitch, torsoCounterTwist, -pelvicRoll * 0.5);
+        this.torsoNode?.setLocalEulerAngles(torsoMicroPitch, torsoCounterTwist, -pelvicRoll * 0.5 + this.edgeBumpDir * 10.0 * stumble);
       } else if (this.isReadyStandoff) {
         // Fictional call-and-response: Lakhey sways first, Tuku answers with a wave/hop.
         const motion = this.idleMotion.matches ? 0.2 : 1;
@@ -1680,6 +1747,94 @@ export class PlayerController {
     return this.isCaughtSequence;
   }
 
+  // T061 (D-019): a Pulu Kisi hit flings Tuku clear in a cartoon arc; he lands sitting, dazed but fine.
+  private flyDir: -1 | 1 = 1;
+  private flyStartX = 0;
+  private flyStartZ = 0;
+  private flyCamStart = new Vec3();
+
+  public triggerFlyAway(dir: -1 | 1): void {
+    this.triggerCaughtSequence();
+    this.flyDir = dir;
+    this.flyStartX = this.currentX;
+    this.flyStartZ = this.currentZ;
+    this.flyCamStart.copy(this.cameraEntity.getPosition());
+  }
+
+  /** Progress 0..1 over the end-of-run sequence. */
+  public updateFlyAway(progress: number): void {
+    this.caughtProgress = progress;
+    this.currentSpeed = 0;
+    const FLIGHT = 0.55; // share of the sequence spent in the air
+    const dir = this.flyDir;
+    let pitch = 0, yaw = 0, roll = 0;
+    if (progress < FLIGHT) {
+      const p = progress / FLIGHT;
+      this.currentX = this.flyStartX + dir * 4.6 * p;
+      this.currentZ = this.flyStartZ + 2.6 * p; // knocked back the way he came
+      this.currentY = PlayerController.GROUND_Y + Math.sin(p * Math.PI) * 3.0 - 0.15 * p;
+      roll = -dir * 540 * p; // tumbling cartwheel
+      pitch = -160 * p;
+    } else {
+      const p = (progress - FLIGHT) / (1 - FLIGHT);
+      this.currentX = this.flyStartX + dir * 4.6;
+      this.currentZ = this.flyStartZ + 2.6;
+      // Bounce once, then sit on the street (hips ~0.1 m above the ground, legs out in front)
+      this.currentY = PlayerController.GROUND_Y - 0.58 + Math.max(0, Math.sin(Math.min(1, p * 3) * Math.PI)) * 0.3;
+      yaw = 180 - dir * 30; // sits facing the camera side
+      roll = Math.sin(p * 18) * 4 * (1 - p); // dizzy wobble
+    }
+    this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
+    this.entity.setEulerAngles(pitch, yaw, roll);
+    this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
+    const shadowScale = Math.max(0.3, 0.8 - (this.currentY - PlayerController.GROUND_Y) * 0.2);
+    this.shadowEntity.setLocalScale(shadowScale, 1, shadowScale);
+
+    if (this.modelRoot) {
+      if (progress < FLIGHT) {
+        // Starfish flail in the air
+        const flail = Math.sin(progress * 40) * 18;
+        this.leftArmNode?.setLocalEulerAngles(-150 + flail, 0, -40);
+        this.rightArmNode?.setLocalEulerAngles(-150 - flail, 0, 40);
+        this.leftElbowNode?.setLocalEulerAngles(10, 0, 0);
+        this.rightElbowNode?.setLocalEulerAngles(10, 0, 0);
+        this.leftLegNode?.setLocalEulerAngles(20 + flail, 0, 18);
+        this.rightLegNode?.setLocalEulerAngles(-10 - flail, 0, -18);
+        this.leftKneeNode?.setLocalEulerAngles(-30, 0, 0);
+        this.rightKneeNode?.setLocalEulerAngles(-40, 0, 0);
+        this.headNode?.setLocalEulerAngles(-10, 0, 0);
+        this.torsoNode?.setLocalEulerAngles(0, 0, 0);
+      } else {
+        // Sitting on the street, legs out, propped on hands, head wobbling ("whoa…")
+        const p = (progress - FLIGHT) / (1 - FLIGHT);
+        this.leftLegNode?.setLocalEulerAngles(80, 0, 10);
+        this.rightLegNode?.setLocalEulerAngles(75, 0, -10);
+        this.leftKneeNode?.setLocalEulerAngles(-15, 0, 0);
+        this.rightKneeNode?.setLocalEulerAngles(-25, 0, 0);
+        this.leftArmNode?.setLocalEulerAngles(-25, 0, -30);
+        this.rightArmNode?.setLocalEulerAngles(-25, 0, 30);
+        this.leftElbowNode?.setLocalEulerAngles(0, 0, 0);
+        this.rightElbowNode?.setLocalEulerAngles(0, 0, 0);
+        this.torsoNode?.setLocalEulerAngles(-12, 0, 0);
+        this.headNode?.setLocalEulerAngles(-6, Math.sin(p * 14) * 18, Math.sin(p * 9) * 10);
+      }
+      this.scarfTailNode?.setLocalEulerAngles(Math.sin(progress * 30) * 25, 0, 0);
+      this.satchelNode?.setLocalEulerAngles(Math.sin(progress * 25) * 20, -8, 0);
+    }
+
+    // Camera pans to follow the flight and settles beside where Tuku lands
+    const c = Math.min(1, progress / 0.6);
+    const s = c * c * (3 - 2 * c);
+    const endX = this.flyStartX + dir * 4.6 - dir * 3.6;
+    const endY = 2.4;
+    const endZ = this.flyStartZ + 2.6 + 4.4;
+    this.cameraEntity.setPosition(
+      this.flyCamStart.x + (endX - this.flyCamStart.x) * s,
+      this.flyCamStart.y + (endY - this.flyCamStart.y) * s,
+      this.flyCamStart.z + (endZ - this.flyCamStart.z) * s);
+    this.cameraEntity.lookAt(new Vec3(this.currentX, Math.max(0.8, this.currentY * 0.8 + 0.3), this.currentZ));
+  }
+
   public getCaughtProgress(): number {
     return this.caughtProgress;
   }
@@ -1813,6 +1968,9 @@ export class PlayerController {
     this.slamYaw = 0;
     this.slideCamOffset = 0;
     this.edgeBumpTimer = 0;
+    this.lookBackTimer = 0;
+    this.lookBackCooldown = 0;
+    this.cheerTimer = 0;
     this.isDodgeActive = false;
     this.dodgeTimer = 0;
     this.isTeasing = false;

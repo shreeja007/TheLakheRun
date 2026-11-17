@@ -2,13 +2,14 @@
 
 **Approved archetype:** original, friendly, mischievous young-adult trickster in contemporary Kathmandu; not a direct Jhyalincha portrayal or ritual performer.  
 **Approved clothing approach:** modern everyday outfit with restrained Newar textile-inspired craftsmanship details, no sacred/ceremonial copy.  
-**Still proposed:** working name Tuku, exact facial design, precise colors/outfit geometry, gender presentation, all model details and final visual sign-off.
+**Locked outfit (D-018, 2026-11-11):** the owner chose to lock the v0.2 outfit below (teal jacket, cream longline shirt, charcoal trousers, maroon scarf, right-hip satchel).  
+**Still open:** working name Tuku and final face details.
 
 ## Personality and gameplay silhouette
 
 Quick-witted, a bit overconfident, warm-hearted, playful and agile. Readability **from behind on a mobile screen** is more important than detailed face work. Avoid fantasy armor, villainy or exaggerated anime styling.
 
-## Current turnaround direction (v0.2 PROPOSAL)
+## Locked outfit (v0.2, D-018)
 
 | Element | Working specification |
 |---|---|
@@ -21,7 +22,7 @@ Quick-witted, a bit overconfident, warm-hearted, playful and agile. Readability 
 | Hair | short, slightly untidy dark `#25292B`, rear-visible asymmetric sweep |
 | Shoes | low dark sneakers, cream sole edge, tiny gold `#DEA94B` accent |
 
-This newer charcoal-trouser/maroon-scarf design **replaces the older cream-trouser/orange-neckerchief concept as the current design proposal**, not as approved final artwork.
+This charcoal-trouser/maroon-scarf design replaces the older cream-trouser/orange-neckerchief concept.
 
 ## Turnaround deliverable (prior to polished 3D)
 

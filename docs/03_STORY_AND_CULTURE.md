@@ -32,7 +32,7 @@ Goal: 8–12 seconds maximum, easily skippable, or omit entirely if it slows rep
 - Do not use ritual choreography or sacred sound recordings as generic effect clips without consultation/licensing.
 - Historical photos are **visual references only** unless a separate license explicitly permits asset reuse.
 - No claim that the game's imaginary street, dialogue, challenge, Tuku costume or actions faithfully represent festival rituals.
-- Before public use, seek feedback from people knowledgeable about the particular living traditions depicted. Record what was reviewed and changes made; no review guarantees universal agreement.
+- Designs follow cited public research (`CHARACTER_RESEARCH.md`). Feedback from people who know these traditions is welcome and should be recorded, but it is not a gate (D-017).
 
 ## Proposed future optional lore (DEFERRED)
 
@@ -41,13 +41,13 @@ Goal: 8–12 seconds maximum, easily skippable, or omit entirely if it slows rep
 3. A curated account of one version of Indra/parijat, clearly noting other tellings.
 4. Other modes, including Rath Pull, only after the flagship runner succeeds.
 
-## Cultural review gate before shipping the portrayal
+## Research basis (D-017, 2026-11-11)
 
-- [ ] Identify reviewer(s) familiar with Majipa Lakhey / Indra Jatra / Newar traditions.
-- [ ] Verify mask portrayal, name/pronunciation, gesture references, and story framing.
-- [ ] Review Tuku's proposed textile-inspired details as **modern original styling**.
-- [ ] Confirm text distinguishes fiction, reported folklore, and documented festival practice.
-- [ ] Verify rights for photos, sampled music, textures and external models.
-- [ ] Record reviewer comments and Game Director's final approval in the decision log.
+The owner removed the separate cultural-review gate. Instead:
+
+- [ ] Character and festival designs cite their public sources in `CHARACTER_RESEARCH.md`.
+- [ ] Game text distinguishes fiction from reported folklore and documented festival practice, and never claims authenticity or endorsement.
+- [ ] Rights for photos, sampled music, textures and external models are still verified (licensing is unchanged).
+- [ ] Feedback from knowledgeable people, when received, is recorded with any changes made.
 
 **Research links:** `docs/12_RESEARCH_SOURCES.md`. **Hero character notes:** `05_CHARACTER_LAKHEY.md`.

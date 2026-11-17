@@ -675,8 +675,12 @@ game.onGameOver((data: GameOverData) => {
         ? 'Himalayan Prayer Flag Gale'
         : 'Stacked Shipping Crates (dodge)';
     const laneName = data.lane !== undefined ? laneLabels[data.lane] : '';
+    const titleEl = document.querySelector('#gameover-modal .gameover-title');
+    if (titleEl) titleEl.textContent = data.obstacleType === 'PULU_KISI_CROSSING' ? 'PULU KISI BUMPED YOU' : 'GUARDIAN CAUGHT UP';
     gameOverCauseEl.textContent = data.obstacleType === 'EDGE_BUMP'
       ? `Bumped the road edge again in ${laneName} while Lakhey was close. He scooped up the runner with friendly guardian pride!`
+      : data.obstacleType === 'PULU_KISI_CROSSING'
+      ? `Pulu Kisi, searching for its master, bumped the runner clear in ${laneName}. A soft landing, and a lesson: give the white elephant room!`
       : `Caught on ${obsLabel} in ${laneName}. Lakhey scooped up the runner with friendly guardian pride!`;
   }
 });

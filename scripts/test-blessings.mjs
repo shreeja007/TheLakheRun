@@ -286,6 +286,45 @@ try {
   assert.equal(resetTest.afterReset.distractionTimer, 0, 'Distraction timer reset to 0');
   record('Reset cleans all blessing states, buffs, and entity pools');
 
+  // -------------------------------------------------------------
+  // Test 7 (T058): The shield also blocks the catching edge bump
+  // -------------------------------------------------------------
+  const edgeShieldTest = await page.evaluate(() => {
+    const g = window.__game;
+    g.reset();
+    g.retry();
+    for (let i = 0; i < 120; i++) g.update(1 / 60); // Intro pan
+    g.getObstacleManager().reset();
+    g.getObstacleManager().nextSpawnZ = -1e6;
+    g.activatePrasadShield();
+    g.triggerAction('RIGHT', 'blessings test');
+    for (let i = 0; i < 30; i++) g.update(1 / 60);
+    window.__vibrations.length = 0;
+    g.triggerAction('RIGHT', 'blessings test (edge)');
+    g.triggerAction('RIGHT', 'blessings test (edge again, shield)');
+    const saved = {
+      state: g.getState(),
+      shield: g.isPrasadShieldActive(),
+      grace: g.getShieldGraceTimer(),
+      calloutType: g.getActiveSkillCallout()?.type,
+      vibrations: [...window.__vibrations],
+    };
+    // Without a shield and after the grace window, the repeat bump catches as before.
+    while (g.getShieldGraceTimer() > 0) g.update(1 / 60);
+    g.triggerAction('RIGHT', 'blessings test (edge, no shield)');
+    g.triggerAction('RIGHT', 'blessings test (edge again, no shield)');
+    return { saved, finalState: g.getState() };
+  });
+
+  assert.equal(edgeShieldTest.saved.state, 'RUNNING', 'Shield blocks the catching edge bump');
+  assert.equal(edgeShieldTest.saved.shield, false, 'Shield is used up by the edge bump');
+  assert.ok(edgeShieldTest.saved.grace > 1.0, 'Grace window starts after the edge bump');
+  assert.equal(edgeShieldTest.saved.calloutType, 'BLESSING_SAVED', 'Shield-used callout shows');
+  assert.deepEqual(edgeShieldTest.saved.vibrations, [30, [30, 40, 30]], 'Bump tap then the gentle shield pulse');
+  assert.equal(edgeShieldTest.finalState, 'CAUGHT', 'Without a shield the repeat edge bump still catches');
+  await shot(page, '05-edge-bump-shield');
+  record('Sel Roti shield blocks the catching edge bump');
+
   await context.close();
 } finally {
   await browser.close();

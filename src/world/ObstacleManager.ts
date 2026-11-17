@@ -43,6 +43,12 @@ export interface ActiveObstacle {
   puluAnimTime?: number;
   puluBellTimer?: number;
   puluStepTimer?: number;
+  // T061 boss charge (D-019): Pulu Kisi waits in a lane searching, locks onto Tuku's lane and charges
+  puluMode?: 'CROSS' | 'CHARGE';
+  puluChargeState?: 'SEARCH' | 'WINDUP' | 'CHARGE' | 'EXIT';
+  puluStateTime?: number;
+  puluStartX?: number;
+  puluTargetX?: number;
   puluJoints?: {
     bodyNode?: Entity;
     headNode?: Entity;
@@ -84,6 +90,21 @@ export class ObstacleManager {
   // batch is hidden instead.
   private static readonly PULU_PARK_Y = -400;
   private puluBatchGroups = new Map<ActiveObstacle, number>();
+
+  // T061 Pulu Kisi charge tuning. The lane locks when Tuku is CHARGE_REACT_TIME seconds away, which
+  // leaves time for one lane change at every run speed; WINDUP_TIME of that is the rear-up telegraph.
+  public static readonly CHARGE_SPEED = 7.0; // m/s toward Tuku
+  public static readonly CHARGE_REACT_TIME = 1.3;
+  public static readonly CHARGE_WINDUP_TIME = 0.35;
+  public static readonly CHARGE_MIN_DISTANCE = 250; // m before the first charge
+  public static readonly CHARGE_ROW_CHANCE = 0.1; // per street row; at most one charge per 420 m cycle
+  private lastChargeCycle = -1;
+  private onPuluKisiChargeCb?: (lane: LaneIndex) => void;
+
+  /** Fires when a charging Pulu Kisi locks onto a lane (warning callout and sound). */
+  public onPuluKisiCharge(cb: (lane: LaneIndex) => void): void {
+    this.onPuluKisiChargeCb = cb;
+  }
   private animTime = 0;
 
   // Configurable parameters
@@ -1117,6 +1138,7 @@ export class ObstacleManager {
     this.seed = seed;
     this.currentPrngState = seed;
     this.animTime = 0;
+    this.lastChargeCycle = -1;
 
     // Return all active obstacles to pool
     for (const obs of this.activeObstacles) {
@@ -1167,7 +1189,7 @@ export class ObstacleManager {
     }
   }
 
-  public update(dt: number, playerZ: number, runSpeed = 10.5): void {
+  public update(dt: number, playerZ: number, runSpeed = 10.5, playerX = 0): void {
     this.animTime += dt;
 
     // 1. Update dynamic kinematics for all active obstacles
@@ -1290,6 +1312,8 @@ export class ObstacleManager {
             this.onWindGaleCb(posX, 1.15, obs.z);
           }
         }
+      } else if (obs.type === 'PULU_KISI_CROSSING' && obs.puluMode === 'CHARGE') {
+        this.updatePuluCharge(obs, dt, playerZ, playerX, runSpeed);
       } else if (obs.type === 'PULU_KISI_CROSSING') {
         // Dynamic Crossroad Runner Kinematics
         const distToPlayer = playerZ - obs.z; // Positive when runner is approaching ahead of crossing
@@ -1464,6 +1488,15 @@ export class ObstacleManager {
     // Entrances/crossings belong to the street, not to the bridge or mountain track.
     if (biomeIdx !== 0 && roll < gateEnd) {
       this.activateStandardObstacle(this.pickThematicHazard(biomeIdx), lanes[Math.floor(this.random() * 3)], z);
+      return;
+    }
+
+    // Option 0 (T061): rare Pulu Kisi charge on the street, at most once per 420 m cycle
+    const cycle = Math.floor(dist / RoadView.TOTAL_CYCLE_LENGTH);
+    if (biomeIdx === 0 && dist >= ObstacleManager.CHARGE_MIN_DISTANCE && cycle !== this.lastChargeCycle &&
+      this.puluKisiPool.length > 0 && this.random() < ObstacleManager.CHARGE_ROW_CHANCE) {
+      this.lastChargeCycle = cycle;
+      this.activatePuluCharge(z, lanes[Math.floor(this.random() * 3)]);
       return;
     }
 
@@ -1697,6 +1730,7 @@ export class ObstacleManager {
     obs.puluAnimTime = 0;
     obs.puluBellTimer = 0;
     obs.puluStepTimer = 0;
+    obs.puluMode = 'CROSS';
     obs.dustTimer = 0;
     if (obs.guideTrackEntity) {
       obs.guideTrackEntity.setPosition(0, 0, z);
@@ -1723,6 +1757,154 @@ export class ObstacleManager {
     if (obs.guideTrackEntity) obs.guideTrackEntity.enabled = false;
     // Pulu Kisi stays enabled below the road to preserve its existing dynamic batch.
     this.updatePuluBatchVisibility();
+  }
+
+  /** T061: Pulu Kisi stands in a lane facing Tuku, searching, until it locks on and charges. */
+  public activatePuluCharge(z: number, lane: LaneIndex): void {
+    if (this.puluKisiPool.length === 0) return;
+    const obs = this.puluKisiPool.pop()!;
+    const x = RoadView.LANE_X[lane];
+    obs.entity.setPosition(x, 0, z);
+    obs.entity.setLocalEulerAngles(0, 180, 0); // face Tuku (+Z)
+    obs.entity.enabled = true;
+    obs.lane = lane;
+    obs.z = z;
+    obs.hasTriggeredCollision = false;
+    obs.hasTriggeredSkillCheck = false;
+    obs.slideX = x;
+    obs.puluMode = 'CHARGE';
+    obs.puluChargeState = 'SEARCH';
+    obs.puluStateTime = 0;
+    obs.puluStartX = x;
+    obs.puluTargetX = x;
+    obs.puluAnimTime = 0;
+    obs.puluBellTimer = 0;
+    obs.puluStepTimer = 0;
+    obs.dustTimer = 0;
+    this.setChargeBounds(obs);
+    this.activeObstacles.push(obs);
+  }
+
+  private setChargeBounds(obs: ActiveObstacle): void {
+    const b = obs.bounds;
+    b.minX = obs.slideX - 0.9;
+    b.maxX = obs.slideX + 0.9;
+    b.minY = 0.0;
+    b.maxY = 3.2; // too tall to jump
+    b.minZ = obs.z - 1.0;
+    b.maxZ = obs.z + 1.0;
+  }
+
+  private updatePuluCharge(obs: ActiveObstacle, dt: number, playerZ: number, playerX: number, runSpeed: number): void {
+    const distToPlayer = playerZ - obs.z; // positive while Tuku is still approaching
+    const closing = runSpeed + ObstacleManager.CHARGE_SPEED;
+    obs.puluStateTime = (obs.puluStateTime || 0) + dt;
+    obs.puluAnimTime = (obs.puluAnimTime || 0) + dt;
+
+    if (obs.puluChargeState === 'SEARCH' && distToPlayer / closing <= ObstacleManager.CHARGE_REACT_TIME) {
+      // Lock onto the lane Tuku is in right now
+      let lane: LaneIndex = 0;
+      if (playerX < -1.0) lane = -1; else if (playerX > 1.0) lane = 1;
+      obs.lane = lane;
+      obs.puluStartX = obs.slideX;
+      obs.puluTargetX = RoadView.LANE_X[lane];
+      obs.puluChargeState = 'WINDUP';
+      obs.puluStateTime = 0;
+      this.onPuluKisiChargeCb?.(lane);
+    } else if (obs.puluChargeState === 'WINDUP' && (obs.puluStateTime || 0) >= ObstacleManager.CHARGE_WINDUP_TIME) {
+      obs.puluChargeState = 'CHARGE';
+      obs.puluStateTime = 0;
+    } else if (obs.puluChargeState === 'CHARGE' && obs.z > playerZ + 2.0) {
+      // Past Tuku: veer off toward the nearer roadside and keep searching elsewhere
+      obs.puluChargeState = 'EXIT';
+      obs.puluStateTime = 0;
+      obs.puluStartX = obs.slideX;
+      obs.puluTargetX = obs.slideX >= 0 ? 7.5 : -7.5;
+    }
+
+    const state = obs.puluChargeState;
+    const j = obs.puluJoints;
+    const t = obs.puluAnimTime || 0;
+    let yaw = 180;
+
+    if (state === 'SEARCH') {
+      // Frantic searching: restless sway on the spot, head and trunk swinging to look around
+      obs.slideX = (obs.puluStartX || 0) + Math.sin(t * 2.3) * 0.18;
+      yaw = 180 + Math.sin(t * 1.7) * 14 + Math.sin(t * 4.1) * 6;
+      if (j) {
+        j.bodyNode?.setLocalPosition(0, 0.85 + Math.abs(Math.sin(t * 5.0)) * 0.03, 0);
+        j.bodyNode?.setLocalEulerAngles(Math.sin(t * 2.5) * 3.0, 0, Math.sin(t * 2.3) * 5.0);
+        j.headNode?.setLocalEulerAngles(-8 + Math.sin(t * 3.7) * 6.0, Math.sin(t * 3.1) * 32 + Math.sin(t * 7.3) * 9, 0);
+        j.trunkNode?.setLocalEulerAngles(-30 + Math.sin(t * 4.4) * 14, Math.sin(t * 3.3) * 30, 0);
+        const step = Math.sin(t * 6.0) * 10;
+        j.flLegNode?.setLocalEulerAngles(step, 0, 0);
+        j.brLegNode?.setLocalEulerAngles(step, 0, 0);
+        j.frLegNode?.setLocalEulerAngles(-step, 0, 0);
+        j.blLegNode?.setLocalEulerAngles(-step, 0, 0);
+      }
+    } else if (state === 'WINDUP') {
+      // Rears up and shuffles into Tuku's lane: the telegraph before the charge
+      const p = Math.min(1, (obs.puluStateTime || 0) / ObstacleManager.CHARGE_WINDUP_TIME);
+      const ease = p * p * (3 - 2 * p);
+      obs.slideX = (obs.puluStartX || 0) + ((obs.puluTargetX || 0) - (obs.puluStartX || 0)) * ease;
+      if (j) {
+        const rear = Math.sin(p * Math.PI);
+        j.bodyNode?.setLocalPosition(0, 0.85 + rear * 0.12, 0);
+        j.bodyNode?.setLocalEulerAngles(-14 * rear, 0, 0);
+        j.headNode?.setLocalEulerAngles(-16 * rear, 0, 0);
+        j.trunkNode?.setLocalEulerAngles(-70 * rear, 0, 0); // trunk up
+        j.flLegNode?.setLocalEulerAngles(-30 * rear, 0, 0);
+        j.frLegNode?.setLocalEulerAngles(-30 * rear, 0, 0);
+      }
+    } else {
+      // CHARGE / EXIT: gallop toward +Z
+      obs.z += ObstacleManager.CHARGE_SPEED * dt;
+      if (state === 'EXIT') {
+        const p = Math.min(1, (obs.puluStateTime || 0) / 1.2);
+        obs.slideX = (obs.puluStartX || 0) + ((obs.puluTargetX || 0) - (obs.puluStartX || 0)) * p;
+        yaw = 180 - Math.sign(obs.puluTargetX || 1) * 35 * Math.sin(Math.min(1, p * 2) * Math.PI * 0.5);
+      }
+      if (j) {
+        const g = t * 10.0;
+        j.bodyNode?.setLocalPosition(0, 0.85 + Math.sin(g * 2.0) * 0.06, 0);
+        j.bodyNode?.setLocalEulerAngles(Math.sin(g) * 5.0, 0, Math.cos(g * 0.5) * 4.0);
+        j.headNode?.setLocalEulerAngles(Math.sin(g) * 4.0, Math.sin(g * 0.7) * 12.0, 0);
+        j.trunkNode?.setLocalEulerAngles(-20 - Math.abs(Math.sin(g * 1.2)) * 14, Math.sin(g * 1.2) * 24, 0);
+        const legSwing = Math.sin(g) * 32;
+        j.flLegNode?.setLocalEulerAngles(legSwing, 0, 0);
+        j.brLegNode?.setLocalEulerAngles(legSwing * 0.9, 0, 0);
+        j.frLegNode?.setLocalEulerAngles(-legSwing, 0, 0);
+        j.blLegNode?.setLocalEulerAngles(-legSwing * 0.9, 0, 0);
+      }
+      obs.dustTimer += dt;
+      if (obs.dustTimer >= 0.14) {
+        obs.dustTimer = 0;
+        this.onMatkaRollDustCb?.(obs.slideX, 0.05, obs.z);
+      }
+      obs.puluStepTimer = (obs.puluStepTimer || 0) + dt;
+      if (obs.puluStepTimer >= 0.3) {
+        obs.puluStepTimer = 0;
+        if (Math.abs(distToPlayer) <= 30) this.onPuluKisiGallopCb?.(Math.abs(distToPlayer));
+      }
+    }
+    if (j) {
+      const earFlap = Math.abs(Math.sin(t * (state === 'SEARCH' ? 5.0 : 9.0))) * 20.0;
+      j.leftEarNode?.setLocalEulerAngles(0, -earFlap, 0);
+      j.rightEarNode?.setLocalEulerAngles(0, earFlap, 0);
+      j.bellNode?.setLocalEulerAngles(Math.sin(t * 9.0) * 22.0, 0, 0);
+      j.tailNode?.setLocalEulerAngles(0, Math.sin(t * 6.0) * 24.0, 0);
+    }
+
+    // The single bell warns of its approach (research: bystanders are warned to make room)
+    obs.puluBellTimer = (obs.puluBellTimer || 0) + dt;
+    if (obs.puluBellTimer >= (state === 'SEARCH' ? 0.5 : 0.3)) {
+      obs.puluBellTimer = 0;
+      if (distToPlayer >= -8.0 && distToPlayer <= 45.0) this.onPuluKisiBellCb?.(Math.abs(distToPlayer));
+    }
+
+    obs.entity.setPosition(obs.slideX, 0, obs.z);
+    obs.entity.setLocalEulerAngles(0, yaw, 0);
+    this.setChargeBounds(obs);
   }
 
   // Check 3D AABB intersection with player
@@ -1847,7 +2029,8 @@ export class ObstacleManager {
       // 6. PULU KISI EVADED: Weaving closely past the lively festival white elephant
       if (obs.type === 'PULU_KISI_CROSSING') {
         const dx = Math.abs(playerX - obs.slideX);
-        if (dx >= 0.85 && dx <= 1.95) {
+        // A charge is dodged from the next lane (2 m away), so its window is wider (T061)
+        if (dx >= 0.85 && dx <= (obs.puluMode === 'CHARGE' ? 2.7 : 1.95)) {
           obs.hasTriggeredSkillCheck = true;
           const lateralDir = Math.sign(playerX - obs.slideX) || 1;
           return { type: 'PULU_KISI_EVADED', obstacleType: obs.type, lateralDir };

@@ -1,0 +1,259 @@
+{
+  "browser": "157.0.8103.39",
+  "results": {
+    "flags": {
+      "contacts": [
+        {
+          "state": "RUNNING",
+          "broken": true,
+          "cord": false,
+          "callout": "FLAG_BRUSH",
+          "target": 2.2,
+          "edgeStrike": false
+        },
+        {
+          "state": "RUNNING",
+          "broken": true,
+          "cord": false,
+          "callout": "FLAG_BRUSH",
+          "target": 2.2,
+          "edgeStrike": false
+        },
+        {
+          "state": "RUNNING",
+          "broken": true,
+          "cord": false,
+          "callout": "FLAG_BRUSH",
+          "target": 2.2,
+          "edgeStrike": false
+        }
+      ],
+      "fallenY": 0.04,
+      "resetCord": true,
+      "resetY": 1.08,
+      "resetBroken": false
+    },
+    "flagAndWall": {
+      "state": "CAUGHT",
+      "cause": "TALL_BLOCK"
+    },
+    "actions": {
+      "LOW_BARRIER": {
+        "state": "RUNNING",
+        "touched": false
+      },
+      "ROLLING_MATKA": {
+        "state": "RUNNING",
+        "touched": false
+      },
+      "OVERHEAD_BEAM": {
+        "state": "RUNNING",
+        "touched": false
+      },
+      "PRAYER_FLAG_GALE": {
+        "state": "RUNNING",
+        "touched": false
+      },
+      "beamJump": {
+        "state": "CAUGHT",
+        "cause": "OVERHEAD_BEAM"
+      }
+    },
+    "crossings": {
+      "cases": [
+        {
+          "speed": 10.5,
+          "fps": 24,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 10.5,
+          "fps": 24,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 10.5,
+          "fps": 30,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 10.5,
+          "fps": 30,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 10.5,
+          "fps": 60,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 10.5,
+          "fps": 60,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 10.5,
+          "fps": 120,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 10.5,
+          "fps": 120,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 15.2,
+          "fps": 24,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 15.2,
+          "fps": 24,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 15.2,
+          "fps": 30,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 15.2,
+          "fps": 30,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 15.2,
+          "fps": 60,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 15.2,
+          "fps": 60,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 15.2,
+          "fps": 120,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 15.2,
+          "fps": 120,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 21,
+          "fps": 24,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 21,
+          "fps": 24,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 21,
+          "fps": 30,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 21,
+          "fps": 30,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 21,
+          "fps": 60,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 21,
+          "fps": 60,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 21,
+          "fps": 120,
+          "dir": -1,
+          "xAtArrival": 0,
+          "context": true
+        },
+        {
+          "speed": 21,
+          "fps": 120,
+          "dir": 1,
+          "xAtArrival": 0,
+          "context": true
+        }
+      ],
+      "parkedContexts": true
+    },
+    "gate": {
+      "still": 168,
+      "min": -0.050000000000000044,
+      "max": 2.05,
+      "supports": true,
+      "aligned": true
+    },
+    "placementAndMeshes": {
+      "misplaced": [],
+      "instances": {
+        "LOW_BARRIER": 4,
+        "TALL_BLOCK": 3,
+        "OVERHEAD_BEAM": 4
+      }
+    },
+    "longRun": {
+      "distance": 2500.2584242084645,
+      "maxActive": 13,
+      "frames": 8567,
+      "missed": [],
+      "state": "RUNNING"
+    }
+  },
+  "errors": []
+}

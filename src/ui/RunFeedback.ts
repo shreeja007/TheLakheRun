@@ -59,7 +59,8 @@ export class RunFeedback {
       this.show(payload.biomeName, 2, 1100, 'location', activeCallout.points);
     } else if (activeCallout.type === 'RECORD_BROKEN') {
       this.show('New personal best', 3, 1300, 'record');
-    } else if (activeCallout.type === 'EDGE_BUMP' || activeCallout.type === 'FLAG_BRUSH') {
+    } else if (activeCallout.type === 'EDGE_BUMP' || activeCallout.type === 'FLAG_BRUSH' ||
+      activeCallout.type === 'PULU_KISI_CHARGE') {
       // A warning outranks routine skill messages and replaces the location label.
       this.show(activeCallout.title, 2, 1300, 'warning');
     } else if (activeCallout.type === 'BLESSING_SAVED') {

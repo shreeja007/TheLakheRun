@@ -137,24 +137,27 @@ try {
     await context.close();
   }
 
-  // 3. Vibration cues: first edge bump, catch, near miss; none when switched off.
+  // 3. Vibration cues (T058: big moments only, gentle): first edge bump and catch vibrate, jumps
+  // and landings do not, and nothing vibrates when switched off.
   {
     const { context, page } = await openGame({ mobile: false });
     await startRun(page);
     const on = await page.evaluate(() => {
       const game = window.__game;
+      game.triggerAction('JUMP', 'settings test (jump)');
+      for (let i = 0; i < 60; i++) game.update(1 / 60);
+      const afterJump = [...window.__vibrations];
       game.triggerAction('RIGHT', 'settings test');
       for (let i = 0; i < 30; i++) game.update(1 / 60);
       game.triggerAction('RIGHT', 'settings test (edge)');
       const afterFirst = [...window.__vibrations];
       game.triggerAction('RIGHT', 'settings test (edge again)');
       const afterCatch = [...window.__vibrations];
-      game.haptics.nearMiss();
-      return { afterFirst, afterCatch, all: window.__vibrations, state: game.getState() };
+      return { afterJump, afterFirst, afterCatch, state: game.getState() };
     });
-    assert.deepEqual(on.afterFirst, [45]);
-    assert.deepEqual(on.afterCatch, [45, [70, 50, 140]]);
-    assert.deepEqual(on.all, [45, [70, 50, 140], 20]);
+    assert.deepEqual(on.afterJump, []);
+    assert.deepEqual(on.afterFirst, [30]);
+    assert.deepEqual(on.afterCatch, [30, [40, 60, 60]]);
     assert.equal(on.state, 'CAUGHT');
     const off = await page.evaluate(() => {
       window.__vibrations.length = 0;

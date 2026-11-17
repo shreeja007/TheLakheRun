@@ -14,12 +14,15 @@
 | D-008 | 2026-10-09 | CONFIRMED | Owner has reported 16 CPU cores, 8 GB RAM server | Hosting capabilities not verified |
 | D-009 | 2026-10-09 | PROPOSED | Code-first PlayCanvas Engine + TypeScript + Vite | Confirm after T001 |
 | D-010 | 2026-10-09 | PROPOSED | 3-lane auto-run, left/right, jump, two hazard types, distance score, local best | Requires gameplay tuning and director approval |
-| D-011 | 2026-10-09 | PROPOSED | Tuku outfit: teal jacket, cream longline shirt, charcoal pants, maroon scarf, right-hip satchel | Current turnaround v0.2, art sign-off pending |
+| D-011 | 2026-10-09 | SUPERSEDED | Tuku outfit: teal jacket, cream longline shirt, charcoal pants, maroon scarf, right-hip satchel | Locked by D-018 |
 | D-012 | 2026-10-09 | PROPOSED | Portrait-first mobile gameplay | Mobile orientation explicitly open |
 | D-013 | 2026-10-09 | PROPOSED | First graybox collision = game over; later mistake/proximity system | Validate by playtesting |
 | D-014 | 2026-10-09 | DEFERRED | Rath Pull, Pulu Kisi mode, festival lore chapters, unlocks, backend online rankings | Not in initial release |
 | D-015 | 2026-10-09 | SUPERSEDED | Unity/Android-first was original stack preference | Replaced by browser-first; specific engine still unchosen |
 | D-016 | 2026-11-02 | CONFIRMED | Game Director accepts the current built game and all built tickets (T001–T013, T017–T020, T031–T034 and the unnumbered polish/biome/FX reports) after personal playtest | Tested on Windows desktop (Chrome/Edge) and a physical Android phone (Chrome); director reported no defects. iPhone/Safari untested. Gameplay acceptance only: cultural reviewer sign-off, asset rights/provenance, engine (D-009) and other PROPOSED/DEFERRED rows are **not** changed by this entry. T028 research remains pending. |
+| D-017 | 2026-11-11 | CONFIRMED | No separate cultural-review gate. Character and festival designs follow cited public research (`docs/CHARACTER_RESEARCH.md`), as a stylized game interpretation that never claims authenticity or endorsement | Owner in chat: "lets remove the design rule in the proj, lets search the internet and then do the improving." Nonviolent framing and asset licensing rules unchanged |
+| D-018 | 2026-11-11 | CONFIRMED | Lock the v0.2 Tuku outfit (D-011) | Owner approved the four-phase character plan, whose phase 2 was "lock Tuku's look"; name and face details still open |
+| D-019 | 2026-11-11 | CONFIRMED | Pulu Kisi becomes a rare charging "boss" hazard: a hit ends the run with Tuku flung clear (cartoon, unhurt) instead of Lakhey's catch; sideways crossings drop to about 6–8% of rows; framed as a frantic elephant searching for its master | Owner answers to the Pulu Kisi revamp plan (earlier 2026-11 session) |
 
 ## New decision template
 

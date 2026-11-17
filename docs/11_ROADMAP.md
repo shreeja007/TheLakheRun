@@ -18,15 +18,15 @@
 - **Before T002:** mobile orientation, camera framing, core controls and initial obstacle types must be director-approved (or codified as one bounded experiment with explicit alternatives).
 - **Before T006:** current Tuku outfit/turnaround direction is approved for concept exploration; final model requires a separate sign-off.
 - **Before T007:** concept views and T001 engine feasibility are reviewed; do not make a hero model blind.
-- **Before T009:** identify informed cultural review and agree how any accurate Lakhey representation will be judged.
+- **Lakhey and festival characters:** follow cited research in `docs/CHARACTER_RESEARCH.md` (D-017; no separate cultural-review gate).
 - **Before T014:** confirm server OS/access/domain/TLS/bandwidth/storage and obtain explicit permission to deploy.
-- **Before T015 public release:** full playtest, cultural/rights reviews, rollback and product-owner launch approval.
+- **Before T015 public release:** full playtest, rights review, rollback and product-owner launch approval.
 
 ## Current prioritized queue
 
 1. Director records acceptance of T035–T039, or requests changes.
 2. Director reviews T040 (buildings, gateway, lights, cart and spectators in the game).
-3. Cultural reviewer identified; rights/provenance table filled.
+3. Character phases T059–T062 (Tuku, Lakhey, Pulu Kisi, spectators); rights/provenance table filled.
 4. T015 release review once those are done.
 
 See `tasks/00_TASK_INDEX.md` for live ticket states and links.

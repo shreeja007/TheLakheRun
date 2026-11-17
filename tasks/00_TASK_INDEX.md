@@ -52,6 +52,11 @@
 | [T054](T054_DELIVERY_AND_PORTAL_READINESS.md) | First-visit download without duplicates, deferred background art, cache headers, subpath-ready relative URLs (T049 P-06 and release paths) | Owner overnight delegation on 2026-11-16; no deployment | REVIEW; all suites pass (supervisor re-run); phone check pending |
 | [T056](T056_SHIELD_COLLISION_BUG.md) | Fix Tuku glitching when the Sel Roti shield absorbs a hazard hit | Owner playtest report on 2026-11-17 | REVIEW; bug reproduced and fixed, all suites pass (supervisor re-run); phone check pending |
 | [T057](T057_HOME_STANDOFF_SCENE.md) | Home standoff: both characters framed, Lakhey playful non-ritual idle, Tuku teasing, chase begins on Play | Owner request on 2026-11-17; motion pending director and cultural review | REVIEW; all suites pass (supervisor re-run); phone and cultural check pending |
+| [T058](T058_GENTLE_HAPTICS_AND_EDGE_SHIELD.md) | Gentle vibration on big moments only; the Sel Roti shield also blocks the catching edge bump | Owner decisions on 2026-11-11 | REVIEW; phone feel check pending |
+| [T059](T059_TUKU_PERSONALITY_AND_LOOK.md) | Research-led design rules (D-017); Tuku looks back at Lakhey, fist pump, edge stumble; outfit locked (D-018) with turnaround | Owner four-phase character plan, 2026-11-11 | REVIEW; phone feel check pending |
+| [T060](T060_LAKHEY_RESEARCH_REDESIGN.md) | Lakhey v0.5 from cited research: yak-hair mane locks, bulging eyes, bigger fangs, striped arm cloth; crouched sway and three hops | Owner four-phase character plan, 2026-11-11 | REVIEW; owner art review pending |
+| [T061](T061_PULU_KISI_CHARGE.md) | Pulu Kisi rare lane charge (frantic search, warning, dodge bonus), crossings 7 %, Tuku flung clear on a hit (D-019) | Owner decisions D-019 | REVIEW; phone feel check pending |
+| [T062](T062_SPECTATOR_REACTIONS.md) | Street spectators bounce and turn to watch Tuku pass | Owner four-phase character plan, 2026-11-11 | REVIEW |
 
 ## Archived UI and art tickets
 
