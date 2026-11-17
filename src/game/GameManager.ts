@@ -467,7 +467,7 @@ export class GameManager {
       const currentDist = this.player.getTelemetry().distance;
 
       // Atmospheric ambient biome particles (butter-lamp embers, river mist, mountain incense)
-      if (Math.random() < 0.28) {
+      if (Math.random() < Math.min(1, 0.28 * effectiveDt * 60)) {
         const b = this.road.getCurrentBiome(currentDist);
         this.fx.emitAmbientBiomeMote(this.player.getX(), this.player.getY(), this.player.getZ(), b.type);
       }
@@ -489,7 +489,7 @@ export class GameManager {
         }
       } else if (this.teaseChallengeState === 'BURST_ACTIVE') {
         this.teaseTimer -= effectiveDt;
-        if (Math.random() < 0.35) {
+        if (Math.random() < Math.min(1, 0.35 * effectiveDt * 60)) {
           this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
         }
         if (this.teaseTimer <= 0) {
@@ -512,7 +512,7 @@ export class GameManager {
       if (this.offeringDistractionTimer > 0) {
         this.offeringDistractionTimer -= effectiveDt;
         this.guardian.pushBack(0.35 * effectiveDt, 5.8);
-        if (Math.random() < 0.25) {
+        if (Math.random() < Math.min(1, 0.25 * effectiveDt * 60)) {
           this.fx.emitOfferingTrail(this.player.getX(), 0.3, this.player.getZ() + 0.6);
         }
       }
@@ -541,7 +541,7 @@ export class GameManager {
       this.scoreManager.update(effectiveDt);
 
       // High Multiplier (4x+) Runner Speed Aura (Golden trail behind Tuku)
-      if (this.scoreManager.getMultiplier() >= 4 && Math.random() < 0.28) {
+      if (this.scoreManager.getMultiplier() >= 4 && Math.random() < Math.min(1, 0.28 * effectiveDt * 60)) {
         this.fx.emitCoinMagneticTrail(this.player.getX(), 0.1, this.player.getZ() + 0.3);
       }
 
@@ -799,7 +799,7 @@ export class GameManager {
       // Magnetic vacuum trail feedback
       if (coinResult.pulledCoins.length > 0) {
         for (const pos of coinResult.pulledCoins) {
-          if (Math.random() < 0.45) {
+          if (Math.random() < Math.min(1, 0.45 * effectiveDt * 60)) {
             this.fx.emitCoinMagneticTrail(pos.x, pos.y, pos.z);
           }
         }

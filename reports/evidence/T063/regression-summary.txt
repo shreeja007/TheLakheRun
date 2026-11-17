@@ -1,0 +1,26 @@
+build skipped
+test:race:server exit 0 (9s)
+test:race:hosting exit 0 (4s)
+test:ui exit 0 (69s)
+test:hud exit 0 (66s)
+test:first-minute exit 0 (123s)
+test:home exit 0 (45s)
+test:movement exit 0 (22s)
+test:obstacles exit 0 (27s)
+test:hazard-clarity exit 0 (16s)
+test:settings exit 0 (104s)
+test:street exit 0 (72s)
+test:race exit 0 (80s)
+test:escape exit 0 (29s)
+test:sensory exit 0 (25s)
+test:blessings exit 0 (18s)
+test:shield exit 0 (11s)
+test:characters exit 0 (25s)
+test:character-polish exit 1 (57s)
+test:ghost exit 0 (82s)
+test:audio exit 0 (32s)
+test:delivery exit 0 (32s)
+polish exit 0
+DONE
+
+Note: test:character-polish failed above only on case E (random-count noise over 10 s). After lengthening case E to 40 s it was re-run twice: exit 0 both times (30/60/120 fps counts 663/687/689 and 674/655/686).

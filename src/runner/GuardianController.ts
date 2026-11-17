@@ -57,6 +57,7 @@ export class GuardianController {
   public static readonly HOP_COUNT = 3;
   public static readonly HOP_DURATION = 0.4; // seconds per hop
   private hopTimer = 0;
+  private hopVisibility = 0;
   private lastHopIndex = 0;
 
   /** Lakhey does his three hops. Ignored while already hopping or once the catch starts. */
@@ -393,6 +394,11 @@ export class GuardianController {
     let visualYDrop = 0;
     let visualOpacity = 1.0;
 
+    // C-03: Ease visualYDrop to 0 and opacity to 1 while hopping, and back afterwards
+    const targetHopVis = (this.hopTimer > 0 && this.state === 'TRACKING') ? 1.0 : 0.0;
+    const hopVisRate = targetHopVis > 0.5 ? 12.0 : 5.0;
+    this.hopVisibility += (targetHopVis - this.hopVisibility) * (1.0 - Math.exp(-hopVisRate * dt));
+
     if (this.state === 'CLOSING' || this.state === 'CAUGHT' || !isRunning) {
       visualYDrop = 0;
       visualOpacity = 1.0;
@@ -401,23 +407,33 @@ export class GuardianController {
       // Lower him and fade him while in the camera's near region; as he closes in during danger surges,
       // smoothly bring him up and fully opaque so the threat is clearly readable.
       const dangerRatio = Math.max(0, Math.min(1.0, (3.8 - this.followDistance) / 1.4));
-      visualYDrop = (1.0 - dangerRatio) * 0.9;
+      const baseDrop = (1.0 - dangerRatio) * 0.9;
+      visualYDrop = baseDrop * (1.0 - this.hopVisibility);
       // Supervisor: keep him partly visible at rest so the chase never disappears.
-      visualOpacity = 0.4 + 0.6 * dangerRatio;
+      const baseOpacity = 0.4 + 0.6 * dangerRatio;
+      visualOpacity = baseOpacity + (1.0 - baseOpacity) * this.hopVisibility;
     }
 
+    // T063 C-01: when close he sinks into a lower reaching crouch (visual only) so the chase camera
+    // still shows Tuku's head and shoulders above the mane; his beat surge is damped for the same reason.
+    const closeFactor = Math.max(0, Math.min(1.0, (3.4 - this.followDistance) / 2.2));
+    const closeTracking = isRunning && this.state === 'TRACKING' ? closeFactor : 0;
+
     // T060: crouched sway + three-hop height and surge damping
-    this.currentY = 0.9 + verticalBob * (1.0 - hop) - visualYDrop - (isRunning && this.state === 'TRACKING' ? 0.05 : 0) + hop * 0.3;
+    this.currentY = 0.9 + verticalBob * (1.0 - hop) - visualYDrop - (isRunning && this.state === 'TRACKING' ? 0.05 : 0) + hop * 0.3 - 0.3 * closeTracking;
     if (!isRunning && this.state === 'TRACKING') {
       const phase = this.idleTime * Math.PI * 2 / 3.2;
       const motion = this.idleMotion.matches ? 0.2 : 1;
       this.currentY += (1 - Math.cos(phase * 2)) * 0.045 * motion;
       this.currentX = playerX + Math.sin(phase) * 0.18 * motion;
     }
-    this.currentZ = playerZ + this.followDistance - dynamicSurge * (1.0 - hop);
+    this.currentZ = playerZ + this.followDistance - dynamicSurge * (1.0 - hop) * (1.0 - 0.6 * closeTracking);
+
+    // C-01: Lakhey small visual-only sideways offset toward road centre when close to help framing
+    const visualCenterOffset = (this.state === 'TRACKING' && isRunning) ? -this.currentX * 0.12 * closeFactor : 0;
 
     // Apply positions (the sway shifts him a little sideways without changing his lane-follow target)
-    this.entity.setPosition(this.currentX + sway * 0.12, this.currentY, this.currentZ);
+    this.entity.setPosition(this.currentX + sway * 0.12 * (1.0 - 0.3 * closeFactor) + visualCenterOffset, this.currentY, this.currentZ);
     this.setVisualOpacity(visualOpacity);
 
     // Apply arm rotations to fallback boxes
@@ -434,7 +450,7 @@ export class GuardianController {
         const pitchX = 5.0 + reachFactor * 11.5;
         // Rhythmic lateral roll into each heavy ground strike (±4.2°), plus the dance sway
         const rollZ = Math.sin(legPhase) * 4.2 + sway * 7.0;
-        this.modelRoot.setLocalEulerAngles(pitchX * (1.0 - hop), sway * 10.0, rollZ * (1.0 - hop));
+        this.modelRoot.setLocalEulerAngles(pitchX * (1.0 - hop), sway * (10.0 * (1.0 - 0.35 * closeFactor)), rollZ * (1.0 - hop));
 
         // A. Heavy festival stride from a crouch: legs swing from hip with knee recovery flexion.
         // During a hop both knees tuck.
@@ -453,16 +469,22 @@ export class GuardianController {
 
         // B. Left Arm: Powerful bent-elbow athletic drive with reach surge
         // During a hop both arms fling up and out, spreading the striped arm cloth like wings.
+        // C-06: Outward roll/flare on backswing prevents the rigid striped cloth from intersecting the robe.
+        const leftBackswing = Math.max(0, Math.sin(legPhase));
+        const leftFlare = leftBackswing * 10.0;
         const leftShoulderPitch = (-legSwing * 0.95 + 24.0 + reachFactor * 32.0) * (1.0 - hop) + 135.0 * hop;
-        const leftShoulderRoll = (-14.0 + reachFactor * 6.0) * (1.0 - hop) - 40.0 * hop;
+        const leftShoulderRoll = (-14.0 - leftFlare + reachFactor * 6.0) * (1.0 - hop) - 40.0 * hop;
         this.leftArmNode?.setLocalEulerAngles(leftShoulderPitch, 0, leftShoulderRoll);
 
         const leftElbowAngle = (58.0 + Math.sin(legPhase) * 20.0 + reachFactor * 18.0) * (1.0 - hop) + 20.0 * hop;
         this.leftElbowNode?.setLocalEulerAngles(leftElbowAngle, 0, 0);
 
         // C. Right Arm: Holds Chāmara (fly-whisk) aloft in authoritative ceremonial flourish
+        // C-06: Outward roll/flare on backswing prevents the rigid striped cloth from intersecting the robe.
+        const rightBackswing = Math.max(0, -Math.sin(legPhase));
+        const rightFlare = rightBackswing * 10.0;
         const rightShoulderPitch = (legSwing * 0.6 + 22.0 + reachFactor * 16.0) * (1.0 - hop) + 135.0 * hop;
-        const rightShoulderRoll = (16.0 - reachFactor * 6.0) * (1.0 - hop) + 40.0 * hop;
+        const rightShoulderRoll = (16.0 + rightFlare - reachFactor * 6.0) * (1.0 - hop) + 40.0 * hop;
         this.rightArmNode?.setLocalEulerAngles(rightShoulderPitch, 0, rightShoulderRoll);
 
         const rightElbowAngle = (66.0 + Math.cos(legPhase) * 16.0) * (1.0 - hop) + 20.0 * hop;
@@ -549,13 +571,13 @@ export class GuardianController {
     this.setVisualOpacity(1.0); // review F-04: never stay faded during the catch
     this.catchAnimProgress = progress;
 
-    // 1. Lateral smooth alignment to player lane
+    // 1. Lateral smooth alignment to player lane (C-04: dt-independent exponential decay)
     const dx = playerX - this.currentX;
-    this.currentX += dx * Math.min(1.0, dt * 10.0);
+    this.currentX += dx * (1.0 - Math.exp(-10.0 * dt));
 
     // 2. Proximity: glide right up to Tuku to scoop under him (Z offset 0.38m)
     const targetZ = playerZ + 0.38;
-    this.currentZ += (targetZ - this.currentZ) * Math.min(1.0, dt * 8.0);
+    this.currentZ += (targetZ - this.currentZ) * (1.0 - Math.exp(-8.0 * dt));
     this.followDistance = this.currentZ - playerZ;
 
     // 3. Stature & Height based on sequence phase
@@ -675,6 +697,7 @@ export class GuardianController {
     this.lastSurgePhase = 0;
     this.introStompTriggered = false;
     this.hopTimer = 0;
+    this.hopVisibility = 0;
     this.lastHopIndex = 0;
 
     this.entity.setPosition(0, 0.9, this.currentZ);

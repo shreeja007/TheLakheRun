@@ -63,7 +63,7 @@ export class StreetArt {
   private texturesPending = 4;
   private groupId?: number;
   private crowdGroupId?: number;
-  private cheering: { node: GraphNode; phase: number; baseY: number; baseYaw: number; parentYaw: number }[] = [];
+  private cheering: { node: GraphNode; phase: number; t: number; baseY: number; baseYaw: number; parentYaw: number }[] = [];
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   private brick = this.flat(new Color(0.52, 0.22, 0.13), 0.2);
@@ -122,15 +122,17 @@ export class StreetArt {
    * Spectators rise on their toes now and then; a batch keeps this to one small transform per figure.
    * T062: as Tuku (and Lakhey just behind him) runs past, nearby spectators jump higher and turn to
    * watch him go.
+   * C-10: dt-accumulated per-figure phase prevents vertical bounce phase-skipping jitter.
    */
-  public update(time: number, playerZ = 0): void {
+  public update(dt: number, playerZ = 0): void {
     if (!this.cheering.length || this.reducedMotion.matches) return;
     for (const figure of this.cheering) {
       const world = figure.node.getPosition();
       const dz = world.z - playerZ; // negative ahead of Tuku, positive behind
       const excite = Math.max(0, 1 - Math.abs(dz - 1.5) / 7); // peaks just after he passes
       const rate = 3.1 + excite * 5.0;
-      const lift = Math.max(0, Math.sin(time * rate + figure.phase));
+      figure.t += dt * rate;
+      const lift = Math.max(0, Math.sin(figure.t));
       const position = figure.node.getLocalPosition();
       figure.node.setLocalPosition(position.x, figure.baseY + lift * lift * (0.07 + excite * 0.2), position.z);
       // Turn toward Tuku (local +Z faces the target; road centre x = 0)
@@ -239,7 +241,7 @@ export class StreetArt {
       const figure = this.spawn(`Spectator0${(i + index) % 3 + 1}`, dressed);
       figure.setLocalPosition(spot.x, 0, spot.z);
       figure.setLocalEulerAngles(0, -90 + spot.yaw, 0); // local +Z faces the road
-      this.cheering.push({ node: figure, phase: (i + 1) * 1.7 + index, baseY: 0, baseYaw: -90 + spot.yaw, parentYaw: 0 });
+      this.cheering.push({ node: figure, phase: (i + 1) * 1.7 + index, t: (i + 1) * 1.7 + index, baseY: 0, baseYaw: -90 + spot.yaw, parentYaw: 0 });
     });
 
     this.buildLights(dressed, -15, index);

@@ -75,6 +75,7 @@ export class PlayerController {
   private slamYaw = 0;
   private lastJumpSpinYaw = 0;
   private slideCamOffset = 0;
+  private chaseProximity = 0;
   private edgeBumpTimer = 0;
   private edgeBumpDir: -1 | 1 = 1;
 
@@ -586,6 +587,13 @@ export class PlayerController {
     if (this.lookBackTimer > 0) this.lookBackTimer = Math.max(0, this.lookBackTimer - dt);
     if (this.lookBackCooldown > 0) this.lookBackCooldown = Math.max(0, this.lookBackCooldown - dt);
     if (this.cheerTimer > 0) this.cheerTimer = Math.max(0, this.cheerTimer - dt);
+
+    // C-01: Chase proximity smoothed (0 at followDistance >= 3.4m, 1 at <= 1.2m)
+    const targetProximity = (!isRunning || this.raceView)
+      ? 0
+      : Math.max(0, Math.min(1.0, (3.4 - guardianDistance) / 2.2));
+    this.chaseProximity += (targetProximity - this.chaseProximity) * (1.0 - Math.exp(-12.0 * dt));
+
     // 1. Forward progression
     let speedFactor = 1.0;
     if (this.isReadyStandoff) {
@@ -1646,13 +1654,21 @@ export class PlayerController {
       const slideCamTarget = this.isSliding ? -0.42 : 0;
       this.slideCamOffset += (slideCamTarget - this.slideCamOffset) * (1.0 - Math.exp(-15.0 * dt));
 
-      const cameraTargetX = this.currentX * (this.raceView ? 0.15 : 0.35) + shakeOffsetX + camSwayX;
-      const cameraTargetY = (this.raceView ? 4.8 : 4.2) + shakeOffsetY + camSwayY + this.slideCamOffset;
+      // C-01 close-chase framing: as proximity rises, camera rises up to +2.2m,
+      // pitches down slightly (lookTargetY drops from 0.8 toward 0.4),
+      // and lateral tracking increases from 0.35 toward 0.60 so both characters stay inside viewport.
+      const trackingFactor = this.raceView ? 0.15 : (0.35 + 0.25 * this.chaseProximity);
+      const proximityLift = this.raceView ? 0 : 2.2 * this.chaseProximity;
+      const cameraTargetX = this.currentX * trackingFactor + shakeOffsetX + camSwayX;
+      const cameraTargetY = (this.raceView ? 4.8 : 4.2) + proximityLift + shakeOffsetY + camSwayY + this.slideCamOffset;
       const cameraTargetZ = this.currentZ + (this.raceView ? 9.8 : 6.6);
 
       this.cameraEntity.setPosition(cameraTargetX, cameraTargetY, cameraTargetZ);
       // Camera looks forward along track with excellent lane visibility and guardian framing
-      this.lookTarget.set(this.currentX * 0.2, 0.8, this.currentZ - 4.5);
+      const lookTargetX = this.currentX * (this.raceView ? 0.2 : (0.2 + 0.5 * this.chaseProximity));
+      const lookTargetY = this.raceView ? 0.8 : (0.8 - 0.4 * this.chaseProximity);
+      const lookTargetZ = this.currentZ - 4.5;
+      this.lookTarget.set(lookTargetX, lookTargetY, lookTargetZ);
       this.cameraEntity.lookAt(this.lookTarget);
 
       // Dynamic speed-scaled FOV: expands from 56° to 63° to simulate speed rush
@@ -1853,8 +1869,8 @@ export class PlayerController {
     this.currentZ += this.currentSpeed * dt;
     this.totalDistance += this.currentSpeed * dt;
 
-    // 2. Lateral alignment with guardian
-    this.currentX += (guardianX - this.currentX) * Math.min(1.0, dt * 8.0);
+    // 2. Lateral alignment with guardian (C-04: dt-independent exponential decay)
+    this.currentX += (guardianX - this.currentX) * (1.0 - Math.exp(-8.0 * dt));
 
     // 3. Vertical Lift (carried aloft into Lakhey's arms!)
     // Phase 1 (0.0 -> 0.35): Lift from GROUND_Y (0.5m) to chest height (1.45m)
@@ -1908,25 +1924,28 @@ export class PlayerController {
       this.torsoNode?.setLocalEulerAngles(-8.0, 0, 0);
     }
 
-    // 7. Dynamic Cinematic Hero Camera Sweep
-    // Sweeps from behind-back chase position around to front/side 3/4 low angle:
+    // 7. Dynamic Cinematic Hero Camera Sweep (C-02)
+    // Sweeps from behind-back chase position around to front/side 3/4 low angle.
+    // Radius widened with outward arc bulge to stay >= 0.6m clear of all Lakhey mesh AABBs.
     const camP = Math.min(1.0, progress / 0.82);
     const camS = camP * camP * (3.0 - 2.0 * camP); // Smoothstep
 
     const startCamX = this.currentX * 0.35;
-    const endCamX = this.currentX + 3.1;
-    const camX = startCamX + (endCamX - startCamX) * camS;
+    const endCamX = this.currentX + 3.8;
+    const arcBulgeX = Math.sin(camP * Math.PI) * 1.5;
+    const camX = startCamX + (endCamX - startCamX) * camS + arcBulgeX;
 
     const startCamY = 4.2;
-    const endCamY = 2.2;
-    const camY = startCamY + (endCamY - startCamY) * camS;
+    const endCamY = 2.3;
+    const arcBulgeY = Math.sin(camP * Math.PI) * 0.35;
+    const camY = startCamY + (endCamY - startCamY) * camS + arcBulgeY;
 
     const startCamZ = this.currentZ + 6.6;
-    const endCamZ = this.currentZ - 4.2;
+    const endCamZ = this.currentZ - 4.0;
     const camZ = startCamZ + (endCamZ - startCamZ) * camS;
 
     this.cameraEntity.setPosition(camX, camY, camZ);
-    this.cameraEntity.lookAt(new Vec3(this.currentX, 1.25, this.currentZ));
+    this.cameraEntity.lookAt(new Vec3(this.currentX, 1.35, this.currentZ));
 
     if (this.cameraEntity.camera) {
       this.cameraEntity.camera.fov = 54.0;
@@ -1967,6 +1986,7 @@ export class PlayerController {
     this.slamPitch = 0;
     this.slamYaw = 0;
     this.slideCamOffset = 0;
+    this.chaseProximity = 0;
     this.edgeBumpTimer = 0;
     this.lookBackTimer = 0;
     this.lookBackCooldown = 0;
