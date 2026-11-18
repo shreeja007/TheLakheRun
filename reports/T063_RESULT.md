@@ -67,7 +67,21 @@ What v03 changes that you should review (not in the D-018 spec): a small hood at
 - `capture-characters.mjs` hides the new sky dome in its studio views.
 - `test-environment.mjs` now waits for assets to finish loading before measuring.
 
-**Finding (pre-existing, not caused by this work):** while textures and models are still loading on the home screen, about 670 draw calls are issued (phone and desktop). This drops to about 40 once loading finishes (2–4 s in the headless runs). It needs a small investigation of the start-up batching order.
+**Start-up draw-call spike (pre-existing; investigated and fixed, owner: "Yes, investigate it").** Batching was not the cause: by 0.15 s the street is fully batched (115 batches, nothing pending). The spike comes from T038's shader warm-up (`src/main.ts`). For two frames, the warm-up draws with frustum culling off and every pooled obstacle and particle enabled (≈680 draw calls), so the first run doesn't stutter while shaders compile. But it re-armed on every asset `load` event. The home screen therefore got a pair of heavy frames, each a hitch on a phone, for every arriving asset: 10 heavy frames on a normal connection, 20 on emulated slow 4G (measured per frame).
+
+Fix: a load now only flags that a warm-up is wanted. The two frames run once nothing is still loading (`asset.loading`), or at the latest 2.5 s after the previous warm-up if loading drags on (slow network, early Play). Shaders are still pre-compiled on the home screen.
+
+Result: 4 heavy frames on a normal connection, 8 on slow 4G, then a steady 38 draw calls. New `test:environment` case F fails if warm-up stops running (< 2 heavy frames) or goes back to once per asset (> 6). Not measured on a real phone.
+
+The investigation exposed a broken check in `test:hazard-clarity` case G (pre-existing):
+- **What was wrong:** it read draw-call stats without rendering, and "moved" between biomes with `setDebugDistance`, which only changes the score distance. So all three biome numbers were one stale frame (97/97/97, 69/69/69, then 112/112/112). Whether it passed depended on whatever was drawn last.
+- **Fix:** it now renders and runs into each biome. That page still carries objects left by earlier cases, so it guards against T049's highest budget (136.5). The real per-biome budget is `test:environment` case B.
+
+Verification:
+- Full sequential regression on the race-enabled preview (port 4380): every suite and the polish check exit 0, except hazard-clarity case G as described above.
+- After the case G fix, hazard-clarity was re-run 3 times: exit 0 each time.
+
+Windows now reserves ports 4092–4291 on this machine, so the old test port 4190 (and 4197) can no longer be used. Use `UI_TEST_URL` with a port outside that range.
 
 **Verification:**
 - Build passes.

@@ -210,6 +210,35 @@ try {
   assert.equal(errors.length, 0, `Page errors encountered during tests: ${JSON.stringify(errors)}`);
   record('Case E: no page errors and evidence screenshots captured');
 
+  // Case F (T063 follow-up): start-up shader warm-up frames (frustum culling off, pools enabled,
+  // ~680 draw calls) must run once loading settles, not once per arriving asset (was ~10 such
+  // frames on a fast connection, ~20 on slow 4G). Normal network: 2..6 heavy frames in 5 s.
+  await phoneContext.close(); await deskContext.close(); // they keep rendering and starve this page
+  const warmContext = await browser.newContext({ ...devices['Pixel 5'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const warmPage = await warmContext.newPage();
+  await warmPage.addInitScript(() => {
+    localStorage.setItem('lakhey-run.controls.v1', 'seen');
+    window.__frames = [];
+    const hook = () => {
+      if (window.__pcApp && !window.__hooked) {
+        window.__hooked = true;
+        window.__pcApp.on('frameend', () => window.__frames.push(window.__pcApp.stats.drawCalls.total));
+      } else if (!window.__hooked) requestAnimationFrame(hook);
+    };
+    requestAnimationFrame(hook);
+  });
+  await warmPage.goto(origin, { waitUntil: 'commit' });
+  await warmPage.waitForFunction(() => Boolean(window.__pcApp), null, { timeout: 60000 });
+  await warmPage.waitForTimeout(5000);
+  const frames = await warmPage.evaluate(() => window.__frames);
+  const heavy = frames.filter(dc => dc > 200).length;
+  console.log(`  start-up: ${frames.length} frames, ${heavy} warm-up frames (> 200 draw calls), last ${frames.at(-1)} draw calls`);
+  assert.ok(heavy >= 2, `warm-up no longer runs (${heavy} heavy frames)`);
+  assert.ok(heavy <= 6, `warm-up repeats per asset load again (${heavy} heavy frames)`);
+  assert.ok(frames.at(-1) < 150, `home screen still heavy after loading (${frames.at(-1)} draw calls)`);
+  await warmContext.close();
+  record('Case F: start-up warm-up runs once loading settles (2–6 heavy frames)');
+
   record('test:environment');
 } finally {
   await browser.close();

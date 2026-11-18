@@ -849,11 +849,27 @@ app.on('update', (dt: number) => {
 // road for that render only. Off-screen geometry is clipped, so nothing visible changes.
 let warmUpFrames = 2;
 app.on('race:prepare', () => { warmUpFrames = 2; });
+// T063 follow-up: start-up loads ~30 assets. Restarting the warm-up on every 'load' gave the home
+// screen a pair of ~680-draw-call frames (a visible hitch on phones) per arriving asset. Now a load
+// only flags that a warm-up is wanted; it runs once nothing is still loading, or at the latest
+// WARM_UP_MAX_WAIT_S after the previous warm-up if loading drags on (slow networks, early Play).
+const WARM_UP_MAX_WAIT_S = 2.5;
+let warmUpWanted = false;
+let sinceWarmUp = 0;
+app.on('update', (dt: number) => {
+  sinceWarmUp += dt;
+  if (!warmUpWanted) return;
+  const stillLoading = app.assets.list().some((asset) => asset.loading);
+  if (stillLoading && sinceWarmUp < WARM_UP_MAX_WAIT_S) return;
+  warmUpWanted = false;
+  sinceWarmUp = 0;
+  warmUpFrames = 2;
+});
 const warmUpPools = ['ObstaclesRoot', 'ParticleFxRoot', 'BestMarkerRoot', 'BlessingsRoot']
   .map((name) => app.root.findByName(name) as Entity | null)
   .filter((root): root is Entity => root !== null);
 const warmedEntities: { entity: Entity; position: Vec3 }[] = [];
-app.assets.on('load', () => { warmUpFrames = 2; });
+app.assets.on('load', () => { warmUpWanted = true; });
 app.on('prerender', () => {
   if (camera.camera) camera.camera.frustumCulling = warmUpFrames <= 0;
   if (warmUpFrames <= 0) return;
