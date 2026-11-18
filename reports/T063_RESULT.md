@@ -55,10 +55,30 @@ Supervisor fixes to the worker's test: it projected with a stale camera matrix (
 
 `reports/evidence/T063/before/` (character contact sheet, v02 vs v03 Tuku comparison, close-chase before/first attempt) and `after/` (close chase in both lanes at both sizes, catch mid/end, hop).
 
+## Round 2 (2026-11-18, owner: "Continue to C-05/C-07")
+
+**C-07 — refined Tuku now in game.** Diagnosis: `tuku_refined_v03.glb` had its UV V axis flipped (Blender bottom-left origin written into glTF, which is top-left), so every part sampled the palette's dark filler rows. Sampled the right way up, the parts land exactly on the locked D-018 swatches (jacket `#2F7875`, shirt `#E8DDCA`, scarf `#8C414B`, gold `#DEA94B`). New `scripts/fix-glb-flip-v.mjs` flips V on all 36 UV accessors (geometry, nodes, material and palette untouched). The game now loads v03 (same 54-node rig, driven unchanged by the procedural animation). The offline precache and the ghost test's missing-model route point to v03. Provenance and hashes: `art-source/tuku_refinement_v03/RUNTIME_GLB_PROVENANCE.md`.
+
+**C-05 — joint gaps resolved by v03.** Studio close-ups of the sprint and all three slide styles (`round2/joint-bends-v02-vs-v03.jpg`): v02 shows notches and box seams at knees and elbows; v03's rounded knee and sleeve volumes keep the joints continuous. No extra joint geometry was added.
+
+What v03 changes that you should review (not in the D-018 spec): a small hood at the back of the collar, a face, shaped hands, sneakers, and no ink outline. 10.9k triangles (v02: 9.5k); one material instead of three, so it batches into fewer draw calls. `tuku_blockout_v02.glb` stays in `public/models` (unused) so you can switch back by changing one URL in `PlayerController.ts`.
+
+**Test changes:**
+- `capture-characters.mjs` hides the new sky dome in its studio views.
+- `test-environment.mjs` now waits for assets to finish loading before measuring.
+
+**Finding (pre-existing, not caused by this work):** while textures and models are still loading on the home screen, about 670 draw calls are issued (phone and desktop). This drops to about 40 once loading finishes (2–4 s in the headless runs). It needs a small investigation of the start-up batching order.
+
+**Verification:**
+- Build passes.
+- Full sequential regression (`round2/regression-summary.txt`): all suites and polish exit 0 except:
+  - `test:delivery`: failed once at 2,574 ms ready, under machine load; it passed twice when re-run alone (median 1,764 ms).
+  - `test:environment`: failed on the loading-time reading above; it passes after the wait-for-load change.
+- Not tested on a physical phone.
+
 ## Not done / proposed (needs a decision or art work)
 
-- **C-05 Tuku joint gaps** (elbows/knees open in deep bends): needs joint caps or model edits; best done with the Blender generator, not code.
-- **C-07 `tuku_refined_v03.glb`**: the unused refined model keeps the same 54-node rig, but renders almost black in game (palette/UV defect; v02 vs v03 sheet). It could replace v02 after an art fix and your approval (D-018 locked the outfit; v03 also adds a hood).
+- ~~C-05~~ and ~~C-07~~: done in round 2 (above), pending your art review of v03.
 - **C-08 stride cadence / foot sliding**: changing cadence would undo T048's tuned one-bounce-per-step; needs a feel decision.
 - **C-09 Lakhey 35.9k triangles, 9 materials**: can be cut by regenerating with `scratch/build_lakhey_cartoon_v05.cjs` (fewer mane segments, atlas); left for a performance pass.
 - C-11 (shared rig schema), C-12 (edge-stumble framing): minor.

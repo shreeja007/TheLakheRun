@@ -49,7 +49,7 @@ await step(150); // let reactions finish so the turnaround shows the plain run p
 const studio = on => page.evaluate(on => {
   const app = window.__pcApp;
   document.querySelectorAll('#overlay, #hud, .hud, #controls').forEach(e => { e.style.visibility = on ? 'hidden' : ''; });
-  for (const name of ['RoadRoot', 'ObstaclesRoot', 'CollectiblesRoot', 'BlessingsRoot', 'ParticleFxRoot', 'BestMarkerRoot']) {
+  for (const name of ['RoadRoot', 'ObstaclesRoot', 'CollectiblesRoot', 'BlessingsRoot', 'ParticleFxRoot', 'BestMarkerRoot', 'SkyDome']) {
     const e = app.root.findByName(name);
     if (e) e.enabled = !on;
   }

@@ -18,7 +18,7 @@ async function player(viewport, filter = false, missingModel = false) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
   const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem('lakhey-run.controls.v1', 'seen'));
-  if (missingModel) await page.route('**/tuku_blockout_v02.glb', route => route.abort());
+  if (missingModel) await page.route('**/tuku_refined_v03.glb', route => route.abort());
   if (filter) {
     // Keep the real browser socket/clock; filter only pose delivery for the stale test.
     await page.addInitScript(() => {

@@ -1,0 +1,27 @@
+build skipped
+test:race:server exit 0 (8s)
+test:race:hosting exit 0 (5s)
+test:ui exit 0 (118s)
+test:hud exit 0 (93s)
+test:first-minute exit 0 (174s)
+test:home exit 0 (67s)
+test:movement exit 0 (27s)
+test:obstacles exit 0 (36s)
+test:hazard-clarity exit 0 (21s)
+test:settings exit 0 (153s)
+test:street exit 0 (96s)
+test:race exit 0 (102s)
+test:escape exit 0 (36s)
+test:sensory exit 0 (24s)
+test:blessings exit 0 (27s)
+test:shield exit 0 (14s)
+test:characters exit 0 (34s)
+test:character-polish exit 0 (78s)
+test:environment exit 1 (7s)
+test:ghost exit 0 (98s)
+test:audio exit 0 (33s)
+test:delivery exit 1 (16s)
+polish exit 0
+DONE
+
+Re-runs (alone, same build): test:delivery exit 0 twice (median ready 1764 ms; the failure above was 2574 ms under machine load); test:environment exit 0 after it waits for asset loading (see T063_RESULT round 2).

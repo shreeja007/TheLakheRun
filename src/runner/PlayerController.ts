@@ -214,11 +214,11 @@ export class PlayerController {
     this.entity.addChild(scarf);
 
     // Load Tuku v0.2 3D Static Blockout Model
-    app.assets.loadFromUrl(assetUrl('models/tuku_blockout_v02.glb'), 'container', (err, asset) => {
+    app.assets.loadFromUrl(assetUrl('models/tuku_refined_v03.glb'), 'container', (err, asset) => {
       if (!err && asset && asset.resource) {
         const modelEntity = (asset.resource as any).instantiateRenderEntity();
         if (modelEntity) {
-          modelEntity.name = 'Tuku_3D_Blockout';
+          modelEntity.name = 'Tuku_3D_Blockout'; // T063 C-07: refined v03 (UVs fixed by scripts/fix-glb-flip-v.mjs), same 54-node rig as v02
           // Ground feet at world Y = 0 (offset from entity origin at Y = GROUND_Y = 0.5)
           modelEntity.setLocalPosition(0, -PlayerController.GROUND_Y, 0);
           this.entity.addChild(modelEntity);
