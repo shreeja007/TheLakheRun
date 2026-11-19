@@ -33,7 +33,8 @@
     "test:ghost": "node scripts/test-rival-ghost.mjs",
     "test:audio": "node scripts/test-audio-headroom.mjs",
     "test:delivery": "node scripts/test-delivery.mjs",
-    "test:environment": "node scripts/test-environment.mjs"
+    "test:environment": "node scripts/test-environment.mjs",
+    "test:qa-fixes": "node scripts/test-qa-fixes.mjs"
   },
   "dependencies": {
     "playcanvas": "^2.23.2",

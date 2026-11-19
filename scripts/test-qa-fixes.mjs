@@ -1,0 +1,130 @@
+// Regression checks for the 2026-11-20 QA fixes (reports/QA_REVIEW_2026-11-20.md).
+// QA-01 a Pulu Kisi charge reused from the pool after a shield hit is visible and updated
+// QA-02 a held (repeating) P key does not toggle pause again
+// QA-03/08 Lakhey's materials return to opaque BLEND_NONE (3) after a fade, never BLEND_SUBTRACTIVE (0)
+// QA-04 retry after a later biome does not play a Durbar entry chime on the first frame
+// QA-05 retry keeps the coin/food seed of a seeded run
+// Usage: UI_TEST_URL=http://127.0.0.1:4380 node scripts/test-qa-fixes.mjs
+
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+
+const origin = process.env.UI_TEST_URL || 'http://127.0.0.1:4197';
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const errors = [];
+const record = (name) => console.log(`PASS ${name}`);
+
+try {
+  const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('lakhey-run.controls.v1', 'seen'));
+  await page.goto(origin);
+  await page.waitForFunction(() => Boolean(window.__game && window.__pcApp));
+  await page.waitForTimeout(2500); // let the GLB models load
+  await page.evaluate(() => window.__pcApp.off('update'));
+
+  const freshRun = () => page.evaluate(() => {
+    const g = window.__game;
+    if (g.getState() !== 'READY') g.reset();
+    g.triggerAction('START', 'test');
+    g.getObstacleManager().reset();
+    g.getObstacleManager().nextSpawnZ = -1e6;
+  });
+
+  // QA-01
+  await freshRun();
+  const qa01 = await page.evaluate(() => {
+    const g = window.__game; const om = g.getObstacleManager(); const p = g.getPlayer();
+    // Take every pooled Pulu Kisi through a shield clear, recycle it, then start a charge.
+    om.activatePuluCharge(p.getZ() - 40, 1);
+    const first = om.getActiveObstacles().find(o => o.puluMode === 'CHARGE');
+    if (!first) return { skipped: true };
+    om.clearShieldHit(first);
+    first.z = p.getZ() + 50; // behind the camera so the next update recycles it
+    g.update(1 / 60);
+    const pooled = !om.getActiveObstacles().includes(first);
+    // Pop until the recycled one comes back (pool is LIFO, so it is next).
+    om.activatePuluCharge(p.getZ() - 40, 1);
+    const again = om.getActiveObstacles().find(o => o.puluMode === 'CHARGE');
+    return { pooled, same: again === first, clearedByShield: again?.clearedByShield, enabled: again?.entity.enabled };
+  });
+  assert.ok(!qa01.skipped, 'a Pulu Kisi charge could be started');
+  assert.equal(qa01.pooled, true, 'the shield-cleared Pulu Kisi was recycled');
+  assert.equal(qa01.same, true, 'the recycled Pulu Kisi was reused');
+  assert.equal(qa01.clearedByShield, false, 'reused charge is not flagged shield-cleared (would be invisible but solid)');
+  assert.equal(qa01.enabled, true, 'reused charge entity is enabled');
+  record('QA-01 a reused Pulu Kisi charge is visible and active after a shield hit');
+
+  // QA-02
+  await freshRun();
+  await page.evaluate(() => document.getElementById('application-canvas')?.focus());
+  await page.keyboard.down('KeyP');
+  const afterFirst = await page.evaluate(() => window.__game.getState());
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', key: 'p', repeat: true, bubbles: true })));
+  }
+  const afterRepeats = await page.evaluate(() => window.__game.getState());
+  await page.keyboard.up('KeyP');
+  assert.equal(afterFirst, 'PAUSED', 'the first P press pauses');
+  assert.equal(afterRepeats, 'PAUSED', 'repeated keydown events from a held P key do not resume');
+  record('QA-02 a held P key pauses once and does not flicker');
+  await page.evaluate(() => window.__game.triggerAction('PAUSE', 'test')); // resume
+
+  // QA-03 / QA-08
+  await freshRun();
+  const qa08 = await page.evaluate(() => {
+    const g = window.__game; const guardian = g.getGuardian();
+    const mats = [...guardian.modelMaterials, ...guardian.fallbackMaterials];
+    guardian.setVisualOpacity(0.4);
+    const faded = mats.map(m => m.blendType);
+    guardian.setVisualOpacity(1.0);
+    const restored = mats.map(m => m.blendType);
+    guardian.setVisualOpacity(0.4);
+    guardian.reset(0);
+    const afterReset = mats.map(m => ({ blend: m.blendType, opacity: m.opacity }));
+    return { count: mats.length, faded, restored, afterReset };
+  });
+  assert.ok(qa08.count > 0, 'Lakhey has materials');
+  assert.ok(qa08.faded.every(b => b === 2), 'faded materials use BLEND_NORMAL');
+  assert.ok(qa08.restored.every(b => b === 3), `un-faded materials are opaque BLEND_NONE, got ${[...new Set(qa08.restored)]}`);
+  assert.ok(qa08.afterReset.every(m => m.blend === 3 && m.opacity === 1), 'guardian reset restores opaque materials');
+  record('QA-03/QA-08 Lakhey returns to opaque BLEND_NONE after a fade and after reset');
+
+  // QA-04
+  await freshRun();
+  const qa04 = await page.evaluate(() => {
+    const g = window.__game;
+    let chimes = [];
+    const orig = g.sound.playBiomeEntryFlourish.bind(g.sound);
+    g.sound.playBiomeEntryFlourish = (type) => { chimes.push(type); };
+    g.lastBiomeType = 'RIVER_CAUSEWAY'; // as if the last run died in a later biome
+    g.setState('GAME_OVER');
+    g.retry();
+    chimes = [];
+    for (let i = 0; i < 5; i++) g.update(1 / 60);
+    g.sound.playBiomeEntryFlourish = orig;
+    return chimes;
+  });
+  assert.deepEqual(qa04, [], 'no biome entry chime in the first frames of a retry');
+  record('QA-04 retry does not play a false Durbar entry chime');
+
+  // QA-05
+  const qa05 = await page.evaluate(() => {
+    const g = window.__game;
+    g.reset(12345);
+    const snap = () => ({ coins: g.collectibleManager.currentPrngState, food: g.blessingManager.currentPrngState });
+    const afterReset = snap();
+    g.triggerAction('START', 'test');
+    g.setState('GAME_OVER');
+    g.retry();
+    const afterRetry = snap();
+    return { afterReset, afterRetry };
+  });
+  assert.deepEqual(qa05.afterRetry, qa05.afterReset, 'retry restores the same coin and food PRNG state as the seeded reset');
+  record('QA-05 retry keeps the seeded coin/food layout');
+
+  assert.deepEqual(errors, [], `no page errors: ${errors.join(' | ')}`);
+  record('No page errors');
+} finally {
+  await browser.close();
+}
