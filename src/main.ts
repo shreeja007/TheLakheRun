@@ -25,6 +25,7 @@ import { isTouchDevice } from './game/Settings';
 import { FirstMinuteHints } from './ui/FirstMinuteHints';
 import { FriendRace } from './multiplayer/FriendRace';
 import { ANIME_LOOK, initAnimeLook } from './fx/AnimeLook';
+import { AnimeScreenFx } from './fx/AnimeScreenFx';
 import './ui/mobile.css';
 
 const debugHud = new URLSearchParams(location.search).get('debug') === '1';
@@ -165,6 +166,7 @@ const settingsPanel = new SettingsPanel((settings) => {
   document.body.classList.toggle('show-movement-buttons', settings.showOnScreenButtons);
 }, game.isVibrationSupported());
 const friendRace = new FriendRace(game, app, camera);
+const animeFx = ANIME_LOOK ? new AnimeScreenFx() : null;
 const pauseForInterruption = () => {
   if (friendRace.isActive()) { friendRace.interrupt(); return; }
   if (game.getState() === 'RUNNING') game.triggerAction('PAUSE', 'Browser interruption');
@@ -436,6 +438,7 @@ let prevDangerOpacity = -1;
 let prevMult = 1;
 let lastDecoratedCallout: GameTelemetryPayload['activeCallout'];
 let decorationRunId: number | undefined;
+let lastSpeedTier = 0;
 const guardianBar = document.querySelector('.guardian-bar');
 const dangerVignette = document.getElementById('danger-vignette');
 
@@ -580,8 +583,22 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
   const dare = game.getTeaseChallengeState().state === 'CHALLENGE_ACTIVE';
   runFeedback.update(payload, dare);
   firstMinuteHints.update(payload, dare);
-  if (payload.runId !== decorationRunId) clearDecorations();
+  if (payload.runId !== decorationRunId) {
+    clearDecorations();
+    lastSpeedTier = Math.floor(payload.currentSpeed / 2);
+  }
   decorationRunId = payload.runId;
+
+  if (animeFx && state === 'RUNNING') {
+    const currentSpeedTier = Math.floor(payload.currentSpeed / 2);
+    if (currentSpeedTier > lastSpeedTier) {
+      lastSpeedTier = currentSpeedTier;
+      animeFx.burstSpeedLines(0.8, 0.75);
+    } else if (currentSpeedTier < lastSpeedTier) {
+      lastSpeedTier = currentSpeedTier;
+    }
+  }
+
   if (payload.activeCallout !== lastDecoratedCallout) {
     lastDecoratedCallout = payload.activeCallout;
     if (state === 'RUNNING' && payload.activeCallout) {
@@ -589,6 +606,22 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
       triggerSkillFlash(callout.type);
       if (callout.type === 'RECORD_BROKEN' || callout.type === 'MILESTONE_CLEARED') launchFestivalConfetti();
       if (callout.type !== 'RECORD_BROKEN' && callout.type !== 'COMBO_SURGE') spawnFlyingScore(callout.points);
+
+      if (animeFx) {
+        if (callout.type === 'PULU_KISI_CHARGE') {
+          animeFx.burstSpeedLines(0.7, 0.85);
+        } else if (
+          callout.type === 'CLOSE_CALL' ||
+          callout.type === 'GATE_EVADED' ||
+          callout.type === 'RAZOR_VAULT' ||
+          callout.type === 'CLEAN_VAULT' ||
+          callout.type === 'CLEAN_SLIDE' ||
+          callout.type === 'WIND_GUST_EVADED' ||
+          callout.type === 'PULU_KISI_EVADED'
+        ) {
+          animeFx.burstSpeedLines(0.4, 0.35);
+        }
+      }
     }
   }
 
@@ -753,6 +786,13 @@ game.onStateChange((state: GameState) => {
 
   if (gameOverModal && state !== 'GAME_OVER') {
     gameOverModal.classList.add('hidden');
+  }
+
+  if (state === 'CAUGHT') {
+    animeFx?.stopSpeedLines();
+    animeFx?.triggerImpact();
+  } else if (state !== 'RUNNING') {
+    animeFx?.stop();
   }
 
   if (state !== 'RUNNING') {
