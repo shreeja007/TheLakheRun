@@ -140,7 +140,8 @@ export class ParticleFxManager {
       entity.addComponent('render', { type: 'box' });
       entity.setLocalScale(0.1, 0.1, 0.1);
       entity.enabled = false;
-      if (entity.render) entity.render.material = this.dustMat;
+      const mat = this.dustMat.clone();
+      if (entity.render) entity.render.material = mat;
       this.rootEntity.addChild(entity);
 
       this.pool.push({
@@ -165,7 +166,7 @@ export class ParticleFxManager {
         life: 0,
         maxLife: 0.42,
         active: false,
-        material: this.dustMat,
+        material: mat,
         baseColor: new Color(0.94, 0.86, 0.72),
         startOpacity: 0.85,
       });
@@ -177,7 +178,8 @@ export class ParticleFxManager {
       entity.addComponent('render', { type: 'plane' });
       entity.setLocalScale(0.8, 1.0, 0.8);
       entity.enabled = false;
-      if (entity.render) entity.render.material = this.shockwaveMat;
+      const mat = this.shockwaveMat.clone();
+      if (entity.render) entity.render.material = mat;
       this.rootEntity.addChild(entity);
 
       this.pool.push({
@@ -202,7 +204,7 @@ export class ParticleFxManager {
         life: 0,
         maxLife: 0.22,
         active: false,
-        material: this.shockwaveMat,
+        material: mat,
         baseColor: new Color(1.0, 0.72, 0.18),
         startOpacity: 0.95,
       });
@@ -214,7 +216,8 @@ export class ParticleFxManager {
       entity.addComponent('render', { type: 'box' });
       entity.setLocalScale(0.08, 0.08, 0.08);
       entity.enabled = false;
-      if (entity.render) entity.render.material = this.goldSparkleMat;
+      const mat = this.goldSparkleMat.clone();
+      if (entity.render) entity.render.material = mat;
       this.rootEntity.addChild(entity);
 
       this.pool.push({
@@ -239,7 +242,7 @@ export class ParticleFxManager {
         life: 0,
         maxLife: 0.36,
         active: false,
-        material: this.goldSparkleMat,
+        material: mat,
         baseColor: new Color(1.0, 0.88, 0.2),
         startOpacity: 1.0,
       });
@@ -251,7 +254,8 @@ export class ParticleFxManager {
       entity.addComponent('render', { type: 'box' });
       entity.setLocalScale(0.12, 0.12, 0.12);
       entity.enabled = false;
-      if (entity.render) entity.render.material = this.potShardMat;
+      const mat = this.potShardMat.clone();
+      if (entity.render) entity.render.material = mat;
       this.rootEntity.addChild(entity);
 
       this.pool.push({
@@ -276,7 +280,7 @@ export class ParticleFxManager {
         life: 0,
         maxLife: 0.52,
         active: false,
-        material: this.potShardMat,
+        material: mat,
         baseColor: new Color(0.82, 0.36, 0.12),
         startOpacity: 1.0,
       });
@@ -288,7 +292,8 @@ export class ParticleFxManager {
       entity.addComponent('render', { type: 'box' });
       entity.setLocalScale(0.08, 0.08, 0.08);
       entity.enabled = false;
-      if (entity.render) entity.render.material = this.moteMat;
+      const mat = this.moteMat.clone();
+      if (entity.render) entity.render.material = mat;
       this.rootEntity.addChild(entity);
 
       this.pool.push({
@@ -313,7 +318,7 @@ export class ParticleFxManager {
         life: 0,
         maxLife: 1.8,
         active: false,
-        material: this.moteMat,
+        material: mat,
         baseColor: new Color(0.96, 0.85, 0.45),
         startOpacity: 0.8,
       });
@@ -501,6 +506,10 @@ export class ParticleFxManager {
       p.maxLife = 0.38 + Math.random() * 0.12;
       p.startOpacity = 1.0;
 
+      p.material.diffuse.set(1.0, 0.9, 0.35);
+      p.material.emissive.set(1.0, 0.85, 0.25);
+      p.material.update();
+
       p.rotX = Math.random() * 360;
       p.rotY = Math.random() * 360;
       p.rotZ = Math.random() * 360;
@@ -536,6 +545,10 @@ export class ParticleFxManager {
     p.life = 0;
     p.maxLife = 0.22;
     p.startOpacity = 0.85;
+
+    p.material.diffuse.set(1.0, 0.9, 0.35);
+    p.material.emissive.set(1.0, 0.85, 0.25);
+    p.material.update();
 
     p.rotX = Math.random() * 360;
     p.rotY = Math.random() * 360;
@@ -610,6 +623,10 @@ export class ParticleFxManager {
       p.maxLife = 0.24 + Math.random() * 0.1;
       p.startOpacity = 1.0;
 
+      p.material.diffuse.set(1.0, 0.9, 0.35);
+      p.material.emissive.set(1.0, 0.85, 0.25);
+      p.material.update();
+
       p.rotX = Math.random() * 360;
       p.rotY = Math.random() * 360;
       p.rotZ = Math.random() * 360;
@@ -647,6 +664,10 @@ export class ParticleFxManager {
       p.life = 0;
       p.maxLife = 0.22;
       p.startOpacity = 0.9;
+
+      p.material.diffuse.set(1.0, 0.9, 0.35);
+      p.material.emissive.set(1.0, 0.85, 0.25);
+      p.material.update();
 
       p.rotX = Math.random() * 360;
       p.rotY = Math.random() * 360;
@@ -705,6 +726,9 @@ export class ParticleFxManager {
       spark.life = 0;
       spark.maxLife = 0.2;
       spark.startOpacity = 1.0;
+      spark.material.diffuse.set(1.0, 0.9, 0.35);
+      spark.material.emissive.set(1.0, 0.85, 0.25);
+      spark.material.update();
       spark.entity.enabled = true;
       spark.entity.setPosition(spark.x, spark.y, spark.z);
       spark.entity.setLocalScale(spark.currentScale, spark.currentScale, spark.currentScale);
@@ -769,6 +793,9 @@ export class ParticleFxManager {
       spark.life = 0;
       spark.maxLife = 0.28;
       spark.startOpacity = 1.0;
+      spark.material.diffuse.set(1.0, 0.9, 0.35);
+      spark.material.emissive.set(1.0, 0.85, 0.25);
+      spark.material.update();
       spark.entity.enabled = true;
       spark.entity.setPosition(spark.x, spark.y, spark.z);
       spark.entity.setLocalScale(spark.currentScale, spark.currentScale, spark.currentScale);

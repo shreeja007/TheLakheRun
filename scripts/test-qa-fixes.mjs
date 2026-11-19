@@ -4,6 +4,7 @@
 // QA-03/08 Lakhey's materials return to opaque BLEND_NONE (3) after a fade, never BLEND_SUBTRACTIVE (0)
 // QA-04 retry after a later biome does not play a Durbar entry chime on the first frame
 // QA-05 retry keeps the coin/food seed of a seeded run
+// R2-02 a water splash does not leave later coin sparkles cyan (each particle has its own material)
 // QA-09 Lakhey's fade reaches the batched (cloned) materials that are actually drawn
 // Usage: UI_TEST_URL=http://127.0.0.1:4380 node scripts/test-qa-fixes.mjs
 
@@ -106,6 +107,23 @@ try {
   assert.ok(qa09.faded.every(([b, o]) => b === 2 && o === 0.4), `drawn batch materials fade to 0.4: ${JSON.stringify(qa09.faded)}`);
   assert.ok(qa09.opaque.every(([b, o]) => b === 3 && o === 1), 'drawn batch materials return to opaque');
   record('QA-09 Lakhey fade reaches the batched materials on screen');
+
+  // R2-02
+  const r202 = await page.evaluate(() => {
+    const fx = window.__game.fx;
+    fx.reset();
+    fx.emitWaterSplash(0, 0.5, -10);
+    fx.emitCoinSparkle(0, 1, -12);
+    const sparkles = fx.pool.filter(p => p.category === 'SPARKLE' && p.active);
+    const shared = new Set(fx.pool.filter(p => p.category === 'SPARKLE').map(p => p.material)).size;
+    const cyan = sparkles.filter(p => p.material.diffuse.r < 0.8 && p.material.diffuse.b > 0.9).length;
+    const gold = sparkles.filter(p => p.material.diffuse.r > 0.95 && p.material.diffuse.b < 0.5).length;
+    fx.reset();
+    return { active: sparkles.length, shared, cyan, gold };
+  });
+  assert.ok(r202.shared > 1, `sparkle particles have their own materials (${r202.shared})`);
+  assert.ok(r202.gold > 0 && r202.cyan > 0, `splash stays cyan and coin sparkles stay gold (gold ${r202.gold}, cyan ${r202.cyan})`);
+  record('R2-02 coin sparkles stay gold after a water splash');
 
   // QA-04
   await freshRun();
