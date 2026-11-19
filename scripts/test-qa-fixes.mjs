@@ -4,6 +4,7 @@
 // QA-03/08 Lakhey's materials return to opaque BLEND_NONE (3) after a fade, never BLEND_SUBTRACTIVE (0)
 // QA-04 retry after a later biome does not play a Durbar entry chime on the first frame
 // QA-05 retry keeps the coin/food seed of a seeded run
+// QA-09 Lakhey's fade reaches the batched (cloned) materials that are actually drawn
 // Usage: UI_TEST_URL=http://127.0.0.1:4380 node scripts/test-qa-fixes.mjs
 
 import { chromium } from 'playwright';
@@ -89,6 +90,22 @@ try {
   assert.ok(qa08.restored.every(b => b === 3), `un-faded materials are opaque BLEND_NONE, got ${[...new Set(qa08.restored)]}`);
   assert.ok(qa08.afterReset.every(m => m.blend === 3 && m.opacity === 1), 'guardian reset restores opaque materials');
   record('QA-03/QA-08 Lakhey returns to opaque BLEND_NONE after a fade and after reset');
+
+  // QA-09
+  await freshRun();
+  const qa09 = await page.evaluate(() => {
+    const g = window.__game; const gu = g.getGuardian();
+    const batches = (window.__pcApp.batcher._batchList || []).filter(b => b.batchGroupId === gu.batchGroupId && b.meshInstance);
+    gu.setVisualOpacity(0.4, true);
+    const faded = batches.map(b => [b.meshInstance.material.blendType, +b.meshInstance.material.opacity.toFixed(2)]);
+    gu.setVisualOpacity(1.0, true);
+    const opaque = batches.map(b => [b.meshInstance.material.blendType, +b.meshInstance.material.opacity.toFixed(2)]);
+    return { groupId: gu.batchGroupId, count: batches.length, faded, opaque };
+  });
+  assert.ok(qa09.groupId !== undefined && qa09.count > 0, `Lakhey has drawn batches (group ${qa09.groupId}, ${qa09.count})`);
+  assert.ok(qa09.faded.every(([b, o]) => b === 2 && o === 0.4), `drawn batch materials fade to 0.4: ${JSON.stringify(qa09.faded)}`);
+  assert.ok(qa09.opaque.every(([b, o]) => b === 3 && o === 1), 'drawn batch materials return to opaque');
+  record('QA-09 Lakhey fade reaches the batched materials on screen');
 
   // QA-04
   await freshRun();

@@ -22,9 +22,9 @@ import {
 export const ANIME_LOOK = typeof location !== 'undefined' && new URLSearchParams(location.search).get('anime') === '1';
 
 // Cel-shading light band thresholds
-export const TOON_THRESHOLD = 0.05;
+export const TOON_THRESHOLD = 0.4;
 export const TOON_SMOOTHNESS = 0.02;
-export const TOON_SHADE = 0.3;
+export const TOON_SHADE = 0.35;
 
 const TOON_LOWER = (TOON_THRESHOLD - TOON_SMOOTHNESS).toFixed(4);
 const TOON_UPPER = (TOON_THRESHOLD + TOON_SMOOTHNESS).toFixed(4);
@@ -218,9 +218,9 @@ export function applyToon(material: StandardMaterial): void {
  * Add inverted-hull dark ink outline to an entity's render components.
  * Idempotent. Outline instances preserve mesh, node, skinInstance and morphInstance.
  */
-export function addInkOutline(entity: Entity, width = 0.02, color?: Color): void {
-  if (!ANIME_LOOK || !entity) return;
-  if (outlinedEntities.has(entity)) return;
+export function addInkOutline(entity: Entity, width = 0.02, color?: Color): StandardMaterial | null {
+  if (!ANIME_LOOK || !entity) return null;
+  if (outlinedEntities.has(entity)) return null;
 
   const outlineMaterial = new StandardMaterial();
   outlineMaterial.name = `${entity.name || 'entity'}_ink_outline`;
@@ -275,18 +275,20 @@ export function addInkOutline(entity: Entity, width = 0.02, color?: Color): void
   }
 
   outlinedEntities.add(entity);
+  return outlineMaterial;
 }
 
 /**
  * Apply cel-shading to all materials under an entity, and optionally attach an ink outline.
+ * Returns the outline material (so callers that fade the model can fade the outline too).
  */
 export function applyAnimeLookToEntity(
   entity: Entity,
   outline = false,
   outlineWidth = 0.02,
   outlineColor?: Color
-): void {
-  if (!ANIME_LOOK || !entity) return;
+): StandardMaterial | null {
+  if (!ANIME_LOOK || !entity) return null;
 
   const renders = entity.findComponents('render') as RenderComponent[];
   for (const render of renders) {
@@ -299,9 +301,7 @@ export function applyAnimeLookToEntity(
     }
   }
 
-  if (outline) {
-    addInkOutline(entity, outlineWidth, outlineColor);
-  }
+  return outline ? addInkOutline(entity, outlineWidth, outlineColor) : null;
 }
 
 /**

@@ -21,6 +21,7 @@ export class AnimeScreenFx {
   private impactStartTime = 0;
   private impactRafId: number | null = null;
   private lastFlashTime = -Infinity;
+  private impactSafetyTimer: number | null = null;
 
   private supportsBackdropFilter = false;
   private boundResize: () => void;
@@ -214,6 +215,9 @@ export class AnimeScreenFx {
     this.impactActive = true;
     this.impactStartTime = now;
     this.impactEl.style.display = 'block';
+    // Safety net: frames can be slow or paused (low-end phones, background tabs); never leave the flash on screen.
+    if (this.impactSafetyTimer !== null) clearTimeout(this.impactSafetyTimer);
+    this.impactSafetyTimer = window.setTimeout(() => this.stopImpact(), 150);
 
     if (this.impactRafId !== null) {
       cancelAnimationFrame(this.impactRafId);
@@ -282,6 +286,10 @@ export class AnimeScreenFx {
   }
 
   public stopImpact(): void {
+    if (this.impactSafetyTimer !== null) {
+      clearTimeout(this.impactSafetyTimer);
+      this.impactSafetyTimer = null;
+    }
     if (this.impactRafId !== null) {
       cancelAnimationFrame(this.impactRafId);
       this.impactRafId = null;

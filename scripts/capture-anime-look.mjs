@@ -72,6 +72,28 @@ for (const mode of ['normal', 'anime']) {
       return true;
     });
     if (pulu) await shot('pulu');
+    // T066: speed lines and impact frame (anime mode only)
+    if (mode === 'anime') {
+      const fx = await page.evaluate(async () => {
+        const f = window.__animeFx; if (!f) return { missing: true };
+        f.burstSpeedLines(3, 1);
+        await new Promise(r => setTimeout(r, 400));
+        const lines = getComputedStyle(document.getElementById('anime-speed-lines')).display;
+        f.stopSpeedLines();
+        const linesAfterStop = getComputedStyle(document.getElementById('anime-speed-lines')).display;
+        f.triggerImpact();
+        const impactDuring = getComputedStyle(document.getElementById('anime-impact-frame')).display;
+        await new Promise(r => setTimeout(r, 250));
+        const impactAfter = getComputedStyle(document.getElementById('anime-impact-frame')).display;
+        f.burstSpeedLines(3, 1);
+        return { lines, linesAfterStop, impactDuring, impactAfter };
+      });
+      await page.waitForTimeout(300);
+      await shot('speedlines');
+      await page.evaluate(() => window.__animeFx && window.__animeFx.stop());
+      results.push({ mode, viewport: vp.tag, shot: 'fx-state', fx });
+      console.log(`${mode} ${vp.tag} fx: ${JSON.stringify(fx)}`);
+    }
 
     results.push({ mode, viewport: vp.tag, shot: 'errors', errors });
     await context.close();

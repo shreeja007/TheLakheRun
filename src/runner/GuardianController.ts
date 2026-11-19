@@ -4,6 +4,7 @@ import {
   BLEND_NORMAL,
   Color,
   Entity,
+  MeshInstance,
   StandardMaterial,
 } from 'playcanvas';
 import { GuardianState } from '../types';
@@ -24,6 +25,8 @@ export class GuardianController {
   private currentOpacity = 1.0;
   private fallbackMaterials: StandardMaterial[] = [];
   private modelMaterials: StandardMaterial[] = [];
+  private app: Application;
+  private batchGroupId: number | undefined;
   private shadowMat?: StandardMaterial;
 
   private modelRoot?: Entity;
@@ -93,6 +96,7 @@ export class GuardianController {
   }
 
   constructor(app: Application) {
+    this.app = app;
     // Root Guardian entity
     this.entity = new Entity('GuardianFollower');
     this.entity.setPosition(0, 0.9, 4.2);
@@ -286,12 +290,14 @@ export class GuardianController {
     });
 
     if (ANIME_LOOK) {
-      applyAnimeLookToEntity(modelEntity, true, 0.025);
+      // Fade the ink hull with the body; an opaque hull shows through Lakhey's 40% rest opacity.
+      const ink = applyAnimeLookToEntity(modelEntity, true, 0.025);
+      if (ink) this.modelMaterials.push(ink);
     }
 
-    batchArticulatedModel(app, 'LakheyBatch', modelEntity);
+    this.batchGroupId = batchArticulatedModel(app, 'LakheyBatch', modelEntity);
     if (this.currentOpacity < 0.99) {
-      this.setVisualOpacity(this.currentOpacity);
+      this.setVisualOpacity(this.currentOpacity, true); // QA-09: the early-return used to skip the new model
     }
   }
 
@@ -735,8 +741,8 @@ export class GuardianController {
     this.setVisualOpacity(1.0);
   }
 
-  private setVisualOpacity(opacity: number): void {
-    if (Math.abs(this.currentOpacity - opacity) < 0.01) return;
+  private setVisualOpacity(opacity: number, force = false): void {
+    if (!force && Math.abs(this.currentOpacity - opacity) < 0.01) return;
     this.currentOpacity = opacity;
 
     const blendType = opacity < 0.98 ? BLEND_NORMAL : BLEND_NONE; // QA-08: 0 is BLEND_SUBTRACTIVE, not opaque
@@ -749,6 +755,19 @@ export class GuardianController {
       mat.blendType = blendType;
       mat.opacity = opacity;
       mat.update();
+    }
+    // QA-09: dynamic batches draw *clones* of these materials (PlayCanvas BatchManager clones per
+    // dynamic batch), so the fade above never reached the screen. Update the clones of Lakhey's group.
+    // BatchManager has no public batch accessor; _batchList is read defensively.
+    const batches = (this.app.batcher as unknown as { _batchList?: { batchGroupId: number; meshInstance: MeshInstance | null }[] })._batchList;
+    if (this.batchGroupId !== undefined && batches) {
+      for (const batch of batches) {
+        if (batch.batchGroupId !== this.batchGroupId || !batch.meshInstance) continue;
+        const mat = batch.meshInstance.material as StandardMaterial;
+        mat.blendType = blendType;
+        mat.opacity = opacity;
+        mat.update();
+      }
     }
     if (this.shadowMat) {
       this.shadowMat.opacity = 0.6 * opacity;
