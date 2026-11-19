@@ -291,7 +291,7 @@ export class GuardianController {
 
     if (ANIME_LOOK) {
       // Fade the ink hull with the body; an opaque hull shows through Lakhey's 40% rest opacity.
-      const ink = applyAnimeLookToEntity(modelEntity, true, 0.025);
+      const ink = applyAnimeLookToEntity(modelEntity, true, 0.025, undefined, { rim: true });
       if (ink) this.modelMaterials.push(ink);
     }
 

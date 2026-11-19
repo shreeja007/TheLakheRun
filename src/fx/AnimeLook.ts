@@ -26,9 +26,18 @@ export const TOON_THRESHOLD = 0.4;
 export const TOON_SMOOTHNESS = 0.02;
 export const TOON_SHADE = 0.35;
 
+// Anime rim light constants (T068 character silhouette accent)
+export const RIM_START = 0.55;
+export const RIM_END = 0.75;
+export const RIM_STRENGTH = 0.45; // supervisor: 0.6 washed out dark clothing
+
 const TOON_LOWER = (TOON_THRESHOLD - TOON_SMOOTHNESS).toFixed(4);
 const TOON_UPPER = (TOON_THRESHOLD + TOON_SMOOTHNESS).toFixed(4);
 const TOON_SHADE_STR = TOON_SHADE.toFixed(4);
+
+const RIM_START_STR = RIM_START.toFixed(4);
+const RIM_END_STR = RIM_END.toFixed(4);
+const RIM_STRENGTH_STR = RIM_STRENGTH.toFixed(4);
 
 // Toon diffuse fragment chunk replacement (GLSL)
 const TOON_DIFFUSE_GLSL = `
@@ -45,6 +54,28 @@ fn getLightDiffuse(worldNormal: vec3f, viewDir: vec3f, lightDirNorm: vec3f) -> f
 \tlet ndotl: f32 = dot(worldNormal, -lightDirNorm);
 \tlet t: f32 = smoothstep(${TOON_LOWER}, ${TOON_UPPER}, ndotl);
 \treturn mix(${TOON_SHADE_STR}, 1.0, t);
+}
+`;
+
+// Character toon diffuse fragment chunk with rim light (GLSL)
+const TOON_RIM_DIFFUSE_GLSL = `
+float getLightDiffuse(vec3 worldNormal, vec3 viewDir, vec3 lightDirNorm) {
+\tfloat ndotl = dot(worldNormal, -lightDirNorm);
+\tfloat t = smoothstep(${TOON_LOWER}, ${TOON_UPPER}, ndotl);
+\tfloat toon = mix(${TOON_SHADE_STR}, 1.0, t);
+\tfloat rim = smoothstep(${RIM_START_STR}, ${RIM_END_STR}, 1.0 - max(dot(worldNormal, viewDir), 0.0)) * smoothstep(-0.1, 0.2, ndotl) * ${RIM_STRENGTH_STR};
+\treturn toon + rim;
+}
+`;
+
+// Character toon diffuse fragment chunk with rim light (WGSL)
+const TOON_RIM_DIFFUSE_WGSL = `
+fn getLightDiffuse(worldNormal: vec3f, viewDir: vec3f, lightDirNorm: vec3f) -> f32 {
+\tlet ndotl: f32 = dot(worldNormal, -lightDirNorm);
+\tlet t: f32 = smoothstep(${TOON_LOWER}, ${TOON_UPPER}, ndotl);
+\tlet toon: f32 = mix(${TOON_SHADE_STR}, 1.0, t);
+\tlet rim: f32 = smoothstep(${RIM_START_STR}, ${RIM_END_STR}, 1.0 - max(dot(worldNormal, viewDir), 0.0)) * smoothstep(-0.1, 0.2, ndotl) * ${RIM_STRENGTH_STR};
+\treturn toon + rim;
 }
 `;
 
@@ -190,15 +221,25 @@ function createOutlineTransformCoreWGSL(width: number): string {
 
 // Track tooned materials and outlined entities to guarantee idempotency
 const toonedMaterials = new WeakSet<Material>();
+const rimMaterials = new WeakSet<Material>();
 const outlinedEntities = new WeakSet<Entity>();
+
+export interface ToonOptions {
+  rim?: boolean;
+}
 
 /**
  * Override diffuse lighting chunk with stepped cel-shading bands on a StandardMaterial.
- * Idempotent. Skips sky dome, particle, UI, and transparent/blended materials.
+ * Optionally includes a silhouette rim light for characters.
+ * Idempotent: plain toon can be upgraded to rim, but rim cannot be downgraded.
+ * Skips sky dome, particle, UI, and transparent/blended materials.
  */
-export function applyToon(material: StandardMaterial): void {
+export function applyToon(material: StandardMaterial, options?: boolean | ToonOptions): void {
   if (!ANIME_LOOK || !material || !(material instanceof StandardMaterial)) return;
-  if (toonedMaterials.has(material)) return;
+
+  const rim = typeof options === 'boolean' ? options : Boolean(options?.rim);
+  if (rimMaterials.has(material)) return;
+  if (!rim && toonedMaterials.has(material)) return;
 
   // Do not toon transparent/additive or sky/UI/particle materials
   if (material.blendType !== BLEND_NONE) return;
@@ -206,10 +247,16 @@ export function applyToon(material: StandardMaterial): void {
   const name = material.name ? material.name.toLowerCase() : '';
   if (name.includes('sky') || name.includes('dome') || name.includes('particle') || name.includes('ui')) return;
 
-  toonedMaterials.add(material);
-
-  material.getShaderChunks(SHADERLANGUAGE_GLSL).set('lightDiffuseLambertPS', TOON_DIFFUSE_GLSL);
-  material.getShaderChunks(SHADERLANGUAGE_WGSL).set('lightDiffuseLambertPS', TOON_DIFFUSE_WGSL);
+  if (rim) {
+    rimMaterials.add(material);
+    toonedMaterials.add(material);
+    material.getShaderChunks(SHADERLANGUAGE_GLSL).set('lightDiffuseLambertPS', TOON_RIM_DIFFUSE_GLSL);
+    material.getShaderChunks(SHADERLANGUAGE_WGSL).set('lightDiffuseLambertPS', TOON_RIM_DIFFUSE_WGSL);
+  } else {
+    toonedMaterials.add(material);
+    material.getShaderChunks(SHADERLANGUAGE_GLSL).set('lightDiffuseLambertPS', TOON_DIFFUSE_GLSL);
+    material.getShaderChunks(SHADERLANGUAGE_WGSL).set('lightDiffuseLambertPS', TOON_DIFFUSE_WGSL);
+  }
   material.shaderChunksVersion = CHUNKAPI_2_8;
   material.update();
 }
@@ -278,43 +325,81 @@ export function addInkOutline(entity: Entity, width = 0.02, color?: Color): Stan
   return outlineMaterial;
 }
 
+export interface AnimeLookOptions {
+  outline?: boolean;
+  outlineWidth?: number;
+  outlineColor?: Color;
+  rim?: boolean;
+}
+
 /**
  * Apply cel-shading to all materials under an entity, and optionally attach an ink outline.
+ * Supports character silhouette rim lighting via boolean or options object.
  * Returns the outline material (so callers that fade the model can fade the outline too).
  */
 export function applyAnimeLookToEntity(
   entity: Entity,
-  outline = false,
+  outlineOrOptions: boolean | AnimeLookOptions = false,
   outlineWidth = 0.02,
-  outlineColor?: Color
+  outlineColorOrOptions?: Color | ToonOptions | boolean,
+  rimOrOptions: boolean | ToonOptions = false
 ): StandardMaterial | null {
   if (!ANIME_LOOK || !entity) return null;
+
+  let outline = false;
+  let width = outlineWidth;
+  let color: Color | undefined;
+  let rim = false;
+
+  if (typeof outlineOrOptions === 'object' && outlineOrOptions !== null) {
+    outline = outlineOrOptions.outline ?? false;
+    width = outlineOrOptions.outlineWidth ?? outlineWidth;
+    color = outlineOrOptions.outlineColor;
+    rim = outlineOrOptions.rim ?? false;
+  } else {
+    outline = Boolean(outlineOrOptions);
+    if (outlineColorOrOptions instanceof Color) {
+      color = outlineColorOrOptions;
+    } else if (typeof outlineColorOrOptions === 'boolean') {
+      rim = outlineColorOrOptions;
+    } else if (outlineColorOrOptions && typeof outlineColorOrOptions === 'object') {
+      rim = Boolean(outlineColorOrOptions.rim);
+    }
+
+    if (!rim) {
+      if (typeof rimOrOptions === 'boolean') {
+        rim = rimOrOptions;
+      } else if (rimOrOptions && typeof rimOrOptions === 'object') {
+        rim = Boolean(rimOrOptions.rim);
+      }
+    }
+  }
 
   const renders = entity.findComponents('render') as RenderComponent[];
   for (const render of renders) {
     if (render.meshInstances) {
       for (const mi of render.meshInstances) {
         if (mi.material instanceof StandardMaterial) {
-          applyToon(mi.material);
+          applyToon(mi.material, { rim });
         }
       }
     }
   }
 
-  return outline ? addInkOutline(entity, outlineWidth, outlineColor) : null;
+  return outline ? addInkOutline(entity, width, color) : null;
 }
 
 /**
  * Recursively walk an entity hierarchy and apply toon shading to all StandardMaterials.
  */
-export function applyToonToHierarchy(root: GraphNode): void {
+export function applyToonToHierarchy(root: GraphNode, options?: boolean | ToonOptions): void {
   if (!ANIME_LOOK || !root) return;
   root.forEach((node) => {
     const render = (node as Entity).render;
     if (render?.meshInstances) {
       for (const mi of render.meshInstances) {
         if (mi.material instanceof StandardMaterial) {
-          applyToon(mi.material);
+          applyToon(mi.material, options);
         }
       }
     }

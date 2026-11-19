@@ -265,7 +265,7 @@ export class PlayerController {
           scarf.enabled = false;
 
           if (ANIME_LOOK) {
-            applyAnimeLookToEntity(modelEntity, true, 0.02);
+            applyAnimeLookToEntity(modelEntity, true, 0.02, undefined, { rim: true });
           }
 
           batchArticulatedModel(app, 'TukuBatch', modelEntity);

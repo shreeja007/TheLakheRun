@@ -16,6 +16,7 @@ Then open `http://localhost:4173/?anime=1` for the anime look; leave out `?anime
 |---|---|---|
 | T065 | Toon light bands on the whole street; ink outlines on Tuku, Lakhey and Pulu Kisi | `reports/T065_RESULT.md` |
 | T066 | Speed lines on speed-ups, near-misses and Pulu Kisi lock-on; a short ink flash on the catch; reduced-motion safe | `reports/T066_RESULT.md` |
+| T068 | Thin warm rim light on the characters' silhouettes | `reports/T068_RESULT.md` |
 
 Screenshots: `reports/evidence/T065/` (`normal_*` vs `anime_*`).
 

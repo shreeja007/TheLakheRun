@@ -1039,7 +1039,7 @@ export class ObstacleManager {
             e.addChild(modelEntity);
             fallback.enabled = false;
             if (ANIME_LOOK) {
-              applyAnimeLookToEntity(modelEntity, true, 0.025);
+              applyAnimeLookToEntity(modelEntity, true, 0.025, undefined, { rim: true });
             }
             const groupId = batchArticulatedModel(this.app, `PuluKisiBatch_${i}`, modelEntity);
             if (groupId !== undefined) this.puluBatchGroups.set(obstacleRecord, groupId);

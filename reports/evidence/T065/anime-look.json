@@ -9,25 +9,25 @@
     "mode": "normal",
     "viewport": "phone",
     "shot": "durbar",
-    "drawCalls": 39
+    "drawCalls": 38
   },
   {
     "mode": "normal",
     "viewport": "phone",
     "shot": "ghat",
-    "drawCalls": 145
+    "drawCalls": 139
   },
   {
     "mode": "normal",
     "viewport": "phone",
     "shot": "pine",
-    "drawCalls": 103
+    "drawCalls": 98
   },
   {
     "mode": "normal",
     "viewport": "phone",
     "shot": "pulu",
-    "drawCalls": 127
+    "drawCalls": 124
   },
   {
     "mode": "normal",
@@ -51,19 +51,19 @@
     "mode": "normal",
     "viewport": "desktop",
     "shot": "ghat",
-    "drawCalls": 147
+    "drawCalls": 140
   },
   {
     "mode": "normal",
     "viewport": "desktop",
     "shot": "pine",
-    "drawCalls": 105
+    "drawCalls": 107
   },
   {
     "mode": "normal",
     "viewport": "desktop",
     "shot": "pulu",
-    "drawCalls": 123
+    "drawCalls": 121
   },
   {
     "mode": "normal",
@@ -93,19 +93,19 @@
     "mode": "anime",
     "viewport": "phone",
     "shot": "pine",
-    "drawCalls": 108
+    "drawCalls": 102
   },
   {
     "mode": "anime",
     "viewport": "phone",
     "shot": "pulu",
-    "drawCalls": 119
+    "drawCalls": 122
   },
   {
     "mode": "anime",
     "viewport": "phone",
     "shot": "speedlines",
-    "drawCalls": 147
+    "drawCalls": 137
   },
   {
     "mode": "anime",
@@ -140,7 +140,7 @@
     "mode": "anime",
     "viewport": "desktop",
     "shot": "ghat",
-    "drawCalls": 147
+    "drawCalls": 148
   },
   {
     "mode": "anime",
@@ -152,13 +152,13 @@
     "mode": "anime",
     "viewport": "desktop",
     "shot": "pulu",
-    "drawCalls": 126
+    "drawCalls": 132
   },
   {
     "mode": "anime",
     "viewport": "desktop",
     "shot": "speedlines",
-    "drawCalls": 153
+    "drawCalls": 145
   },
   {
     "mode": "anime",
