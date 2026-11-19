@@ -38,6 +38,6 @@ Source changes `staging` → `staging_v2`: `git diff --stat staging staging_v2 -
 - **Test port:** scripts default to port 4190, which Windows reserves on this machine (4092–4291). Default to a port outside that range.
 - **Ticket numbering:** two lines of work used the same numbers. Reserve a number in `tasks/00_TASK_INDEX.md` before starting work on a parallel branch.
 
-## Branches now fully contained in `staging_v2` (safe to delete later, your call)
+## Deleted branches (all fully contained in `staging_v2`; removed 2026-11-19 at the owner's request)
 
 `feat/character-environment-polish` (same commit as `staging_v2`), `integrate/wip-renumbered`, `wip/main-folder-2026-11-12`, `claude/staging-work` (= `staging`), `claude/project-overview-e70976` (= `master`; checked out in `.claude/worktrees/`).
