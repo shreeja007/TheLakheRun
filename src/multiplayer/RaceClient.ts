@@ -73,6 +73,8 @@ export class RaceClient {
           if (message.type === 'hello') {
             this.id = message.id;
             clearTimeout(timeout);
+            // R2-06: after the handshake a close means the connection dropped, not that the service is unreachable.
+            failure = 'The race connection was lost. No winner was awarded. Try a new race or return to solo play.';
             this.heartbeat = window.setInterval(() => {
               this.sentAt = performance.now(); this.send({ type: 'ping' });
             }, 1000);

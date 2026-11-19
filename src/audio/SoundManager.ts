@@ -135,10 +135,9 @@ export class SoundManager {
   }
 
   public unlock(): void {
+    // R2-03: unlocking only prepares the AudioContext. Music is started explicitly by the run-start,
+    // resume and race-start paths, so pressing Ready in the race lobby no longer starts the chase drums.
     this.initContext();
-    if (!this.isMusicPlaying && !this.isMutedState) {
-      this.startMusic();
-    }
   }
 
   public toggleMute(): boolean {

@@ -855,12 +855,13 @@ app.on('update', (dt: number) => {
   const camPos = camera.getPosition();
   skyDome.setPosition(camPos.x, 0, camPos.z);
   if (skyMat.emissive) {
-    skyMat.emissive.set(
-      0.72 + currentSunColor.r * 0.28,
-      0.72 + currentSunColor.g * 0.28,
-      0.72 + currentSunColor.b * 0.28
-    );
-    skyMat.update();
+    const r = 0.72 + currentSunColor.r * 0.28, gC = 0.72 + currentSunColor.g * 0.28, b = 0.72 + currentSunColor.b * 0.28;
+    const e = skyMat.emissive;
+    // R2-05: only re-upload when the biome tint actually moved (it is static most of the run).
+    if (Math.abs(e.r - r) + Math.abs(e.g - gC) + Math.abs(e.b - b) > 0.001) {
+      e.set(r, gC, b);
+      skyMat.update();
+    }
   }
 
   frameCount++;
@@ -942,6 +943,7 @@ window.dispatchEvent(new Event('lakhey-ready'));
 // Expose engine handles for profiling and diagnostics
 (window as any).__pcApp = app;
 (window as any).__game = game;
+if (animeFx) (window as any).__animeFx = animeFx; // T066 debug handle (anime mode only)
 (window as any).__friendRace = friendRace;
 
 console.log('Lakhey Run initialized.');
