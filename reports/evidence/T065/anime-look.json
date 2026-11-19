@@ -1,0 +1,180 @@
+[
+  {
+    "mode": "normal",
+    "viewport": "phone",
+    "shot": "home",
+    "drawCalls": 39
+  },
+  {
+    "mode": "normal",
+    "viewport": "phone",
+    "shot": "durbar",
+    "drawCalls": 39
+  },
+  {
+    "mode": "normal",
+    "viewport": "phone",
+    "shot": "ghat",
+    "drawCalls": 145
+  },
+  {
+    "mode": "normal",
+    "viewport": "phone",
+    "shot": "pine",
+    "drawCalls": 103
+  },
+  {
+    "mode": "normal",
+    "viewport": "phone",
+    "shot": "pulu",
+    "drawCalls": 127
+  },
+  {
+    "mode": "normal",
+    "viewport": "phone",
+    "shot": "errors",
+    "errors": []
+  },
+  {
+    "mode": "normal",
+    "viewport": "desktop",
+    "shot": "home",
+    "drawCalls": 37
+  },
+  {
+    "mode": "normal",
+    "viewport": "desktop",
+    "shot": "durbar",
+    "drawCalls": 37
+  },
+  {
+    "mode": "normal",
+    "viewport": "desktop",
+    "shot": "ghat",
+    "drawCalls": 147
+  },
+  {
+    "mode": "normal",
+    "viewport": "desktop",
+    "shot": "pine",
+    "drawCalls": 105
+  },
+  {
+    "mode": "normal",
+    "viewport": "desktop",
+    "shot": "pulu",
+    "drawCalls": 123
+  },
+  {
+    "mode": "normal",
+    "viewport": "desktop",
+    "shot": "errors",
+    "errors": []
+  },
+  {
+    "mode": "anime",
+    "viewport": "phone",
+    "shot": "home",
+    "drawCalls": 41
+  },
+  {
+    "mode": "anime",
+    "viewport": "phone",
+    "shot": "durbar",
+    "drawCalls": 41
+  },
+  {
+    "mode": "anime",
+    "viewport": "phone",
+    "shot": "ghat",
+    "drawCalls": 139
+  },
+  {
+    "mode": "anime",
+    "viewport": "phone",
+    "shot": "pine",
+    "drawCalls": 108
+  },
+  {
+    "mode": "anime",
+    "viewport": "phone",
+    "shot": "pulu",
+    "drawCalls": 119
+  },
+  {
+    "mode": "anime",
+    "viewport": "phone",
+    "shot": "speedlines",
+    "drawCalls": 147
+  },
+  {
+    "mode": "anime",
+    "viewport": "phone",
+    "shot": "fx-state",
+    "fx": {
+      "lines": "block",
+      "linesAfterStop": "none",
+      "impactDuring": "block",
+      "impactAfter": "none"
+    }
+  },
+  {
+    "mode": "anime",
+    "viewport": "phone",
+    "shot": "errors",
+    "errors": []
+  },
+  {
+    "mode": "anime",
+    "viewport": "desktop",
+    "shot": "home",
+    "drawCalls": 39
+  },
+  {
+    "mode": "anime",
+    "viewport": "desktop",
+    "shot": "durbar",
+    "drawCalls": 39
+  },
+  {
+    "mode": "anime",
+    "viewport": "desktop",
+    "shot": "ghat",
+    "drawCalls": 147
+  },
+  {
+    "mode": "anime",
+    "viewport": "desktop",
+    "shot": "pine",
+    "drawCalls": 106
+  },
+  {
+    "mode": "anime",
+    "viewport": "desktop",
+    "shot": "pulu",
+    "drawCalls": 126
+  },
+  {
+    "mode": "anime",
+    "viewport": "desktop",
+    "shot": "speedlines",
+    "drawCalls": 153
+  },
+  {
+    "mode": "anime",
+    "viewport": "desktop",
+    "shot": "fx-state",
+    "fx": {
+      "lines": "block",
+      "linesAfterStop": "none",
+      "impactDuring": "block",
+      "impactAfter": "none"
+    }
+  },
+  {
+    "mode": "anime",
+    "viewport": "desktop",
+    "shot": "errors",
+    "errors": []
+  }
+]
