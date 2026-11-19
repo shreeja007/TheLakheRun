@@ -76,6 +76,7 @@ export class GameManager {
 
   private collisionCount = 0;
   private lastBiomeType: BiomeType = 'DURBAR_ALLEY';
+  private lastResetSeed: number | undefined;
   private lastInputText = 'Initialized (Ready to Run)';
   private caughtSequenceTimer = 0;
   public static readonly CAUGHT_DURATION = 2.6;
@@ -1068,8 +1069,10 @@ export class GameManager {
     this.player.startIntroPan();
     this.road.reset();
     this.obstacleManager.reset();
-    this.collectibleManager.reset();
-    this.blessingManager.reset();
+    // QA-05: reuse the seed of the last reset so a seeded run retries with the same coins and food
+    this.collectibleManager.reset(this.lastResetSeed !== undefined ? this.lastResetSeed + 46 : undefined);
+    this.blessingManager.reset(this.lastResetSeed !== undefined ? this.lastResetSeed + 82 : undefined);
+    this.lastBiomeType = 'DURBAR_ALLEY'; // QA-04: no false Durbar entry chime on the first retry frame
     this.prasadShieldActive = false;
     this.shieldGraceTimer = 0;
     this.offeringDistractionTimer = 0;
@@ -1101,6 +1104,7 @@ export class GameManager {
   }
 
   public reset(seed?: number): void {
+    this.lastResetSeed = seed;
     this.runId++;
     this.sound.stopMusic();
     this.fx.reset();

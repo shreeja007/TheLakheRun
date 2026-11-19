@@ -1784,6 +1784,7 @@ export class ObstacleManager {
     obs.hasTriggeredSkillCheck = false;
     obs.slideX = x;
     obs.puluMode = 'CHARGE';
+    obs.clearedByShield = false; // QA-01: a shield-cleared Pulu Kisi from the pool must not come back invisible but solid
     obs.puluChargeState = 'SEARCH';
     obs.puluStateTime = 0;
     obs.puluStartX = x;

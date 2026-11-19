@@ -39,9 +39,9 @@ export class InputManager {
         e.preventDefault();
       }
 
-      // Ignore auto-repeat for movement keys: holding a key must not repeat jumps, chain lane
+      // Ignore auto-repeat for all keys: holding a key must not repeat jumps, chain lane
       // changes into an edge bump, or re-slide with a one-frame standing gap.
-      if (e.repeat && ['Space', 'ArrowUp', 'KeyW', 'ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD', 'ArrowDown', 'KeyS'].includes(e.code)) {
+      if (e.repeat) { // QA-02: also stops held P/Escape from toggling pause at key-repeat rate
         return;
       }
 

@@ -1,5 +1,7 @@
 import {
   Application,
+  BLEND_NONE,
+  BLEND_NORMAL,
   Color,
   Entity,
   StandardMaterial,
@@ -729,7 +731,7 @@ export class GuardianController {
       this.torsoNode?.setLocalEulerAngles(0, 0, 0);
     }
     this.shadowEntity.setPosition(0, 0.01, this.currentZ);
-    this.currentOpacity = 1.0;
+    // QA-03: let setVisualOpacity see the faded value so the materials really return to opaque
     this.setVisualOpacity(1.0);
   }
 
@@ -737,7 +739,7 @@ export class GuardianController {
     if (Math.abs(this.currentOpacity - opacity) < 0.01) return;
     this.currentOpacity = opacity;
 
-    const blendType = opacity < 0.98 ? 2 : 0;
+    const blendType = opacity < 0.98 ? BLEND_NORMAL : BLEND_NONE; // QA-08: 0 is BLEND_SUBTRACTIVE, not opaque
     for (const mat of this.fallbackMaterials) {
       mat.blendType = blendType;
       mat.opacity = opacity;
