@@ -12,6 +12,7 @@ import {
 } from 'playcanvas';
 import { assignBatchGroup } from '../game/Batching';
 import { assetUrl } from '../utils/assetUrl';
+import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
 
 /** A Durbar tile that recycles in place, with the box buildings its new models replace. */
 export interface StreetTile {
@@ -86,6 +87,19 @@ export class StreetArt {
     this.window.update();
     this.bulb.emissive = new Color(1.0, 0.82, 0.5);
     this.bulb.update();
+
+    if (ANIME_LOOK) {
+      applyToon(this.brick);
+      applyToon(this.roof);
+      applyToon(this.alleyWall);
+      applyToon(this.alleyFloor);
+      applyToon(this.timber);
+      applyToon(this.stone);
+      applyToon(this.window);
+      applyToon(this.palette);
+      applyToon(this.cable);
+      applyToon(this.bulb);
+    }
 
     this.loadTexture(assetUrl('models/textures/tex_brick_dachi.webp'), this.brick, new Vec2(1.5, 2.2));
     this.loadTexture(assetUrl('models/textures/tex_roof_tiles.webp'), this.roof, new Vec2(1.2, 1.2));

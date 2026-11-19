@@ -22,6 +22,7 @@ import { EARLY_TOP_SPEED, MAX_RUN_SPEED } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
 import { RIVAL_JOINTS } from '../multiplayer/RivalPose';
 import { assetUrl } from '../utils/assetUrl';
+import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
 
 export { JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES };
 
@@ -213,6 +214,12 @@ export class PlayerController {
     if (scarf.render) scarf.render.material = scarfMat;
     this.entity.addChild(scarf);
 
+    if (ANIME_LOOK) {
+      applyToon(this.bodyMat);
+      applyToon(visorMat);
+      applyToon(scarfMat);
+    }
+
     // Load Tuku v0.2 3D Static Blockout Model
     app.assets.loadFromUrl(assetUrl('models/tuku_refined_v03.glb'), 'container', (err, asset) => {
       if (!err && asset && asset.resource) {
@@ -256,6 +263,10 @@ export class PlayerController {
           body.enabled = false;
           visor.enabled = false;
           scarf.enabled = false;
+
+          if (ANIME_LOOK) {
+            applyAnimeLookToEntity(modelEntity, true, 0.02);
+          }
 
           batchArticulatedModel(app, 'TukuBatch', modelEntity);
         }

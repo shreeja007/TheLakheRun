@@ -11,6 +11,7 @@ import { batchArticulatedModel } from '../game/Batching';
 import { StreetArt } from './StreetArt';
 import { BiomeType, BiomeConfig } from '../types';
 import { assetUrl } from '../utils/assetUrl';
+import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
 
 export const BIOME_CONFIGS: Record<BiomeType, BiomeConfig> = {
   DURBAR_ALLEY: {
@@ -369,6 +370,21 @@ export class RoadView {
     this.archCrestMat.diffuse = new Color(0.85, 0.65, 0.25);
     this.archCrestMat.gloss = 0.4;
     this.archCrestMat.update();
+
+    if (ANIME_LOOK) {
+      const roadMats = [
+        this.roadMat, this.roadMatSandstone, this.roadMatMoss, this.stoneJointMat,
+        this.curbMat, this.curbLipMat, this.brickMat1, this.brickMat2, this.timberMat,
+        this.windowMat, this.roofMat, this.lanternMat, this.ropeMat, ...this.pennantMats,
+        this.stoneBalustradeMat, this.stoneLionMat, this.waterMat, this.waterFoamMat,
+        this.bridgePierMat, this.mossStoneMat, this.pineTrunkMat, this.pineNeedleMat1, this.pineNeedleMat2,
+        this.bronzeWheelMat, this.boulderMat, this.goldGajurMat, this.archLanternMat,
+        this.archCrestMat,
+      ];
+      for (const m of roadMats) {
+        if (m) applyToon(m);
+      }
+    }
 
     this.loadCartoonTextures();
   }
@@ -2221,6 +2237,9 @@ export class RoadView {
             modelEntity.name = `${name}_Mesh`;
             root.addChild(modelEntity);
             fallback.enabled = false;
+            if (ANIME_LOOK) {
+              applyAnimeLookToEntity(modelEntity, false);
+            }
             // T038: batch the chariot's 23 parts by material. The chariots get their own group so they
             // are still culled while off-screen; the group is rebuilt once per chariot load, never mid-run.
             batchArticulatedModel(this.app, `${name}Batch`, modelEntity);

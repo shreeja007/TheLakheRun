@@ -1,4 +1,5 @@
 import { Application, Color, Entity, Mat4, Mesh, MeshInstance, StandardMaterial, Texture, Vec3 } from 'playcanvas';
+import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
 
 /** Original code-native street props. Materials/sign textures are shared by every pooled instance. */
 export class ObstacleArt {
@@ -8,7 +9,14 @@ export class ObstacleArt {
   readonly stone = this.material('Crossing stone', new Color(0.42, 0.43, 0.42));
   private signs = new Map<string, StandardMaterial>();
 
-  constructor(private app: Application) {}
+  constructor(private app: Application) {
+    if (ANIME_LOOK) {
+      applyToon(this.wood);
+      applyToon(this.dark);
+      applyToon(this.amber);
+      applyToon(this.stone);
+    }
+  }
 
   private material(name: string, color: Color): StandardMaterial {
     const material = new StandardMaterial();

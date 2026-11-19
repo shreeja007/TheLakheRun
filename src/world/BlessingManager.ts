@@ -8,6 +8,7 @@ import {
 import { BlessingType, LaneIndex } from '../types';
 import { RoadView } from './RoadView';
 import { ActiveObstacle } from './ObstacleManager';
+import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
 
 export interface ActiveBlessing {
   id: number;
@@ -113,6 +114,14 @@ export class BlessingManager {
     shadowMat.opacity = 0.50;
     shadowMat.blendType = 2; // pc.BLEND_NORMAL
     shadowMat.update();
+
+    if (ANIME_LOOK) {
+      applyToon(selRotiMat);
+      applyToon(holeMat);
+      applyToon(thaliMat);
+      applyToon(riceMat);
+      applyToon(delicacyMat);
+    }
 
     // Pre-allocate 2 Sel Roti entities
     for (let i = 0; i < 2; i++) {

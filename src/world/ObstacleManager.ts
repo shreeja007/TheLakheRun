@@ -13,6 +13,7 @@ import { batchArticulatedModel } from '../game/Batching';
 import { ObstacleArt } from './ObstacleArt';
 import { gateTravel, crossingTravel, CROSSING_LEAD_TIME, CROSSING_SPEED } from './ObstacleMotion';
 import { assetUrl } from '../utils/assetUrl';
+import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
 
 export interface ActiveObstacle {
   id: number;
@@ -934,6 +935,13 @@ export class ObstacleManager {
     pkBellMat.gloss = 0.7;
     pkBellMat.update();
 
+    if (ANIME_LOOK) {
+      applyToon(pkClothMat);
+      applyToon(pkCrimsonMat);
+      applyToon(pkGoldMat);
+      applyToon(pkBellMat);
+    }
+
     for (let i = 0; i < 4; i++) {
       const e = new Entity(`PuluKisi_${i}`);
 
@@ -1030,6 +1038,9 @@ export class ObstacleManager {
             modelEntity.name = 'PuluKisi_3D_Rig';
             e.addChild(modelEntity);
             fallback.enabled = false;
+            if (ANIME_LOOK) {
+              applyAnimeLookToEntity(modelEntity, true, 0.025);
+            }
             const groupId = batchArticulatedModel(this.app, `PuluKisiBatch_${i}`, modelEntity);
             if (groupId !== undefined) this.puluBatchGroups.set(obstacleRecord, groupId);
             this.updatePuluBatchVisibility();

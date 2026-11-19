@@ -7,6 +7,7 @@ import {
 import { GuardianState } from '../types';
 import { batchArticulatedModel } from '../game/Batching';
 import { assetUrl } from '../utils/assetUrl';
+import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
 
 export class GuardianController {
   public static readonly DEFAULT_FOLLOW_DISTANCE = 4.2; // Meters behind runner
@@ -172,6 +173,11 @@ export class GuardianController {
     this.eyeMat.gloss = 0.9;
     this.eyeMat.update();
     this.fallbackMaterials = [robeMat, maneMat, maskMat, trimMat, this.eyeMat];
+    if (ANIME_LOOK) {
+      for (const mat of this.fallbackMaterials) {
+        applyToon(mat);
+      }
+    }
 
     const leftEye = new Entity('LeftEye');
     leftEye.addComponent('render', { type: 'box' });
@@ -276,6 +282,10 @@ export class GuardianController {
         }
       }
     });
+
+    if (ANIME_LOOK) {
+      applyAnimeLookToEntity(modelEntity, true, 0.025);
+    }
 
     batchArticulatedModel(app, 'LakheyBatch', modelEntity);
     if (this.currentOpacity < 0.99) {

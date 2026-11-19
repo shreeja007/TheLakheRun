@@ -24,6 +24,7 @@ import { SettingsPanel } from './ui/SettingsPanel';
 import { isTouchDevice } from './game/Settings';
 import { FirstMinuteHints } from './ui/FirstMinuteHints';
 import { FriendRace } from './multiplayer/FriendRace';
+import { ANIME_LOOK, initAnimeLook } from './fx/AnimeLook';
 import './ui/mobile.css';
 
 const debugHud = new URLSearchParams(location.search).get('debug') === '1';
@@ -893,6 +894,9 @@ app.on('postrender', () => {
 
 // Start engine
 app.start();
+if (ANIME_LOOK) {
+  initAnimeLook(app);
+}
 window.dispatchEvent(new Event('lakhey-ready'));
 
 // Expose engine handles for profiling and diagnostics

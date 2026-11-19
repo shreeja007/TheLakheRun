@@ -13,6 +13,7 @@ import {
 import { LaneIndex } from '../types';
 import { RoadView } from './RoadView';
 import { ActiveObstacle } from './ObstacleManager';
+import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
 
 export interface ActiveCoin {
   id: number;
@@ -89,6 +90,11 @@ export class CollectibleManager {
     const darkMat = new StandardMaterial();
     darkMat.diffuse = new Color(0.08, 0.06, 0.03);
     darkMat.update();
+
+    if (ANIME_LOOK) {
+      applyToon(rimMat);
+      applyToon(darkMat);
+    }
 
     // Soft Pavement Drop Shadow Material
     const shadowMat = new StandardMaterial();
