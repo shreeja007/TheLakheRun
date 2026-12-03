@@ -893,34 +893,34 @@ export class ParticleFxManager {
     p.maxLife = 1.6 + Math.random() * 0.8;
 
     p.x = playerX + (Math.random() - 0.5) * 6.5;
-    p.y = playerY + 0.5 + Math.random() * 2.5;
-    p.z = playerZ - (8 + Math.random() * 16);
+    p.y = playerY + 0.28 + Math.random() * 1.45;
+    p.z = playerZ - (7 + Math.random() * 16);
 
     if (biome === 'DURBAR_ALLEY') {
       p.vx = (Math.random() - 0.5) * 0.6;
-      p.vy = 0.25 + Math.random() * 0.4;
+      p.vy = 0.22 + Math.random() * 0.35;
       p.vz = (Math.random() - 0.5) * 0.4;
       p.gravity = -0.04;
-      p.scaleStart = 0.08;
-      p.scaleEnd = 0.02;
+      p.scaleStart = 0.065;
+      p.scaleEnd = 0.015;
       p.material.diffuse.set(0.96, 0.68, 0.18);
       p.material.emissive.set(0.85, 0.55, 0.12);
     } else if (biome === 'RIVER_CAUSEWAY') {
       p.vx = (Math.random() - 0.5) * 1.2;
-      p.vy = 0.18 + Math.random() * 0.25;
+      p.vy = 0.15 + Math.random() * 0.22;
       p.vz = (Math.random() - 0.5) * 0.6;
       p.gravity = -0.06;
-      p.scaleStart = 0.12;
-      p.scaleEnd = 0.03;
+      p.scaleStart = 0.09;
+      p.scaleEnd = 0.02;
       p.material.diffuse.set(0.72, 0.90, 0.98);
       p.material.emissive.set(0.45, 0.75, 0.92);
     } else {
       p.vx = (Math.random() - 0.5) * 0.8;
-      p.vy = 0.35 + Math.random() * 0.35;
+      p.vy = 0.28 + Math.random() * 0.30;
       p.vz = (Math.random() - 0.5) * 0.5;
       p.gravity = -0.02;
-      p.scaleStart = 0.09;
-      p.scaleEnd = 0.02;
+      p.scaleStart = 0.07;
+      p.scaleEnd = 0.015;
       p.material.diffuse.set(0.95, 0.88, 0.65);
       p.material.emissive.set(0.75, 0.65, 0.35);
     }
@@ -1086,19 +1086,19 @@ export class ParticleFxManager {
       p.life = 0;
       p.maxLife = 1.6 + Math.random() * 0.7;
 
-      // Distribute across the Torana arch span (5.6m span)
+      // Distribute across the Torana arch span (5.6m span) slightly downrange of the runner
       const spanX = (Math.random() - 0.5) * 5.6;
       p.x = x + spanX;
       p.y = y - Math.random() * 0.8; // Falling from lintel height (4.6m - 5.4m)
-      p.z = z + (Math.random() - 0.5) * 1.6;
+      p.z = z - 3.2 + (Math.random() - 0.5) * 2.0;
 
       // Gentle tumbling air drift
       p.vx = (Math.random() - 0.5) * 1.6;
       p.vy = -1.2 - Math.random() * 1.6;
       p.vz = 0.4 + Math.random() * 0.9;
       p.gravity = -2.2;
-      p.scaleStart = 0.24 + Math.random() * 0.08;
-      p.scaleEnd = 0.10;
+      p.scaleStart = 0.16 + Math.random() * 0.06;
+      p.scaleEnd = 0.07;
       p.currentScale = p.scaleStart;
 
       // Alternating festival marigold yellow and deep saffron hues
@@ -1139,12 +1139,12 @@ export class ParticleFxManager {
       p.maxLife = 0.65;
       p.x = x + Math.cos(angle) * 1.8;
       p.y = y - 0.4 + Math.sin(angle) * 0.8;
-      p.z = z;
+      p.z = z - 3.2;
       p.vx = Math.cos(angle) * speed;
       p.vy = Math.sin(angle) * speed * 0.6;
       p.vz = 0.8 + Math.random() * 0.6;
       p.gravity = -1.5;
-      p.scaleStart = 0.26;
+      p.scaleStart = 0.18;
       p.scaleEnd = 0.02;
       p.currentScale = p.scaleStart;
 

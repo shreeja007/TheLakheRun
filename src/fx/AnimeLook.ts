@@ -133,7 +133,12 @@ uniform mat4 matrix_model;
 \t}
 #endif
 vec3 getLocalPosition(vec3 vertexPosition) {
-\tvec3 localPos = vertexPosition + vertex_normal * ${w};
+\tfloat outlineScale = ${w};
+\t#ifndef INSTANCING
+\t\tvec4 clipPos = matrix_viewProjection * (getModelMatrix() * vec4(vertexPosition, 1.0));
+\t\toutlineScale *= clamp(clipPos.w * 0.115, 0.60, 1.85);
+\t#endif
+\tvec3 localPos = vertexPosition + vertex_normal * outlineScale;
 \t#ifdef MORPHING_POSITION
 \t\tivec2 morphUV = getTextureMorphCoords();
 \t\t#ifdef MORPHING_INT
@@ -210,7 +215,12 @@ function createOutlineTransformCoreWGSL(width: number): string {
 \t\t}
 \t#endif
 \tfn getLocalPosition(vertexPosition: vec3f) -> vec3f {
-\t\tvar localPos: vec3f = vertexPosition + vertex_normal * ${w};
+\t\tvar outlineScale: f32 = ${w};
+\t\t#ifndef INSTANCING
+\t\t\tvar clipPos: vec4f = uniform.matrix_viewProjection * (getModelMatrix() * vec4f(vertexPosition, 1.0));
+\t\t\toutlineScale = outlineScale * clamp(clipPos.w * 0.115, 0.60, 1.85);
+\t\t#endif
+\t\tvar localPos: vec3f = vertexPosition + vertex_normal * outlineScale;
 \t\t#ifdef MORPHING_POSITION
 \t\t\tvar morphUV: vec2i = getTextureMorphCoords();
 \t\t\t#ifdef MORPHING_INT
