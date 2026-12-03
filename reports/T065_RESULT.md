@@ -13,6 +13,7 @@ The game can now be viewed in a cel-shaded anime style by adding `?anime=1` to t
 - **Toon lighting:** every lit street, prop, obstacle, collectible and character material uses two hard light bands (lit / shade) instead of smooth shading. Engine chunk `lightDiffuseLambertPS` is overridden per material (GLSL and WGSL). Tuned to threshold 0.4, edge 0.02, shade 0.35 after comparing three variants.
 - **Ink outlines:** Tuku, Lakhey and Pulu Kisi get an inverted-hull outline that follows their animation (engine chunk `transformCoreVS` pushes vertices along normals; front-face culling). Lakhey's outline fades with him.
 - Sky, particles, UI and transparent materials are not toon-shaded.
+- `?anime=dark` (added after review R3-02): same look, but faces turned away from a light get no light from it, so shade sides are darker and contrast is higher.
 
 Not built (later tickets): rim light, face shadow maps, anime re-modelled characters, painted textures.
 
@@ -51,7 +52,7 @@ All stay under the 170 budget. Outlines add only about 2 draws, because the char
 
 ## Evidence
 
-`reports/evidence/T065/`: `normal_*` and `anime_*` for home, durbar, ghat, pine and pulu, plus `anime_*_speedlines.jpg` (T066) and `anime-look.json` (draw calls, effect states, errors).
+`reports/evidence/T065/`: `normal_*`, `anime_*` and `dark_*` for home, durbar, ghat, pine and pulu, plus `anime_*_speedlines.jpg` (T066) and `anime-look.json` (draw calls, effect states, errors).
 
 ## Assumptions, defects and blockers
 

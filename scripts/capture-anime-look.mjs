@@ -1,6 +1,6 @@
 // T065: before/after capture for the anime look spike (?anime=1).
 // For normal and anime mode, at phone (390x844) and desktop (1280x800):
-// home screen, three biomes (20 / 210 / 350 m) and a Pulu Kisi close-up.
+// (dark = ?anime=dark) home screen, three biomes (20 / 210 / 350 m) and a Pulu Kisi close-up.
 // Records draw calls per shot and page/console errors to anime-look.json.
 // Usage: UI_TEST_URL=http://127.0.0.1:4380 node scripts/capture-anime-look.mjs
 
@@ -24,7 +24,7 @@ const viewports = [
   { tag: 'desktop', options: { viewport: { width: 1280, height: 800 } } },
 ];
 
-for (const mode of ['normal', 'anime']) {
+for (const mode of ['normal', 'anime', 'dark']) {
   for (const vp of viewports) {
     const context = await browser.newContext({ ...vp.options, serviceWorkers: 'block' });
     const page = await context.newPage();
@@ -32,7 +32,7 @@ for (const mode of ['normal', 'anime']) {
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
     await page.addInitScript(() => localStorage.setItem('lakhey-run.controls.v1', 'seen'));
-    await page.goto(`${origin}/${mode === 'anime' ? '?anime=1' : ''}`);
+    await page.goto(`${origin}/${mode === 'anime' ? '?anime=1' : mode === 'dark' ? '?anime=dark' : ''}`);
     await page.waitForFunction(() => Boolean(window.__game && window.__pcApp));
     await page.waitForFunction(() => { const a = window.__pcApp; a.render(); return a.stats.drawCalls.total < 150; }, null, { timeout: 30000, polling: 250 }).catch(() => {});
     await page.waitForTimeout(2500);
@@ -73,7 +73,7 @@ for (const mode of ['normal', 'anime']) {
     });
     if (pulu) await shot('pulu');
     // T066: speed lines and impact frame (anime mode only)
-    if (mode === 'anime') {
+    if (mode !== 'normal') {
       const fx = await page.evaluate(async () => {
         const f = window.__animeFx; if (!f) return { missing: true };
         f.burstSpeedLines(3, 1);

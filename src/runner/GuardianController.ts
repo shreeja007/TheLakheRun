@@ -759,7 +759,7 @@ export class GuardianController {
     // QA-09: dynamic batches draw *clones* of these materials (PlayCanvas BatchManager clones per
     // dynamic batch), so the fade above never reached the screen. Update the clones of Lakhey's group.
     // BatchManager has no public batch accessor; _batchList is read defensively.
-    const batches = (this.app.batcher as unknown as { _batchList?: { batchGroupId: number; meshInstance: MeshInstance | null }[] })._batchList;
+    const batches = (this.app.batcher as unknown as { _batchList?: { batchGroupId: number; meshInstance: MeshInstance | null }[] } | null)?._batchList; // R3-01 guard
     if (this.batchGroupId !== undefined && batches) {
       for (const batch of batches) {
         if (batch.batchGroupId !== this.batchGroupId || !batch.meshInstance) continue;

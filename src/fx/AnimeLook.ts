@@ -19,7 +19,10 @@ import {
  * Active only when ?anime=1 is present in the URL query string.
  * When false, the module is inert and introduces zero overhead or behavior change.
  */
-export const ANIME_LOOK = typeof location !== 'undefined' && new URLSearchParams(location.search).get('anime') === '1';
+const ANIME_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('anime') : null;
+/** ?anime=1 warm festival toon; ?anime=dark same look with darker shade sides (back faces get no light from a light). */
+export const ANIME_DARK = ANIME_PARAM === 'dark';
+export const ANIME_LOOK = ANIME_PARAM === '1' || ANIME_DARK;
 
 // Cel-shading light band thresholds
 export const TOON_THRESHOLD = 0.4;
@@ -34,6 +37,9 @@ export const RIM_STRENGTH = 0.45; // supervisor: 0.6 washed out dark clothing
 const TOON_LOWER = (TOON_THRESHOLD - TOON_SMOOTHNESS).toFixed(4);
 const TOON_UPPER = (TOON_THRESHOLD + TOON_SMOOTHNESS).toFixed(4);
 const TOON_SHADE_STR = TOON_SHADE.toFixed(4);
+// Band expression: warm mode keeps a shade floor from every light; dark mode gives back faces no light.
+const TOON_BAND_GLSL = ANIME_DARK ? `ndotl > 0.0 ? mix(${TOON_SHADE_STR}, 1.0, t) : 0.0` : `mix(${TOON_SHADE_STR}, 1.0, t)`;
+const TOON_BAND_WGSL = ANIME_DARK ? `select(0.0, mix(${TOON_SHADE_STR}, 1.0, t), ndotl > 0.0)` : `mix(${TOON_SHADE_STR}, 1.0, t)`;
 
 const RIM_START_STR = RIM_START.toFixed(4);
 const RIM_END_STR = RIM_END.toFixed(4);
@@ -44,7 +50,7 @@ const TOON_DIFFUSE_GLSL = `
 float getLightDiffuse(vec3 worldNormal, vec3 viewDir, vec3 lightDirNorm) {
 \tfloat ndotl = dot(worldNormal, -lightDirNorm);
 \tfloat t = smoothstep(${TOON_LOWER}, ${TOON_UPPER}, ndotl);
-\treturn mix(${TOON_SHADE_STR}, 1.0, t);
+\treturn ${TOON_BAND_GLSL};
 }
 `;
 
@@ -53,7 +59,7 @@ const TOON_DIFFUSE_WGSL = `
 fn getLightDiffuse(worldNormal: vec3f, viewDir: vec3f, lightDirNorm: vec3f) -> f32 {
 \tlet ndotl: f32 = dot(worldNormal, -lightDirNorm);
 \tlet t: f32 = smoothstep(${TOON_LOWER}, ${TOON_UPPER}, ndotl);
-\treturn mix(${TOON_SHADE_STR}, 1.0, t);
+\treturn ${TOON_BAND_WGSL};
 }
 `;
 
@@ -62,7 +68,7 @@ const TOON_RIM_DIFFUSE_GLSL = `
 float getLightDiffuse(vec3 worldNormal, vec3 viewDir, vec3 lightDirNorm) {
 \tfloat ndotl = dot(worldNormal, -lightDirNorm);
 \tfloat t = smoothstep(${TOON_LOWER}, ${TOON_UPPER}, ndotl);
-\tfloat toon = mix(${TOON_SHADE_STR}, 1.0, t);
+\tfloat toon = ${TOON_BAND_GLSL};
 \tfloat rim = smoothstep(${RIM_START_STR}, ${RIM_END_STR}, 1.0 - max(dot(worldNormal, viewDir), 0.0)) * smoothstep(-0.1, 0.2, ndotl) * ${RIM_STRENGTH_STR};
 \treturn toon + rim;
 }
@@ -73,7 +79,7 @@ const TOON_RIM_DIFFUSE_WGSL = `
 fn getLightDiffuse(worldNormal: vec3f, viewDir: vec3f, lightDirNorm: vec3f) -> f32 {
 \tlet ndotl: f32 = dot(worldNormal, -lightDirNorm);
 \tlet t: f32 = smoothstep(${TOON_LOWER}, ${TOON_UPPER}, ndotl);
-\tlet toon: f32 = mix(${TOON_SHADE_STR}, 1.0, t);
+\tlet toon: f32 = ${TOON_BAND_WGSL};
 \tlet rim: f32 = smoothstep(${RIM_START_STR}, ${RIM_END_STR}, 1.0 - max(dot(worldNormal, viewDir), 0.0)) * smoothstep(-0.1, 0.2, ndotl) * ${RIM_STRENGTH_STR};
 \treturn toon + rim;
 }

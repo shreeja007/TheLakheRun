@@ -8,7 +8,7 @@ Branch `feat/t065-anime-look` (made from `staging_v2`). Nothing was pushed, and 
 npm run build
 npx vite preview
 ```
-Then open `http://localhost:4173/?anime=1` for the anime look; leave out `?anime=1` for the normal game.
+Then open `http://localhost:4173/?anime=1` for the warm anime look, `?anime=dark` for the same look with darker, higher-contrast shade sides (closer to JJK), or no flag for the normal game.
 
 ## 1. Anime look (behind `?anime=1`, default off)
 
@@ -40,6 +40,8 @@ Regression test: `npm run test:qa-fixes` (checks QA-01 to 05, QA-08, QA-09 and R
 
 Review reports: `reports/QA_REVIEW_2026-11-20.md`, `reports/QA_REVIEW_2026-11-20_part2.md`. Note: the second report reuses the IDs QA-08 to QA-13; in this summary they are R2-01 to R2-06.
 
+A third review of tonight's whole diff (`reports/QA_REVIEW_2026-11-20_part3.md`) found 4 items. R3-01 (missing guard on `app.batcher`): guard added. R3-02 (shade sides get 35% of every light): a look choice, now offered as `?anime=dark`. R3-03 (water loses its shine): rejected, because toon shading leaves specular untouched. R3-04 (outline copies double-destroy shared skin/mesh data): rejected, because the engine reference-counts meshes and destroying a skin twice is harmless. It confirmed no behaviour change without the flag and no regressions from the QA fixes.
+
 **Rejected after checking:** R2-01 (the shader `#ifdef defined()` syntax is the engine's own), R2-04 (the engine already skips duplicate layer entries).
 **Left for your decision (design, not bugs):** QA-06 (pressing R on the game-over screen starts a new run instead of going home) and QA-07 (two swipes in the same direction without lifting the finger count as one).
 
@@ -52,7 +54,7 @@ Found along the way: the `escape` suite needs the preview started with `RACE_TES
 
 ## 4. Decisions for you
 
-1. Approve the anime direction (D-020)? Warm festival mood (current) or darker JJK-like?
+1. Approve the anime direction (D-020)? Compare `?anime=1` (warm festival) with `?anime=dark` (darker, JJK-like contrast) and pick one.
 2. Anime look: make it the default, a Settings option, or keep it as a test flag?
 3. Keep Lakhey's see-through fade (QA-09 makes it actually visible now), or turn it off?
 4. QA-06 and QA-07: change them or keep them as they are?

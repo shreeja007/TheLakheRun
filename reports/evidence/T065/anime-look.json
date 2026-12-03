@@ -15,19 +15,19 @@
     "mode": "normal",
     "viewport": "phone",
     "shot": "ghat",
-    "drawCalls": 139
+    "drawCalls": 142
   },
   {
     "mode": "normal",
     "viewport": "phone",
     "shot": "pine",
-    "drawCalls": 98
+    "drawCalls": 99
   },
   {
     "mode": "normal",
     "viewport": "phone",
     "shot": "pulu",
-    "drawCalls": 124
+    "drawCalls": 121
   },
   {
     "mode": "normal",
@@ -51,7 +51,7 @@
     "mode": "normal",
     "viewport": "desktop",
     "shot": "ghat",
-    "drawCalls": 140
+    "drawCalls": 145
   },
   {
     "mode": "normal",
@@ -63,7 +63,7 @@
     "mode": "normal",
     "viewport": "desktop",
     "shot": "pulu",
-    "drawCalls": 121
+    "drawCalls": 127
   },
   {
     "mode": "normal",
@@ -87,25 +87,25 @@
     "mode": "anime",
     "viewport": "phone",
     "shot": "ghat",
-    "drawCalls": 139
+    "drawCalls": 146
   },
   {
     "mode": "anime",
     "viewport": "phone",
     "shot": "pine",
-    "drawCalls": 102
+    "drawCalls": 105
   },
   {
     "mode": "anime",
     "viewport": "phone",
     "shot": "pulu",
-    "drawCalls": 122
+    "drawCalls": 120
   },
   {
     "mode": "anime",
     "viewport": "phone",
     "shot": "speedlines",
-    "drawCalls": 137
+    "drawCalls": 143
   },
   {
     "mode": "anime",
@@ -140,25 +140,25 @@
     "mode": "anime",
     "viewport": "desktop",
     "shot": "ghat",
-    "drawCalls": 148
+    "drawCalls": 145
   },
   {
     "mode": "anime",
     "viewport": "desktop",
     "shot": "pine",
-    "drawCalls": 106
+    "drawCalls": 107
   },
   {
     "mode": "anime",
     "viewport": "desktop",
     "shot": "pulu",
-    "drawCalls": 132
+    "drawCalls": 127
   },
   {
     "mode": "anime",
     "viewport": "desktop",
     "shot": "speedlines",
-    "drawCalls": 145
+    "drawCalls": 152
   },
   {
     "mode": "anime",
@@ -173,6 +173,112 @@
   },
   {
     "mode": "anime",
+    "viewport": "desktop",
+    "shot": "errors",
+    "errors": []
+  },
+  {
+    "mode": "dark",
+    "viewport": "phone",
+    "shot": "home",
+    "drawCalls": 41
+  },
+  {
+    "mode": "dark",
+    "viewport": "phone",
+    "shot": "durbar",
+    "drawCalls": 40
+  },
+  {
+    "mode": "dark",
+    "viewport": "phone",
+    "shot": "ghat",
+    "drawCalls": 142
+  },
+  {
+    "mode": "dark",
+    "viewport": "phone",
+    "shot": "pine",
+    "drawCalls": 103
+  },
+  {
+    "mode": "dark",
+    "viewport": "phone",
+    "shot": "pulu",
+    "drawCalls": 121
+  },
+  {
+    "mode": "dark",
+    "viewport": "phone",
+    "shot": "speedlines",
+    "drawCalls": 151
+  },
+  {
+    "mode": "dark",
+    "viewport": "phone",
+    "shot": "fx-state",
+    "fx": {
+      "lines": "block",
+      "linesAfterStop": "none",
+      "impactDuring": "block",
+      "impactAfter": "none"
+    }
+  },
+  {
+    "mode": "dark",
+    "viewport": "phone",
+    "shot": "errors",
+    "errors": []
+  },
+  {
+    "mode": "dark",
+    "viewport": "desktop",
+    "shot": "home",
+    "drawCalls": 39
+  },
+  {
+    "mode": "dark",
+    "viewport": "desktop",
+    "shot": "durbar",
+    "drawCalls": 39
+  },
+  {
+    "mode": "dark",
+    "viewport": "desktop",
+    "shot": "ghat",
+    "drawCalls": 148
+  },
+  {
+    "mode": "dark",
+    "viewport": "desktop",
+    "shot": "pine",
+    "drawCalls": 106
+  },
+  {
+    "mode": "dark",
+    "viewport": "desktop",
+    "shot": "pulu",
+    "drawCalls": 127
+  },
+  {
+    "mode": "dark",
+    "viewport": "desktop",
+    "shot": "speedlines",
+    "drawCalls": 140
+  },
+  {
+    "mode": "dark",
+    "viewport": "desktop",
+    "shot": "fx-state",
+    "fx": {
+      "lines": "block",
+      "linesAfterStop": "none",
+      "impactDuring": "block",
+      "impactAfter": "none"
+    }
+  },
+  {
+    "mode": "dark",
     "viewport": "desktop",
     "shot": "errors",
     "errors": []
