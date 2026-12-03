@@ -59,6 +59,11 @@
 | [T062](T062_SPECTATOR_REACTIONS.md) | Street spectators bounce and turn to watch Tuku pass | Owner four-phase character plan, 2026-11-11 | REVIEW |
 | [T063](T063_CHARACTER_ANIMATION_AUDIT_AND_POLISH.md) | Character and animation audit (12 findings) and round 1 fixes: close-chase framing, catch camera, visible hops, frame-rate-correct spawns, cloth flare, spectator phase | Owner request 2026-11-18; branch `feat/character-environment-polish` | REVIEW; all 21 suites + polish pass (supervisor re-run); phone feel check pending; round 2: refined Tuku v03 in game (UV flip fixed) which also closes the joint gaps (C-05/C-07); C-08/C-09 proposed |
 | [T064](T064_ENVIRONMENT_AUDIT_AND_POLISH.md) | Environment audit (12 findings) and fixes: textures, lane seams, dusk sky, palette, biome batching, relative texture paths | Owner request 2026-11-18 (same request as T063) | REVIEW; all 22 suites + polish pass (supervisor re-run); E-02 batching change measured worse and reverted; phone check pending |
+| [T065](T065_ANIME_LOOK_SPIKE.md) | Switchable cel-shaded anime look (`?anime=1` / `?anime=dark`): toon shading + animated inverted-hull outlines | Owner request 2026-11-19; branch `feat/t065-anime-look` | REVIEW; verified across all biomes and modes |
+| [T066](T066_ANIME_SCREEN_EFFECTS.md) | Anime screen-space speed lines + tease/catch/impact frames | Owner request 2026-11-19 | REVIEW; verified in `capture-anime-look.mjs` |
+| [T067](T067_PARTICLE_MATERIAL_ISOLATION.md) | Clone shared particle material per emitter to stop coin/splash color bleed | QA bugfix (`R2-02`) | REVIEW; verified in `test-qa-fixes.mjs` |
+| [T068](T068_ANIME_RIM_LIGHT.md) | Anime view-space Fresnel rim light chunk across GLSL and WGSL | Anime polish pass | REVIEW; verified in `capture-anime-look.mjs` |
+| [T069](T069_BLENDER_CHARACTERS_AND_RIG_POLISH.md) | Phase 1: Blender 5.3 Lakhey v0.6 & Pulu Kisi v0.2 optimization, soft shadows, shared `RigSchema`, sprint/stumble polish | Autonomous overnight Phase 1 (`feat/intensive-polish`) | REVIEW; build + 7 character/rig/anime suites pass; director acceptance pending |
 
 ## Archived UI and art tickets
 

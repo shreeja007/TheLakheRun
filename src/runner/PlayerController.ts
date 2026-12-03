@@ -21,6 +21,7 @@ import { RoadView } from '../world/RoadView';
 import { EARLY_TOP_SPEED, MAX_RUN_SPEED } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
 import { RIVAL_JOINTS } from '../multiplayer/RivalPose';
+import { createSoftGroundShadow } from './GroundShadow';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
 
@@ -231,18 +232,19 @@ export class PlayerController {
           this.entity.addChild(modelEntity);
 
           this.modelRoot = modelEntity;
-          this.leftLegNode = modelEntity.findByName('LeftLegRoot') as Entity;
-          this.rightLegNode = modelEntity.findByName('RightLegRoot') as Entity;
-          this.leftArmNode = modelEntity.findByName('LeftArmRoot') as Entity;
-          this.rightArmNode = modelEntity.findByName('RightArmRoot') as Entity;
-          this.satchelNode = modelEntity.findByName('SatchelRoot') as Entity;
-          this.headNode = modelEntity.findByName('HeadRoot') as Entity;
-          this.torsoNode = modelEntity.findByName('TorsoRoot') as Entity;
-          this.leftElbowNode = modelEntity.findByName('LeftElbowRoot') as Entity;
-          this.rightElbowNode = modelEntity.findByName('RightElbowRoot') as Entity;
-          this.leftKneeNode = modelEntity.findByName('LeftKneeRoot') as Entity;
-          this.rightKneeNode = modelEntity.findByName('RightKneeRoot') as Entity;
-          this.scarfTailNode = modelEntity.findByName('ScarfTailRoot') as Entity;
+          const byName = (name: string) => modelEntity.findByName(name) as Entity;
+          this.leftLegNode = byName(RIVAL_JOINTS[1]);
+          this.rightLegNode = byName(RIVAL_JOINTS[2]);
+          this.leftArmNode = byName(RIVAL_JOINTS[3]);
+          this.rightArmNode = byName(RIVAL_JOINTS[4]);
+          this.satchelNode = byName(RIVAL_JOINTS[5]);
+          this.headNode = byName(RIVAL_JOINTS[6]);
+          this.torsoNode = byName(RIVAL_JOINTS[7]);
+          this.leftElbowNode = byName(RIVAL_JOINTS[8]);
+          this.rightElbowNode = byName(RIVAL_JOINTS[9]);
+          this.leftKneeNode = byName(RIVAL_JOINTS[10]);
+          this.rightKneeNode = byName(RIVAL_JOINTS[11]);
+          this.scarfTailNode = byName(RIVAL_JOINTS[12]);
 
           // Enhance materials with stylized PBR properties so Tuku pops cleanly from dark alleyways
           const renders = modelEntity.findComponents('render');
@@ -291,19 +293,9 @@ export class PlayerController {
 
     app.root.addChild(this.entity);
 
-    // Ground shadow projection (always stays at Y = 0.01 under player)
-    const shadowMat = new StandardMaterial();
-    shadowMat.diffuse = new Color(0.04, 0.05, 0.07);
-    shadowMat.opacity = 0.55;
-    shadowMat.blendType = 2; // pc.BLEND_NORMAL
-    shadowMat.update();
-
-    this.shadowEntity = new Entity('PlayerShadow');
-    this.shadowEntity.addComponent('render', { type: 'plane' });
-    this.shadowEntity.setLocalScale(0.8, 1, 0.8);
+    // Soft radial contact shadow grounded at Y = 0.01
+    this.shadowEntity = createSoftGroundShadow(app, 'PlayerShadow', 1.15, 0.58, this.currentZ).entity;
     this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
-    if (this.shadowEntity.render) this.shadowEntity.render.material = shadowMat;
-    app.root.addChild(this.shadowEntity);
 
     this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
     this.entity.setEulerAngles(0, this.teaseYaw, 0);
@@ -1279,15 +1271,15 @@ export class PlayerController {
         this.scarfTailNode?.setLocalEulerAngles(18.0 * blendWeight - 32.0 * (1.0 - blendWeight) + Math.sin(strideAngle * 3.5) * 14.0, Math.cos(strideAngle * 2.2) * 10.0, 0);
       } else if (isRunning) {
         this.headNode?.setLocalPosition(0, 1.36, 0);
-        // Full athletic sprint stride cycle with true biomechanical counter-rotation
+        // Full athletic sprint stride cycle with true biomechanical counter-rotation (C-08 fuller reach)
         const speedRatio = Math.min(1.0, Math.max(0, (this.currentSpeed - 10.5) / 5.5));
         const strideAngle = this.strideTime;
-        const legSwing = Math.sin(strideAngle) * 34.0;
-        const armSwing = -legSwing * 0.95;
+        const legSwing = Math.sin(strideAngle) * 42.0;
+        const armSwing = -legSwing * 0.85;
 
         // Dynamic pelvic sway and roll matching leg drive
-        const pelvicRoll = Math.sin(strideAngle) * 3.2;
-        const pelvicYaw = -Math.sin(strideAngle) * 4.0;
+        const pelvicRoll = Math.sin(strideAngle) * 3.5;
+        const pelvicYaw = -Math.sin(strideAngle) * 4.5;
 
         // Hip swing with subtle stance width (slight lateral flare for stability)
         this.leftLegNode?.setLocalEulerAngles(legSwing, pelvicYaw, pelvicRoll + 3.0);
@@ -1296,9 +1288,9 @@ export class PlayerController {
         // Biomechanical knee kinematics:
         // Knee bends BACKWARD (heel kicks up towards buttocks behind runner, negative pitch around local X)
         // When leg swings back (legSwing < 0), heel kicks up high behind hip (flex -76°)
-        // When swinging forward (legSwing > 0), knee stays straight/slight plant flexion (-14°)
-        const leftKneeBend = legSwing < 0 ? -Math.pow(Math.abs(legSwing) / 34.0, 1.2) * 76.0 : -Math.sin(Math.max(0, legSwing) / 34.0 * Math.PI) * 16.0;
-        const rightKneeBend = legSwing > 0 ? -Math.pow(Math.abs(legSwing) / 34.0, 1.2) * 76.0 : -Math.sin(Math.max(0, -legSwing) / 34.0 * Math.PI) * 16.0;
+        // When swinging forward (legSwing > 0), knee extends smoothly for full stride reach (-14°)
+        const leftKneeBend = legSwing < 0 ? -Math.pow(Math.abs(legSwing) / 42.0, 1.2) * 78.0 : -Math.sin(Math.max(0, legSwing) / 42.0 * Math.PI) * 14.0;
+        const rightKneeBend = legSwing > 0 ? -Math.pow(Math.abs(legSwing) / 42.0, 1.2) * 78.0 : -Math.sin(Math.max(0, -legSwing) / 42.0 * Math.PI) * 14.0;
 
         // Landing impact compression
         const compFlex = this.landingCompressionTimer > 0 ? -(this.landingCompressionTimer / 0.14) * 24.0 : 0;
@@ -1665,18 +1657,17 @@ export class PlayerController {
       const slideCamTarget = this.isSliding ? -0.42 : 0;
       this.slideCamOffset += (slideCamTarget - this.slideCamOffset) * (1.0 - Math.exp(-15.0 * dt));
 
-      // C-01 close-chase framing: as proximity rises, camera rises up to +2.2m,
-      // pitches down slightly (lookTargetY drops from 0.8 toward 0.4),
-      // and lateral tracking increases from 0.35 toward 0.60 so both characters stay inside viewport.
+      // C-01 close-chase framing + C-12 outer-lane stumble camera follow bias
       const trackingFactor = this.raceView ? 0.15 : (0.35 + 0.25 * this.chaseProximity);
+      const bumpCamBias = this.raceView ? 0 : bumpOffsetX * 0.30;
       const proximityLift = this.raceView ? 0 : 2.2 * this.chaseProximity;
-      const cameraTargetX = this.currentX * trackingFactor + shakeOffsetX + camSwayX;
+      const cameraTargetX = this.currentX * trackingFactor + bumpCamBias + shakeOffsetX + camSwayX;
       const cameraTargetY = (this.raceView ? 4.8 : 4.2) + proximityLift + shakeOffsetY + camSwayY + this.slideCamOffset;
       const cameraTargetZ = this.currentZ + (this.raceView ? 9.8 : 6.6);
 
       this.cameraEntity.setPosition(cameraTargetX, cameraTargetY, cameraTargetZ);
       // Camera looks forward along track with excellent lane visibility and guardian framing
-      const lookTargetX = this.currentX * (this.raceView ? 0.2 : (0.2 + 0.5 * this.chaseProximity));
+      const lookTargetX = this.currentX * (this.raceView ? 0.2 : (0.2 + 0.5 * this.chaseProximity)) + bumpCamBias;
       const lookTargetY = this.raceView ? 0.8 : (0.8 - 0.4 * this.chaseProximity);
       const lookTargetZ = this.currentZ - 4.5;
       this.lookTarget.set(lookTargetX, lookTargetY, lookTargetZ);

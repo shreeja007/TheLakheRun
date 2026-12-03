@@ -10,6 +10,7 @@ import { BoundingBox3D, CollisionInfo, LaneIndex, ObstacleType, SkillCalloutType
 import { RoadView } from './RoadView';
 import { rowPatternWeightsAt, rowSpacingAt, runSpeedAt } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
+import { PULU_RIG_JOINTS } from '../runner/RigSchema';
 import { ObstacleArt } from './ObstacleArt';
 import { gateTravel, crossingTravel, CROSSING_LEAD_TIME, CROSSING_SPEED } from './ObstacleMotion';
 import { assetUrl } from '../utils/assetUrl';
@@ -1046,17 +1047,17 @@ export class ObstacleManager {
             this.updatePuluBatchVisibility();
 
             obstacleRecord.puluJoints = {
-              bodyNode: modelEntity.findByName('BodyRoot') as Entity,
-              headNode: modelEntity.findByName('HeadRoot') as Entity,
-              trunkNode: modelEntity.findByName('TrunkRoot') as Entity,
-              leftEarNode: modelEntity.findByName('LeftEarRoot') as Entity,
-              rightEarNode: modelEntity.findByName('RightEarRoot') as Entity,
-              bellNode: modelEntity.findByName('BellRoot') as Entity,
-              tailNode: modelEntity.findByName('TailRoot') as Entity,
-              flLegNode: modelEntity.findByName('FrontLeftLegRoot') as Entity,
-              frLegNode: modelEntity.findByName('FrontRightLegRoot') as Entity,
-              blLegNode: modelEntity.findByName('BackLeftLegRoot') as Entity,
-              brLegNode: modelEntity.findByName('BackRightLegRoot') as Entity,
+              bodyNode: modelEntity.findByName(PULU_RIG_JOINTS.body) as Entity,
+              headNode: modelEntity.findByName(PULU_RIG_JOINTS.head) as Entity,
+              trunkNode: modelEntity.findByName(PULU_RIG_JOINTS.trunk) as Entity,
+              leftEarNode: modelEntity.findByName(PULU_RIG_JOINTS.leftEar) as Entity,
+              rightEarNode: modelEntity.findByName(PULU_RIG_JOINTS.rightEar) as Entity,
+              bellNode: modelEntity.findByName(PULU_RIG_JOINTS.bell) as Entity,
+              tailNode: modelEntity.findByName(PULU_RIG_JOINTS.tail) as Entity,
+              flLegNode: modelEntity.findByName(PULU_RIG_JOINTS.frontLeftLeg) as Entity,
+              frLegNode: modelEntity.findByName(PULU_RIG_JOINTS.frontRightLeg) as Entity,
+              blLegNode: modelEntity.findByName(PULU_RIG_JOINTS.backLeftLeg) as Entity,
+              brLegNode: modelEntity.findByName(PULU_RIG_JOINTS.backRightLeg) as Entity,
             };
           }
         }

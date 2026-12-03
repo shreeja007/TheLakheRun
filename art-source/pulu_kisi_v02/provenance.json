@@ -1,0 +1,12 @@
+{
+  "asset": "pulu_kisi_v02 / pulu_kisi.glb",
+  "ticket": "T069",
+  "blender_version": "5.3.0",
+  "generator": "art-source/pulu_kisi_v02/build_pulu_kisi.py",
+  "research_basis": "docs/CHARACTER_RESEARCH.md (D-017, D-019, stylized playful interpretation)",
+  "triangles": 5628,
+  "materials": [
+    "Mat_PuluKisiAtlas"
+  ],
+  "glb_bytes": 140060
+}

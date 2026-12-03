@@ -9,6 +9,8 @@ import {
 } from 'playcanvas';
 import { GuardianState } from '../types';
 import { batchArticulatedModel } from '../game/Batching';
+import { createSoftGroundShadow } from './GroundShadow';
+import { GUARDIAN_RIG_JOINTS } from './RigSchema';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
 
@@ -28,6 +30,7 @@ export class GuardianController {
   private app: Application;
   private batchGroupId: number | undefined;
   private shadowMat?: StandardMaterial;
+  private modelEyeMat?: StandardMaterial;
 
   private modelRoot?: Entity;
   private leftArmNode?: Entity;
@@ -217,20 +220,10 @@ export class GuardianController {
 
     app.root.addChild(this.entity);
 
-    // 8. Ground Projection Shadow (always grounded at Y = 0.01)
-    const shadowMat = new StandardMaterial();
-    shadowMat.diffuse = new Color(0.04, 0.04, 0.06);
-    shadowMat.opacity = 0.6;
-    shadowMat.blendType = 2; // pc.BLEND_NORMAL
-    shadowMat.update();
-    this.shadowMat = shadowMat;
-
-    this.shadowEntity = new Entity('GuardianShadow');
-    this.shadowEntity.addComponent('render', { type: 'plane' });
-    this.shadowEntity.setLocalScale(1.8, 1, 1.8);
-    this.shadowEntity.setPosition(0, 0.01, 4.2);
-    if (this.shadowEntity.render) this.shadowEntity.render.material = shadowMat;
-    app.root.addChild(this.shadowEntity);
+    // 8. Soft radial ground contact shadow (always grounded at Y = 0.01)
+    const shadow = createSoftGroundShadow(app, 'GuardianShadow', 2.2, 0.62, 4.2);
+    this.shadowMat = shadow.material;
+    this.shadowEntity = shadow.entity;
   }
 
   private initModelEntity(
@@ -252,19 +245,19 @@ export class GuardianController {
     this.entity.addChild(modelEntity);
     this.modelRoot = modelEntity;
 
-    // Wire articulated joint hierarchy
-    this.leftArmNode = modelEntity.findByName('LeftArmRoot') as Entity;
-    this.rightArmNode = modelEntity.findByName('RightArmRoot') as Entity;
-    this.leftElbowNode = modelEntity.findByName('LeftElbowRoot') as Entity;
-    this.rightElbowNode = modelEntity.findByName('RightElbowRoot') as Entity;
-    this.leftLegNode = modelEntity.findByName('LeftLegRoot') as Entity;
-    this.rightLegNode = modelEntity.findByName('RightLegRoot') as Entity;
-    this.leftKneeNode = modelEntity.findByName('LeftKneeRoot') as Entity;
-    this.rightKneeNode = modelEntity.findByName('RightKneeRoot') as Entity;
-    this.chamaraNode = modelEntity.findByName('ChamaraRoot') as Entity;
-    this.maneNode = modelEntity.findByName('ManeRoot') as Entity;
-    this.torsoNode = modelEntity.findByName('TorsoRoot') as Entity;
-    this.headNode = modelEntity.findByName('HeadRoot') as Entity;
+    // Wire articulated joint hierarchy from shared RigSchema
+    this.leftArmNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.leftArm) as Entity;
+    this.rightArmNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.rightArm) as Entity;
+    this.leftElbowNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.leftElbow) as Entity;
+    this.rightElbowNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.rightElbow) as Entity;
+    this.leftLegNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.leftLeg) as Entity;
+    this.rightLegNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.rightLeg) as Entity;
+    this.leftKneeNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.leftKnee) as Entity;
+    this.rightKneeNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.rightKnee) as Entity;
+    this.chamaraNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.chamara) as Entity;
+    this.maneNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.mane) as Entity;
+    this.torsoNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.torso) as Entity;
+    this.headNode = modelEntity.findByName(GUARDIAN_RIG_JOINTS.head) as Entity;
 
     // Seamlessly hide primitive placeholder boxes
     torso.enabled = false;
@@ -277,6 +270,7 @@ export class GuardianController {
     rightEye.enabled = false;
 
     this.modelMaterials.length = 0;
+    this.modelEyeMat = undefined;
     modelEntity.forEach((node: any) => {
       const render = node.render;
       if (render) {
@@ -284,6 +278,7 @@ export class GuardianController {
           const mat = mi.material as StandardMaterial;
           if (mat && !this.modelMaterials.includes(mat)) {
             this.modelMaterials.push(mat);
+            if (mat.name === 'Mat_LakheyEyeGlow') this.modelEyeMat = mat;
           }
         }
       }
@@ -336,10 +331,12 @@ export class GuardianController {
     }
 
     // Dynamic glowing eye flare intensity based on guardian proximity
+    const flare = 0.25 + proximityRatio * 1.6;
     if (this.eyeMat) {
-      const flare = 0.25 + proximityRatio * 1.6;
       this.eyeMat.emissive.set(1.0 * flare, 0.25 * flare * 0.45, 0.02);
-      this.eyeMat.update();
+    }
+    if (this.modelEyeMat) {
+      this.modelEyeMat.emissive.set(0.35 + proximityRatio * 0.9, 0.08 + proximityRatio * 0.25, 0.02);
     }
 
     // 2. Lateral follow with majestic inertia
@@ -617,7 +614,9 @@ export class GuardianController {
     // Glowing eyes with golden festival flare
     if (this.eyeMat) {
       this.eyeMat.emissive.set(2.2, 1.1, 0.08);
-      this.eyeMat.update();
+    }
+    if (this.modelEyeMat) {
+      this.modelEyeMat.emissive.set(1.2, 0.55, 0.06);
     }
 
     // 4. Procedural Joint Articulation for Lakhey 3D Mesh

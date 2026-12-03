@@ -1,0 +1,25 @@
+{
+  "asset": "lakhey_v06 / lakhey_blockout_v02.glb",
+  "ticket": "T069",
+  "blender_version": "5.3.0",
+  "generator": "art-source/lakhey_v06/build_lakhey.py",
+  "source_textures": [
+    "art-source/lakhey_cartoon_atlas.png (project original)"
+  ],
+  "research_basis": "docs/CHARACTER_RESEARCH.md (D-017, stylized playful interpretation)",
+  "triangles": 11284,
+  "materials": [
+    "Mat_LakheyAtlas",
+    "Mat_LakheyEyeGlow"
+  ],
+  "glb_bytes": 403536,
+  "node_hierarchy": [
+    "TorsoRoot",
+    "HeadRoot",
+    "ManeRoot",
+    "LeftArmRoot/LeftElbowRoot",
+    "RightArmRoot/RightElbowRoot/ChamaraRoot",
+    "LeftLegRoot/LeftKneeRoot",
+    "RightLegRoot/RightKneeRoot"
+  ]
+}
