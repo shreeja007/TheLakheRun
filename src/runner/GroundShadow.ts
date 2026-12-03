@@ -2,7 +2,7 @@ import { Application, BLEND_NORMAL, Color, Entity, StandardMaterial, Texture } f
 
 let cachedShadowTexture: WeakMap<Application, Texture> = new WeakMap();
 
-function getSoftShadowTexture(app: Application): Texture {
+export function getSoftShadowTexture(app: Application): Texture {
   const existing = cachedShadowTexture.get(app);
   if (existing) return existing;
 

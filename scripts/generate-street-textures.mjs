@@ -373,13 +373,78 @@ const textures = await page.evaluate(async () => {
     results['tex_stone_mossy.webp'] = canvas.toDataURL('image/webp', 0.82);
   }
 
+  // 6. tex_river_water.webp: Stylized Bagmati river water with seamless flowing ripples & foam flecks
+  {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    const rng = mulberry32(0x7799b);
+
+    // Rich deep alpine teal gradient base (wraps top/bottom seamlessly)
+    ctx.fillStyle = '#0c313f';
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Soft layered current bands along flow direction (Y axis)
+    for (let x = 0; x < 512; x += 64) {
+      const grad = ctx.createLinearGradient(x, 0, x + 64, 0);
+      grad.addColorStop(0.0, 'rgba(18, 72, 90, 0.25)');
+      grad.addColorStop(0.5, 'rgba(34, 118, 138, 0.42)');
+      grad.addColorStop(1.0, 'rgba(18, 72, 90, 0.25)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, 0, 64, 512);
+    }
+
+    // Stylized hand-painted ripple arcs wrapped horizontally and vertically for tile seamlessness
+    for (let r = 0; r < 140; r++) {
+      const cx = rng() * 512;
+      const cy = rng() * 512;
+      const w = 18 + rng() * 34;
+      const h = 4 + rng() * 7;
+      const highlight = rng() > 0.35;
+      ctx.strokeStyle = highlight
+        ? `rgba(115, 206, 224, ${(0.14 + rng() * 0.18).toFixed(2)})`
+        : `rgba(7, 30, 40, ${(0.22 + rng() * 0.18).toFixed(2)})`;
+      ctx.lineWidth = highlight ? 2.2 : 3.0;
+      for (const ox of [-512, 0, 512]) {
+        for (const oy of [-512, 0, 512]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + ox - w * 0.5, cy + oy);
+          ctx.quadraticCurveTo(cx + ox, cy + oy - h, cx + ox + w * 0.5, cy + oy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Subtle crisp foam glints
+    for (let f = 0; f < 90; f++) {
+      const fx = rng() * 512;
+      const fy = rng() * 512;
+      const rad = 1.2 + rng() * 2.4;
+      ctx.fillStyle = `rgba(198, 240, 248, ${(0.18 + rng() * 0.24).toFixed(2)})`;
+      for (const ox of [-512, 0, 512]) {
+        for (const oy of [-512, 0, 512]) {
+          ctx.beginPath();
+          ctx.ellipse(fx + ox, fy + oy, rad * 2.2, rad * 0.75, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    results['tex_river_water.webp'] = canvas.toDataURL('image/webp', 0.82);
+  }
+
   return results;
 });
 
 await browser.close();
 
-// Save all generated WebP textures to disk and report exact byte counts
+const onlyArg = process.argv.find(a => a.startsWith('--only='));
+const onlySet = onlyArg ? new Set(onlyArg.slice('--only='.length).split(',')) : null;
+
+// Save generated WebP textures to disk and report exact byte counts
 for (const [filename, dataUrl] of Object.entries(textures)) {
+  if (onlySet && !onlySet.has(filename)) continue;
   const base64Data = dataUrl.replace(/^data:image\/webp;base64,/, '');
   const buffer = Buffer.from(base64Data, 'base64');
   const filePath = resolve(outDir, filename);

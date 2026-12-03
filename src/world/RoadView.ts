@@ -3,12 +3,15 @@ import {
   Color,
   Entity,
   GraphNode,
+  Mesh,
+  MeshInstance,
   StandardMaterial,
   Texture,
   Vec2,
 } from 'playcanvas';
 import { batchArticulatedModel } from '../game/Batching';
 import { StreetArt } from './StreetArt';
+import { mergeStaticRenderHierarchy } from './MeshMerge';
 import { BiomeType, BiomeConfig } from '../types';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
@@ -134,6 +137,9 @@ export class RoadView {
   private archLanternMat!: StandardMaterial;
   private archCrestMat!: StandardMaterial;
   private roadGroupId?: number;
+  private hillPineTargets: { treeRoot: Entity; scaleMult: number }[] = [];
+  private pineTemplate: { mesh: Mesh; material: StandardMaterial } | null = null;
+  private pineAttached = false;
 
   // --- T020: Background Procession Spectacle (The Raths of Kumari, Bhairab & Ganesh) ---
   private processionRoot!: Entity;
@@ -159,6 +165,8 @@ export class RoadView {
     this.buildDurbarBackdrop();
     this.buildProcessionBoulevard();
     this.initBatching();
+
+    this.loadDeferredHillProps();
 
     // T040–T044: everyday street models on the recycling Durbar tiles (never the fixed intro tiles,
     // whose look the home screen depends on).
@@ -280,8 +288,8 @@ export class RoadView {
     this.stoneLionMat.update();
 
     this.waterMat = new StandardMaterial();
-    this.waterMat.diffuse = new Color(0.05, 0.17, 0.22); // River valley water
-    this.waterMat.gloss = 0.88;
+    this.waterMat.diffuse = new Color(0.08, 0.24, 0.30); // Stylized Bagmati river water
+    this.waterMat.gloss = 0.72;
     this.waterMat.update();
 
     this.waterFoamMat = new StandardMaterial();
@@ -429,6 +437,7 @@ export class RoadView {
       const tile = new Entity(`RoadTile_${i}`);
       const zPos = (2 - i) * this.TILE_LENGTH;
       tile.setPosition(0, 0, zPos);
+      this.rootEntity.addChild(tile);
 
       // --- BASE FLAGSTONE CAUSEWAY (Slate Granite Runway with 3 Distinct Lanes) ---
       // Center Lane Flagstone (Slate Granite)
@@ -531,8 +540,6 @@ export class RoadView {
       const gatewayRoot = new Entity(`GatewayRoot_${i}`);
       tile.addChild(gatewayRoot);
       const finishDecor = this.buildGatewayArch(gatewayRoot, i, roadWidth);
-
-      this.rootEntity.addChild(tile);
 
       const tileData: RoadTileData = {
         root: tile,
@@ -771,11 +778,11 @@ export class RoadView {
     root.addChild(garlandRoot);
 
     const ropePoints = [
-      { x: -3.45, y: 5.20 },
-      { x: -1.72, y: 4.95 },
-      { x:  0.00, y: 4.82 },
-      { x:  1.72, y: 4.95 },
-      { x:  3.45, y: 5.20 }
+      { x: -3.45, y: 5.75 },
+      { x: -1.72, y: 5.50 },
+      { x:  0.00, y: 5.38 },
+      { x:  1.72, y: 5.50 },
+      { x:  3.45, y: 5.75 }
     ];
 
     for (let s = 0; s < ropePoints.length - 1; s++) {
@@ -800,7 +807,7 @@ export class RoadView {
     const pennantXCoords = [-2.8, -2.1, -1.4, -0.7, 0.0, 0.7, 1.4, 2.1, 2.8];
     for (let pIdx = 0; pIdx < pennantXCoords.length; pIdx++) {
       const px = pennantXCoords[pIdx];
-      const py = 4.82 + 0.38 * Math.pow(px / 3.45, 2);
+      const py = 5.38 + 0.37 * Math.pow(px / 3.45, 2);
       const pennantMat = this.pennantMats[(pIdx + garlandIdx * 2 + tileIdx) % this.pennantMats.length];
 
       const pennant = new Entity(`Pennant_${pIdx}`);
@@ -818,28 +825,32 @@ export class RoadView {
   private buildRiverScenery(root: Entity, tileIdx: number, roadWidth: number): Entity {
     const balustradeDist = roadWidth / 2 + 0.25; // X = ~3.65
 
-    // 1. Wide shimmering river water plane below bridge
+    // 1. Wide shimmering river water plane below bridge (animated in update)
     const water = new Entity(`RiverWater_${tileIdx}`);
     water.addComponent('render', { type: 'plane' });
-    water.setLocalScale(76.0, 1, this.TILE_LENGTH);
+    water.setLocalScale(84.0, 1, this.TILE_LENGTH);
     water.setLocalPosition(0, -2.2, -this.TILE_LENGTH / 2);
     if (water.render) water.render.material = this.waterMat;
     root.addChild(water);
 
+    // Static stonework, far-bank ghat terraces, prayer flags, lions & chaityas pre-merged per tile
+    const riverStatic = new Entity(`RiverStatic_${tileIdx}`);
+    root.addChild(riverStatic);
+
     // River Foam Strips along pier bases
     const foamL = new Entity('FoamL');
     foamL.addComponent('render', { type: 'plane' });
-    foamL.setLocalScale(1.4, 1, this.TILE_LENGTH);
-    foamL.setLocalPosition(-balustradeDist + 0.2, -2.18, -this.TILE_LENGTH / 2);
+    foamL.setLocalScale(1.6, 1, this.TILE_LENGTH);
+    foamL.setLocalPosition(-balustradeDist + 0.15, -2.17, -this.TILE_LENGTH / 2);
     if (foamL.render) foamL.render.material = this.waterFoamMat;
-    root.addChild(foamL);
+    riverStatic.addChild(foamL);
 
     const foamR = new Entity('FoamR');
     foamR.addComponent('render', { type: 'plane' });
-    foamR.setLocalScale(1.4, 1, this.TILE_LENGTH);
-    foamR.setLocalPosition(balustradeDist - 0.2, -2.18, -this.TILE_LENGTH / 2);
+    foamR.setLocalScale(1.6, 1, this.TILE_LENGTH);
+    foamR.setLocalPosition(balustradeDist - 0.15, -2.17, -this.TILE_LENGTH / 2);
     if (foamR.render) foamR.render.material = this.waterFoamMat;
-    root.addChild(foamR);
+    riverStatic.addChild(foamR);
 
     // 2. Thick stone bridge piers descending into the water
     const pierL = new Entity(`BridgePierL_${tileIdx}`);
@@ -847,14 +858,14 @@ export class RoadView {
     pierL.setLocalScale(0.85, 2.4, this.TILE_LENGTH);
     pierL.setLocalPosition(-balustradeDist + 0.2, -1.2, -this.TILE_LENGTH / 2);
     if (pierL.render) pierL.render.material = this.bridgePierMat;
-    root.addChild(pierL);
+    riverStatic.addChild(pierL);
 
     const pierR = new Entity(`BridgePierR_${tileIdx}`);
     pierR.addComponent('render', { type: 'box' });
     pierR.setLocalScale(0.85, 2.4, this.TILE_LENGTH);
     pierR.setLocalPosition(balustradeDist - 0.2, -1.2, -this.TILE_LENGTH / 2);
     if (pierR.render) pierR.render.material = this.bridgePierMat;
-    root.addChild(pierR);
+    riverStatic.addChild(pierR);
 
     // 3. Stepped Stone Ghat Landing Stairs descending into the river
     for (let st = 0; st < 3; st++) {
@@ -866,14 +877,14 @@ export class RoadView {
       stepL.setLocalScale(stepW, 0.2, this.TILE_LENGTH);
       stepL.setLocalPosition(-balustradeDist - 0.3 - st * stepW, stepY, -this.TILE_LENGTH / 2);
       if (stepL.render) stepL.render.material = this.curbMat;
-      root.addChild(stepL);
+      riverStatic.addChild(stepL);
 
       const stepR = new Entity(`GhatStepR_${st}`);
       stepR.addComponent('render', { type: 'box' });
       stepR.setLocalScale(stepW, 0.2, this.TILE_LENGTH);
       stepR.setLocalPosition(balustradeDist + 0.3 + st * stepW, stepY, -this.TILE_LENGTH / 2);
       if (stepR.render) stepR.render.material = this.curbMat;
-      root.addChild(stepR);
+      riverStatic.addChild(stepR);
     }
 
     // Glowing brass butter lamps (Diyo) on bottom Ghat stone steps
@@ -883,14 +894,14 @@ export class RoadView {
       lampL.setLocalScale(0.25, 0.12, 0.25);
       lampL.setLocalPosition(-balustradeDist - 1.2, -1.54, lampZ);
       if (lampL.render) lampL.render.material = this.incenseEmbersMat;
-      root.addChild(lampL);
+      riverStatic.addChild(lampL);
 
       const lampR = new Entity(`GhatLampR_${lampZ}`);
       lampR.addComponent('render', { type: 'cylinder' });
       lampR.setLocalScale(0.25, 0.12, 0.25);
       lampR.setLocalPosition(balustradeDist + 1.2, -1.54, lampZ);
       if (lampR.render) lampR.render.material = this.incenseEmbersMat;
-      root.addChild(lampR);
+      riverStatic.addChild(lampR);
     }
 
     // 4. Low carved stone parapets / balustrades along both sides
@@ -899,14 +910,14 @@ export class RoadView {
     parapetL.setLocalScale(0.28, 0.48, this.TILE_LENGTH);
     parapetL.setLocalPosition(-balustradeDist, 0.24, -this.TILE_LENGTH / 2);
     if (parapetL.render) parapetL.render.material = this.stoneBalustradeMat;
-    root.addChild(parapetL);
+    riverStatic.addChild(parapetL);
 
     const parapetR = new Entity(`ParapetR_${tileIdx}`);
     parapetR.addComponent('render', { type: 'box' });
     parapetR.setLocalScale(0.28, 0.48, this.TILE_LENGTH);
     parapetR.setLocalPosition(balustradeDist, 0.24, -this.TILE_LENGTH / 2);
     if (parapetR.render) parapetR.render.material = this.stoneBalustradeMat;
-    root.addChild(parapetR);
+    riverStatic.addChild(parapetR);
 
     // Balustrade square pillar posts every 6m with decorative lotus flower caps
     for (let p = 0; p < 5; p++) {
@@ -917,28 +928,28 @@ export class RoadView {
       postL.setLocalScale(0.36, 0.62, 0.36);
       postL.setLocalPosition(-balustradeDist, 0.31, pZ);
       if (postL.render) postL.render.material = this.stoneBalustradeMat;
-      root.addChild(postL);
+      riverStatic.addChild(postL);
 
       const capL = new Entity(`PostCapL_${p}`);
       capL.addComponent('render', { type: 'cone' });
       capL.setLocalScale(0.28, 0.25, 0.28);
       capL.setLocalPosition(-balustradeDist, 0.74, pZ);
       if (capL.render) capL.render.material = this.curbMat;
-      root.addChild(capL);
+      riverStatic.addChild(capL);
 
       const postR = new Entity(`ParapetPostR_${p}`);
       postR.addComponent('render', { type: 'box' });
       postR.setLocalScale(0.36, 0.62, 0.36);
       postR.setLocalPosition(balustradeDist, 0.31, pZ);
       if (postR.render) postR.render.material = this.stoneBalustradeMat;
-      root.addChild(postR);
+      riverStatic.addChild(postR);
 
       const capR = new Entity(`PostCapR_${p}`);
       capR.addComponent('render', { type: 'cone' });
       capR.setLocalScale(0.28, 0.25, 0.28);
       capR.setLocalPosition(balustradeDist, 0.74, pZ);
       if (capR.render) capR.render.material = this.curbMat;
-      root.addChild(capR);
+      riverStatic.addChild(capR);
     }
 
     // 5. Carved Stone Lion Guardians (Singha / Chhepu) on stepped plinths at Z = -7.5
@@ -947,7 +958,6 @@ export class RoadView {
       lionRoot.setLocalPosition(x, 0, z);
       lionRoot.setLocalEulerAngles(0, facingAngle, 0);
 
-      // Tiered plinth
       const plinth = new Entity('Plinth');
       plinth.addComponent('render', { type: 'box' });
       plinth.setLocalScale(0.7, 0.45, 0.7);
@@ -955,7 +965,6 @@ export class RoadView {
       if (plinth.render) plinth.render.material = this.stoneBalustradeMat;
       lionRoot.addChild(plinth);
 
-      // Lion torso
       const body = new Entity('Body');
       body.addComponent('render', { type: 'box' });
       body.setLocalScale(0.45, 0.55, 0.5);
@@ -963,7 +972,6 @@ export class RoadView {
       if (body.render) body.render.material = this.stoneLionMat;
       lionRoot.addChild(body);
 
-      // Lion head with mane
       const head = new Entity('Head');
       head.addComponent('render', { type: 'box' });
       head.setLocalScale(0.38, 0.38, 0.38);
@@ -971,7 +979,7 @@ export class RoadView {
       if (head.render) head.render.material = this.stoneLionMat;
       lionRoot.addChild(head);
 
-      root.addChild(lionRoot);
+      riverStatic.addChild(lionRoot);
     };
 
     buildStoneLion(`LionL_${tileIdx}`, -balustradeDist - 0.25, -7.5, 90);
@@ -982,7 +990,6 @@ export class RoadView {
       const chaityaRoot = new Entity(name);
       chaityaRoot.setLocalPosition(x, 0, z);
 
-      // Base plinth
       const base = new Entity('Base');
       base.addComponent('render', { type: 'box' });
       base.setLocalScale(0.8, 0.35, 0.8);
@@ -990,7 +997,6 @@ export class RoadView {
       if (base.render) base.render.material = this.stoneBalustradeMat;
       chaityaRoot.addChild(base);
 
-      // Stupa Garbha (cylinder dome)
       const dome = new Entity('Dome');
       dome.addComponent('render', { type: 'cylinder' });
       dome.setLocalScale(0.55, 0.45, 0.55);
@@ -998,7 +1004,6 @@ export class RoadView {
       if (dome.render) dome.render.material = this.stoneLionMat;
       chaityaRoot.addChild(dome);
 
-      // Harmika (square top)
       const harmika = new Entity('Harmika');
       harmika.addComponent('render', { type: 'box' });
       harmika.setLocalScale(0.32, 0.22, 0.32);
@@ -1006,7 +1011,6 @@ export class RoadView {
       if (harmika.render) harmika.render.material = this.stoneBalustradeMat;
       chaityaRoot.addChild(harmika);
 
-      // Spire cone (Chhatravali)
       const spire = new Entity('Spire');
       spire.addComponent('render', { type: 'cone' });
       spire.setLocalScale(0.24, 0.65, 0.24);
@@ -1014,23 +1018,74 @@ export class RoadView {
       if (spire.render) spire.render.material = this.goldGajurMat;
       chaityaRoot.addChild(spire);
 
-      root.addChild(chaityaRoot);
+      riverStatic.addChild(chaityaRoot);
     };
 
     buildChaitya(`ChaityaL_${tileIdx}`, -balustradeDist - 0.25, -22.5);
     buildChaitya(`ChaityaR_${tileIdx}`, balustradeDist + 0.25, -22.5);
 
     // 7. Fluttering 5-Color Tibetan Prayer Flags (Lung-ta) diagonally across river
-    this.buildPrayerFlagSpan(root, tileIdx, -15.0);
+    this.buildPrayerFlagSpan(riverStatic, tileIdx, -15.0);
 
-    // 8. Distant Himalayan Mountain Ridges (Parallax Framing)
+    // 8. Far Riverbank Terraced Ghat & Small Temple Silhouettes (frames desktop horizons cleanly)
+    const farGhatWall = new Entity('FarGhatQuayL');
+    farGhatWall.addComponent('render', { type: 'box' });
+    farGhatWall.setLocalScale(2.6, 1.6, this.TILE_LENGTH);
+    farGhatWall.setLocalPosition(-14.8, -1.4, -this.TILE_LENGTH / 2);
+    if (farGhatWall.render) farGhatWall.render.material = this.brickMat1;
+    riverStatic.addChild(farGhatWall);
+
+    const farGhatCoping = new Entity('FarGhatCopingL');
+    farGhatCoping.addComponent('render', { type: 'box' });
+    farGhatCoping.setLocalScale(2.8, 0.22, this.TILE_LENGTH);
+    farGhatCoping.setLocalPosition(-14.8, -0.5, -this.TILE_LENGTH / 2);
+    if (farGhatCoping.render) farGhatCoping.render.material = this.stoneBalustradeMat;
+    riverStatic.addChild(farGhatCoping);
+
+    const farFoamL = new Entity('FarGhatFoamL');
+    farFoamL.addComponent('render', { type: 'plane' });
+    farFoamL.setLocalScale(1.2, 1, this.TILE_LENGTH);
+    farFoamL.setLocalPosition(-13.0, -2.17, -this.TILE_LENGTH / 2);
+    if (farFoamL.render) farFoamL.render.material = this.waterFoamMat;
+    riverStatic.addChild(farFoamL);
+
+    const shrineZ = -15.0;
+    const bankPavilion = new Entity('BankShrineL');
+    bankPavilion.addComponent('render', { type: 'box' });
+    bankPavilion.setLocalScale(2.4, 2.2, 3.6);
+    bankPavilion.setLocalPosition(-14.9, 0.6, shrineZ);
+    if (bankPavilion.render) bankPavilion.render.material = tileIdx % 2 === 0 ? this.brickMat1 : this.brickMat2;
+    riverStatic.addChild(bankPavilion);
+
+    const bankRoof = new Entity('BankShrineRoofL');
+    bankRoof.addComponent('render', { type: 'box' });
+    bankRoof.setLocalScale(3.2, 0.35, 4.4);
+    bankRoof.setLocalPosition(-14.9, 1.85, shrineZ);
+    if (bankRoof.render) bankRoof.render.material = this.roofMat;
+    riverStatic.addChild(bankRoof);
+
+    const bankSpire = new Entity('BankShrineGajurL');
+    bankSpire.addComponent('render', { type: 'cone' });
+    bankSpire.setLocalScale(0.32, 0.75, 0.32);
+    bankSpire.setLocalPosition(-14.9, 2.35, shrineZ);
+    if (bankSpire.render) bankSpire.render.material = this.goldGajurMat;
+    riverStatic.addChild(bankSpire);
+
+    const bankLamp = new Entity('BankDiyoL');
+    bankLamp.addComponent('render', { type: 'box' });
+    bankLamp.setLocalScale(0.35, 0.35, 0.35);
+    bankLamp.setLocalPosition(-13.6, -0.25, shrineZ);
+    if (bankLamp.render) bankLamp.render.material = this.incenseEmbersMat;
+    riverStatic.addChild(bankLamp);
+
+    // 9. Distant Himalayan Mountain Ridges (Parallax Framing)
     const ridgeL = new Entity(`RidgeL_${tileIdx}`);
     ridgeL.addComponent('render', { type: 'box' });
     ridgeL.setLocalScale(38.0, 18.0, this.TILE_LENGTH);
     ridgeL.setLocalPosition(-38.0, 7.0, -this.TILE_LENGTH / 2);
     ridgeL.setLocalEulerAngles(0, 0, -12);
     if (ridgeL.render) ridgeL.render.material = this.distantRidgeMat;
-    root.addChild(ridgeL);
+    riverStatic.addChild(ridgeL);
 
     const ridgeR = new Entity(`RidgeR_${tileIdx}`);
     ridgeR.addComponent('render', { type: 'box' });
@@ -1038,7 +1093,9 @@ export class RoadView {
     ridgeR.setLocalPosition(38.0, 7.0, -this.TILE_LENGTH / 2);
     ridgeR.setLocalEulerAngles(0, 0, 12);
     if (ridgeR.render) ridgeR.render.material = this.distantRidgeMat;
-    root.addChild(ridgeR);
+    riverStatic.addChild(ridgeR);
+
+    mergeStaticRenderHierarchy(this.app, riverStatic);
 
     return water;
   }
@@ -1189,6 +1246,7 @@ export class RoadView {
       treeRoot.addChild(cone3);
 
       root.addChild(treeRoot);
+      this.hillPineTargets.push({ treeRoot, scaleMult });
     };
 
     buildPineTree(`PineL1_${tileIdx}`, -terraceDist - 2.8, -5.0, 1.15, 15);
@@ -1548,9 +1606,53 @@ export class RoadView {
     }
   }
 
-  /** Swap in the street models once loaded. Rebuilds the road batch, so call outside a run only. */
+  /** Swap in deferred street & hill models once loaded. Call outside a run only. */
   public attachStreetArt(): void {
     this.streetArt.attach();
+    this.attachPineTemplate();
+  }
+
+  private loadDeferredHillProps(): void {
+    this.app.assets.loadFromUrl(assetUrl('models/pine_deodar.glb'), 'container', (err, asset) => {
+      if (err || !asset?.resource) return;
+      const root = (asset.resource as { instantiateRenderEntity(): Entity }).instantiateRenderEntity();
+      let found: MeshInstance | null = null;
+      root.forEach(node => {
+        if (found) return;
+        const mi = (node as Entity).render?.meshInstances?.[0];
+        if (mi && mi.mesh) found = mi;
+      });
+      if (!found) {
+        root.destroy();
+        return;
+      }
+      const mi = found as MeshInstance;
+      if (!mi.mesh) {
+        root.destroy();
+        return;
+      }
+      const material = (mi.material as StandardMaterial).clone();
+      if (ANIME_LOOK) applyToon(material);
+      this.pineTemplate = { mesh: mi.mesh, material };
+      root.destroy();
+    });
+  }
+
+  private attachPineTemplate(): void {
+    if (this.pineAttached || !this.pineTemplate || this.hillPineTargets.length === 0) return;
+    this.pineAttached = true;
+    const { mesh, material } = this.pineTemplate;
+    for (const { treeRoot, scaleMult } of this.hillPineTargets) {
+      for (const child of [...treeRoot.children]) child.destroy();
+      treeRoot.setLocalScale(scaleMult, scaleMult, scaleMult);
+      treeRoot.addComponent('render', {
+        meshInstances: [new MeshInstance(mesh, material, treeRoot)],
+      });
+      if (this.roadGroupId !== undefined && treeRoot.render) {
+        treeRoot.render.batchGroupId = this.roadGroupId;
+      }
+    }
+    this.generateAllBatches();
   }
 
   public update(playerZ: number, dt = 0.016): void {
@@ -1571,8 +1673,9 @@ export class RoadView {
 
       // Subtle sacred river ripple and water current motion
       if (tile.riverRoot.enabled && tile.waterPlane) {
+        const rippleX = Math.sin(this.animTime * 0.75 + tileZ * 0.05) * 0.25;
         const rippleY = -2.2 + Math.sin(this.animTime * 1.5 + tileZ * 0.06) * 0.04;
-        tile.waterPlane.setLocalPosition(0, rippleY, -this.TILE_LENGTH / 2);
+        tile.waterPlane.setLocalPosition(rippleX, rippleY, -this.TILE_LENGTH / 2);
       }
 
       // If tile is more than two tile lengths behind the player, recycle it ahead
@@ -1684,9 +1787,10 @@ export class RoadView {
       { url: 'models/textures/tex_stone_bridge.webp', mat: this.stoneBalustradeMat, repeat: new Vec2(2, 6) },
       { url: 'models/textures/tex_stone_bridge.webp', mat: this.stoneLionMat, repeat: new Vec2(1, 1) },
       { url: 'models/textures/tex_stone_bridge.webp', mat: this.bridgePierMat, repeat: new Vec2(1, 4) },
+      { url: 'models/textures/tex_river_water.webp', mat: this.waterMat, repeat: new Vec2(12, 5), emissive: true, emissiveColor: new Color(0.14, 0.34, 0.42), gloss: 0.72 },
 
       // 4. Temple Hill & Mountain Pass
-      { url: 'models/textures/tex_stone_mossy.webp', mat: this.mossStoneMat, repeat: new Vec2(4, 8) },
+      { url: 'models/textures/tex_stone_mossy.webp', mat: this.mossStoneMat, repeat: new Vec2(12, 2) },
       { url: 'models/textures/tex_stone_mossy.webp', mat: this.boulderMat, repeat: new Vec2(1, 1) },
       { url: 'models/textures/tex_timber_sal.webp', mat: this.pineTrunkMat, repeat: new Vec2(1, 3) },
       { url: 'models/textures/tex_bronze_wheel.webp', mat: this.bronzeWheelMat, repeat: new Vec2(1, 1), metalness: 0.65, gloss: 0.7 },
@@ -2089,13 +2193,17 @@ export class RoadView {
     const terraceY = 2.0;
     const terraceLength = 160.0;
 
+    // Static architecture + outer courtyard skyline pre-merged into minimal draw calls
+    const promenadeStatic = new Entity('Procession_Static');
+    this.processionRoot.addChild(promenadeStatic);
+
     // 1. Elevated Stone Promenade Slab (X = 10.5, Y = 2.0, covers X = 7.4 to 13.6)
     const promenade = new Entity('Procession_PromenadeSlab');
     promenade.addComponent('render', { type: 'box' });
     promenade.setLocalScale(6.2, 0.4, terraceLength);
     promenade.setLocalPosition(boulevardX, terraceY - 0.2, -40.0);
     if (promenade.render) promenade.render.material = this.roadMatSandstone;
-    this.processionRoot.addChild(promenade);
+    promenadeStatic.addChild(promenade);
 
     // 2. High Terracotta Brick Retaining Wall facing the runner road (X = 7.4)
     const retainingWall = new Entity('Procession_RetainingWall');
@@ -2103,7 +2211,7 @@ export class RoadView {
     retainingWall.setLocalScale(0.8, terraceY, terraceLength);
     retainingWall.setLocalPosition(boulevardX - 3.1, terraceY / 2, -40.0);
     if (retainingWall.render) retainingWall.render.material = this.brickMat1;
-    this.processionRoot.addChild(retainingWall);
+    promenadeStatic.addChild(retainingWall);
 
     // Stone Coping along the top edge of retaining wall
     const coping = new Entity('Procession_Coping');
@@ -2111,7 +2219,40 @@ export class RoadView {
     coping.setLocalScale(0.95, 0.18, terraceLength);
     coping.setLocalPosition(boulevardX - 3.1, terraceY + 0.05, -40.0);
     if (coping.render) coping.render.material = this.stoneBalustradeMat;
-    this.processionRoot.addChild(coping);
+    promenadeStatic.addChild(coping);
+
+    // Outer Courtyard Newar Architecture along far right of promenade (X = 16.6)
+    // Frames 16:10 desktop right edges cleanly and costs zero extra draw calls after merging.
+    const numCourtyardBlocks = 8;
+    for (let b = 0; b < numCourtyardBlocks; b++) {
+      const bz = 30.0 - b * 20.0;
+      const bH = b % 2 === 0 ? 6.4 : 7.6;
+      const bW = 4.6;
+      const bx = 16.4;
+
+      const courtFacade = new Entity(`CourtFacade_${b}`);
+      courtFacade.addComponent('render', { type: 'box' });
+      courtFacade.setLocalScale(bW, bH, 18.8);
+      courtFacade.setLocalPosition(bx, terraceY + bH / 2 - 0.2, bz);
+      if (courtFacade.render) courtFacade.render.material = b % 2 === 0 ? this.brickMat1 : this.brickMat2;
+      promenadeStatic.addChild(courtFacade);
+
+      const courtRoof = new Entity(`CourtRoof_${b}`);
+      courtRoof.addComponent('render', { type: 'box' });
+      courtRoof.setLocalScale(bW + 1.0, 0.42, 19.4);
+      courtRoof.setLocalPosition(bx, terraceY + bH - 0.05, bz);
+      if (courtRoof.render) courtRoof.render.material = this.roofMat;
+      promenadeStatic.addChild(courtRoof);
+
+      for (const wz of [-5.2, 0.0, 5.2]) {
+        const win = new Entity(`CourtWin_${b}_${wz}`);
+        win.addComponent('render', { type: 'box' });
+        win.setLocalScale(0.22, 1.5, 1.8);
+        win.setLocalPosition(bx - bW / 2 - 0.08, terraceY + bH * 0.56, bz + wz);
+        if (win.render) win.render.material = this.windowMat;
+        promenadeStatic.addChild(win);
+      }
+    }
 
     // 3. Decorative Stone Balustrade & Carved Posts along road-facing terrace lip
     const numPosts = Math.floor(terraceLength / 6.0);
@@ -2123,7 +2264,7 @@ export class RoadView {
       post.setLocalScale(0.38, 0.75, 0.38);
       post.setLocalPosition(boulevardX - 2.95, terraceY + 0.375, pz);
       if (post.render) post.render.material = this.stoneBalustradeMat;
-      this.processionRoot.addChild(post);
+      promenadeStatic.addChild(post);
 
       // Post lotus cap
       const postCap = new Entity(`Procession_PostCap_${p}`);
@@ -2131,7 +2272,7 @@ export class RoadView {
       postCap.setLocalScale(0.42, 0.25, 0.42);
       postCap.setLocalPosition(boulevardX - 2.95, terraceY + 0.8, pz);
       if (postCap.render) postCap.render.material = this.stoneBalustradeMat;
-      this.processionRoot.addChild(postCap);
+      promenadeStatic.addChild(postCap);
 
       // Handrail segment between posts
       if (p < numPosts - 1) {
@@ -2140,7 +2281,7 @@ export class RoadView {
         rail.setLocalScale(0.20, 0.14, 5.6);
         rail.setLocalPosition(boulevardX - 2.95, terraceY + 0.65, pz - 3.0);
         if (rail.render) rail.render.material = this.stoneBalustradeMat;
-        this.processionRoot.addChild(rail);
+        promenadeStatic.addChild(rail);
       }
 
       // Tall ceremonial banner pole every 3rd post
@@ -2150,14 +2291,14 @@ export class RoadView {
         bannerPole.setLocalScale(0.12, 4.8, 0.12);
         bannerPole.setLocalPosition(boulevardX - 2.95, terraceY + 2.4, pz);
         if (bannerPole.render) bannerPole.render.material = this.timberMat;
-        this.processionRoot.addChild(bannerPole);
+        promenadeStatic.addChild(bannerPole);
 
         const bannerTop = new Entity(`Procession_BannerTop_${p}`);
         bannerTop.addComponent('render', { type: 'sphere' });
         bannerTop.setLocalScale(0.35, 0.35, 0.35);
         bannerTop.setLocalPosition(boulevardX - 2.95, terraceY + 4.9, pz);
         if (bannerTop.render) bannerTop.render.material = this.goldGajurMat;
-        this.processionRoot.addChild(bannerTop);
+        promenadeStatic.addChild(bannerTop);
 
         // Hanging festival pennants
         const flag = new Entity(`Procession_Flag_${p}`);
@@ -2166,9 +2307,11 @@ export class RoadView {
         flag.setLocalPosition(boulevardX - 2.95, terraceY + 3.8, pz - 0.45);
         const matIdx = (p / 3) % this.pennantMats.length;
         if (flag.render) flag.render.material = this.pennantMats[matIdx];
-        this.processionRoot.addChild(flag);
+        promenadeStatic.addChild(flag);
       }
     }
+
+    mergeStaticRenderHierarchy(this.app, promenadeStatic);
 
     // 4. Instantiate Sacred Raths: Ganesh (lead), Bhairab (middle), Kumari (rear)
     this.rathGaneshRoot = this.setupChariot(

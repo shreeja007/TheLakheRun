@@ -1,0 +1,12 @@
+{
+  "asset": "hill_props_v01 / pine_deodar.glb",
+  "ticket": "T070",
+  "blender_version": "5.3.0",
+  "generator": "art-source/hill_props_v01/build_hill_props.py",
+  "research_basis": "Kathmandu / Himalayan Temple Hill Deodar cedar silhouette (stylized playful interpretation)",
+  "triangles": 468,
+  "materials": [
+    "Mat_HillProps"
+  ],
+  "glb_bytes": 43232
+}

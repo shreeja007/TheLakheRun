@@ -1,5 +1,6 @@
-import { Application, Color, Entity, Mat4, Mesh, MeshInstance, StandardMaterial, Texture, Vec3 } from 'playcanvas';
+import { Application, Color, Entity, StandardMaterial, Texture } from 'playcanvas';
 import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
+import { mergeStaticRenderHierarchy } from './MeshMerge';
 
 /** Original code-native street props. Materials/sign textures are shared by every pooled instance. */
 export class ObstacleArt {
@@ -39,46 +40,7 @@ export class ObstacleArt {
   /** Bake fixed box details into one mesh per material, once at startup. Pool toggles don't rebuild
    * engine batches. Keep transform nodes for inspection; animated parts must be excluded. */
   finish(root: Entity): void {
-    if (!root.enabled) throw new Error(`Attach ${root.name} to the enabled scene before merging its geometry`);
-    const groups = new Map<StandardMaterial, { positions: number[]; normals: number[]; uvs: number[]; indices: number[] }>();
-    const inverse = new Mat4().copy(root.getWorldTransform()).invert();
-    const relative = new Mat4(), normalMatrix = new Mat4(), vector = new Vec3();
-    root.forEach(node => {
-      const entity = node as Entity;
-      if (!entity.render || !entity.enabled) return;
-      relative.mul2(inverse, entity.getWorldTransform());
-      normalMatrix.copy(relative).invert().transpose();
-      for (const instance of entity.render.meshInstances) {
-        const source = instance.mesh;
-        if (!source) continue;
-        const material = instance.material as StandardMaterial;
-        let group = groups.get(material);
-        if (!group) { group = { positions: [], normals: [], uvs: [], indices: [] }; groups.set(material, group); }
-        const positions: number[] = [], normals: number[] = [], uvs: number[] = [], indices: number[] = [];
-        source.getPositions(positions); source.getNormals(normals);
-        source.getUvs(0, uvs); source.getIndices(indices);
-        const base = group.positions.length / 3;
-        for (let i = 0; i < positions.length; i += 3) {
-          vector.set(positions[i], positions[i + 1], positions[i + 2]);
-          relative.transformPoint(vector, vector);
-          group.positions.push(vector.x, vector.y, vector.z);
-          vector.set(normals[i], normals[i + 1], normals[i + 2]);
-          normalMatrix.transformVector(vector, vector).normalize();
-          group.normals.push(vector.x, vector.y, vector.z);
-        }
-        group.uvs.push(...uvs);
-        for (const index of indices) group.indices.push(index + base);
-      }
-      entity.removeComponent('render');
-    });
-    const instances: MeshInstance[] = [];
-    for (const [material, data] of groups) {
-      const mesh = new Mesh(this.app.graphicsDevice);
-      mesh.setPositions(data.positions); mesh.setNormals(data.normals);
-      mesh.setUvs(0, data.uvs); mesh.setIndices(data.indices); mesh.update();
-      instances.push(new MeshInstance(mesh, material, root));
-    }
-    root.addComponent('render', { meshInstances: instances });
+    mergeStaticRenderHierarchy(this.app, root);
   }
 
   sign(parent: Entity, label: string, y: number, width: number, z = 0.43): void {

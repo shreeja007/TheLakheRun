@@ -588,15 +588,16 @@ export class ObstacleManager {
     ghatWoodMat.update();
 
     const ghatRiserMat = new StandardMaterial();
-    ghatRiserMat.diffuse = new Color(0.38, 0.25, 0.15); // Lighter weathered plank
-    ghatRiserMat.gloss = 0.18;
+    ghatRiserMat.diffuse = new Color(0.68, 0.38, 0.12); // Warm carved amber-teak upper hurdle for instant contrast
+    ghatRiserMat.emissive = new Color(0.08, 0.04, 0.01);
+    ghatRiserMat.gloss = 0.22;
     ghatRiserMat.update();
 
     const ghatBrassMat = new StandardMaterial();
-    ghatBrassMat.diffuse = new Color(0.85, 0.70, 0.22); // Antique brass corner rivets
+    ghatBrassMat.diffuse = new Color(0.95, 0.78, 0.24); // Luminous antique brass corner brackets
     ghatBrassMat.useMetalness = true;
     ghatBrassMat.metalness = 0.65;
-    ghatBrassMat.gloss = 0.6;
+    ghatBrassMat.gloss = 0.65;
     ghatBrassMat.update();
 
     const riverFoamMat = new StandardMaterial();

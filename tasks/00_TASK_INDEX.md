@@ -64,6 +64,7 @@
 | [T067](T067_PARTICLE_MATERIAL_ISOLATION.md) | Clone shared particle material per emitter to stop coin/splash color bleed | QA bugfix (`R2-02`) | REVIEW; verified in `test-qa-fixes.mjs` |
 | [T068](T068_ANIME_RIM_LIGHT.md) | Anime view-space Fresnel rim light chunk across GLSL and WGSL | Anime polish pass | REVIEW; verified in `capture-anime-look.mjs` |
 | [T069](T069_BLENDER_CHARACTERS_AND_RIG_POLISH.md) | Phase 1: Blender 5.3 Lakhey v0.6 & Pulu Kisi v0.2 optimization, soft shadows, shared `RigSchema`, sprint/stumble polish | Autonomous overnight Phase 1 (`feat/intensive-polish`) | REVIEW; build + 7 character/rig/anime suites pass; director acceptance pending |
+| [T070](T070_ENVIRONMENT_BLENDER_PROPS_AND_WATER.md) | Phase 2: Blender 5.3 Deodar Pine props, textured Bagmati river, right-flank courtyard framing, pre-merged masonry & soft coin shadows | Autonomous overnight Phase 2 (`feat/intensive-polish`) | REVIEW; build + 6 environment/street/obstacle/clarity/delivery suites pass; director acceptance pending |
 
 ## Archived UI and art tickets
 

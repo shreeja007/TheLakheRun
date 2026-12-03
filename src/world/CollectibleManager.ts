@@ -14,6 +14,7 @@ import { LaneIndex } from '../types';
 import { RoadView } from './RoadView';
 import { ActiveObstacle } from './ObstacleManager';
 import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
+import { getSoftShadowTexture } from '../runner/GroundShadow';
 
 export interface ActiveCoin {
   id: number;
@@ -96,11 +97,17 @@ export class CollectibleManager {
       applyToon(darkMat);
     }
 
-    // Soft Pavement Drop Shadow Material
+    // Soft radial drop shadow material (shared 64x64 gradient texture so coins never cast dark squares)
+    const shadowTex = getSoftShadowTexture(this.app);
     const shadowMat = new StandardMaterial();
-    shadowMat.diffuse = new Color(0.04, 0.03, 0.02);
-    shadowMat.opacity = 0.45;
+    shadowMat.diffuse = new Color(0.04, 0.05, 0.07);
+    shadowMat.diffuseMap = shadowTex;
+    shadowMat.opacityMap = shadowTex;
+    shadowMat.opacityMapChannel = 'a';
+    shadowMat.opacity = 0.56;
     shadowMat.blendType = 2; // pc.BLEND_NORMAL
+    shadowMat.depthWrite = false;
+    shadowMat.useLighting = false;
     shadowMat.update();
 
     // The coin used to also have a brass inner disc (0.42 x 0.06), but it sat entirely inside the
