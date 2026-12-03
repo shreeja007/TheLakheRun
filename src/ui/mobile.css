@@ -105,7 +105,7 @@ body[data-game-state="RUNNING"] #btn-audio-toggle { width: 44px; padding: 6px; j
 body[data-game-state="RUNNING"] #audio-label { display: none; }
 body[data-game-state="RUNNING"] .action-row { gap: 6px; }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 640px), (max-height: 500px) {
   .keyboard-hint { display: none; }
   .touch-hint { display: inline; }
 }
@@ -144,13 +144,21 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
 .startup-message { position: fixed; inset: 0; padding: 25px; background: #0b0e14; color: #e5e7eb; z-index: 100; }
 @media (max-width: 380px) {
   .score-number { font-size: 20px; }
-  .guardian-bar { max-width: 135px; padding: 4px 6px; gap: 4px; }
+  .guardian-bar { max-width: 135px; padding: 4px 6px; gap: 4px; font-size: 9px; }
   .guardian-bar .proximity-track { width: 26px; flex-shrink: 0; }
-  .score-board { padding: 6px 8px; }
+  body[data-game-state="RUNNING"] .score-container { width: min(204px, 64%); max-width: 64%; gap: 3px; }
+  body[data-game-state="RUNNING"] .score-board { padding: 4px 8px; gap: 2px 6px; }
+  body[data-game-state="RUNNING"] .score-number { font-size: 19px; min-width: 6ch; }
+  body[data-game-state="RUNNING"] .shield-badge { font-size: 9px; padding: 1px 5px; }
+  body[data-game-state="RUNNING"] .guardian-bar { max-width: 100%; width: 100%; min-height: 19px; padding: 2px 6px; font-size: 9px; gap: 4px; }
+  body[data-game-state="RUNNING"] .guardian-bar .proximity-track { width: auto; flex: 1; }
+  body[data-game-state="RUNNING"] .multiplier-pill { left: calc(100% + 5px); padding: 3px 5px; }
+  body[data-game-state="RUNNING"] .multiplier-val { font-size: 12px; }
+  body[data-game-state="RUNNING"] .feedback-slot { min-height: 20px; }
+  body[data-game-state="RUNNING"] .run-feedback { height: 20px; font-size: 10px; padding: 2px 6px; }
   .score-sub-row { gap: 5px; }
   .audio-btn { padding: 7px 8px; }
-  .guardian-bar { font-size: 9px; gap: 4px; }
-  .mobile-dialog { padding: 18px; }
+  .mobile-dialog { padding: 16px; }
 }
 @media (max-height: 500px) and (min-width: 500px) {
   body[data-game-state="RUNNING"] .controls-overlay {
@@ -159,10 +167,11 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   /* Short landscape: float the one-time hint above the buttons so it never adds a control row. */
   body[data-game-state="RUNNING"] .controls-overlay { position: relative; flex-wrap: nowrap; }
   body[data-game-state="RUNNING"] #first-minute-hint { position: absolute; bottom: calc(100% + 6px); right: 0; width: min(320px, 100%); }
-  body[data-game-state="RUNNING"]:not(.show-movement-buttons) .controls-overlay { width: 260px; }
+  body[data-game-state="RUNNING"]:not(.show-movement-buttons) .controls-overlay { width: auto; max-width: 310px; }
   body[data-game-state="RUNNING"] .dpad-bar { flex: 1; }
-  body[data-game-state="RUNNING"] .action-row { flex: 0 0 180px; }
-  body[data-game-state="RUNNING"] .action-row > button { flex: 1; min-width: 44px; padding: 6px; }
+  body[data-game-state="RUNNING"] .action-row { flex: 1 1 auto; }
+  body[data-game-state="RUNNING"] .action-row > button { flex: 1 1 auto; min-width: 44px; padding: 6px 10px; white-space: nowrap; font-size: 12px; }
+  body[data-game-state="RUNNING"] #btn-toggle-run { flex: 1 1 auto; }
   body[data-game-state="RUNNING"] .score-container { width: 220px; }
   .menu-card, #ready-banner, #gameover-modal {
     width: min(350px, calc(100% - 290px)); max-height: calc(100dvh - 28px);
@@ -176,7 +185,7 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   .gameover-subtitle { font-size: 10px; }
   .score-summary-card { margin: 8px 0; padding: 10px 6px; }
   .summary-val { font-size: 18px; }
-  .controls-overlay { align-self: flex-end; max-width: 290px; }
+  .controls-overlay { align-self: flex-end; max-width: 310px; }
   .score-board { padding: 5px 10px; }
   .score-number { font-size: 20px; }
   .mobile-dialog { width: min(540px, calc(100vw - 32px)); padding: 14px 20px; }

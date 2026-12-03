@@ -93,7 +93,7 @@ export class ControlsTutorial {
     document.getElementById('tutorial-hint')!.textContent = step.hint;
     document.getElementById('tutorial-symbol')!.textContent = step.symbol;
     document.getElementById('tutorial-keyboard')!.textContent = `${step.keyboard} · or choose Next to review`;
-    document.getElementById('tutorial-feedback')!.textContent = tease ? 'Optional: keep running without Tease if you prefer.' : 'Practise here. Gameplay stays still.';
+    document.getElementById('tutorial-feedback')!.textContent = tease ? 'High-risk dare: Tease pulls Lakhey closer—clear the next hazard fast!' : 'Practise here. Gameplay stays still.';
     document.getElementById('tutorial-next')!.textContent = this.step === this.stepCount - 1
       ? (this.startAfter ? 'Let’s run' : 'Done') : 'Next';
   }

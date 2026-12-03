@@ -62,15 +62,33 @@ export class FriendRace {
     this.hud.innerHTML = `<div class="race-hud-top"><span id="race-live-label">FRIEND RACE · ${RACE_TOTAL_DISTANCE}m</span><button id="race-leave" type="button">Leave race</button></div><div class="race-progress-row"><span>You</span><b id="race-live-you">0 m</b><span>Friend</span><b id="race-live-friend">0 m</b></div><div class="race-track" aria-hidden="true"><i id="race-dot-you"></i><i id="race-dot-friend"></i><span class="race-track-flag">🏁</span></div><p id="race-live-status" role="status"></p>`;
     document.body.append(this.hud);
     const raceButton = document.getElementById('btn-friend-race');
+    const raceStaticNote = document.getElementById('race-static-note');
     raceButton?.addEventListener('click', () => this.open());
-    // Static hosting has no race server: keep the button hidden instead of offering a race that can't connect.
+    // Static hosting has no race server: keep the home button hidden and explain availability in Settings.
     const healthUrl = typeof document !== 'undefined'
       ? new URL('/race/health', location.href).href
       : '/race/health';
     fetch(healthUrl, { cache: 'no-store' })
       .then(response => (response.ok ? response.json() : null))
-      .then(health => { if (raceButton && health?.ok === true) raceButton.hidden = false; })
-      .catch(() => { /* offline or static hosting: solo only */ });
+      .then(health => {
+        if (raceButton && health?.ok === true) {
+          raceButton.hidden = false;
+          if (raceStaticNote) raceStaticNote.hidden = true;
+        } else if (raceStaticNote) {
+          raceStaticNote.hidden = false;
+        }
+      })
+      .catch(() => { if (raceStaticNote) raceStaticNote.hidden = false; });
+    this.codeInput.style.textTransform = 'uppercase';
+    this.codeInput.addEventListener('input', () => {
+      const start = this.codeInput.selectionStart;
+      const end = this.codeInput.selectionEnd;
+      const upper = this.codeInput.value.toUpperCase();
+      if (this.codeInput.value !== upper) {
+        this.codeInput.value = upper;
+        if (start !== null && end !== null) this.codeInput.setSelectionRange(start, end);
+      }
+    });
     this.el('race-create').addEventListener('click', () => { void this.enter(); });
     this.el('race-join-form').addEventListener('submit', event => {
       event.preventDefault(); void this.enter(this.codeInput.value.trim().toUpperCase());

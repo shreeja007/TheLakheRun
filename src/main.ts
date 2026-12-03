@@ -436,6 +436,10 @@ let prevGuardianStr = '';
 let prevMeterStr = '';
 let prevDangerOpacity = -1;
 let prevMult = 1;
+let prevTeaseKey = '';
+const teaseHintSpan = document.createElement('span');
+teaseHintSpan.className = 'keyboard-hint';
+teaseHintSpan.textContent = ' (T)';
 let lastDecoratedCallout: GameTelemetryPayload['activeCallout'];
 let decorationRunId: number | undefined;
 let lastSpeedTier = 0;
@@ -474,21 +478,25 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
   // Dynamic Tease Button Feedback (Risk/Reward Challenge, Speed Burst, Cooldown)
   if (btnTease) {
     const teaseInfo = game.getTeaseChallengeState();
-    if (teaseInfo.state === 'CHALLENGE_ACTIVE') {
-      btnTease.textContent = `⚡ DARE! ${teaseInfo.timer.toFixed(1)}s`;
-      btnTease.classList.add('tease-challenge');
-      btnTease.classList.remove('tease-boost', 'tease-cooldown');
-    } else if (teaseInfo.state === 'BURST_ACTIVE') {
-      btnTease.textContent = `🚀 BOOST! ${teaseInfo.timer.toFixed(1)}s`;
-      btnTease.classList.add('tease-boost');
-      btnTease.classList.remove('tease-challenge', 'tease-cooldown');
-    } else if (teaseInfo.state === 'COOLDOWN') {
-      btnTease.textContent = `⏳ ${teaseInfo.timer.toFixed(1)}s`;
-      btnTease.classList.add('tease-cooldown');
-      btnTease.classList.remove('tease-challenge', 'tease-boost');
-    } else {
-      btnTease.textContent = '😜 Tease (T)';
-      btnTease.classList.remove('tease-challenge', 'tease-boost', 'tease-cooldown');
+    const key = teaseInfo.state === 'IDLE' ? 'IDLE' : `${teaseInfo.state}:${teaseInfo.timer.toFixed(1)}`;
+    if (key !== prevTeaseKey) {
+      prevTeaseKey = key;
+      if (teaseInfo.state === 'CHALLENGE_ACTIVE') {
+        btnTease.textContent = `⚡ DARE! ${teaseInfo.timer.toFixed(1)}s`;
+        btnTease.classList.add('tease-challenge');
+        btnTease.classList.remove('tease-boost', 'tease-cooldown');
+      } else if (teaseInfo.state === 'BURST_ACTIVE') {
+        btnTease.textContent = `🚀 BOOST! ${teaseInfo.timer.toFixed(1)}s`;
+        btnTease.classList.add('tease-boost');
+        btnTease.classList.remove('tease-challenge', 'tease-cooldown');
+      } else if (teaseInfo.state === 'COOLDOWN') {
+        btnTease.textContent = `⏳ ${teaseInfo.timer.toFixed(1)}s`;
+        btnTease.classList.add('tease-cooldown');
+        btnTease.classList.remove('tease-challenge', 'tease-boost');
+      } else {
+        btnTease.replaceChildren('😜 Tease · Dare', teaseHintSpan);
+        btnTease.classList.remove('tease-challenge', 'tease-boost', 'tease-cooldown');
+      }
     }
   }
 
@@ -742,11 +750,11 @@ game.onGameOver((data: GameOverData) => {
       data.obstacleType === 'PULU_KISI_CROSSING'
         ? 'Pulu Kisi crossing'
         : data.obstacleType === 'LOW_BARRIER'
-        ? 'Roadwork Barricade (jump or dodge)'
+        ? 'Festival Timber Barricade (jump or dodge)'
         : data.obstacleType === 'ROLLING_MATKA'
-        ? 'Rolling Pot Hazard (jump or dodge)'
+        ? 'Rolling Earthenware Matka (jump or dodge)'
         : data.obstacleType === 'SLIDING_GATE'
-        ? 'Sliding Street Gate'
+        ? 'Sliding Temple Gate'
         : data.obstacleType === 'OVERHEAD_BEAM'
         ? 'Low Timber Passage (slide or dodge)'
         : data.obstacleType === 'GHAT_STEPS'
@@ -755,7 +763,7 @@ game.onGameOver((data: GameOverData) => {
         ? 'Suspension Bridge Cable'
         : data.obstacleType === 'PRAYER_FLAG_GALE'
         ? 'Himalayan Prayer Flag Gale'
-        : 'Stacked Shipping Crates (dodge)';
+        : 'Bazaar Supply Crates (dodge)';
     const laneName = data.lane !== undefined ? laneLabels[data.lane] : '';
     const titleEl = document.querySelector('#gameover-modal .gameover-title');
     if (titleEl) titleEl.textContent = data.obstacleType === 'PULU_KISI_CROSSING' ? 'PULU KISI BUMPED YOU' : 'GUARDIAN CAUGHT UP';
