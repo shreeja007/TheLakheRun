@@ -4,6 +4,7 @@
 // QA-03/08 Lakhey's materials return to opaque BLEND_NONE (3) after a fade, never BLEND_SUBTRACTIVE (0)
 // QA-04 retry after a later biome does not play a Durbar entry chime on the first frame
 // QA-05 retry keeps the coin/food seed of a seeded run
+// QA-06 coin vertical alignment: jumping clears ground coins; running/sliding under U-arc requires jumping
 // R2-02 a water splash does not leave later coin sparkles cyan (each particle has its own material)
 // QA-09 Lakhey's fade reaches the batched (cloned) materials that are actually drawn
 // Usage: UI_TEST_URL=http://127.0.0.1:4380 node scripts/test-qa-fixes.mjs
@@ -157,6 +158,72 @@ try {
   });
   assert.deepEqual(qa05.afterRetry, qa05.afterReset, 'retry restores the same coin and food PRNG state as the seeded reset');
   record('QA-05 retry keeps the seeded coin/food layout');
+
+  // QA-06 Coin vertical isolation (ground coins vs jump, and U-shape vault arc vs straight run)
+  const qa06 = await page.evaluate(() => {
+    const out = {};
+    for (const fps of [60, 30]) {
+      const dt = 1 / fps;
+      const runIsolated = (setupFn) => {
+        const g = window.__game;
+        const p = g.getPlayer();
+        const om = g.getObstacleManager();
+        const cm = g.getCollectibleManager();
+        g.reset(777);
+        g.triggerAction('START', 'test');
+        om.reset(777);
+        om.nextSpawnZ = -1e6;
+        cm.reset(777);
+        cm.nextSpawnZ = -1e6;
+        for (let i = 0; i < fps * 2; i++) g.update(dt);
+        om.reset(777);
+        om.nextSpawnZ = -1e6;
+        cm.reset(777);
+        cm.nextSpawnZ = -1e6;
+        const startCoins = g.getScoreManager().getCoins();
+        setupFn(g, p, cm);
+        const steps = Math.round(fps * 1.1);
+        for (let i = 0; i < steps; i++) g.update(dt);
+        return g.getScoreManager().getCoins() - startCoins;
+      };
+
+      out[`fps${fps}`] = {
+        groundRun: runIsolated((g, p, cm) => {
+          cm.spawnGroundTrail(0, p.getZ() - 4.0, 4);
+        }),
+        jumpOverGround: runIsolated((g, p, cm) => {
+          cm.spawnGroundTrail(0, p.getZ() - 3.6, 1);
+          g.triggerAction('JUMP', 'test');
+        }),
+        groundUnderVaultArc: runIsolated((g, p, cm) => {
+          cm.spawnVaultArc(0, p.getZ() - 5.0);
+        }),
+        jumpThroughVaultArc: runIsolated((g, p, cm) => {
+          cm.spawnVaultArc(0, p.getZ() - 3.6);
+          g.triggerAction('JUMP', 'test');
+        }),
+        slideOverGround: runIsolated((g, p, cm) => {
+          cm.spawnGroundTrail(0, p.getZ() - 3.0, 3);
+          g.triggerAction('SLIDE', 'test');
+        }),
+        slideUnderVaultArc: runIsolated((g, p, cm) => {
+          cm.spawnVaultArc(0, p.getZ() - 4.5);
+          g.triggerAction('SLIDE', 'test');
+        }),
+      };
+    }
+    return out;
+  });
+  for (const fpsKey of ['fps60', 'fps30']) {
+    const r = qa06[fpsKey];
+    assert.equal(r.groundRun, 4, `${fpsKey}: running straight collects all 4 ground coins (got ${r.groundRun})`);
+    assert.equal(r.jumpOverGround, 0, `${fpsKey}: jumping over ground coin collects 0 coins (got ${r.jumpOverGround})`);
+    assert.equal(r.groundUnderVaultArc, 0, `${fpsKey}: running straight under U-arc collects 0 coins (got ${r.groundUnderVaultArc})`);
+    assert.equal(r.jumpThroughVaultArc, 5, `${fpsKey}: jumping through U-arc collects all 5 coins (got ${r.jumpThroughVaultArc})`);
+    assert.equal(r.slideOverGround, 3, `${fpsKey}: sliding along ground collects all 3 ground coins (got ${r.slideOverGround})`);
+    assert.equal(r.slideUnderVaultArc, 0, `${fpsKey}: sliding under U-arc collects 0 coins (got ${r.slideUnderVaultArc})`);
+  }
+  record('QA-06 ground coins stay untouched when jumping and U-arc coins require jumping at 30/60fps');
 
   assert.deepEqual(errors, [], `no page errors: ${errors.join(' | ')}`);
   record('No page errors');

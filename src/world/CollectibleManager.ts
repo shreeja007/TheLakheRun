@@ -61,8 +61,10 @@ export class CollectibleManager {
   public static readonly COMBO_WINDOW = 0.72; // Seconds before combo resets
 
   // Config & Spawning Parameters
-  public static readonly MAGNETIC_RADIUS = 2.8; // Radius in meters for brass coin magnetic attraction
+  public static readonly MAGNETIC_RADIUS = 1.45; // Radius in meters for same-height brass coin magnetic attraction
   public static readonly COLLECTION_RADIUS = 0.48; // Contact collection distance in meters
+  public static readonly MAX_DY_ABOVE = 0.45; // Max meters above Tuku center before jumping is required
+  public static readonly MAX_DY_BELOW = 0.42; // Max meters below Tuku center so jumping clears ground coins
 
   private nextSpawnZ = -22.0;
   private spawnSpacing = 28.0;
@@ -269,19 +271,29 @@ export class CollectibleManager {
       coin.bobPhase += dt * 3.8;
       const hoverY = coin.baseY + Math.sin(coin.bobPhase) * 0.08;
 
-      // Vector distance from coin to Tuku's center
+      // Compare against Tuku's torso center (playerY is already GROUND_Y = 0.50 when upright;
+      // while crouch-sliding keep a low ground floor so ground coins remain collectible).
+      const targetY = Math.max(0.45, playerY);
+      const activeCoinY = coin.isBeingPulled ? coin.y : hoverY;
+      const coinOffsetY = activeCoinY - targetY;
+      const isWithinVerticalReach =
+        coinOffsetY >= -CollectibleManager.MAX_DY_BELOW &&
+        coinOffsetY <= CollectibleManager.MAX_DY_ABOVE;
+
+      // Vector distance from coin to Tuku's torso center
       const dx = playerX - coin.x;
-      const dy = (playerY + 0.5) - coin.y; // Aim for Tuku's chest
+      const dy = targetY - coin.y;
       const dz = playerZ - coin.z;
       const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-      // STRICT LANE ISOLATION:
-      // Adjacent lanes are spaced 2.0m apart. A coin must only be attracted or collected if the runner
-      // is currently in the same lane (or actively dodging through it within 0.65m lateral threshold).
+      // STRICT LANE & VERTICAL ISOLATION:
+      // Adjacent lanes are spaced 2.0m apart and vault-arc coins sit above running reach.
+      // Only attract or collect coins aligned both laterally (same lane) and vertically.
       const isWithinLane = Math.abs(dx) <= 0.65;
-      const isInContactRange = Math.abs(dx) <= 0.48 && Math.abs(dz) <= 0.52 && Math.abs(dy) <= 1.25;
+      const isInContactRange =
+        isWithinVerticalReach && Math.abs(dx) <= 0.48 && Math.abs(dz) <= 0.52;
 
-      if (isWithinLane && dist < CollectibleManager.MAGNETIC_RADIUS) {
+      if (isWithinLane && isWithinVerticalReach && dist < CollectibleManager.MAGNETIC_RADIUS) {
         coin.isBeingPulled = true;
         pulledCoins.push(new Vec3(coin.x, coin.y, coin.z));
 
@@ -424,11 +436,11 @@ export class CollectibleManager {
   public spawnVaultArc(lane: LaneIndex, obstacleZ: number): void {
     const posX = RoadView.LANE_X[lane];
     const offsets = [
-      { dz: 3.2, y: 0.65 },
-      { dz: 1.6, y: 1.25 },
-      { dz: 0.0, y: 1.65 }, // Apex
-      { dz: -1.6, y: 1.25 },
-      { dz: -3.2, y: 0.65 },
+      { dz: 2.2, y: 1.52 },
+      { dz: 1.1, y: 1.88 },
+      { dz: 0.0, y: 2.08 }, // Apex — aligns with Tuku's jump apex (2.10m)
+      { dz: -1.1, y: 1.88 },
+      { dz: -2.2, y: 1.52 },
     ];
 
     for (const pt of offsets) {
