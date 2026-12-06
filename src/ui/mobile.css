@@ -175,7 +175,7 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   body[data-game-state="RUNNING"] .score-container { width: 220px; }
   .menu-card, #ready-banner, #gameover-modal {
     width: min(350px, calc(100% - 290px)); max-height: calc(100dvh - 28px);
-    top: 12px; transform: translateX(-50%); padding: 12px 16px;
+    overflow-y: auto; top: 12px; transform: translateX(-50%); padding: 12px 16px;
   }
   #ready-banner:hover { transform: translateX(-50%); }
   .tease-bubble, .controls-hint-row { display: none; }
@@ -183,8 +183,8 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   #btn-play, #btn-resume { margin-top: 8px; }
   .gameover-title { font-size: 17px; }
   .gameover-subtitle { font-size: 10px; }
-  .score-summary-card { margin: 8px 0; padding: 10px 6px; }
-  .summary-val { font-size: 18px; }
+  .score-summary-card { margin: 8px 0; padding: 8px 10px; gap: 6px 10px; }
+  .summary-val { font-size: 17px; }
   .controls-overlay { align-self: flex-end; max-width: 310px; }
   .score-board { padding: 5px 10px; }
   .score-number { font-size: 20px; }
@@ -195,14 +195,46 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   #tutorial-pad { min-height: 72px; margin: 8px 0; }
   #tutorial-symbol { font-size: 40px; }
   .dialog-actions { margin-top: 10px; }
-  /* Keep exits in view while the dialog body can still scroll above them. */
-  #settings-dialog, #race-dialog { scroll-padding-bottom: 64px; }
-  #settings-dialog .dialog-actions, #race-dialog #race-back {
-    position: sticky; bottom: 0; z-index: 1;
-    background: #0d1c29; box-shadow: 0 -8px 12px #0d1c29;
+  /* Keep exits in view with an opaque sticky footer so toggles never overlap Done without widening scrollWidth. */
+  #settings-dialog, #race-dialog, #bazaar-dialog { scroll-padding-bottom: 72px; }
+  #settings-dialog .dialog-actions, #race-dialog #race-back, #bazaar-dialog .dialog-actions {
+    position: sticky; bottom: 0; z-index: 2;
+    margin: 12px 0 0; padding: 10px 0;
+    background: #0d1c29; border-top: 1px solid rgba(46, 82, 101, 0.55);
+    box-shadow: 0 -10px 16px #0d1c29;
   }
-  #race-dialog #race-back { background: #101c28; box-shadow: 0 -8px 12px #101c28; }
+  #race-dialog #race-back {
+    width: 100%;
+    background: #101c28;
+    box-shadow: 0 -10px 16px #101c28;
+  }
+  .gameover-actions { flex-direction: row; }
+  .missions-strip { margin: 6px 0; gap: 4px; }
+  .mission-pill { font-size: 9px; padding: 2px 6px; }
 }
+#first-minute-hint { margin-bottom: 6px; }
+.gameover-actions { display: flex; flex-direction: column; gap: 8px; }
+.missions-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
+.mission-pill { font-size: 10px; padding: 3px 8px; border-radius: 999px; background: #142636; border: 1px solid #2e5265; color: #cbd5e1; }
+.mission-pill.is-done { border-color: #facc15; color: #fef08a; background: rgba(250, 204, 21, 0.14); }
+.bazaar-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.bazaar-wallet-pill { text-align: right; background: #102d3c; border: 1px solid #2e5265; border-radius: 10px; padding: 6px 10px; }
+.bazaar-wallet-pill span { display: block; font-weight: 800; font-size: 16px; color: #fbbf24; }
+.bazaar-wallet-pill small { display: block; font-size: 10px; color: #a8d3e0; }
+.bazaar-section { margin: 12px 0; }
+.bazaar-section h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; margin-bottom: 6px; }
+.missions-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.mission-chip { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 8px; background: #102230; border: 1px solid #234152; font-size: 12px; }
+.mission-chip.is-done { border-color: #facc15; color: #fef08a; }
+.bazaar-skins-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bazaar-skin-btn { display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px; border-radius: 10px; background: #102230; border: 1px solid #2e5265; color: #e2e8f0; cursor: pointer; }
+.bazaar-skin-btn.is-equipped { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
+.bazaar-skin-btn:disabled { opacity: 0.52; cursor: not-allowed; }
+.bazaar-swatch { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; border: 2px solid #f8fafc; }
+.bazaar-skin-meta strong { display: block; font-size: 12px; }
+.bazaar-skin-meta small { display: block; font-size: 10px; color: #94a3b8; line-height: 1.25; }
+.bazaar-charm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 10px; background: #102230; border: 1px solid #2e5265; }
+.guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11px; color: #cbd5e1; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) {
   #overlay *, .mobile-dialog * { animation: none !important; transition: none !important; }
   #skill-flash, #confetti-container { display: none; }

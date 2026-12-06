@@ -1,8 +1,10 @@
 export class ScoreManager {
   private static readonly STORAGE_KEY = 'lakhey_run_best_distance';
   private static readonly STORAGE_KEY_COINS = 'lakhey_run_best_coins';
+  private static readonly STORAGE_KEY_TOTAL_SCORE = 'lakhey_run_best_total_score';
   private inMemoryBest = 0;
   private inMemoryBestCoins = 0;
+  private inMemoryBestTotalScore = 0;
   private currentCoins = 0;
   private storageSupported = false;
 
@@ -48,6 +50,13 @@ export class ScoreManager {
             this.inMemoryBestCoins = parsedCoins;
           }
         }
+        const savedTotalScore = window.localStorage.getItem(ScoreManager.STORAGE_KEY_TOTAL_SCORE);
+        if (savedTotalScore !== null) {
+          const parsedTotalScore = Number(savedTotalScore);
+          if (Number.isSafeInteger(parsedTotalScore) && parsedTotalScore >= 0) {
+            this.inMemoryBestTotalScore = parsedTotalScore;
+          }
+        }
       } catch (err) {
         console.warn('Failed to read from localStorage:', err);
       }
@@ -62,12 +71,16 @@ export class ScoreManager {
     return this.inMemoryBestCoins;
   }
 
+  public getBestTotalScore(): number {
+    return this.inMemoryBestTotalScore;
+  }
+
   public getCoins(): number {
     return this.currentCoins;
   }
 
-  public addCoin(): number {
-    this.currentCoins++;
+  public addCoin(count = 1): number {
+    this.currentCoins += Math.max(0, Math.floor(count));
     return this.currentCoins;
   }
 
@@ -147,6 +160,10 @@ export class ScoreManager {
     best: number;
     isNewCoinRecord: boolean;
     bestCoins: number;
+    totalScore: number;
+    isNewTotalScoreRecord: boolean;
+    bestTotalScore: number;
+    bonusScore: number;
   } {
     const isNewRecord = score > this.inMemoryBest;
     if (isNewRecord) {
@@ -156,6 +173,20 @@ export class ScoreManager {
           window.localStorage.setItem(ScoreManager.STORAGE_KEY, score.toFixed(1));
         } catch (err) {
           console.warn('Failed to save score to localStorage:', err);
+        }
+      }
+    }
+
+    const totalScore = this.getTotalScore(score);
+    const bonusScore = this.bonusScore;
+    const isNewTotalScoreRecord = totalScore > this.inMemoryBestTotalScore;
+    if (isNewTotalScoreRecord) {
+      this.inMemoryBestTotalScore = totalScore;
+      if (this.storageSupported) {
+        try {
+          window.localStorage.setItem(ScoreManager.STORAGE_KEY_TOTAL_SCORE, totalScore.toString());
+        } catch (err) {
+          console.warn('Failed to save best total score to localStorage:', err);
         }
       }
     }
@@ -177,12 +208,17 @@ export class ScoreManager {
       best: this.inMemoryBest,
       isNewCoinRecord,
       bestCoins: this.inMemoryBestCoins,
+      totalScore,
+      isNewTotalScoreRecord,
+      bestTotalScore: this.inMemoryBestTotalScore,
+      bonusScore,
     };
   }
 
   public clearBest(): void {
     this.inMemoryBest = 0;
     this.inMemoryBestCoins = 0;
+    this.inMemoryBestTotalScore = 0;
     this.currentCoins = 0;
     this.multiplier = 1;
     this.multiplierTimer = 0;
@@ -192,6 +228,7 @@ export class ScoreManager {
       try {
         window.localStorage.removeItem(ScoreManager.STORAGE_KEY);
         window.localStorage.removeItem(ScoreManager.STORAGE_KEY_COINS);
+        window.localStorage.removeItem(ScoreManager.STORAGE_KEY_TOTAL_SCORE);
       } catch (err) {
         console.warn('Failed to clear localStorage:', err);
       }

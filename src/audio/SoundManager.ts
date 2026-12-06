@@ -9,7 +9,7 @@
  *
  * 100% Procedural Web Audio API — zero external audio assets, zero licensing risks, instant load.
  */
-import type { JumpStyle, SlideStyle, DodgeStyle } from '../types';
+import type { JumpStyle, SlideStyle, DodgeStyle, ObstacleType } from '../types';
 
 export class SoundManager {
   private ctx: AudioContext | null = null;
@@ -35,6 +35,8 @@ export class SoundManager {
   private currentBeat = 0;
   private timerId: number | null = null;
   private isUrgent = false;
+  private musicBiomeIndex = 0;
+  private musicBoosted = false;
 
   // Proximity Tension Sub-Bass Drone
   private droneOsc: OscillatorNode | null = null;
@@ -1305,15 +1307,62 @@ export class SoundManager {
     this.currentTempoBpm = urgent ? 158 : this.baseTempoBpm;
   }
 
+  public setMusicContext(biomeIndex: number, isBoosted: boolean): void {
+    this.musicBiomeIndex = biomeIndex;
+    this.musicBoosted = isBoosted;
+  }
+
+  private playBasuriNote(time: number, freq: number, duration: number, volume = 0.085): void {
+    if (!this.ctx || !this.masterGain) return;
+    const osc = this.ctx.createOscillator();
+    const overtone = this.ctx.createOscillator();
+    const vibOsc = this.ctx.createOscillator();
+    const vibDepth = this.ctx.createGain();
+    const gain = this.ctx.createGain();
+    const toneGain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq * 0.985, time);
+    osc.frequency.exponentialRampToValueAtTime(freq, time + 0.045);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2.0, time);
+    toneGain.gain.setValueAtTime(0.14, time);
+
+    vibOsc.frequency.setValueAtTime(5.2, time);
+    vibDepth.gain.setValueAtTime(3.2, time);
+    vibOsc.connect(vibDepth);
+    vibDepth.connect(osc.frequency);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(volume, time + 0.045);
+    gain.gain.exponentialRampToValueAtTime(volume * 0.72, time + duration * 0.7);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+    osc.connect(gain);
+    overtone.connect(toneGain);
+    toneGain.connect(gain);
+    gain.connect(this.out);
+
+    osc.start(time);
+    overtone.start(time);
+    vibOsc.start(time);
+    osc.stop(time + duration + 0.02);
+    overtone.stop(time + duration + 0.02);
+    vibOsc.stop(time + duration + 0.02);
+  }
+
   private scheduleNotes(): void {
     if (!this.isMusicPlaying || !this.ctx) return;
 
     const secondsPerBeat = 60.0 / this.currentTempoBpm;
     const sixteenth = secondsPerBeat / 4;
+    const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
     this.routeToMusic = true;
     while (this.nextNoteTime < this.ctx.currentTime + 0.22) {
       const step = this.currentBeat % 16;
+      const bar = Math.floor(this.currentBeat / 16);
 
       // Galloping Traditional Newar Chase Cadence
       // 0: Massive DHA-CHYA | 2: TAK | 3: GHA | 4: DHA | 6: TAK | 7: TAK | 8: DHA-CHYA | 10: GHA | 12: CHYA | 14: TAK
@@ -1340,6 +1389,38 @@ export class SoundManager {
         this.playBhusyaCymbal(this.nextNoteTime, false);
       } else if (step === 14) {
         this.playDhimeStickCrack(this.nextNoteTime, 0.75);
+      }
+
+      // Dynamic 4-bar / 8-bar festival percussion turnaround fill
+      if (bar % 4 === 3 && [11, 13, 15].includes(step)) {
+        this.playDhimeStickCrack(this.nextNoteTime, step === 15 ? 0.90 : 0.65);
+        if (step === 15) this.playDhimeBass(this.nextNoteTime, 0.80);
+      }
+
+      // Nepali Pentatonic Basuri Flute motif enters cleanly on Bar 2+, Biome shifts, or Speed Bursts
+      if (bar >= 2 || this.musicBiomeIndex > 0 || this.musicBoosted) {
+        const phraseA: Record<number, [number, number]> = {
+          0: [2, 2.2],
+          4: [3, 1.8],
+          6: [4, 2.0],
+          10: [3, 1.8],
+          12: [1, 3.2],
+        };
+        const phraseB: Record<number, [number, number]> = {
+          0: [4, 2.2],
+          4: [5, 2.0],
+          8: [3, 1.8],
+          10: [2, 1.8],
+          12: [0, 3.5],
+        };
+        const phrase = bar % 2 === 0 ? phraseA : phraseB;
+        const noteSpec = phrase[step];
+        if (noteSpec) {
+          const [scaleIdx, durSteps] = noteSpec;
+          const transpose = this.musicBiomeIndex === 1 ? 1.0 : this.musicBiomeIndex === 2 ? 1.122 : 1.0;
+          const vol = this.musicBoosted ? 0.095 : 0.072;
+          this.playBasuriNote(this.nextNoteTime, pentatonic[scaleIdx] * transpose, sixteenth * durSteps, vol);
+        }
       }
 
       // In urgent close chase, add rolling 16th stick drive on off-beats
@@ -1679,6 +1760,62 @@ export class SoundManager {
       // Cloth / wicker rustle noise
       this.playNoiseBurst(stepTime, 0.04, 650, 1.8, volume * 0.35);
     }
+  }
+
+  /** Heavy thundering crash when a charging Pulu Kisi smashes through a street obstacle. */
+  public playPuluSmash(obstacleType: ObstacleType, distance = 0): void {
+    if (!this.initContext() || !this.ctx || !this.masterGain || this.isMutedState) return;
+    if (distance > 52.0) return;
+
+    const distFactor = Math.max(0.15, 1 - distance / 52.0);
+    const volume = distFactor * 0.55;
+    const now = this.ctx.currentTime;
+
+    // 1. Sub-bass battering-ram thud
+    const sub = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(112, now);
+    sub.frequency.exponentialRampToValueAtTime(30, now + 0.22);
+    subGain.gain.setValueAtTime(volume * 0.72, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    sub.connect(subGain);
+    subGain.connect(this.out);
+    sub.start(now);
+    sub.stop(now + 0.27);
+
+    // 2. Timber / terracotta / iron fracture burst
+    const freq = obstacleType === 'ROLLING_MATKA' ? 2400 : obstacleType === 'SLIDING_GATE' ? 1850 : 1150;
+    this.playNoiseBurst(now, 0.14, freq, 1.6, volume * 0.58);
+    this.playNoiseBurst(now + 0.03, 0.19, 480, 1.2, volume * 0.44);
+    this.playPuluKisiBell(distance * 0.65);
+  }
+
+  /** Heroic rushing sidestep & celebratory bell/coin chord when dodging a charging Pulu Kisi. */
+  public playPuluChargeDodged(): void {
+    if (!this.initContext() || !this.ctx || !this.masterGain || this.isMutedState) return;
+    const now = this.ctx.currentTime;
+
+    // Air rush past Tuku's shoulder
+    this.playNoiseBurst(now, 0.18, 1200, 1.8, 0.26);
+
+    // Rising triumphant Newar brass chord (E5 -> B5 -> E6)
+    const notes = [659.25, 987.77, 1318.51];
+    notes.forEach((freq, idx) => {
+      if (!this.ctx) return;
+      const t = now + idx * 0.045;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.22, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.connect(gain);
+      gain.connect(this.out);
+      osc.start(t);
+      osc.stop(t + 0.30);
+    });
   }
 
   /**

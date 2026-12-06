@@ -125,7 +125,21 @@ export class RivalGhost {
   private setOpacity(value: number): void {
     value = Math.round(value * 100) / 100;
     if (!this.material || value === this.opacity) return;
-    this.opacity = value; this.material.opacity = value; this.material.update();
+    this.opacity = value;
+    this.material.opacity = value;
+    this.material.update();
+
+    const batches = (this.app.batcher as unknown as {
+      _batchList?: { batchGroupId: number; meshInstance: MeshInstance | null }[];
+    } | null)?._batchList;
+    if (this.groupId !== undefined && batches) {
+      for (const batch of batches) {
+        if (batch.batchGroupId !== this.groupId || !batch.meshInstance) continue;
+        const mat = batch.meshInstance.material as StandardMaterial;
+        mat.opacity = value;
+        mat.update();
+      }
+    }
   }
 
   private text(value: string): void { if (this.label.textContent !== value) this.label.textContent = value; }
@@ -168,10 +182,10 @@ export class RivalGhost {
     const relative = Math.abs(gap) < 2 ? 'alongside' : `${Math.round(Math.abs(gap))} m ${gap > 0 ? 'ahead ↑' : 'behind ↓'}`;
     const text = stale ? 'Friend · syncing…' : latest.finished ? (latest.distance >= 1120 ? `Friend finished · ${relative}` : `Friend caught · ${relative}`) : latest.boosted ? `FRIEND BOOSTING ⚡ · ${relative}` : `LIVE FRIEND · ${relative}`;
     if (stale || Math.abs(gap) > 55) { this.placeEdge(text); return; }
-    // Anchor to the remote head when available; use a readable fallback above the body.
+    // Anchor high above the rival head so LIVE FRIEND stays clear of the local runner and lane hazards.
     const headNode = this.nodes[6];
-    if (headNode && this.usesModel) { this.head.copy(headNode.getPosition()); this.head.y += 0.42; }
-    else this.head.set(blend(0), blend(1) + 1.75, -distance);
+    if (headNode && this.usesModel) { this.head.copy(headNode.getPosition()); this.head.y += 0.68; }
+    else this.head.set(blend(0), blend(1) + 2.05, -distance);
     const cameraPosition = this.camera.getPosition(), forward = this.camera.forward;
     const inFront = (this.head.x - cameraPosition.x) * forward.x + (this.head.y - cameraPosition.y) * forward.y +
       (this.head.z - cameraPosition.z) * forward.z > 0;
@@ -180,13 +194,15 @@ export class RivalGhost {
       this.placeEdge(text); return;
     }
     this.label.dataset.edge = 'false'; this.label.dataset.state = latest.finished ? 'caught' : 'live';
+    this.label.style.opacity = Math.abs(gap) < 6 ? '0.72' : '0.96';
     this.text(text); this.label.hidden = false;
     const labelX = Math.max(110, Math.min(innerWidth - 110, this.screen.x));
-    this.label.style.transform = `translate(${Math.round(labelX)}px, ${Math.round(this.screen.y)}px) translate(-50%, -100%)`;
+    this.label.style.transform = `translate(${Math.round(labelX)}px, ${Math.round(this.screen.y)}px) translate(-50%, -145%)`;
   }
 
   private placeEdge(text: string): void {
     this.text(text); this.label.dataset.edge = 'true'; this.label.dataset.state = 'edge';
+    this.label.style.opacity = '0.96';
     this.label.style.transform = ''; this.label.hidden = false;
   }
 

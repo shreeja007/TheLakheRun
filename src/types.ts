@@ -76,6 +76,10 @@ export interface GameOverData {
   finalDistance: number;
   bestDistance: number;
   isNewRecord: boolean;
+  totalScore: number;
+  bestTotalScore: number;
+  isNewTotalScoreRecord: boolean;
+  bonusScore: number;
   coins: number;
   bestCoins: number;
   obstacleType?: ObstacleType | 'EDGE_BUMP';
@@ -113,6 +117,8 @@ export interface SkillCalloutEvent {
   multiplier: number;
   timestamp: number;
   lateralDir?: number;
+  bonusCoins?: number;
+  puluWasCharge?: boolean;
 }
 
 export type BiomeType = 'DURBAR_ALLEY' | 'RIVER_CAUSEWAY' | 'TEMPLE_HILL';

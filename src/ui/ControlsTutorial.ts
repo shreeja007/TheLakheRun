@@ -1,13 +1,46 @@
 import type { GameManager } from '../game/GameManager';
+import { isTouchDevice } from '../game/Settings';
 import type { InputAction } from '../types';
 import { TEASE_RULE } from './FirstMinuteHints';
 
 const STORAGE_KEY = 'lakhey-run.controls.v1';
 const STEPS = [
-  { action: 'LEFT', symbol: '←', title: 'Find your lane', hint: 'Swipe left to change lanes.', keyboard: 'Left arrow or A' },
-  { action: 'RIGHT', symbol: '→', title: 'Make room to run', hint: 'Swipe right to change lanes.', keyboard: 'Right arrow or D' },
-  { action: 'JUMP', symbol: '↑', title: 'Over the hurdle', hint: 'Swipe up to jump over low obstacles.', keyboard: 'Up arrow, W or Space' },
-  { action: 'SLIDE', symbol: '↓', title: 'Under the beam', hint: 'Swipe down to slide under overhead obstacles.', keyboard: 'Down arrow or S' },
+  {
+    action: 'LEFT',
+    symbol: '←',
+    title: 'Find your lane',
+    touchHint: 'Swipe left to change lanes.',
+    keyHint: 'Press Left arrow or A to change lanes.',
+    padLabel: 'PRESS ← OR A',
+    keyboard: 'Left arrow or A',
+  },
+  {
+    action: 'RIGHT',
+    symbol: '→',
+    title: 'Make room to run',
+    touchHint: 'Swipe right to change lanes.',
+    keyHint: 'Press Right arrow or D to change lanes.',
+    padLabel: 'PRESS → OR D',
+    keyboard: 'Right arrow or D',
+  },
+  {
+    action: 'JUMP',
+    symbol: '↑',
+    title: 'Over the hurdle',
+    touchHint: 'Swipe up to jump over low obstacles.',
+    keyHint: 'Press Up arrow, W, or Space to jump over low obstacles.',
+    padLabel: 'PRESS ↑ / SPACE',
+    keyboard: 'Up arrow, W or Space',
+  },
+  {
+    action: 'SLIDE',
+    symbol: '↓',
+    title: 'Under the beam',
+    touchHint: 'Swipe down to slide under overhead obstacles.',
+    keyHint: 'Press Down arrow or S to slide under overhead obstacles.',
+    padLabel: 'PRESS ↓ OR S',
+    keyboard: 'Down arrow or S',
+  },
 ] as const;
 
 /** A safe, pre-run rehearsal. It never moves the player or changes collision timing. */
@@ -73,9 +106,11 @@ export class ControlsTutorial {
 
   private practice(action: InputAction): void {
     if (this.step === STEPS.length) return; // Tease is explanation only, outside the first-run rehearsal.
-    if (action === STEPS[this.step].action) this.advance();
+    const current = STEPS[this.step];
+    if (action === current.action) this.advance();
     else if (['LEFT', 'RIGHT', 'JUMP', 'SLIDE'].includes(action)) {
-      document.getElementById('tutorial-feedback')!.textContent = `Try ${STEPS[this.step].hint.toLowerCase()}`;
+      const hint = isTouchDevice() ? current.touchHint : current.keyHint;
+      document.getElementById('tutorial-feedback')!.textContent = `Try ${hint.toLowerCase()}`;
     }
   }
 
@@ -85,15 +120,36 @@ export class ControlsTutorial {
   }
 
   private render(): void {
+    const touch = isTouchDevice();
     const tease = this.step === STEPS.length;
-    const step = tease ? { title: 'Tease: take a dare', hint: TEASE_RULE, symbol: '😜', keyboard: 'T, E or tap Tease during a run' } : STEPS[this.step];
-    document.getElementById('tutorial-pad')!.hidden = tease;
+    const current = !tease ? STEPS[this.step] : undefined;
+    const step = current
+      ? {
+          title: current.title,
+          hint: touch ? current.touchHint : current.keyHint,
+          symbol: current.symbol,
+          keyboard: touch ? `${current.keyboard} · or choose Next to review` : 'Press the key above · or drag inside the box',
+          padLabel: touch ? 'SWIPE HERE' : current.padLabel,
+        }
+      : {
+          title: 'Tease: take a dare',
+          hint: TEASE_RULE,
+          symbol: '😜',
+          keyboard: touch ? 'Tap Tease during a run' : 'T, E or tap Tease during a run',
+          padLabel: '',
+        };
+    this.pad.hidden = tease;
+    this.pad.setAttribute('aria-label', touch ? 'Swipe practice area' : 'Controls practice area');
     document.getElementById('tutorial-progress')!.textContent = `Controls · ${this.step + 1} / ${this.stepCount}`;
     document.getElementById('tutorial-title')!.textContent = step.title;
     document.getElementById('tutorial-hint')!.textContent = step.hint;
     document.getElementById('tutorial-symbol')!.textContent = step.symbol;
-    document.getElementById('tutorial-keyboard')!.textContent = `${step.keyboard} · or choose Next to review`;
-    document.getElementById('tutorial-feedback')!.textContent = tease ? 'High-risk dare: Tease pulls Lakhey closer—clear the next hazard fast!' : 'Practise here. Gameplay stays still.';
+    const padLabelEl = document.getElementById('tutorial-pad-label');
+    if (padLabelEl) padLabelEl.textContent = step.padLabel;
+    document.getElementById('tutorial-keyboard')!.textContent = step.keyboard;
+    document.getElementById('tutorial-feedback')!.textContent = tease
+      ? 'High-risk dare: Tease pulls Lakhey closer—clear the next hazard fast!'
+      : 'Practise here. Gameplay stays still.';
     document.getElementById('tutorial-next')!.textContent = this.step === this.stepCount - 1
       ? (this.startAfter ? 'Let’s run' : 'Done') : 'Next';
   }

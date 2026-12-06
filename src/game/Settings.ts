@@ -5,6 +5,7 @@ export interface GameSettings {
   reduceShake: boolean;
   vibration: boolean;
   showOnScreenButtons: boolean;
+  tapHalfSteer: boolean;
 }
 
 const STORAGE_KEY = 'lakhey-run.settings.v1';
@@ -22,6 +23,17 @@ export function writeStoredValue(key: string, value: string): boolean {
   try { localStorage.setItem(key, value); return true; } catch { return false; }
 }
 
+export function isSettingsStorageAvailable(): boolean {
+  try {
+    const probe = '__lakhey_storage_probe__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function defaultSettings(): GameSettings {
   return {
     musicVolume: 1,
@@ -29,7 +41,8 @@ export function defaultSettings(): GameSettings {
     // Respect the device's reduced-motion preference until the player chooses.
     reduceShake: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
     vibration: true,
-    showOnScreenButtons: !isTouchDevice(),
+    showOnScreenButtons: false,
+    tapHalfSteer: false,
   };
 }
 

@@ -51,6 +51,8 @@ export interface ActiveObstacle {
   puluStateTime?: number;
   puluStartX?: number;
   puluTargetX?: number;
+  puluSmashedCount?: number;
+  puluSmashKickTimer?: number;
   puluJoints?: {
     bodyNode?: Entity;
     headNode?: Entity;
@@ -93,19 +95,40 @@ export class ObstacleManager {
   private static readonly PULU_PARK_Y = -400;
   private puluBatchGroups = new Map<ActiveObstacle, number>();
 
-  // T061 Pulu Kisi charge tuning. The lane locks when Tuku is CHARGE_REACT_TIME seconds away, which
-  // leaves time for one lane change at every run speed; WINDUP_TIME of that is the rear-up telegraph.
-  public static readonly CHARGE_SPEED = 7.0; // m/s toward Tuku
-  public static readonly CHARGE_REACT_TIME = 1.3;
-  public static readonly CHARGE_WINDUP_TIME = 0.35;
-  public static readonly CHARGE_MIN_DISTANCE = 250; // m before the first charge
-  public static readonly CHARGE_ROW_CHANCE = 0.1; // per street row; at most one charge per 420 m cycle
+  // T061 Pulu Kisi charge tuning. The lane locks when Tuku is CHARGE_REACT_TIME seconds away, giving
+  // ample sightline to watch it rear up and smash through obstacles ahead while keeping clean dodge timing.
+  public static readonly CHARGE_SPEED = 11.5; // m/s toward Tuku
+  public static readonly CHARGE_REACT_TIME = 1.85;
+  public static readonly CHARGE_WINDUP_TIME = 0.40;
+  public static readonly CHARGE_MIN_DISTANCE = 100; // m before the first charge (reachable inside Cycle 0 Durbar)
+  public static readonly CHARGE_ROW_CHANCE = 0.28; // per street row; at most one charge per 420 m cycle
   private lastChargeCycle = -1;
   private onPuluKisiChargeCb?: (lane: LaneIndex) => void;
+  private onPuluWindupStompCb?: (x: number, z: number) => void;
+  private onPuluSmashObstacleCb?: (
+    type: ObstacleType,
+    x: number,
+    y: number,
+    z: number,
+    smashedCount: number,
+    distToPlayer: number
+  ) => void;
 
   /** Fires when a charging Pulu Kisi locks onto a lane (warning callout and sound). */
   public onPuluKisiCharge(cb: (lane: LaneIndex) => void): void {
     this.onPuluKisiChargeCb = cb;
+  }
+
+  /** Fires as a charging Pulu Kisi finishes reining up and stomps into its lane charge. */
+  public onPuluWindupStomp(cb: (x: number, z: number) => void): void {
+    this.onPuluWindupStompCb = cb;
+  }
+
+  /** Fires whenever a charging Pulu Kisi obliterates an obstacle along its stampede path. */
+  public onPuluSmashObstacle(
+    cb: (type: ObstacleType, x: number, y: number, z: number, smashedCount: number, distToPlayer: number) => void
+  ): void {
+    this.onPuluSmashObstacleCb = cb;
   }
   private animTime = 0;
 
@@ -180,7 +203,7 @@ export class ObstacleManager {
     legMat.gloss = 0.1;
     legMat.update();
 
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 12; i++) {
       const e = new Entity(`LowBarrier_${i}`);
       const beam = new Entity('Beam');
       beam.addComponent('render', { type: 'box' });
@@ -507,7 +530,7 @@ export class ObstacleManager {
     bellMat.gloss = 0.7;
     bellMat.update();
 
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 10; i++) {
       const e = new Entity(`OverheadBeam_${i}`);
 
       // Left Pillar Post
@@ -834,9 +857,9 @@ export class ObstacleManager {
     });
 
     const windStreamerMat = new StandardMaterial();
-    windStreamerMat.diffuse = new Color(0.85, 0.94, 1.0); // Translucent mountain wind ribbon
-    windStreamerMat.emissive = new Color(0.35, 0.60, 0.85);
-    windStreamerMat.opacity = 0.48;
+    windStreamerMat.diffuse = new Color(0.80, 0.96, 1.0); // Translucent mountain wind ribbon (signals soft brush hazard)
+    windStreamerMat.emissive = new Color(0.45, 0.78, 1.0);
+    windStreamerMat.opacity = 0.58;
     windStreamerMat.blendType = 2; // pc.BLEND_NORMAL
     windStreamerMat.update();
 
@@ -1467,7 +1490,22 @@ export class ObstacleManager {
     // 3. Spawn next hazard row if runner is approaching
     const spawnLookaheadDistance = 75.0; // Keep track populated 75m ahead
     while (this.nextSpawnZ > playerZ - spawnLookaheadDistance) {
+      const prevCount = this.activeObstacles.length;
       this.spawnHazardRow(this.nextSpawnZ);
+      // During live runs, accompany a charging Pulu Kisi with a breakable street blockade at z + 8.5
+      // so every charge visibly blasts through real obstacles in its path without skewing single-row tests.
+      if (this.activeObstacles.length > prevCount) {
+        const latest = this.activeObstacles[this.activeObstacles.length - 1];
+        if (latest.type === 'PULU_KISI_CROSSING' && latest.puluMode === 'CHARGE') {
+          const barricadeZ = latest.z + 8.5;
+          const spaceFree = !this.activeObstacles.some((o) => o !== latest && Math.abs(o.z - barricadeZ) < 6.0);
+          if (spaceFree && this.lowBarrierPool.length >= 2 && this.overheadBeamPool.length >= 1) {
+            this.activateStandardObstacle('LOW_BARRIER', -1, barricadeZ);
+            this.activateStandardObstacle('OVERHEAD_BEAM', 0, barricadeZ);
+            this.activateStandardObstacle('LOW_BARRIER', 1, barricadeZ);
+          }
+        }
+      }
       // Solo retains its existing curve. In races the row's position determines its
       // spacing, independently of the frame in which it enters the lookahead window.
       const rowDistance = Math.max(0, -this.nextSpawnZ - spawnLookaheadDistance);
@@ -1504,10 +1542,10 @@ export class ObstacleManager {
       return;
     }
 
-    // Option 0 (T061): rare Pulu Kisi charge on the street, at most once per 420 m cycle
+    // Option 0 (T061): Pulu Kisi charge on the street, guaranteed once per 420 m cycle once >= 100 m
     const cycle = Math.floor(dist / RoadView.TOTAL_CYCLE_LENGTH);
     if (biomeIdx === 0 && dist >= ObstacleManager.CHARGE_MIN_DISTANCE && cycle !== this.lastChargeCycle &&
-      this.puluKisiPool.length > 0 && this.random() < ObstacleManager.CHARGE_ROW_CHANCE) {
+      this.puluKisiPool.length > 0 && (this.random() < ObstacleManager.CHARGE_ROW_CHANCE || cycleDist >= 112)) {
       this.lastChargeCycle = cycle;
       this.activatePuluCharge(z, lanes[Math.floor(this.random() * 3)]);
       return;
@@ -1744,6 +1782,8 @@ export class ObstacleManager {
     obs.puluBellTimer = 0;
     obs.puluStepTimer = 0;
     obs.puluMode = 'CROSS';
+    obs.puluSmashedCount = 0;
+    obs.puluSmashKickTimer = 0;
     obs.dustTimer = 0;
     if (obs.guideTrackEntity) {
       obs.guideTrackEntity.setPosition(0, 0, z);
@@ -1794,6 +1834,8 @@ export class ObstacleManager {
     obs.puluAnimTime = 0;
     obs.puluBellTimer = 0;
     obs.puluStepTimer = 0;
+    obs.puluSmashedCount = 0;
+    obs.puluSmashKickTimer = 0;
     obs.dustTimer = 0;
     this.setChargeBounds(obs);
     this.activeObstacles.push(obs);
@@ -1825,10 +1867,12 @@ export class ObstacleManager {
       obs.puluChargeState = 'WINDUP';
       obs.puluStateTime = 0;
       this.onPuluKisiChargeCb?.(lane);
+      this.onPuluWindupStompCb?.(obs.slideX, obs.z);
     } else if (obs.puluChargeState === 'WINDUP' && (obs.puluStateTime || 0) >= ObstacleManager.CHARGE_WINDUP_TIME) {
       obs.puluChargeState = 'CHARGE';
       obs.puluStateTime = 0;
-    } else if (obs.puluChargeState === 'CHARGE' && obs.z > playerZ + 2.0) {
+      this.onPuluWindupStompCb?.(obs.slideX, obs.z);
+    } else if (obs.puluChargeState === 'CHARGE' && obs.z > playerZ + 1.2) {
       // Past Tuku: veer off toward the nearer roadside and keep searching elsewhere
       obs.puluChargeState = 'EXIT';
       obs.puluStateTime = 0;
@@ -1857,48 +1901,67 @@ export class ObstacleManager {
         j.blLegNode?.setLocalEulerAngles(-step, 0, 0);
       }
     } else if (state === 'WINDUP') {
-      // Rears up and shuffles into Tuku's lane: the telegraph before the charge
+      // Rears up forcefully, slides into Tuku's lane, and slams front hooves down on launch
       const p = Math.min(1, (obs.puluStateTime || 0) / ObstacleManager.CHARGE_WINDUP_TIME);
       const ease = p * p * (3 - 2 * p);
       obs.slideX = (obs.puluStartX || 0) + ((obs.puluTargetX || 0) - (obs.puluStartX || 0)) * ease;
       if (j) {
         const rear = Math.sin(p * Math.PI);
-        j.bodyNode?.setLocalPosition(0, 0.85 + rear * 0.12, 0);
-        j.bodyNode?.setLocalEulerAngles(-14 * rear, 0, 0);
-        j.headNode?.setLocalEulerAngles(-16 * rear, 0, 0);
-        j.trunkNode?.setLocalEulerAngles(-70 * rear, 0, 0); // trunk up
-        j.flLegNode?.setLocalEulerAngles(-30 * rear, 0, 0);
-        j.frLegNode?.setLocalEulerAngles(-30 * rear, 0, 0);
+        const stompSwing = p > 0.72 ? -34 * rear + (p - 0.72) * 140 : -34 * rear;
+        j.bodyNode?.setLocalPosition(0, 0.85 + rear * 0.22, 0);
+        j.bodyNode?.setLocalEulerAngles(-18 * rear, 0, 0);
+        j.headNode?.setLocalEulerAngles(-20 * rear, 0, 0);
+        j.trunkNode?.setLocalEulerAngles(-78 * rear, 0, 0); // high war-trumpet raise
+        j.flLegNode?.setLocalEulerAngles(stompSwing, 0, 0);
+        j.frLegNode?.setLocalEulerAngles(stompSwing, 0, 0);
       }
     } else {
-      // CHARGE / EXIT: gallop toward +Z
+      // CHARGE / EXIT: thunder toward +Z and smash any obstacle in the charging lane
       obs.z += ObstacleManager.CHARGE_SPEED * dt;
+      if (obs.puluSmashKickTimer && obs.puluSmashKickTimer > 0) {
+        obs.puluSmashKickTimer = Math.max(0, obs.puluSmashKickTimer - dt);
+      }
+      if (state === 'CHARGE') {
+        const smashMinX = obs.slideX - 1.25;
+        const smashMaxX = obs.slideX + 1.25;
+        const smashMinZ = obs.z - 1.25;
+        const smashMaxZ = obs.z + 2.25;
+        for (const other of this.activeObstacles) {
+          if (other === obs || other.clearedByShield || other.hasTriggeredCollision) continue;
+          if (other.type === 'PULU_KISI_CROSSING') continue;
+          const ob = other.bounds;
+          if (ob.maxX >= smashMinX && ob.minX <= smashMaxX && ob.maxZ >= smashMinZ && ob.minZ <= smashMaxZ) {
+            this.smashObstacleByPulu(obs, other, playerZ);
+          }
+        }
+      }
       if (state === 'EXIT') {
         const p = Math.min(1, (obs.puluStateTime || 0) / 1.2);
         obs.slideX = (obs.puluStartX || 0) + ((obs.puluTargetX || 0) - (obs.puluStartX || 0)) * p;
         yaw = 180 - Math.sign(obs.puluTargetX || 1) * 35 * Math.sin(Math.min(1, p * 2) * Math.PI * 0.5);
       }
       if (j) {
-        const g = t * 10.0;
-        j.bodyNode?.setLocalPosition(0, 0.85 + Math.sin(g * 2.0) * 0.06, 0);
-        j.bodyNode?.setLocalEulerAngles(Math.sin(g) * 5.0, 0, Math.cos(g * 0.5) * 4.0);
-        j.headNode?.setLocalEulerAngles(Math.sin(g) * 4.0, Math.sin(g * 0.7) * 12.0, 0);
-        j.trunkNode?.setLocalEulerAngles(-20 - Math.abs(Math.sin(g * 1.2)) * 14, Math.sin(g * 1.2) * 24, 0);
-        const legSwing = Math.sin(g) * 32;
+        const g = t * 13.0;
+        const kick = obs.puluSmashKickTimer ? Math.sin((obs.puluSmashKickTimer / 0.18) * Math.PI) : 0;
+        j.bodyNode?.setLocalPosition(0, 0.85 + Math.sin(g * 2.0) * 0.08 + kick * 0.06, 0);
+        j.bodyNode?.setLocalEulerAngles(Math.sin(g) * 6.5 + kick * 12.0, 0, Math.cos(g * 0.5) * 5.0);
+        j.headNode?.setLocalEulerAngles(-10 + Math.sin(g) * 5.0 + kick * 16.0, Math.sin(g * 0.7) * 10.0, 0);
+        j.trunkNode?.setLocalEulerAngles(-14 - Math.abs(Math.sin(g * 1.2)) * 14 + kick * 18.0, Math.sin(g * 1.2) * 20, 0);
+        const legSwing = Math.sin(g) * 38;
         j.flLegNode?.setLocalEulerAngles(legSwing, 0, 0);
         j.brLegNode?.setLocalEulerAngles(legSwing * 0.9, 0, 0);
         j.frLegNode?.setLocalEulerAngles(-legSwing, 0, 0);
         j.blLegNode?.setLocalEulerAngles(-legSwing * 0.9, 0, 0);
       }
       obs.dustTimer += dt;
-      if (obs.dustTimer >= 0.14) {
+      if (obs.dustTimer >= 0.09) {
         obs.dustTimer = 0;
         this.onMatkaRollDustCb?.(obs.slideX, 0.05, obs.z);
       }
       obs.puluStepTimer = (obs.puluStepTimer || 0) + dt;
-      if (obs.puluStepTimer >= 0.3) {
+      if (obs.puluStepTimer >= 0.24) {
         obs.puluStepTimer = 0;
-        if (Math.abs(distToPlayer) <= 30) this.onPuluKisiGallopCb?.(Math.abs(distToPlayer));
+        if (Math.abs(distToPlayer) <= 36) this.onPuluKisiGallopCb?.(Math.abs(distToPlayer));
       }
     }
     if (j) {
@@ -1919,6 +1982,28 @@ export class ObstacleManager {
     obs.entity.setPosition(obs.slideX, 0, obs.z);
     obs.entity.setLocalEulerAngles(0, yaw, 0);
     this.setChargeBounds(obs);
+  }
+
+  private smashObstacleByPulu(pulu: ActiveObstacle, target: ActiveObstacle, playerZ: number): void {
+    target.clearedByShield = true;
+    target.hasTriggeredCollision = true;
+    target.hasTriggeredSkillCheck = true;
+    this.deactivateEntity(target);
+    if (target.guideTrackEntity) target.guideTrackEntity.enabled = false;
+
+    pulu.puluSmashedCount = (pulu.puluSmashedCount || 0) + 1;
+    pulu.puluSmashKickTimer = 0.18;
+
+    const hitX = target.type === 'SLIDING_GATE' ? target.slideX : RoadView.LANE_X[target.lane];
+    const hitY = Math.max(0.35, (target.bounds.minY + target.bounds.maxY) * 0.5);
+    this.onPuluSmashObstacleCb?.(
+      target.type,
+      hitX,
+      hitY,
+      target.z,
+      pulu.puluSmashedCount,
+      Math.abs(playerZ - target.z)
+    );
   }
 
   // Check 3D AABB intersection with player
@@ -1965,7 +2050,13 @@ export class ObstacleManager {
     playerZ: number,
     isJumping: boolean,
     isSliding = false
-  ): { type: SkillCalloutType; obstacleType: ObstacleType; lateralDir: number } | null {
+  ): {
+    type: SkillCalloutType;
+    obstacleType: ObstacleType;
+    lateralDir: number;
+    puluWasCharge?: boolean;
+    puluSmashedCount?: number;
+  } | null {
     for (const obs of this.activeObstacles) {
       if (obs.hasTriggeredCollision || obs.hasTriggeredSkillCheck) continue;
 
@@ -2047,7 +2138,13 @@ export class ObstacleManager {
         if (dx >= 0.85 && dx <= (obs.puluMode === 'CHARGE' ? 2.7 : 1.95)) {
           obs.hasTriggeredSkillCheck = true;
           const lateralDir = Math.sign(playerX - obs.slideX) || 1;
-          return { type: 'PULU_KISI_EVADED', obstacleType: obs.type, lateralDir };
+          return {
+            type: 'PULU_KISI_EVADED',
+            obstacleType: obs.type,
+            lateralDir,
+            puluWasCharge: obs.puluMode === 'CHARGE',
+            puluSmashedCount: obs.puluSmashedCount || 0,
+          };
         }
       }
     }

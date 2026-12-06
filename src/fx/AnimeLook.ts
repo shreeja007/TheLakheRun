@@ -20,9 +20,9 @@ import {
  * When false, the module is inert and introduces zero overhead or behavior change.
  */
 const ANIME_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('anime') : null;
-/** ?anime=1 warm festival toon; ?anime=dark same look with darker shade sides (back faces get no light from a light). */
+/** Default warm festival toon look unless ?anime=0; ?anime=dark gives deeper shade sides. */
 export const ANIME_DARK = ANIME_PARAM === 'dark';
-export const ANIME_LOOK = ANIME_PARAM === '1' || ANIME_DARK;
+export const ANIME_LOOK = ANIME_PARAM !== '0';
 
 // Cel-shading light band thresholds
 export const TOON_THRESHOLD = 0.4;

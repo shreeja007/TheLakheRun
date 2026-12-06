@@ -23,6 +23,7 @@ import { RunFeedback } from './ui/RunFeedback';
 import { SettingsPanel } from './ui/SettingsPanel';
 import { isTouchDevice } from './game/Settings';
 import { FirstMinuteHints } from './ui/FirstMinuteHints';
+import { BazaarPanel } from './ui/BazaarPanel';
 import { FriendRace } from './multiplayer/FriendRace';
 import { ANIME_LOOK, initAnimeLook } from './fx/AnimeLook';
 import { AnimeScreenFx } from './fx/AnimeScreenFx';
@@ -165,8 +166,14 @@ const settingsPanel = new SettingsPanel((settings) => {
   game.applySettings(settings);
   document.body.classList.toggle('show-movement-buttons', settings.showOnScreenButtons);
 }, game.isVibrationSupported());
+const bazaarPanel = new BazaarPanel(game, (skinId) => {
+  game.getPlayer().applyOutfitTheme(skinId);
+});
 const friendRace = new FriendRace(game, app, camera);
 const animeFx = ANIME_LOOK ? new AnimeScreenFx() : null;
+game.onPuluSmash((distToPlayer) => {
+  if (distToPlayer < 45) animeFx?.burstSpeedLines(0.55, 0.45);
+});
 const pauseForInterruption = () => {
   if (friendRace.isActive()) { friendRace.interrupt(); return; }
   if (game.getState() === 'RUNNING') game.triggerAction('PAUSE', 'Browser interruption');
@@ -184,12 +191,26 @@ canvas.addEventListener('webglcontextrestored', () => {
   console.info('WebGL context restored; resume when ready.');
 });
 game.setActionGuard((action) => friendRace.allowAction(action) && !homeScreen.isOpen() &&
-  !settingsPanel.isOpen() && (friendRace.isActive() || tutorial.allowAction(action)));
+  !settingsPanel.isOpen() && !bazaarPanel.isOpen() && (friendRace.isActive() || tutorial.allowAction(action)));
 
 const pausePanel = document.getElementById('pause-panel');
 const helpButton = document.getElementById('btn-help');
 const homeScreenButton = document.getElementById('btn-home-screen');
+const bazaarButton = document.getElementById('btn-bazaar');
 const settingsButton = document.getElementById('btn-settings');
+const renderMissionStrip = (el: HTMLElement | null) => {
+  if (!el) return;
+  el.replaceChildren();
+  for (const m of game.getProgression().getActiveMissions()) {
+    const pill = document.createElement('span');
+    pill.className = `mission-pill${m.completedThisRun ? ' is-done' : ''}`;
+    const v = m.def.metric === 'distance_350' ? Math.floor(m.progress) : m.progress;
+    pill.textContent = m.completedThisRun
+      ? `✓ ${m.def.label} (+${m.def.rewardCoins}🪙)`
+      : `${m.def.label}: ${v}/${m.def.target}`;
+    el.appendChild(pill);
+  }
+};
 helpButton?.addEventListener('click', () => tutorial.open());
 homeScreenButton?.addEventListener('click', () => homeScreen.open());
 document.getElementById('btn-resume')?.addEventListener('click', () => game.triggerAction('START', 'Resume button'));
@@ -257,7 +278,7 @@ const triggerSkillFlash = (type: string) => {
     skillFlashEl.classList.add('flash-vault');
   } else if (type === 'CLOSE_CALL' || type === 'GATE_EVADED') {
     skillFlashEl.classList.add('flash-near-miss');
-  } else if (type === 'RECORD_BROKEN' || type === 'GUARDIAN_OUTPACED' || type === 'MILESTONE_CLEARED' || type === 'TEASE_TAUNT') {
+  } else if (type === 'RECORD_BROKEN' || type === 'GUARDIAN_OUTPACED' || type === 'MILESTONE_CLEARED' || type === 'TEASE_TAUNT' || type === 'PULU_KISI_EVADED') {
     skillFlashEl.classList.add('flash-record');
   }
   scheduleDecoration(() => {
@@ -348,7 +369,10 @@ const gameOverModal = document.getElementById('gameover-modal');
 const gameOverCauseEl = document.getElementById('gameover-cause');
 const newRecordBadge = document.getElementById('new-record-badge');
 const modalDistanceEl = document.getElementById('modal-distance-val');
+const modalTotalScoreEl = document.getElementById('modal-total-score-val');
+const modalBonusSubEl = document.getElementById('modal-bonus-sub');
 const modalBestEl = document.getElementById('modal-best-val');
+const modalBestScoreSubEl = document.getElementById('modal-best-score-sub');
 const modalCoinsEl = document.getElementById('modal-coins-val');
 const btnModalRetry = document.getElementById('btn-modal-retry');
 
@@ -553,9 +577,9 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
     }
   }
 
-  // Combo Streak Multiplier Pill & Depleting Meter
+  // Combo Streak Multiplier Pill & Depleting Meter (only visible while actively running)
   if (hudMultiplierPill) {
-    if (payload.multiplier > 1) {
+    if (payload.state === 'RUNNING' && payload.multiplier > 1) {
       hudMultiplierPill.classList.remove('hidden');
       if (hudMultVal && payload.multiplier !== prevMult) {
         hudMultVal.textContent = `${payload.multiplier}x${payload.multiplier >= 8 ? ' MAX' : ''}`;
@@ -618,6 +642,8 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
       if (animeFx) {
         if (callout.type === 'PULU_KISI_CHARGE') {
           animeFx.burstSpeedLines(0.7, 0.85);
+        } else if (callout.type === 'PULU_KISI_EVADED' && callout.puluWasCharge) {
+          animeFx.burstSpeedLines(0.9, 0.85);
         } else if (
           callout.type === 'CLOSE_CALL' ||
           callout.type === 'GATE_EVADED' ||
@@ -729,8 +755,27 @@ game.onGameOver((data: GameOverData) => {
     modalDistanceEl.textContent = `${data.finalDistance.toFixed(1)}m`;
   }
 
+  if (modalTotalScoreEl) {
+    modalTotalScoreEl.textContent = `${data.totalScore}`;
+  }
+
+  if (modalBonusSubEl) {
+    if (data.bonusScore > 0) {
+      modalBonusSubEl.textContent = `+${data.bonusScore} skill`;
+      modalBonusSubEl.classList.remove('hidden');
+    } else {
+      modalBonusSubEl.classList.add('hidden');
+    }
+  }
+
   if (modalBestEl) {
     modalBestEl.textContent = `${data.bestDistance.toFixed(1)}m`;
+  }
+
+  if (modalBestScoreSubEl) {
+    modalBestScoreSubEl.textContent = data.isNewTotalScoreRecord && !data.isNewRecord
+      ? `New best score: ${data.bestTotalScore}`
+      : `Best score: ${data.bestTotalScore}`;
   }
 
   if (modalCoinsEl) {
@@ -738,7 +783,10 @@ game.onGameOver((data: GameOverData) => {
   }
 
   if (newRecordBadge) {
-    if (data.isNewRecord) {
+    if (data.isNewRecord || data.isNewTotalScoreRecord) {
+      newRecordBadge.textContent = data.isNewRecord
+        ? '🏆 NEW PERSONAL BEST!'
+        : `🏆 NEW BEST SCORE: ${data.totalScore}!`;
       newRecordBadge.classList.remove('hidden');
     } else {
       newRecordBadge.classList.add('hidden');
@@ -773,13 +821,17 @@ game.onGameOver((data: GameOverData) => {
       ? `Pulu Kisi, searching for its master, bumped the runner clear in ${laneName}. A soft landing, and a lesson: give the white elephant room!`
       : `Caught on ${obsLabel} in ${laneName}. Lakhey scooped up the runner with friendly guardian pride!`;
   }
+  renderMissionStrip(document.getElementById('modal-missions-row'));
+  bazaarPanel.render();
 });
 
 game.onStateChange((state: GameState) => {
   document.body.dataset.gameState = state;
   pausePanel?.classList.toggle('hidden', state !== 'PAUSED');
+  if (state === 'PAUSED') renderMissionStrip(document.getElementById('pause-missions-row'));
   helpButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
   homeScreenButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
+  bazaarButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
   settingsButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
   document.querySelector('.dpad-bar')?.classList.toggle('hidden', state === 'GAME_OVER' || state === 'CAUGHT');
   btnTease?.classList.toggle('hidden', state === 'GAME_OVER' || state === 'CAUGHT');
@@ -832,15 +884,17 @@ app.on('update', (dt: number) => {
   game.update(clampedDt);
   friendRace.updateGhost();
 
-  // Smooth Atmospheric Biome Interpolation
+  // Smooth Atmospheric Biome & Cycle Interpolation (0 = Golden Dusk, 1 = Indra Jatra Night, 2+ = Lamp Procession)
   const currentBiome = game.getCurrentBiome();
   const targetConfig = BIOME_CONFIGS[currentBiome.type];
+  const cycle = Math.floor(game.getRunDistance() / 420);
+  const nightScale = cycle >= 2 ? 0.56 : cycle === 1 ? 0.68 : 1.0;
   const lerpFactor = Math.min(1.0, clampedDt * 2.2);
 
-  targetFogColorScratch.set(targetConfig.fogColor.r, targetConfig.fogColor.g, targetConfig.fogColor.b);
-  targetClearColorScratch.set(targetConfig.clearColor.r, targetConfig.clearColor.g, targetConfig.clearColor.b);
-  targetSunColorScratch.set(targetConfig.sunColor.r, targetConfig.sunColor.g, targetConfig.sunColor.b);
-  targetAmbientColorScratch.set(targetConfig.ambientColor.r, targetConfig.ambientColor.g, targetConfig.ambientColor.b);
+  targetFogColorScratch.set(targetConfig.fogColor.r * nightScale, targetConfig.fogColor.g * nightScale, targetConfig.fogColor.b * (cycle >= 1 ? 0.92 : 1.0));
+  targetClearColorScratch.set(targetConfig.clearColor.r * nightScale, targetConfig.clearColor.g * nightScale, targetConfig.clearColor.b * (cycle >= 1 ? 0.95 : 1.0));
+  targetSunColorScratch.set(targetConfig.sunColor.r * (cycle >= 1 ? 0.78 : 1.0), targetConfig.sunColor.g * (cycle >= 1 ? 0.80 : 1.0), targetConfig.sunColor.b);
+  targetAmbientColorScratch.set(targetConfig.ambientColor.r * (cycle >= 1 ? 0.82 : 1.0), targetConfig.ambientColor.g * (cycle >= 1 ? 0.86 : 1.0), targetConfig.ambientColor.b * (cycle >= 1 ? 1.05 : 1.0));
 
   currentFogColor.lerp(currentFogColor, targetFogColorScratch, lerpFactor);
   currentClearColor.lerp(currentClearColor, targetClearColorScratch, lerpFactor);
@@ -851,7 +905,8 @@ app.on('update', (dt: number) => {
   if (camera.camera) camera.camera.clearColor.copy(currentClearColor);
   if (sunLight.light) {
     sunLight.light.color.copy(currentSunColor);
-    sunLight.light.intensity += (targetConfig.sunIntensity - sunLight.light.intensity) * lerpFactor;
+    const targetIntensity = targetConfig.sunIntensity * (cycle >= 2 ? 0.78 : cycle === 1 ? 0.85 : 1.0);
+    sunLight.light.intensity += (targetIntensity - sunLight.light.intensity) * lerpFactor;
   }
   if (ambientFill.light) {
     ambientFill.light.color.copy(currentAmbientColor);
@@ -897,14 +952,14 @@ app.on('update', (dt: number) => {
 // frames after start-up and after each asset finishes loading (all on the home screen in practice),
 // draw without frustum culling, and include every pooled obstacle and particle parked 500 m below the
 // road for that render only. Off-screen geometry is clipped, so nothing visible changes.
-let warmUpFrames = 2;
+let warmUpFrames = 0;
 app.on('race:prepare', () => { warmUpFrames = 2; });
 // T063 follow-up: start-up loads ~30 assets. Restarting the warm-up on every 'load' gave the home
 // screen a pair of ~680-draw-call frames (a visible hitch on phones) per arriving asset. Now a load
 // only flags that a warm-up is wanted; it runs once nothing is still loading, or at the latest
 // WARM_UP_MAX_WAIT_S after the previous warm-up if loading drags on (slow networks, early Play).
 const WARM_UP_MAX_WAIT_S = 2.5;
-let warmUpWanted = false;
+let warmUpWanted = true;
 let sinceWarmUp = 0;
 app.on('update', (dt: number) => {
   sinceWarmUp += dt;
@@ -941,11 +996,11 @@ app.on('postrender', () => {
   warmedEntities.length = 0;
 });
 
-// Start engine
-app.start();
+// Start engine (patch materials before Frame 0 so shaders compile once)
 if (ANIME_LOOK) {
   initAnimeLook(app);
 }
+app.start();
 window.dispatchEvent(new Event('lakhey-ready'));
 
 // Expose engine handles for profiling and diagnostics

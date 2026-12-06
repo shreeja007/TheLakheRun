@@ -323,9 +323,9 @@ export class GuardianController {
     // Proximity tension ratio: 0.0 at far safety (4.5m) to 1.0 at intense danger (2.2m)
     const proximityRatio = Math.max(0, Math.min(1.0, (4.5 - this.followDistance) / 2.3));
 
-    // Dynamic recovery drift back toward standard follow distance during clean running
+    // Dynamic recovery drift back toward standard follow distance during clean running (~5.9s from edge surge)
     if (isRunning && this.state === 'TRACKING' && Math.abs(this.targetFollowDistance - GuardianController.DEFAULT_FOLLOW_DISTANCE) > 0.05) {
-      const recoverySpeed = 0.22;
+      const recoverySpeed = this.targetFollowDistance < GuardianController.DEFAULT_FOLLOW_DISTANCE ? 0.33 : 0.22;
       const driftDir = Math.sign(GuardianController.DEFAULT_FOLLOW_DISTANCE - this.targetFollowDistance);
       this.targetFollowDistance += driftDir * Math.min(Math.abs(GuardianController.DEFAULT_FOLLOW_DISTANCE - this.targetFollowDistance), recoverySpeed * dt);
     }
@@ -418,14 +418,12 @@ export class GuardianController {
       visualYDrop = 0;
       visualOpacity = 1.0;
     } else {
-      // At standard follow distance (4.2m), Lakhey sits just 2.4m in front of the chase camera.
-      // Lower him and fade him while in the camera's near region; as he closes in during danger surges,
-      // smoothly bring him up and fully opaque so the threat is clearly readable.
+      // Keep Lakhey visibly framing the trailing chase even at safe follow distance (4.2m),
+      // while ramping up opacity & posture cleanly as he surges close.
       const dangerRatio = Math.max(0, Math.min(1.0, (3.8 - this.followDistance) / 1.4));
-      const baseDrop = (1.0 - dangerRatio) * 0.9;
+      const baseDrop = (1.0 - dangerRatio) * 0.22;
       visualYDrop = baseDrop * (1.0 - this.hopVisibility);
-      // Supervisor: keep him partly visible at rest so the chase never disappears.
-      const baseOpacity = 0.4 + 0.6 * dangerRatio;
+      const baseOpacity = 0.72 + 0.28 * dangerRatio;
       visualOpacity = baseOpacity + (1.0 - baseOpacity) * this.hopVisibility;
     }
 
@@ -444,11 +442,17 @@ export class GuardianController {
     }
     this.currentZ = playerZ + this.followDistance - dynamicSurge * (1.0 - hop) * (1.0 - 0.6 * closeTracking);
 
-    // C-01: Lakhey small visual-only sideways offset toward road centre when close to help framing
+    // C-01: Lakhey small visual-only sideways & forward framing bias when far so his crown/mask remain visible in chase cam
+    const dangerRatioVis = Math.max(0, Math.min(1.0, (4.2 - this.followDistance) / 1.8));
+    const visualForwardBias = (isRunning && this.state === 'TRACKING') ? (1.0 - dangerRatioVis) * 0.55 : 0;
     const visualCenterOffset = (this.state === 'TRACKING' && isRunning) ? -this.currentX * 0.12 * closeFactor : 0;
 
     // Apply positions (the sway shifts him a little sideways without changing his lane-follow target)
-    this.entity.setPosition(this.currentX + sway * 0.12 * (1.0 - 0.3 * closeFactor) + visualCenterOffset, this.currentY, this.currentZ);
+    this.entity.setPosition(
+      this.currentX + sway * 0.12 * (1.0 - 0.3 * closeFactor) + visualCenterOffset,
+      this.currentY,
+      this.currentZ - visualForwardBias
+    );
     this.setVisualOpacity(visualOpacity);
 
     // Apply arm rotations to fallback boxes

@@ -13,6 +13,7 @@ import {
 import { LaneIndex } from '../types';
 import { RoadView } from './RoadView';
 import { ActiveObstacle } from './ObstacleManager';
+import { isInChargeStampede, isLaneClearForSpan, isStationaryVaultHurdle, pickSafeLaneForSpan } from './PickupPlacement';
 import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
 import { getSoftShadowTexture } from '../runner/GroundShadow';
 
@@ -256,7 +257,11 @@ export class CollectibleManager {
     for (let i = this.activeCoins.length - 1; i >= 0; i--) {
       const coin = this.activeCoins[i];
 
-      if (coin.z > recycleThreshold || coin.isCollected) {
+      if (
+        coin.z > recycleThreshold ||
+        coin.isCollected ||
+        (coin.baseY < 1.2 && coin.z < playerZ - 1.0 && isInChargeStampede(coin.lane, coin.z, activeObstacles))
+      ) {
         coin.active = false;
         coin.entity.enabled = false;
         coin.shadowEntity.enabled = false;
@@ -382,20 +387,30 @@ export class CollectibleManager {
   }
 
   private spawnCoinPattern(z: number, activeObstacles: ActiveObstacle[]): void {
-    // Check if there is an obstacle near this Z to create an airborne parkour vault arc!
-    const nearbyObstacle = activeObstacles.find(
-      (obs) => Math.abs(obs.z - z) < 6.0 && (obs.type === 'LOW_BARRIER' || obs.type === 'ROLLING_MATKA')
+    // Check if there is a stationary low hurdle near this Z with clear airspace above it.
+    const hurdle = activeObstacles.find(
+      (obs) =>
+        isStationaryVaultHurdle(obs) &&
+        Math.abs(obs.z - z) < 6.0 &&
+        isLaneClearForSpan(obs.lane, obs.z - 3.2, obs.z + 3.2, activeObstacles, obs)
     );
 
-    if (nearbyObstacle) {
-      // Spawn airborne vault arc directly over hurdle!
-      this.spawnVaultArc(nearbyObstacle.lane, nearbyObstacle.z);
-    } else {
-      // Spawn ground trail in an open lane
-      const lanes: LaneIndex[] = [-1, 0, 1];
-      const laneIndex = Math.floor(this.random() * 3);
-      const lane = lanes[laneIndex];
-      this.spawnGroundTrail(lane, z, 4);
+    if (hurdle) {
+      // Spawn airborne vault arc directly over hurdle.
+      this.spawnVaultArc(hurdle.lane, hurdle.z);
+      return;
+    }
+
+    const lanes: LaneIndex[] = [-1, 0, 1];
+    const preferredLane = lanes[Math.floor(this.random() * 3)];
+
+    // Otherwise pick an unobstructed lane across the 4-coin ground trail [trailZ - 7.8, trailZ + 1.2].
+    for (const trailZ of [z, z - 4.0]) {
+      const safeLane = pickSafeLaneForSpan(trailZ - 7.8, trailZ + 1.2, activeObstacles, preferredLane, () => this.random());
+      if (safeLane !== null) {
+        this.spawnGroundTrail(safeLane, trailZ, 4);
+        return;
+      }
     }
   }
 

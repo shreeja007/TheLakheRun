@@ -8,6 +8,7 @@ import {
   BLEND_ADDITIVE,
   CULLFACE_NONE,
 } from 'playcanvas';
+import type { ObstacleType } from '../types';
 
 type ParticleCategory = 'DUST' | 'RING' | 'SPARKLE' | 'SHARD' | 'MOTE';
 
@@ -837,6 +838,10 @@ export class ParticleFxManager {
       p.rotSpeedY = (Math.random() - 0.5) * 900;
       p.rotSpeedZ = (Math.random() - 0.5) * 900;
 
+      p.material.diffuse.set(0.82, 0.36, 0.12);
+      p.material.emissive.set(0.2, 0.08, 0.02);
+      p.material.update();
+
       p.entity.enabled = true;
       p.entity.setPosition(p.x, p.y, p.z);
       p.entity.setEulerAngles(p.rotX, p.rotY, p.rotZ);
@@ -878,6 +883,182 @@ export class ParticleFxManager {
       p.entity.setPosition(p.x, p.y, p.z);
       p.entity.setEulerAngles(p.rotX, p.rotY, p.rotZ);
       p.entity.setLocalScale(p.currentScale, p.currentScale, p.currentScale);
+    }
+  }
+
+  /** Ground shockwave ring + hoof stomp dust when a charging Pulu Kisi locks onto a lane. */
+  public emitPuluWindupStomp(x: number, z: number): void {
+    const ring = this.getFreeParticle('RING');
+    if (ring) {
+      ring.active = true;
+      ring.x = x;
+      ring.y = 0.04;
+      ring.z = z;
+      ring.vx = 0;
+      ring.vy = 0;
+      ring.vz = 0;
+      ring.gravity = 0;
+      ring.scaleStart = 0.7;
+      ring.scaleEnd = 2.8;
+      ring.currentScale = ring.scaleStart;
+      ring.life = 0;
+      ring.maxLife = 0.32;
+      ring.startOpacity = 0.95;
+      ring.entity.enabled = true;
+      ring.entity.setPosition(ring.x, ring.y, ring.z);
+      ring.entity.setLocalScale(ring.scaleStart, 1.0, ring.scaleStart);
+    }
+
+    for (let i = 0; i < 8; i++) {
+      const p = this.getFreeParticle('DUST');
+      if (!p) break;
+      const angle = (i / 8) * Math.PI * 2.0 + Math.random() * 0.25;
+      const speed = 2.2 + Math.random() * 1.4;
+      p.active = true;
+      p.x = x + Math.cos(angle) * 0.3;
+      p.y = 0.08;
+      p.z = z + Math.sin(angle) * 0.3;
+      p.vx = Math.cos(angle) * speed;
+      p.vy = 0.7 + Math.random() * 0.5;
+      p.vz = Math.sin(angle) * speed;
+      p.gravity = -1.4;
+      p.scaleStart = 0.14;
+      p.scaleEnd = 0.36;
+      p.currentScale = p.scaleStart;
+      p.life = 0;
+      p.maxLife = 0.45;
+      p.startOpacity = 0.88;
+      p.rotX = Math.random() * 360;
+      p.rotY = Math.random() * 360;
+      p.rotZ = Math.random() * 360;
+      p.rotSpeedX = (Math.random() - 0.5) * 320;
+      p.rotSpeedY = (Math.random() - 0.5) * 320;
+      p.rotSpeedZ = (Math.random() - 0.5) * 320;
+      p.entity.enabled = true;
+      p.entity.setPosition(p.x, p.y, p.z);
+      p.entity.setEulerAngles(p.rotX, p.rotY, p.rotZ);
+      p.entity.setLocalScale(p.currentScale, p.currentScale, p.currentScale);
+    }
+  }
+
+  /** Heavy forward-blasted debris, shockwave ring, and dust eruption when Pulu Kisi smashes an obstacle. */
+  public emitPuluSmashDebris(x: number, y: number, z: number, obstacleType: ObstacleType): void {
+    const ring = this.getFreeParticle('RING');
+    if (ring) {
+      ring.active = true;
+      ring.x = x;
+      ring.y = 0.06;
+      ring.z = z;
+      ring.vx = 0;
+      ring.vy = 0;
+      ring.vz = 3.5;
+      ring.gravity = 0;
+      ring.scaleStart = 0.65;
+      ring.scaleEnd = 3.2;
+      ring.currentScale = ring.scaleStart;
+      ring.life = 0;
+      ring.maxLife = 0.28;
+      ring.startOpacity = 0.95;
+      ring.entity.enabled = true;
+      ring.entity.setPosition(ring.x, ring.y, ring.z);
+      ring.entity.setLocalScale(ring.scaleStart, 1.0, ring.scaleStart);
+    }
+
+    let dr = 0.72, dg = 0.44, db = 0.20, er = 0.22, eg = 0.12, eb = 0.04;
+    if (obstacleType === 'ROLLING_MATKA') {
+      dr = 0.86; dg = 0.36; db = 0.14; er = 0.28; eg = 0.10; eb = 0.03;
+    } else if (obstacleType === 'TALL_BLOCK' || obstacleType === 'OVERHEAD_BEAM') {
+      dr = 0.84; dg = 0.26; db = 0.18; er = 0.28; eg = 0.14; eb = 0.04;
+    } else if (obstacleType === 'SLIDING_GATE') {
+      dr = 0.34; dg = 0.36; db = 0.42; er = 0.18; eg = 0.16; eb = 0.10;
+    }
+
+    for (let i = 0; i < 14; i++) {
+      const p = this.getFreeParticle('SHARD');
+      if (!p) break;
+      p.active = true;
+      p.x = x + (Math.random() - 0.5) * 0.85;
+      p.y = Math.max(0.25, y + Math.random() * 0.65);
+      p.z = z + (Math.random() - 0.5) * 0.45;
+      p.vx = (Math.random() - 0.5) * 6.8;
+      p.vy = 3.2 + Math.random() * 3.8;
+      p.vz = 5.5 + Math.random() * 5.8;
+      p.gravity = -13.5;
+      p.scaleStart = 0.24 + Math.random() * 0.08;
+      p.scaleEnd = 0.09;
+      p.currentScale = p.scaleStart;
+      p.life = 0;
+      p.maxLife = 0.58;
+      p.startOpacity = 1.0;
+      p.rotX = Math.random() * 360;
+      p.rotY = Math.random() * 360;
+      p.rotZ = Math.random() * 360;
+      p.rotSpeedX = (Math.random() - 0.5) * 1100;
+      p.rotSpeedY = (Math.random() - 0.5) * 1100;
+      p.rotSpeedZ = (Math.random() - 0.5) * 1100;
+      p.material.diffuse.set(dr, dg, db);
+      p.material.emissive.set(er, eg, eb);
+      p.material.update();
+      p.entity.enabled = true;
+      p.entity.setPosition(p.x, p.y, p.z);
+      p.entity.setEulerAngles(p.rotX, p.rotY, p.rotZ);
+      p.entity.setLocalScale(p.currentScale, p.currentScale, p.currentScale);
+    }
+
+    for (let i = 0; i < 8; i++) {
+      const p = this.getFreeParticle('DUST');
+      if (!p) break;
+      const side = i % 2 === 0 ? -1 : 1;
+      p.active = true;
+      p.x = x + side * (0.25 + Math.random() * 0.35);
+      p.y = 0.16 + Math.random() * 0.35;
+      p.z = z + Math.random() * 0.4;
+      p.vx = side * (2.6 + Math.random() * 2.2);
+      p.vy = 1.1 + Math.random() * 1.1;
+      p.vz = 3.0 + Math.random() * 2.5;
+      p.gravity = -1.8;
+      p.scaleStart = 0.15;
+      p.scaleEnd = 0.36;
+      p.currentScale = p.scaleStart;
+      p.life = 0;
+      p.maxLife = 0.46;
+      p.startOpacity = 0.9;
+      p.rotX = Math.random() * 360;
+      p.rotY = Math.random() * 360;
+      p.rotZ = Math.random() * 360;
+      p.rotSpeedX = (Math.random() - 0.5) * 420;
+      p.rotSpeedY = (Math.random() - 0.5) * 420;
+      p.rotSpeedZ = (Math.random() - 0.5) * 420;
+      p.entity.enabled = true;
+      p.entity.setPosition(p.x, p.y, p.z);
+      p.entity.setEulerAngles(p.rotX, p.rotY, p.rotZ);
+      p.entity.setLocalScale(p.currentScale, p.currentScale, p.currentScale);
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const sp = this.getFreeParticle('SPARKLE');
+      if (!sp) break;
+      sp.active = true;
+      sp.x = x + (Math.random() - 0.5) * 0.7;
+      sp.y = 0.4 + Math.random() * 0.6;
+      sp.z = z;
+      sp.vx = (Math.random() - 0.5) * 5.2;
+      sp.vy = 2.0 + Math.random() * 2.5;
+      sp.vz = 4.2 + Math.random() * 3.5;
+      sp.gravity = -6.0;
+      sp.scaleStart = 0.2;
+      sp.scaleEnd = 0.03;
+      sp.currentScale = sp.scaleStart;
+      sp.life = 0;
+      sp.maxLife = 0.38;
+      sp.startOpacity = 1.0;
+      sp.material.diffuse.set(1.0, 0.78, 0.25);
+      sp.material.emissive.set(1.0, 0.58, 0.14);
+      sp.material.update();
+      sp.entity.enabled = true;
+      sp.entity.setPosition(sp.x, sp.y, sp.z);
+      sp.entity.setEulerAngles(0, 0, 0);
+      sp.entity.setLocalScale(sp.currentScale, sp.currentScale, sp.currentScale);
     }
   }
 

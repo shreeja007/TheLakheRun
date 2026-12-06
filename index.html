@@ -444,9 +444,10 @@
       height: 9px;
       border-radius: 60% 40% 60% 0;
       background: #f59e0b;
-      opacity: 0.95;
+      opacity: 0;
+      transform: translateY(-28px) scale(0.6);
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-      animation: petalTumble 2.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      animation: petalTumble 2.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
     }
     .confetti-petal.deep-saffron {
       background: #ea580c;
@@ -456,8 +457,10 @@
       width: 9px;
       height: 9px;
       background: #fef08a;
+      opacity: 0;
+      transform: translateY(-28px) scale(0.6);
       box-shadow: 0 0 8px rgba(254, 240, 138, 0.9);
-      animation: petalTumble 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      animation: petalTumble 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
     }
     @keyframes petalTumble {
       0% {
@@ -593,14 +596,17 @@
       background: rgba(30, 41, 59, 0.7);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 10px;
-      padding: 12px;
+      padding: 12px 14px;
       margin-bottom: 16px;
-      display: flex;
-      justify-content: space-around;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
     }
     .summary-col {
       display: flex;
       flex-direction: column;
+      align-items: center;
+      min-width: 0;
     }
     .summary-val {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -613,6 +619,12 @@
       font-weight: 700;
       color: #94a3b8;
       text-transform: uppercase;
+    }
+    .summary-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: #fde68a;
+      margin-top: 1px;
     }
     .new-record-pill {
       font-size: 11px;
@@ -892,6 +904,7 @@
           </button>
         </div>
         <div class="menu-tools">
+          <button id="btn-bazaar" class="audio-btn" type="button">🛍️ Bazaar</button>
           <button id="btn-help" class="audio-btn" type="button">How to play</button>
           <button id="btn-home-screen" class="audio-btn" type="button">Add to home screen</button>
         </div>
@@ -921,6 +934,7 @@
       <p class="menu-eyebrow">TAKE A BREATHER</p>
       <h2 id="pause-title">Run paused</h2>
       <p>Your run is waiting right here.</p>
+      <div id="pause-missions-row" class="missions-strip"></div>
       <button id="btn-resume" class="retry-btn" type="button">Resume run</button>
     </section>
 
@@ -938,16 +952,26 @@
           <span class="summary-lbl">Distance</span>
         </div>
         <div class="summary-col">
+          <span id="modal-total-score-val" class="summary-val">0</span>
+          <span class="summary-lbl">Score</span>
+          <span id="modal-bonus-sub" class="summary-sub hidden"></span>
+        </div>
+        <div class="summary-col">
           <span id="modal-coins-val" class="summary-val">0</span>
           <span class="summary-lbl">🪙 Coins</span>
         </div>
         <div class="summary-col">
           <span id="modal-best-val" class="summary-val">0.0m</span>
-          <span class="summary-lbl">Personal Best</span>
+          <span class="summary-lbl">Best Distance</span>
+          <span id="modal-best-score-sub" class="summary-sub">Best score: 0</span>
         </div>
       </div>
 
-      <button id="btn-modal-retry" class="retry-btn" type="button">🔄 CHALLENGE AGAIN</button>
+      <div id="modal-missions-row" class="missions-strip"></div>
+      <div class="gameover-actions">
+        <button id="btn-modal-retry" class="retry-btn" type="button">🔄 CHALLENGE AGAIN</button>
+        <button id="btn-gameover-bazaar" class="sub-btn" type="button">🛍️ Bazaar &amp; Missions</button>
+      </div>
       <div class="gameover-hint">Press Space, Enter, or tap to retry</div>
     </div>
 
@@ -986,7 +1010,7 @@
     <p id="tutorial-hint">Swipe left to change lanes.</p>
     <div id="tutorial-pad" aria-label="Swipe practice area">
       <span id="tutorial-symbol" aria-hidden="true">←</span>
-      <span>SWIPE HERE</span>
+      <span id="tutorial-pad-label">SWIPE HERE</span>
     </div>
     <p id="tutorial-keyboard" class="support-text"></p>
     <p id="tutorial-feedback" class="support-text" role="status" aria-live="polite">Practise here. Your run hasn’t started.</p>
@@ -1010,12 +1034,53 @@
     </div>
     <label class="setting-toggle"><input id="setting-shake" type="checkbox"> Reduce screen shake</label>
     <label class="setting-toggle"><input id="setting-buttons" type="checkbox"> Show on-screen buttons</label>
+    <label class="setting-toggle"><input id="setting-tap-steer" type="checkbox"> Tap left/right screen edges to steer</label>
     <label class="setting-toggle"><input id="setting-vibration" type="checkbox"> Vibration</label>
     <p id="setting-vibration-note" class="support-text" hidden>This browser can’t vibrate (iPhone and iPad browsers don’t support it). Sound and screen feedback still work.</p>
     <p id="settings-status" class="support-text" role="status" aria-live="polite">Saved on this device.</p>
     <p id="race-static-note" class="support-text" hidden>2-player Friend Race unlocks automatically when hosted with a race server (local Wi-Fi or LAN).</p>
     <div class="dialog-actions">
       <button id="settings-done" class="retry-btn" type="button">Done</button>
+    </div>
+  </dialog>
+  <dialog id="bazaar-dialog" class="mobile-dialog" aria-labelledby="bazaar-title">
+    <div class="bazaar-header">
+      <div>
+        <p class="menu-eyebrow">INDRA JATRA REWARDS</p>
+        <h2 id="bazaar-title">Festival Bazaar</h2>
+      </div>
+      <div class="bazaar-wallet-pill">
+        <span id="bazaar-wallet-val">🪙 0</span>
+        <small id="bazaar-rank-val">Alley Challenger</small>
+      </div>
+    </div>
+    <section class="bazaar-section">
+      <h3>Active Run Missions</h3>
+      <ul id="bazaar-missions-list" class="missions-list"></ul>
+    </section>
+    <section class="bazaar-section">
+      <h3>Tuku Runner Outfits</h3>
+      <div id="bazaar-skins-grid" class="bazaar-skins-grid"></div>
+    </section>
+    <section class="bazaar-section bazaar-charm-row">
+      <div>
+        <strong>🛡️ Sel Roti Head-Start Charm</strong>
+        <p class="support-text" id="bazaar-charm-owned">Carried: 0 / 3</p>
+      </div>
+      <button id="btn-buy-charm" class="sub-btn" type="button">Buy Charm · 🪙 20</button>
+    </section>
+    <section class="bazaar-section">
+      <h3>Festival Field Guide</h3>
+      <div class="guide-grid">
+        <div><strong>🥨 Sel Roti</strong> · Absorbs 1 crash (extra grants +5🪙).</div>
+        <div><strong>🍲 Samay Baji</strong> · Lakhey pauses 2.8s to feast.</div>
+        <div><strong>🎏 Lung-ta Flags</strong> · Soft graze only — slide underneath!</div>
+        <div><strong>🐘 Pulu Kisi</strong> · Sacred charging elephant — dodge lane!</div>
+      </div>
+    </section>
+    <p id="bazaar-status" class="support-text" role="status" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button id="bazaar-close" class="retry-btn" type="button">Close</button>
     </div>
   </dialog>
   <dialog id="home-screen-dialog" class="mobile-dialog" aria-labelledby="home-screen-title">

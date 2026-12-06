@@ -1,7 +1,9 @@
 import {
   Application,
   Color,
+  createTorus,
   Entity,
+  MeshInstance,
   Quat,
   StandardMaterial,
   Vec3,
@@ -24,6 +26,7 @@ import { RIVAL_JOINTS } from '../multiplayer/RivalPose';
 import { createSoftGroundShadow } from './GroundShadow';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
+import { TUKU_SKINS, type TukuSkinId } from '../game/ProgressionManager';
 
 export { JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES };
 
@@ -153,6 +156,10 @@ export class PlayerController {
   private shieldRingEntity?: Entity;
 
   // Athletic Stride & Footstep cadence
+  private appRef?: Application;
+  private scarfMat?: StandardMaterial;
+  private currentSkinId: TukuSkinId = 'teal';
+  private tukuBatchId?: number;
   private strideTime = 0;
   private lastStepPhase = 0;
   private onFootstepCb?: () => void;
@@ -168,6 +175,7 @@ export class PlayerController {
   private shakeScale = 1; // T039 setting: 0 turns camera shake off
 
   constructor(app: Application, camera: Entity) {
+    this.appRef = app;
     this.cameraEntity = camera;
 
     // Root player entity
@@ -207,6 +215,7 @@ export class PlayerController {
     scarfMat.diffuse = new Color(0.55, 0.25, 0.29);
     scarfMat.gloss = 0.3;
     scarfMat.update();
+    this.scarfMat = scarfMat;
 
     const scarf = new Entity('Scarf');
     scarf.addComponent('render', { type: 'box' });
@@ -270,26 +279,54 @@ export class PlayerController {
             applyAnimeLookToEntity(modelEntity, true, 0.02, undefined, { rim: true });
           }
 
-          batchArticulatedModel(app, 'TukuBatch', modelEntity);
+          this.tukuBatchId = batchArticulatedModel(app, 'TukuBatch', modelEntity);
+          this.applyOutfitTheme(this.currentSkinId);
         }
       }
     });
 
-    // Sel Roti shield orbiting aura ring (T046)
+    // Sel Roti shield orbiting aura ring (T046 + sculpted Blender halo)
     const shieldAuraMat = new StandardMaterial();
-    shieldAuraMat.diffuse = new Color(1.0, 0.84, 0.28);
-    shieldAuraMat.emissive = new Color(0.95, 0.68, 0.15);
-    shieldAuraMat.opacity = 0.55;
+    shieldAuraMat.diffuse = new Color(0.96, 0.68, 0.18);
+    shieldAuraMat.emissive = new Color(0.88, 0.56, 0.10);
+    shieldAuraMat.opacity = 0.88;
     shieldAuraMat.blendType = 2; // pc.BLEND_NORMAL
     shieldAuraMat.cull = 0; // Double-sided
     shieldAuraMat.update();
 
+    const fallbackTorus = createTorus(app.graphicsDevice, {
+      tubeRadius: 0.035,
+      ringRadius: 0.58,
+      segments: 32,
+      sides: 10,
+    });
     this.shieldRingEntity = new Entity('PlayerPrasadShieldRing');
-    this.shieldRingEntity.addComponent('render', { type: 'cylinder', material: shieldAuraMat });
-    this.shieldRingEntity.setLocalScale(1.18, 0.04, 1.18);
-    this.shieldRingEntity.setLocalPosition(0, 0.15, 0);
+    this.shieldRingEntity.addComponent('render', {
+      meshInstances: [new MeshInstance(fallbackTorus, shieldAuraMat)],
+    });
+    this.shieldRingEntity.setLocalPosition(0, 0.25, 0);
+    this.shieldRingEntity.setLocalEulerAngles(14, 0, 8);
     this.shieldRingEntity.enabled = false;
     this.entity.addChild(this.shieldRingEntity);
+
+    // Upgrade synchronously available torus with sculpted Blender Sel Roti halo when loaded
+    app.assets.loadFromUrl(assetUrl('models/sel_roti_shield.glb'), 'container', (err, asset) => {
+      if (!err && asset && asset.resource && this.shieldRingEntity) {
+        const haloModel = (asset.resource as any).instantiateRenderEntity();
+        if (haloModel) {
+          haloModel.name = 'SelRotiShieldModel';
+          haloModel.setLocalScale(1, 1, 1);
+          haloModel.setLocalEulerAngles(0, 0, 0);
+          if (ANIME_LOOK) {
+            applyAnimeLookToEntity(haloModel, { outline: false });
+          }
+          if (this.shieldRingEntity.render) {
+            this.shieldRingEntity.render.enabled = false;
+          }
+          this.shieldRingEntity.addChild(haloModel);
+        }
+      }
+    });
 
     app.root.addChild(this.entity);
 
@@ -606,26 +643,35 @@ export class PlayerController {
     } else if (this.isIntroPanning) {
       this.introPanTime += dt;
       const panProgress = Math.min(1.0, this.introPanTime / PlayerController.INTRO_PAN_DURATION);
+      const visProgress = Math.min(1.0, this.introPanTime / Math.max(0.05, this.introCameraDuration));
 
-      // Phase 1 (0.00s -> 0.42s): The Climax Tease Leap ("Catch me if you can!")
+      // Keep forward speed/distance progression identical across first intro & retry,
+      // while syncing Tuku's turn-around yaw with the shortened retry camera pan.
       if (this.introPanTime < 0.42) {
         speedFactor = 0.0;
-        this.teaseYaw = 160.0;
+      } else if (this.introPanTime < 0.85) {
+        const tB = (this.introPanTime - 0.42) / 0.43;
+        const sSpin = tB * tB * (3.0 - 2.0 * tB);
+        speedFactor = sSpin * 0.45;
+      } else {
+        const tC = Math.min(1.0, (this.introPanTime - 0.85) / 0.60);
+        speedFactor = 0.45 + 0.55 * tC;
       }
-      // Phase 2 (0.42s -> 0.85s): The 180° Spin Takeoff!
-      else if (this.introPanTime < 0.85) {
+
+      if (this.introCameraDuration < PlayerController.INTRO_PAN_DURATION - 0.05) {
+        const fastS = visProgress * visProgress * (3.0 - 2.0 * visProgress);
+        this.teaseYaw = 160.0 * (1.0 - fastS);
+        this.currentX = 0.45 * (1.0 - fastS);
+      } else if (this.introPanTime < 0.42) {
+        this.teaseYaw = 160.0;
+      } else if (this.introPanTime < 0.85) {
         const tB = (this.introPanTime - 0.42) / 0.43;
         const sSpin = tB * tB * (3.0 - 2.0 * tB);
         this.teaseYaw = 160.0 * (1.0 - sSpin);
         this.currentX = 0.45 * (1.0 - sSpin);
-        speedFactor = sSpin * 0.45;
-      }
-      // Phase 3 (0.85s -> 1.45s): Full Sprint Acceleration & Third-Person Camera Lock
-      else {
+      } else {
         this.teaseYaw = 0.0;
         this.currentX = 0.0;
-        const tC = Math.min(1.0, (this.introPanTime - 0.85) / 0.60);
-        speedFactor = 0.45 + 0.55 * tC;
       }
 
       if (panProgress >= 1.0) {
@@ -809,7 +855,8 @@ export class PlayerController {
       this.collisionFlashTimer -= dt;
       if (this.collisionFlashTimer <= 0) {
         this.collisionFlashTimer = 0;
-        this.bodyMat.diffuse.set(0.184, 0.471, 0.459); // Restore Tuku Teal
+        const skin = TUKU_SKINS.find((s) => s.id === this.currentSkinId) ?? TUKU_SKINS[0];
+        this.bodyMat.diffuse.set(...skin.jacketRgb);
         this.bodyMat.update();
       }
     }
@@ -993,8 +1040,8 @@ export class PlayerController {
           this.scarfTailNode?.setLocalEulerAngles(-18.0 - tuckCurve * 26.0, 0, 0);
         }
       } else if (this.isIntroPanning) {
-        // Dynamic launch transition: turns forward from standoff glance into full sprint
-        const panProgress = Math.min(1.0, this.introPanTime / PlayerController.INTRO_PAN_DURATION);
+        // Dynamic launch transition: sync pose blend with the active camera pan duration
+        const panProgress = Math.min(1.0, this.introPanTime / Math.max(0.05, this.introCameraDuration));
         const s = panProgress * panProgress * (3.0 - 2.0 * panProgress);
 
         const legSwing = Math.sin(this.strideTime) * 32.0 * s;
@@ -1975,8 +2022,7 @@ export class PlayerController {
     this.collisionFlashTimer = 0;
     this.cameraShakeTime = 0;
     this.cameraShakeMagnitude = 0;
-    this.bodyMat.diffuse.set(0.184, 0.471, 0.459);
-    this.bodyMat.update();
+    this.applyOutfitTheme(this.currentSkinId);
 
     this.isReadyStandoff = true;
     this.isIntroPanning = false;
@@ -2066,6 +2112,49 @@ export class PlayerController {
     this.isShieldActive = active;
     if (this.shieldRingEntity) {
       this.shieldRingEntity.enabled = active;
+    }
+  }
+
+  public applyOutfitTheme(skinId: TukuSkinId): void {
+    this.currentSkinId = skinId;
+    const skin = TUKU_SKINS.find((s) => s.id === skinId) ?? TUKU_SKINS[0];
+
+    this.bodyMat.diffuse.set(...skin.jacketRgb);
+    this.bodyMat.update();
+    if (this.scarfMat) {
+      this.scarfMat.diffuse.set(...skin.scarfRgb);
+      this.scarfMat.update();
+    }
+
+    const applyToMat = (mat: StandardMaterial | undefined | null) => {
+      if (!mat) return;
+      if (mat.name === 'Mat_TealJacket') {
+        mat.diffuse.set(...skin.jacketRgb);
+        mat.update();
+      } else if (mat.name === 'Mat_MaroonScarf') {
+        mat.diffuse.set(...skin.scarfRgb);
+        mat.update();
+      } else if (mat.name === 'Mat_MarigoldAccent') {
+        mat.diffuse.set(...skin.accentRgb);
+        mat.update();
+      }
+    };
+
+    if (this.modelRoot) {
+      for (const r of this.modelRoot.findComponents('render')) {
+        const mis = (r as any).meshInstances as Array<{ material?: StandardMaterial }> | undefined;
+        if (!mis) continue;
+        for (const mi of mis) applyToMat(mi.material);
+      }
+    }
+
+    const batches = (this.appRef?.batcher as any)?._batchList as Array<{ batchGroupId: number; meshInstance?: { material?: StandardMaterial } }> | undefined;
+    if (batches && this.tukuBatchId !== undefined) {
+      for (const batch of batches) {
+        if (batch.batchGroupId === this.tukuBatchId) {
+          applyToMat(batch.meshInstance?.material);
+        }
+      }
     }
   }
 

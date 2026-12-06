@@ -14,6 +14,7 @@ import { runSpeedAt, rowSpacingAt, RACE_TOTAL_DISTANCE, FINAL_STRETCH_DISTANCE }
 import { Haptics } from './Haptics';
 import { GameSettings } from './Settings';
 import { BestMarker } from '../world/BestMarker';
+import { ProgressionManager } from './ProgressionManager';
 
 export interface GameTelemetryPayload {
   runId: number;
@@ -67,6 +68,8 @@ export class GameManager {
   private fx: ParticleFxManager;
   private haptics = new Haptics();
   private bestMarker: BestMarker;
+  private progression: ProgressionManager;
+  private lastSoloMilestone = 0;
 
   private activeSkillCallout?: SkillCalloutEvent;
   private isRecordBrokenInRun = false;
@@ -103,6 +106,7 @@ export class GameManager {
 
   private teaseChallengeState: 'IDLE' | 'CHALLENGE_ACTIVE' | 'BURST_ACTIVE' | 'COOLDOWN' = 'IDLE';
   private teaseTimer = 0;
+  private pendingTeaseTimer = 0;
   private isRaceFinishedState = false;
   private hasCrossedFinish = false;
   private finishCrossingTime = 0;
@@ -129,6 +133,8 @@ export class GameManager {
     this.sound = new SoundManager();
     this.fx = new ParticleFxManager(app);
     this.bestMarker = new BestMarker(app, camera, document.getElementById('overlay'));
+    this.progression = new ProgressionManager();
+    this.player.applyOutfitTheme(this.progression.getEquippedSkin());
 
     // Hook athletic player footsteps, landings, jumps, slides, and dodge skids
     this.player.onFootstep(() => {
@@ -212,15 +218,31 @@ export class GameManager {
     this.obstacleManager.onPuluKisiCharge(() => {
       if (this.state !== 'RUNNING') return;
       this.sound.playPuluKisiBell(0);
-      this.player.triggerCameraShake(0.06, 0.25);
+      this.player.triggerCameraShake(0.09, 0.30);
       this.activeSkillCallout = {
         type: 'PULU_KISI_CHARGE',
         title: '🐘 Pulu Kisi charges! Change lanes!',
-        subtitle: 'Searching for its master: get out of the way',
+        subtitle: 'Tearing through the street — dodge its path!',
         points: 0,
         multiplier: this.scoreManager.getMultiplier(),
         timestamp: performance.now(),
       };
+    });
+    this.obstacleManager.onPuluWindupStomp((x, z) => {
+      if (this.state === 'RUNNING') {
+        this.fx.emitPuluWindupStomp(x, z);
+      }
+    });
+    this.obstacleManager.onPuluSmashObstacle((type, x, y, z, _smashedCount, distToPlayer) => {
+      if (this.state !== 'RUNNING') return;
+      this.fx.emitPuluSmashDebris(x, y, z, type);
+      this.sound.playPuluSmash(type, distToPlayer);
+      const proximity = Math.max(0.25, 1 - distToPlayer / 48);
+      this.player.triggerCameraShake(0.11 * proximity, 0.22);
+      if (distToPlayer < 26) {
+        this.haptics.bump();
+      }
+      this.onPuluSmashCb?.(distToPlayer);
     });
 
     // Hook distant chariot procession spectacle audio (Dhime drum & Bhusya bronze cymbals)
@@ -239,7 +261,15 @@ export class GameManager {
 
   public handleAction(action: InputAction, source: string): void {
     if (this.actionGuard && !this.actionGuard(action)) return;
-    if (this.state === 'GAME_OVER' || this.state === 'CAUGHT') {
+    if (this.state === 'CAUGHT') {
+      if (action === 'RESET') {
+        this.retry();
+        this.lastInputText = `[${source}] -> Instant Reset Started`;
+        this.notifyTelemetry();
+      }
+      return;
+    }
+    if (this.state === 'GAME_OVER') {
       if (['START', 'RESET', 'RETRY', 'JUMP'].includes(action)) {
         this.retry();
         this.lastInputText = `[${source}] -> Instant Retry Started`;
@@ -300,34 +330,13 @@ export class GameManager {
             this.lastInputText = `[${source}] -> Tease ignored (${this.teaseChallengeState.toLowerCase()})`;
             break;
           }
-          const teaseResult = this.player.triggerTease();
-          if (teaseResult.started) {
+          const teaseOutcome = this.tryStartTease(source);
+          if (teaseOutcome === 'started') {
             actionExecuted = true;
-            this.teaseChallengeState = 'CHALLENGE_ACTIVE';
-            this.teaseTimer = GameManager.TEASE_CHALLENGE_WINDOW;
-            this.sound.playTeaseTaunt();
-            // Provoke Lakhey: angry roar & surge closer (to 2.0m for intense danger!)
-            this.guardian.surgeCloser(2.0);
-            this.guardian.triggerTripleHop(); // the tease makes him dance harder (T060)
-            this.sound.playGuardianRoarExertion();
-
-            const titles = [
-              '😜 "CATCH ME IF YOU CAN!"',
-              '🙌 FESTIVAL DARE!',
-              '😎 "TOO FAST FOR YOU!"',
-            ];
-            const title = titles[teaseResult.variant] || '😜 TEASE DARE!';
-            this.activeSkillCallout = {
-              type: 'TEASE_TAUNT',
-              title,
-              subtitle: 'Clear next hazard for speed burst! (4.5s)',
-              points: 0,
-              multiplier: this.scoreManager.getMultiplier(),
-              timestamp: performance.now(),
-            };
-            this.lastInputText = `[${source}] -> Mid-Run Tease (Taunt #${teaseResult.variant + 1}) OK`;
-          } else {
-            this.lastInputText = `[${source}] -> Tease ignored (${teaseResult.reason})`;
+          } else if (teaseOutcome === 'queued') {
+            actionExecuted = true;
+            this.pendingTeaseTimer = 0.75;
+            this.lastInputText = `[${source}] -> Tease queued for landing!`;
           }
         }
         break;
@@ -335,6 +344,7 @@ export class GameManager {
       case 'START':
         if (this.state === 'READY') {
           this.sound.unlock();
+          this.activateRunStartPerks();
           this.player.startIntroPan();
           this.sound.playIntroFlourish();
           this.sound.startMusic();
@@ -473,6 +483,13 @@ export class GameManager {
         this.fx.emitAmbientBiomeMote(this.player.getX(), this.player.getY(), this.player.getZ(), b.type);
       }
 
+      if (this.pendingTeaseTimer > 0) {
+        this.pendingTeaseTimer -= effectiveDt;
+        if (this.teaseChallengeState === 'IDLE' && this.tryStartTease('Buffered') === 'started') {
+          this.pendingTeaseTimer = 0;
+        }
+      }
+
       // Dynamic tease challenge state and timers
       if (this.teaseChallengeState === 'CHALLENGE_ACTIVE') {
         this.teaseTimer -= effectiveDt;
@@ -518,8 +535,11 @@ export class GameManager {
         }
       }
 
-      // Check Biome Shift Soundscape Flourish
+      // Check Biome Shift Soundscape Flourish & Cycle Atmosphere (Daylight -> Festival Night)
       const curBiomeInfo = this.road.getCurrentBiome(currentDist);
+      const biomeIdx = curBiomeInfo.type === 'DURBAR_ALLEY' ? 0 : curBiomeInfo.type === 'RIVER_CAUSEWAY' ? 1 : 2;
+      const cycleIdx = Math.floor(currentDist / RoadView.TOTAL_CYCLE_LENGTH);
+      this.road.setAtmosphereCycle(cycleIdx);
       if (curBiomeInfo.type !== this.lastBiomeType) {
         this.lastBiomeType = curBiomeInfo.type;
         this.sound.playBiomeEntryFlourish(curBiomeInfo.type);
@@ -528,9 +548,13 @@ export class GameManager {
       // 1–2. Difficulty curve: speed with strategic tease speed burst
       const baseSpeed = runSpeedAt(currentDist);
       const isBoosted = this.teaseChallengeState === 'BURST_ACTIVE';
+      this.sound.setMusicContext(biomeIdx, isBoosted);
       const dynamicSpeed = baseSpeed + (isBoosted ? GameManager.TEASE_BOOST_SPEED : 0);
       this.player.setSpeed(dynamicSpeed);
       this.obstacleManager.spawnSpacing = rowSpacingAt(currentDist, dynamicSpeed);
+      if (!this.raceMode) {
+        this.progression.recordMetric('distance_350', currentDist, true);
+      }
 
       // 3. Dynamic chase tension: drone rumble & tempo escalation
       const gDist = this.guardian.getFollowDistance();
@@ -634,17 +658,46 @@ export class GameManager {
           this.guardian.pushBack(0.8);
           if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
         } else if (skill.type === 'PULU_KISI_EVADED') {
-          title = '🐘 PULU KISI EVADED!';
-          subtitle = '+180 Crossroad Dash';
-          pts = 180;
-          this.sound.playCleanVaultCallout();
-          this.sound.playPuluKisiBell(0);
-          this.triggerHitstop(0.08, 0.35);
-          this.player.triggerCameraShake(0.042, 0.15);
-          this.fx.emitNearMissFriction(this.player.getX(), this.player.getY(), this.player.getZ(), skill.lateralDir);
-          this.player.triggerCheer();
-          this.guardian.pushBack(1.1); // Dashing past Pulu Kisi outpaces Lakhey
-          if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
+          if (skill.puluWasCharge) {
+            const smashed = skill.puluSmashedCount || 0;
+            const bonusCoins = Math.min(5, 3 + smashed);
+            pts = 300 + smashed * 75;
+            this.scoreManager.addCoin(bonusCoins);
+            this.progression.recordMetric('coins', bonusCoins);
+            this.sound.playPuluChargeDodged();
+            this.triggerHitstop(0.11, 0.26);
+            this.player.triggerCameraShake(0.068, 0.22);
+            this.fx.emitNearMissFriction(this.player.getX(), this.player.getY(), this.player.getZ(), skill.lateralDir);
+            this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
+            this.fx.emitCoinSparkle(this.player.getX(), this.player.getY() + 0.9, this.player.getZ());
+            this.player.triggerCheer();
+            this.guardian.pushBack(1.85);
+            if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
+            title = smashed > 0
+              ? `🐘 JUGGERNAUT DODGED! +${bonusCoins}🪙`
+              : `🐘 CHARGE DODGED! +${bonusCoins}🪙`;
+            subtitle = smashed > 0
+              ? `Dodged past ${smashed} smashed barrier${smashed > 1 ? 's' : ''} · +${bonusCoins} Coins`
+              : `Matador sidestep · +${bonusCoins} Coins`;
+          } else {
+            title = '🐘 PULU KISI EVADED!';
+            subtitle = '+180 Crossroad Dash';
+            pts = 180;
+            this.sound.playCleanVaultCallout();
+            this.sound.playPuluKisiBell(0);
+            this.triggerHitstop(0.08, 0.35);
+            this.player.triggerCameraShake(0.042, 0.15);
+            this.fx.emitNearMissFriction(this.player.getX(), this.player.getY(), this.player.getZ(), skill.lateralDir);
+            this.player.triggerCheer();
+            this.guardian.pushBack(1.1); // Dashing past Pulu Kisi outpaces Lakhey
+            if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
+          }
+        }
+
+        if (skill.type === 'CLEAN_VAULT' || skill.type === 'RAZOR_VAULT') {
+          this.progression.recordMetric('vaults', 1);
+        } else if (skill.type === 'CLEAN_SLIDE' || skill.type === 'WIND_GUST_EVADED') {
+          this.progression.recordMetric('slides', 1);
         }
 
         const bonusAwarded = this.scoreManager.addSkillBonus(pts);
@@ -652,13 +705,17 @@ export class GameManager {
         this.sound.playMultiplierUp(currentMult);
 
         if (this.teaseChallengeState === 'CHALLENGE_ACTIVE') {
+          this.progression.recordMetric('tease_burst', 1);
           this.teaseChallengeState = 'BURST_ACTIVE';
           this.teaseTimer = GameManager.TEASE_BURST_DURATION;
           this.guardian.pushBack(1.4);
           this.sound.playCleanVaultCallout();
           this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
           title = '⚡ SPEED BURST!';
-          subtitle = `+3.5 m/s · Outsmarted Lakhey! (${currentMult}x)`;
+          const coinTag = skill.type === 'PULU_KISI_EVADED' && skill.puluWasCharge
+            ? ` · +${Math.min(5, 3 + (skill.puluSmashedCount || 0))} 🪙`
+            : '';
+          subtitle = `+3.5 m/s · Outsmarted Lakhey! (${currentMult}x)${coinTag}`;
         }
 
         this.activeSkillCallout = {
@@ -669,6 +726,10 @@ export class GameManager {
           multiplier: currentMult,
           timestamp: performance.now(),
           lateralDir: skill.lateralDir,
+          puluWasCharge: skill.puluWasCharge,
+          bonusCoins: skill.type === 'PULU_KISI_EVADED' && skill.puluWasCharge
+            ? Math.min(5, 3 + (skill.puluSmashedCount || 0))
+            : undefined,
         };
       }
 
@@ -762,6 +823,31 @@ export class GameManager {
         this.guardian.triggerTripleHop();
       }
 
+      // Solo Stage Milestones & Ranks (420m Valley Loop, 1120m Torana Master, 2000m Guardian Legend)
+      if (!this.raceMode) {
+        for (const [meters, bonusCoins, title] of [
+          [2000, 60, '👑 2,000m GUARDIAN LEGEND!'],
+          [1120, 35, '🏛️ 1,120m TORANA MASTER!'],
+          [420, 15, '🏮 420m VALLEY LOOP · NIGHTFALL!'],
+        ] as const) {
+          if (currentDist >= meters && this.lastSoloMilestone < meters) {
+            this.lastSoloMilestone = meters;
+            this.progression.awardCoins(bonusCoins);
+            this.sound.playGhantiBellChime();
+            this.fx.emitToranaMilestoneCelebration(this.player.getX(), 4.5, this.player.getZ() - 4);
+            this.activeSkillCallout = {
+              type: 'MILESTONE_CLEARED',
+              title: `${title} (+${bonusCoins} 🪙)`,
+              subtitle: this.progression.getSoloRankTitle(meters),
+              points: bonusCoins * 5,
+              multiplier: this.scoreManager.getMultiplier(),
+              timestamp: performance.now(),
+            };
+            break;
+          }
+        }
+      }
+
       // Update brass coins, magnetic attraction, and collection
       const coinResult = this.collectibleManager.update(
         effectiveDt,
@@ -772,6 +858,7 @@ export class GameManager {
       );
 
       if (coinResult.collectedCount > 0) {
+        this.progression.recordMetric('coins', coinResult.collectedCount);
         for (let c = 0; c < coinResult.collectedCount; c++) {
           this.scoreManager.addCoin();
           this.sound.playCoinPickup(coinResult.comboCount);
@@ -816,6 +903,8 @@ export class GameManager {
       );
 
       if (blessingResult.collectedShield) {
+        this.progression.recordMetric('blessings', 1);
+        const hadShield = this.prasadShieldActive;
         this.prasadShieldActive = true;
         this.player.setShieldActive(true);
         this.sound.playBlessingPickup();
@@ -827,18 +916,33 @@ export class GameManager {
             blessingResult.collectedPosition.z
           );
         }
-        const bonusAwarded = this.scoreManager.addSkillBonus(75);
-        this.activeSkillCallout = {
-          type: 'BLESSING_COLLECTED',
-          title: '🛡️ SEL ROTI SHIELD!',
-          subtitle: `Blocks your next crash (+${bonusAwarded})`,
-          points: bonusAwarded,
-          multiplier: this.scoreManager.getMultiplier(),
-          timestamp: performance.now(),
-        };
+        if (hadShield) {
+          for (let c = 0; c < 5; c++) this.scoreManager.addCoin();
+          const bonusAwarded = this.scoreManager.addSkillBonus(100);
+          this.shieldGraceTimer = Math.max(this.shieldGraceTimer, 1.5);
+          this.activeSkillCallout = {
+            type: 'BLESSING_COLLECTED',
+            title: '🛡️ EXTRA SEL ROTI (+5 Coins!)',
+            subtitle: `Shield overflow bonus (+${bonusAwarded})`,
+            points: bonusAwarded,
+            multiplier: this.scoreManager.getMultiplier(),
+            timestamp: performance.now(),
+          };
+        } else {
+          const bonusAwarded = this.scoreManager.addSkillBonus(75);
+          this.activeSkillCallout = {
+            type: 'BLESSING_COLLECTED',
+            title: '🛡️ SEL ROTI SHIELD!',
+            subtitle: `Blocks your next crash (+${bonusAwarded})`,
+            points: bonusAwarded,
+            multiplier: this.scoreManager.getMultiplier(),
+            timestamp: performance.now(),
+          };
+        }
       }
 
       if (blessingResult.collectedOffering) {
+        this.progression.recordMetric('blessings', 1);
         this.sound.playOfferingAppeased();
         this.haptics.blessingPickup();
         this.offeringDistractionTimer = GameManager.OFFERING_DISTRACTION_DURATION;
@@ -991,15 +1095,30 @@ export class GameManager {
     this.sound.playCatchFlourish();
     this.sound.stopMusic();
 
-    // Record high score and high coins
-    const { isNewRecord, best, bestCoins } = this.scoreManager.registerScore(currentDist);
+    // Record high score, total score, and high coins
+    const {
+      isNewRecord,
+      best,
+      bestCoins,
+      totalScore,
+      isNewTotalScoreRecord,
+      bestTotalScore,
+      bonusScore,
+    } = this.scoreManager.registerScore(currentDist);
     const coinsCollected = this.scoreManager.getCoins();
+    if (!this.raceMode) {
+      this.progression.finalizeRun(coinsCollected, currentDist);
+    }
     this.lastInputText = `👹 GUARDIAN CATCH: Lakhey scoops up the runner at ${currentDist.toFixed(1)}m!`;
 
     this.pendingGameOverData = {
       finalDistance: currentDist,
       bestDistance: best,
       isNewRecord,
+      totalScore,
+      bestTotalScore,
+      isNewTotalScoreRecord,
+      bonusScore,
       coins: coinsCollected,
       bestCoins: bestCoins,
       obstacleType: cause,
@@ -1019,6 +1138,41 @@ export class GameManager {
    * Swiping toward a side Tuku cannot go: a visible bump and Lakhey surges closer.
    * Bumping again before Lakhey has drifted back to his normal distance ends the run.
    */
+  private tryStartTease(source: string): 'started' | 'queued' | 'blocked' {
+    if (this.state !== 'RUNNING' || this.teaseChallengeState !== 'IDLE') return 'blocked';
+    const teaseResult = this.player.triggerTease();
+    if (teaseResult.started) {
+      this.teaseChallengeState = 'CHALLENGE_ACTIVE';
+      this.teaseTimer = GameManager.TEASE_CHALLENGE_WINDOW;
+      this.sound.playTeaseTaunt();
+      this.guardian.surgeCloser(2.0);
+      this.guardian.triggerTripleHop();
+      this.sound.playGuardianRoarExertion();
+
+      const titles = [
+        '😜 "CATCH ME IF YOU CAN!"',
+        '🙌 FESTIVAL DARE!',
+        '😎 "TOO FAST FOR YOU!"',
+      ];
+      const title = titles[teaseResult.variant] || '😜 TEASE DARE!';
+      this.activeSkillCallout = {
+        type: 'TEASE_TAUNT',
+        title,
+        subtitle: 'Clear next hazard for speed burst! (4.5s)',
+        points: 0,
+        multiplier: this.scoreManager.getMultiplier(),
+        timestamp: performance.now(),
+      };
+      this.lastInputText = `[${source}] -> Mid-Run Tease (Taunt #${teaseResult.variant + 1}) OK`;
+      return 'started';
+    }
+    if (teaseResult.reason === 'in_air' || teaseResult.reason === 'sliding') {
+      return 'queued';
+    }
+    this.lastInputText = `[${source}] -> Tease ignored (${teaseResult.reason})`;
+    return 'blocked';
+  }
+
   private handleEdgeBump(dir: -1 | 1): void {
     if (this.state !== 'RUNNING') return;
     const telemetry = this.player.getTelemetry();
@@ -1091,11 +1245,13 @@ export class GameManager {
     this.edgeBumpStrike = false;
     this.teaseChallengeState = 'IDLE';
     this.teaseTimer = 0;
+    this.pendingTeaseTimer = 0;
     this.isRaceFinishedState = false;
     this.hasCrossedFinish = false;
     this.finishCrossingTime = 0;
     this.finalStretchTriggered = false;
     this.sound.unlock();
+    this.activateRunStartPerks();
     this.sound.playIntroFlourish();
     this.sound.startMusic();
     this.setState('RUNNING');
@@ -1107,6 +1263,9 @@ export class GameManager {
     this.lastResetSeed = seed;
     this.runId++;
     this.sound.stopMusic();
+    this.road.setAtmosphereCycle(0);
+    this.sound.setMusicContext(0, false);
+    this.lastSoloMilestone = 0;
     this.fx.reset();
     this.player.reset();
     this.road.reset();
@@ -1131,6 +1290,7 @@ export class GameManager {
     this.edgeBumpStrike = false;
     this.teaseChallengeState = 'IDLE';
     this.teaseTimer = 0;
+    this.pendingTeaseTimer = 0;
     this.isRaceFinishedState = false;
     this.hasCrossedFinish = false;
     this.finishCrossingTime = 0;
@@ -1265,6 +1425,22 @@ export class GameManager {
     return this.sound;
   }
 
+  private activateRunStartPerks(): void {
+    this.progression.startRun();
+    this.lastSoloMilestone = 0;
+    this.road.setAtmosphereCycle(0);
+    this.sound.setMusicContext(0, false);
+    this.player.applyOutfitTheme(this.progression.getEquippedSkin());
+    if (!this.raceMode && this.progression.consumeStarterShield()) {
+      this.prasadShieldActive = true;
+      this.player.setShieldActive(true);
+    }
+  }
+
+  public getProgression(): ProgressionManager {
+    return this.progression;
+  }
+
   public getCollectibleManager(): CollectibleManager {
     return this.collectibleManager;
   }
@@ -1277,11 +1453,12 @@ export class GameManager {
     return this.sound.isMuted();
   }
 
-  /** T039: apply player settings (volumes, camera shake, vibration). */
+  /** T039: apply player settings (volumes, camera shake, vibration, tap controls). */
   public applySettings(settings: GameSettings): void {
     this.sound.setVolumes(settings.musicVolume, settings.effectsVolume);
     this.player.setShakeScale(settings.reduceShake ? 0 : 1);
     this.haptics.enabled = settings.vibration;
+    this.input.setTapHalfSteer(settings.tapHalfSteer, () => this.state === 'RUNNING');
   }
 
   public isVibrationSupported(): boolean {
@@ -1302,6 +1479,11 @@ export class GameManager {
 
   public onStateChange(cb: (state: GameState) => void): void {
     this.onStateChangeCb = cb;
+  }
+
+  private onPuluSmashCb?: (distToPlayer: number) => void;
+  public onPuluSmash(cb: (distToPlayer: number) => void): void {
+    this.onPuluSmashCb = cb;
   }
 
   private cachedPayload?: GameTelemetryPayload;

@@ -101,7 +101,7 @@ try {
       if (width === 390) await shot(page, 'home');
       record(`A/H home ${width}`, hint);
       await start(page);
-      for (const id of ['left', 'jump', 'slide', 'right']) assert.equal(await page.locator(`#btn-${id}`).isVisible(), width === 1280);
+      for (const id of ['left', 'jump', 'slide', 'right']) assert.equal(await page.locator(`#btn-${id}`).isVisible(), false);
       for (const id of ['tease', 'toggle-run']) assert.equal(await page.locator(`#btn-${id}`).isVisible(), true);
       if (width === 390) {
         const first = await measureIntro(page);

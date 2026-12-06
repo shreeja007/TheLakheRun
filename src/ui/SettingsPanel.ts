@@ -1,4 +1,4 @@
-import { GameSettings, loadSettings, saveSettings } from '../game/Settings';
+import { GameSettings, isSettingsStorageAvailable, loadSettings, saveSettings } from '../game/Settings';
 
 /** T039 settings dialog: volumes, reduce screen shake and vibration, applied live and saved. */
 export class SettingsPanel {
@@ -10,6 +10,7 @@ export class SettingsPanel {
   private shake = document.getElementById('setting-shake') as HTMLInputElement;
   private vibration = document.getElementById('setting-vibration') as HTMLInputElement;
   private buttons = document.getElementById('setting-buttons') as HTMLInputElement;
+  private tapSteer = document.getElementById('setting-tap-steer') as HTMLInputElement;
   private status = document.getElementById('settings-status')!;
   private settings: GameSettings = loadSettings();
 
@@ -17,6 +18,9 @@ export class SettingsPanel {
     this.vibration.disabled = !vibrationSupported;
     document.getElementById('setting-vibration-note')!.hidden = vibrationSupported;
     this.render();
+    this.status.textContent = isSettingsStorageAvailable()
+      ? 'Saved on this device.'
+      : 'This browser is blocking storage, so these settings reset when the game closes.';
     this.apply(this.settings);
 
     this.music.addEventListener('input', () => this.update({ musicVolume: Number(this.music.value) / 100 }));
@@ -24,6 +28,7 @@ export class SettingsPanel {
     this.shake.addEventListener('change', () => this.update({ reduceShake: this.shake.checked }));
     this.vibration.addEventListener('change', () => this.update({ vibration: this.vibration.checked }));
     this.buttons.addEventListener('change', () => this.update({ showOnScreenButtons: this.buttons.checked }));
+    this.tapSteer?.addEventListener('change', () => this.update({ tapHalfSteer: this.tapSteer.checked }));
     document.getElementById('settings-done')!.addEventListener('click', () => this.dialog.close());
     document.getElementById('btn-settings')?.addEventListener('click', () => this.open());
   }
@@ -36,6 +41,9 @@ export class SettingsPanel {
   private update(change: Partial<GameSettings>): void {
     this.settings = { ...this.settings, ...change };
     this.render();
+    this.status.textContent = isSettingsStorageAvailable()
+      ? 'Saved on this device.'
+      : 'This browser is blocking storage, so these settings reset when the game closes.';
     this.apply(this.settings);
     this.status.textContent = saveSettings(this.settings)
       ? 'Saved on this device.'
@@ -52,5 +60,6 @@ export class SettingsPanel {
     this.shake.checked = this.settings.reduceShake;
     this.vibration.checked = this.settings.vibration && !this.vibration.disabled;
     this.buttons.checked = this.settings.showOnScreenButtons;
+    if (this.tapSteer) this.tapSteer.checked = this.settings.tapHalfSteer;
   }
 }

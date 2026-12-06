@@ -2,6 +2,7 @@ import { InputAction } from '../types';
 
 export class InputManager {
   private listeners: Array<(action: InputAction, source: string) => void> = [];
+  private abortController = new AbortController();
   private pointerStartX = 0;
   private pointerStartY = 0;
   private pointerStartTime = 0;
@@ -10,11 +11,19 @@ export class InputManager {
   private lastSwipeAction: InputAction | null = null;
   private activeKeys = new Set<string>();
 
+  private tapHalfSteer = false;
+  private canTapSteer: () => boolean = () => false;
+
   private readonly SWIPE_THRESHOLD = 30; // pixels
 
   constructor(targetElement: HTMLElement) {
     this.setupKeyboard();
     this.setupTouchGestures(targetElement);
+  }
+
+  public setTapHalfSteer(enabled: boolean, canSteer: () => boolean): void {
+    this.tapHalfSteer = enabled;
+    this.canTapSteer = canSteer;
   }
 
   public onAction(callback: (action: InputAction, source: string) => void): void {
@@ -28,6 +37,7 @@ export class InputManager {
   }
 
   private setupKeyboard(): void {
+    const { signal } = this.abortController;
     window.addEventListener('keydown', (e: KeyboardEvent) => {
       // Keep text entry isolated and native Space/Enter activation on buttons/links.
       // Other game shortcuts must still work after clicking a gameplay control.
@@ -81,14 +91,15 @@ export class InputManager {
           this.triggerAction('START', 'Keyboard [Enter]');
           break;
       }
-    });
+    }, { signal });
 
     window.addEventListener('keyup', (e: KeyboardEvent) => {
       this.activeKeys.delete(e.code);
-    });
+    }, { signal });
   }
 
   private setupTouchGestures(target: HTMLElement): void {
+    const { signal } = this.abortController;
     target.addEventListener('pointerdown', (e: PointerEvent) => {
       // Only track primary touch/left mouse button
       if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -101,7 +112,7 @@ export class InputManager {
       this.swipeConsumed = false;
       this.lastSwipeAction = null;
       target.setPointerCapture(e.pointerId);
-    });
+    }, { signal });
 
     target.addEventListener('pointermove', (e: PointerEvent) => {
       if (!e.isPrimary || !this.isPointerDown) return;
@@ -130,7 +141,7 @@ export class InputManager {
       this.swipeConsumed = true;
       this.lastSwipeAction = action;
       this.triggerAction(action, source);
-    });
+    }, { signal });
 
     const finishPointer = (e: PointerEvent) => {
       if (!e.isPrimary || !this.isPointerDown) return;
@@ -140,7 +151,15 @@ export class InputManager {
 
       // If it wasn't a swipe and was a quick tap (< 350ms, < 15px drift)
       if (!this.swipeConsumed && Math.abs(dx) < 15 && Math.abs(dy) < 15 && elapsed < 350) {
-        this.triggerAction('START', 'Canvas Tap');
+        if (this.tapHalfSteer && this.canTapSteer()) {
+          const rect = target.getBoundingClientRect();
+          const ratio = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5;
+          if (ratio < 0.42) this.triggerAction('LEFT', 'Tap Left Half');
+          else if (ratio > 0.58) this.triggerAction('RIGHT', 'Tap Right Half');
+          else this.triggerAction('JUMP', 'Tap Center Jump');
+        } else {
+          this.triggerAction('START', 'Canvas Tap');
+        }
       }
 
       this.isPointerDown = false;
@@ -148,18 +167,19 @@ export class InputManager {
       this.lastSwipeAction = null;
     };
 
-    target.addEventListener('pointerup', finishPointer);
+    target.addEventListener('pointerup', finishPointer, { signal });
     const cancelPointer = () => {
       this.isPointerDown = false;
       this.swipeConsumed = false;
       this.lastSwipeAction = null;
     };
-    target.addEventListener('pointercancel', cancelPointer);
-    target.addEventListener('lostpointercapture', cancelPointer);
-    window.addEventListener('blur', cancelPointer);
+    target.addEventListener('pointercancel', cancelPointer, { signal });
+    target.addEventListener('lostpointercapture', cancelPointer, { signal });
+    window.addEventListener('blur', cancelPointer, { signal });
   }
 
   public dispose(): void {
+    this.abortController.abort();
     this.listeners = [];
     this.activeKeys.clear();
   }

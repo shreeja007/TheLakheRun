@@ -8,6 +8,7 @@ import {
 import { BlessingType, LaneIndex } from '../types';
 import { RoadView } from './RoadView';
 import { ActiveObstacle } from './ObstacleManager';
+import { isInChargeStampede, isLaneClearForSpan, isStationaryVaultHurdle, pickSafeLaneForSpan } from './PickupPlacement';
 import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
 
 export interface ActiveBlessing {
@@ -272,7 +273,11 @@ export class BlessingManager {
     for (let i = this.activeBlessings.length - 1; i >= 0; i--) {
       const blessing = this.activeBlessings[i];
 
-      if (blessing.z > recycleThreshold || blessing.isCollected) {
+      if (
+        blessing.z > recycleThreshold ||
+        blessing.isCollected ||
+        (blessing.baseY < 1.2 && blessing.z < playerZ - 1.0 && isInChargeStampede(blessing.lane, blessing.z, activeObstacles))
+      ) {
         blessing.active = false;
         blessing.entity.enabled = false;
         blessing.shadowEntity.enabled = false;
@@ -340,28 +345,44 @@ export class BlessingManager {
   }
 
   private spawnNextBlessing(z: number, activeObstacles: ActiveObstacle[]): void {
-    // Alternate or pick blessing type
     const isSelRoti = this.random() > 0.45;
     const type: BlessingType = isSelRoti ? 'SEL_ROTI_SHIELD' : 'SAMAY_BAJI_OFFERING';
+    const groundY = type === 'SEL_ROTI_SHIELD' ? 0.75 : 0.65;
 
-    // Pick lane (-1, 0, 1)
     const lanes: LaneIndex[] = [-1, 0, 1];
-    const laneIndex = Math.floor(this.random() * 3);
-    const lane = lanes[laneIndex];
+    const preferredLane = lanes[Math.floor(this.random() * 3)];
 
-    // Check if an obstacle is placed nearby in this lane
-    const nearbyObstacle = activeObstacles.find(
-      (obs) => obs.lane === lane && Math.abs(obs.z - z) < 5.0
+    // If preferred lane has a stationary low hurdle near z, elevate blessing over the hurdle.
+    const preferredHurdle = activeObstacles.find(
+      (obs) =>
+        obs.lane === preferredLane &&
+        isStationaryVaultHurdle(obs) &&
+        Math.abs(obs.z - z) < 5.0 &&
+        isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs)
     );
-
-    let spawnY = type === 'SEL_ROTI_SHIELD' ? 0.75 : 0.65;
-    if (nearbyObstacle && (nearbyObstacle.type === 'LOW_BARRIER' || nearbyObstacle.type === 'ROLLING_MATKA')) {
-      // Place right over the hurdle for high-risk, high-reward leap!
-      spawnY = 1.65;
-      z = nearbyObstacle.z;
+    if (preferredHurdle) {
+      this.spawnBlessing(type, preferredHurdle.lane, preferredHurdle.z, 1.65);
+      return;
     }
 
-    this.spawnBlessing(type, lane, z, spawnY);
+    for (const offset of [0, -4.0, -8.0, 4.0]) {
+      const targetZ = z + offset;
+      const safeLane = pickSafeLaneForSpan(targetZ - 2.2, targetZ + 2.2, activeObstacles, preferredLane, () => this.random());
+      if (safeLane !== null) {
+        this.spawnBlessing(type, safeLane, targetZ, groundY);
+        return;
+      }
+    }
+
+    const fallbackHurdle = activeObstacles.find(
+      (obs) =>
+        isStationaryVaultHurdle(obs) &&
+        Math.abs(obs.z - z) < 5.0 &&
+        isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs)
+    );
+    if (fallbackHurdle) {
+      this.spawnBlessing(type, fallbackHurdle.lane, fallbackHurdle.z, 1.65);
+    }
   }
 
   public spawnBlessing(

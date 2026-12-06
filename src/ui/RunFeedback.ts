@@ -61,14 +61,17 @@ export class RunFeedback {
       this.show('New personal best', 3, 1300, 'record');
     } else if (activeCallout.type === 'EDGE_BUMP' || activeCallout.type === 'FLAG_BRUSH' ||
       activeCallout.type === 'PULU_KISI_CHARGE') {
-      // A warning outranks routine skill messages and replaces the location label.
-      this.show(activeCallout.title, 2, 1300, 'warning');
+      // A warning outranks pickup, record, location, and routine skill callouts.
+      this.show(activeCallout.title, 4, 1300, 'warning');
     } else if (activeCallout.type === 'BLESSING_SAVED') {
-      this.show('🛡️ SHIELD SAVED!', 3, 1400, 'warning');
+      this.show('🛡️ SHIELD SAVED!', 4, 1400, 'warning');
     } else if (activeCallout.type === 'BLESSING_COLLECTED') {
       this.show('Sel Roti shield · Blocks one crash', 3, 3200, 'pickup', activeCallout.points);
     } else if (activeCallout.type === 'SAMAY_BAJI_OFFERING') {
       this.show(`Samay Baji · Lakhey stops for ${GameManager.OFFERING_DISTRACTION_DURATION} s to eat, giving you a lead`, 3, 3200, 'pickup', activeCallout.points);
+    } else if (activeCallout.type === 'PULU_KISI_EVADED' && activeCallout.puluWasCharge) {
+      // Matador-dodging a barricade-smashing Pulu Kisi charge supersedes the charge warning immediately.
+      this.show(activeCallout.title, 4, 1800, 'pickup', activeCallout.points);
     } else {
       const now = performance.now();
       if (now - this.lastRoutineAt < 650) return;

@@ -14,7 +14,8 @@ export function gamePwaPlugin() {
     closeBundle() {
       const files = ['index.html', 'manifest.webmanifest',
         'models/tuku_refined_v03.glb', 'models/lakhey_blockout_v02.glb', 'models/street_kit.glb',
-        'models/pine_deodar.glb', 'models/pulu_kisi.glb', 'models/kumari_rath.glb', 'models/bhairab_rath.glb', 'models/ganesh_rath.glb'];
+        'models/pine_deodar.glb', 'models/pulu_kisi.glb', 'models/sel_roti_shield.glb',
+        'models/kumari_rath.glb', 'models/bhairab_rath.glb', 'models/ganesh_rath.glb'];
       function addDirectory(directory) {
         for (const entry of readdirSync(resolve(output, directory), { withFileTypes: true })) {
           const name = `${directory}/${entry.name}`;

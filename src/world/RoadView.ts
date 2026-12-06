@@ -90,6 +90,7 @@ export class RoadView {
   public raceMode = false;
   private streetArt!: StreetArt;
   private promenadeFigures: Entity[] = [];
+  private atmosphereCycle = -1;
   private rootEntity: Entity;
   private backdropRoot!: Entity;
   private app: Application;
@@ -1191,57 +1192,57 @@ export class RoadView {
     if (slopeR.render) slopeR.render.material = this.mossStoneMat;
     root.addChild(slopeR);
 
-    // Mountain Boulders / Rock Outcroppings
+    // Mountain Boulders / Rock Outcroppings seated cleanly on top of terraced ledges
     const boulderCoords = [
-      { x: -terraceDist - 1.8, z: -4.0, s: 1.2 },
-      { x: -terraceDist - 2.2, z: -17.0, s: 1.5 },
-      { x: terraceDist + 1.9, z: -8.0, s: 1.3 },
-      { x: terraceDist + 2.4, z: -22.0, s: 1.4 },
+      { x: -terraceDist - 2.3, y: 4.5, z: -4.0, s: 1.2 },
+      { x: -terraceDist - 2.7, y: 4.5, z: -17.0, s: 1.5 },
+      { x: terraceDist + 2.4, y: 4.8, z: -8.0, s: 1.3 },
+      { x: terraceDist + 2.8, y: 4.8, z: -22.0, s: 1.4 },
     ];
     for (let bIdx = 0; bIdx < boulderCoords.length; bIdx++) {
       const bc = boulderCoords[bIdx];
       const boulder = new Entity(`Boulder_${bIdx}`);
       boulder.addComponent('render', { type: 'box' });
       boulder.setLocalScale(bc.s, bc.s * 0.8, bc.s);
-      boulder.setLocalPosition(bc.x, bc.s * 0.4, bc.z);
+      boulder.setLocalPosition(bc.x, bc.y + bc.s * 0.25, bc.z);
       boulder.setLocalEulerAngles(25, 35 * bIdx, 15);
       if (boulder.render) boulder.render.material = this.boulderMat;
       root.addChild(boulder);
     }
 
-    // 2. Towering Staggered Himalayan Deodar / Pine Trees (Varied scales & rotations)
-    const buildPineTree = (name: string, x: number, z: number, scaleMult: number, rotY: number) => {
+    // 2. Towering Staggered Himalayan Deodar / Pine Trees rooted atop outer hill slopes
+    const buildPineTree = (name: string, x: number, y: number, z: number, scaleMult: number, rotY: number) => {
       const treeRoot = new Entity(name);
-      treeRoot.setLocalPosition(x, 0, z);
+      treeRoot.setLocalPosition(x, y, z);
       treeRoot.setLocalEulerAngles(0, rotY, 0);
 
       // Trunk
       const trunk = new Entity('Trunk');
       trunk.addComponent('render', { type: 'cylinder' });
-      trunk.setLocalScale(0.38 * scaleMult, 6.8 * scaleMult, 0.38 * scaleMult);
-      trunk.setLocalPosition(0, 3.4 * scaleMult, 0);
+      trunk.setLocalScale(0.38 * scaleMult, 4.8 * scaleMult, 0.38 * scaleMult);
+      trunk.setLocalPosition(0, 2.4 * scaleMult, 0);
       if (trunk.render) trunk.render.material = this.pineTrunkMat;
       treeRoot.addChild(trunk);
 
-      // 3-Tier Foliage Cones
+      // 3-Tier Foliage Cones perched well above stone retaining wall
       const cone1 = new Entity('Cone1');
       cone1.addComponent('render', { type: 'cone' });
-      cone1.setLocalScale(3.4 * scaleMult, 2.5 * scaleMult, 3.4 * scaleMult);
-      cone1.setLocalPosition(0, 4.3 * scaleMult, 0);
+      cone1.setLocalScale(3.1 * scaleMult, 2.3 * scaleMult, 3.1 * scaleMult);
+      cone1.setLocalPosition(0, 2.8 * scaleMult, 0);
       if (cone1.render) cone1.render.material = this.pineNeedleMat1;
       treeRoot.addChild(cone1);
 
       const cone2 = new Entity('Cone2');
       cone2.addComponent('render', { type: 'cone' });
-      cone2.setLocalScale(2.6 * scaleMult, 2.3 * scaleMult, 2.6 * scaleMult);
-      cone2.setLocalPosition(0, 5.7 * scaleMult, 0);
+      cone2.setLocalScale(2.4 * scaleMult, 2.1 * scaleMult, 2.4 * scaleMult);
+      cone2.setLocalPosition(0, 4.1 * scaleMult, 0);
       if (cone2.render) cone2.render.material = this.pineNeedleMat2;
       treeRoot.addChild(cone2);
 
       const cone3 = new Entity('Cone3');
       cone3.addComponent('render', { type: 'cone' });
-      cone3.setLocalScale(1.8 * scaleMult, 2.1 * scaleMult, 1.8 * scaleMult);
-      cone3.setLocalPosition(0, 7.1 * scaleMult, 0);
+      cone3.setLocalScale(1.6 * scaleMult, 1.9 * scaleMult, 1.6 * scaleMult);
+      cone3.setLocalPosition(0, 5.4 * scaleMult, 0);
       if (cone3.render) cone3.render.material = this.pineNeedleMat1;
       treeRoot.addChild(cone3);
 
@@ -1249,12 +1250,12 @@ export class RoadView {
       this.hillPineTargets.push({ treeRoot, scaleMult });
     };
 
-    buildPineTree(`PineL1_${tileIdx}`, -terraceDist - 2.8, -5.0, 1.15, 15);
-    buildPineTree(`PineL2_${tileIdx}`, -terraceDist - 3.4, -14.0, 1.30, 45);
-    buildPineTree(`PineL3_${tileIdx}`, -terraceDist - 3.0, -23.0, 1.05, 75);
-    buildPineTree(`PineR1_${tileIdx}`, terraceDist + 2.8, -8.0, 1.25, 30);
-    buildPineTree(`PineR2_${tileIdx}`, terraceDist + 3.6, -18.0, 1.35, 60);
-    buildPineTree(`PineR3_${tileIdx}`, terraceDist + 3.1, -26.0, 1.10, 90);
+    buildPineTree(`PineL1_${tileIdx}`, -terraceDist - 4.3, 4.45, -5.0, 1.12, 15);
+    buildPineTree(`PineL2_${tileIdx}`, -terraceDist - 4.8, 4.45, -14.0, 1.25, 45);
+    buildPineTree(`PineL3_${tileIdx}`, -terraceDist - 4.4, 4.45, -23.0, 1.05, 75);
+    buildPineTree(`PineR1_${tileIdx}`, terraceDist + 4.3, 4.75, -8.0, 1.20, 30);
+    buildPineTree(`PineR2_${tileIdx}`, terraceDist + 5.0, 4.75, -18.0, 1.30, 60);
+    buildPineTree(`PineR3_${tileIdx}`, terraceDist + 4.5, 4.75, -26.0, 1.08, 90);
 
     // 3. Rows of Gilded Bronze Prayer Wheels (Mani Khorlo)
     const wheelBeamL = new Entity(`WheelBeamL_${tileIdx}`);
@@ -1570,6 +1571,30 @@ export class RoadView {
         tile.finishDecor.enabled = false;
       }
     }
+  }
+
+  public setAtmosphereCycle(cycle: number): void {
+    const clamped = Math.max(0, Math.min(2, Math.floor(cycle)));
+    if (clamped === this.atmosphereCycle) return;
+    this.atmosphereCycle = clamped;
+    if (clamped === 0) {
+      this.lanternMat?.emissive.set(0.70, 0.45, 0.10);
+      this.windowMat?.emissive.set(0.48, 0.24, 0.04);
+      this.archLanternMat?.emissive.set(0.90, 0.56, 0.14);
+    } else if (clamped === 1) {
+      // Indra Jatra Night: street oil lanterns & Newar windows burn bright
+      this.lanternMat?.emissive.set(1.15, 0.72, 0.18);
+      this.windowMat?.emissive.set(0.92, 0.46, 0.10);
+      this.archLanternMat?.emissive.set(1.25, 0.78, 0.22);
+    } else {
+      // Grand Lamp Procession: maximum festive evening shimmer
+      this.lanternMat?.emissive.set(1.35, 0.86, 0.24);
+      this.windowMat?.emissive.set(1.08, 0.54, 0.14);
+      this.archLanternMat?.emissive.set(1.40, 0.90, 0.28);
+    }
+    this.lanternMat?.update();
+    this.windowMat?.update();
+    this.archLanternMat?.update();
   }
 
   public getCurrentBiome(playerDistance: number): {
