@@ -1,5 +1,5 @@
 {
-  "blender_version": "5.2.2 LTS",
+  "blender_version": "5.3.0",
   "units": "meters",
   "blender_forward": "-Y",
   "gltf_forward": "+Z",
@@ -11,13 +11,13 @@
   ],
   "bounds_blender_min": [
     -1.4900001287460327,
-    -3.240000009536743,
+    -3.0299999713897705,
     0.0
   ],
   "bounds_blender_max": [
     1.4900001287460327,
     1.559999942779541,
-    4.244999885559082
+    5.329999923706055
   ],
   "bounds_gltf_min": [
     -1.4900001287460327,
@@ -26,19 +26,20 @@
   ],
   "bounds_gltf_max": [
     1.4900001287460327,
-    4.244999885559082,
-    3.240000009536743
+    5.329999923706055,
+    3.0299999713897705
   ],
   "dimensions_gltf_xyz_m": [
     2.9800002574920654,
-    4.244999885559082,
-    4.799999952316284
+    5.329999923706055,
+    4.5899999141693115
   ],
-  "triangles": 8434,
+  "triangles": 12304,
   "mesh_objects": 10,
   "materials": [
     "Chassis_RedOxide",
     "Garland_Marigold",
+    "Lantern_AmberGlow",
     "Roof_DarkTimber",
     "Rope_Hemp",
     "Seat_CrimsonCloth",
@@ -94,6 +95,6 @@
     ]
   },
   "dimensions_status": "proposed blockout dimensions, not historical measurements",
-  "glb_bytes": 663320,
-  "glb_sha256": "7d51f2ba243ff5889076967a8a5adf8066d273206ec5fddd0373763c754f13fc"
+  "glb_bytes": 954484,
+  "glb_sha256": "2b99bb5c0f0eff67d2b2404800eefb2e4f020f0e734aaf0561a626f6757cf043"
 }

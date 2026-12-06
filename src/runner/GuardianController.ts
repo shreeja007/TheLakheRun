@@ -68,6 +68,21 @@ export class GuardianController {
   private hopTimer = 0;
   private hopVisibility = 0;
   private lastHopIndex = 0;
+  private domainFury = false;
+
+  /** Lakhey's Domain furious stance (355m..418m per cycle): tighter stalk, intense crimson glare, 1.06x fury scale. */
+  public setDomainFury(active: boolean): void {
+    this.domainFury = active;
+    if (active && this.state === 'TRACKING') {
+      this.targetFollowDistance = Math.min(this.targetFollowDistance, 2.35);
+    }
+    const s = active ? 1.06 : 1.0;
+    this.entity.setLocalScale(s, s, s);
+  }
+
+  public isDomainFury(): boolean {
+    return this.domainFury;
+  }
 
   /** Lakhey does his three hops. Ignored while already hopping or once the catch starts. */
   public triggerTripleHop(): void {
@@ -321,22 +336,26 @@ export class GuardianController {
     }
 
     // Proximity tension ratio: 0.0 at far safety (4.5m) to 1.0 at intense danger (2.2m)
-    const proximityRatio = Math.max(0, Math.min(1.0, (4.5 - this.followDistance) / 2.3));
+    const proximityRatio = this.domainFury
+      ? 1.0
+      : Math.max(0, Math.min(1.0, (4.5 - this.followDistance) / 2.3));
 
-    // Dynamic recovery drift back toward standard follow distance during clean running (~5.9s from edge surge)
-    if (isRunning && this.state === 'TRACKING' && Math.abs(this.targetFollowDistance - GuardianController.DEFAULT_FOLLOW_DISTANCE) > 0.05) {
+    // Inside Lakhey's Domain, Lakhey holds tight behind Tuku; otherwise recovers smoothly to default distance
+    if (this.domainFury && isRunning && this.state === 'TRACKING') {
+      this.targetFollowDistance = Math.min(this.targetFollowDistance, 2.35);
+    } else if (isRunning && this.state === 'TRACKING' && Math.abs(this.targetFollowDistance - GuardianController.DEFAULT_FOLLOW_DISTANCE) > 0.05) {
       const recoverySpeed = this.targetFollowDistance < GuardianController.DEFAULT_FOLLOW_DISTANCE ? 0.33 : 0.22;
       const driftDir = Math.sign(GuardianController.DEFAULT_FOLLOW_DISTANCE - this.targetFollowDistance);
       this.targetFollowDistance += driftDir * Math.min(Math.abs(GuardianController.DEFAULT_FOLLOW_DISTANCE - this.targetFollowDistance), recoverySpeed * dt);
     }
 
     // Dynamic glowing eye flare intensity based on guardian proximity
-    const flare = 0.25 + proximityRatio * 1.6;
+    const flare = (0.25 + proximityRatio * 1.6) * (this.domainFury ? 1.45 : 1.0);
     if (this.eyeMat) {
       this.eyeMat.emissive.set(1.0 * flare, 0.25 * flare * 0.45, 0.02);
     }
     if (this.modelEyeMat) {
-      this.modelEyeMat.emissive.set(0.35 + proximityRatio * 0.9, 0.08 + proximityRatio * 0.25, 0.02);
+      this.modelEyeMat.emissive.set(0.35 + proximityRatio * 0.9 * (this.domainFury ? 1.35 : 1.0), 0.08 + proximityRatio * 0.25, 0.02);
     }
 
     // 2. Lateral follow with majestic inertia
@@ -369,8 +388,8 @@ export class GuardianController {
     }
 
     if (isRunning && this.state === 'TRACKING') {
-      // Stride cadence quickens as Lakhey charges closer
-      const cadenceSpeed = 10.5 + proximityRatio * 3.2;
+      // Stride cadence quickens as Lakhey charges closer or rages in Lakhey Domain
+      const cadenceSpeed = 10.5 + proximityRatio * 3.2 + (this.domainFury ? 2.6 : 0);
       this.runCycleTime += dt * cadenceSpeed;
       verticalBob = Math.abs(Math.sin(this.runCycleTime)) * 0.22; // Heavy majestic stride bob
       armSwing = Math.sin(this.runCycleTime) * 34; // Powerful arm swings
@@ -414,7 +433,7 @@ export class GuardianController {
     const hopVisRate = targetHopVis > 0.5 ? 12.0 : 5.0;
     this.hopVisibility += (targetHopVis - this.hopVisibility) * (1.0 - Math.exp(-hopVisRate * dt));
 
-    if (this.state === 'CLOSING' || this.state === 'CAUGHT' || !isRunning) {
+    if (this.state === 'CLOSING' || this.state === 'CAUGHT' || !isRunning || this.domainFury) {
       visualYDrop = 0;
       visualOpacity = 1.0;
     } else {
@@ -720,6 +739,8 @@ export class GuardianController {
     this.hopTimer = 0;
     this.hopVisibility = 0;
     this.lastHopIndex = 0;
+    this.domainFury = false;
+    this.entity.setLocalScale(1.0, 1.0, 1.0);
 
     this.entity.setPosition(0, 0.9, this.currentZ);
     this.leftArmEntity.setEulerAngles(0, 0, 0);

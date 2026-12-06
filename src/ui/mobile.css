@@ -66,6 +66,20 @@ body[data-game-state="PAUSED"] #first-minute-hint { display: none; }
 #run-feedback-points { flex-shrink: 0; color: #fbbf24; font-variant-numeric: tabular-nums; }
 .run-feedback[data-kind="record"] { border-left-color: #fbbf24; color: #fef08a; }
 .run-feedback[data-kind="warning"] { border-left-color: #f87171; color: #fecaca; }
+.run-feedback[data-kind="domain"] {
+  border-left-color: #ef4444;
+  background: rgba(88, 12, 16, .88);
+  color: #fde68a;
+  box-shadow: 0 0 14px rgba(220, 38, 38, 0.45);
+}
+body[data-lakhey-domain="active"]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 64px rgba(185, 28, 28, 0.42);
+  z-index: 4;
+}
 .score-container { position: relative; }
 
 /* A compact, readable running HUD; full best-score details remain in menus/results. */
@@ -74,17 +88,23 @@ body[data-game-state="RUNNING"] .score-container { width: min(260px, 60%); max-w
 body[data-game-state="RUNNING"] .score-board {
   display: grid; grid-template-columns: minmax(8ch, max-content) max-content;
   align-items: center; gap: 4px 10px; padding: 6px 10px;
-  border-radius: 10px; box-shadow: none; max-width: 100%;
+  border-radius: 12px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); max-width: 100%;
+  background: rgba(13, 21, 38, 0.9); border: 1px solid rgba(251, 191, 36, 0.42);
 }
 body[data-game-state="RUNNING"] .score-label { display: none; }
 body[data-game-state="RUNNING"] .score-number {
   font-size: 23px; letter-spacing: 0; min-width: 8ch; flex-shrink: 0; white-space: nowrap;
+  color: #f8fafc; text-shadow: 0 1px 6px rgba(251, 191, 36, 0.25);
 }
 body[data-game-state="RUNNING"] .score-sub-row { display: contents; }
-body[data-game-state="RUNNING"] .coin-badge { grid-column: 2; grid-row: 1; }
+body[data-game-state="RUNNING"] .coin-badge {
+  grid-column: 2; grid-row: 1;
+  background: rgba(245, 158, 11, 0.20); border-color: rgba(251, 191, 36, 0.65); color: #fde047;
+}
 body[data-game-state="RUNNING"] .shield-badge { grid-column: 1 / -1; width: fit-content; }
 body[data-game-state="RUNNING"] .guardian-bar {
   width: 100%; min-height: 22px; padding: 3px 6px; font-size: 10px; gap: 5px; box-shadow: none;
+  background: rgba(13, 21, 38, 0.86); border: 1px solid rgba(248, 113, 113, 0.35);
 }
 body[data-game-state="RUNNING"] .guardian-bar .proximity-track { flex: 1; width: auto; min-width: 20px; }
 body[data-game-state="RUNNING"] .multiplier-pill {

@@ -1,6 +1,7 @@
 import { LaneIndex } from '../types';
 import { ActiveObstacle } from './ObstacleManager';
 import { RoadView } from './RoadView';
+import type { RunwayRathFootprint } from './RunwayRathManager';
 
 const ALL_LANES: LaneIndex[] = [-1, 0, 1];
 
@@ -43,10 +44,19 @@ export function isLaneClearForSpan(
   zMin: number,
   zMax: number,
   activeObstacles: ActiveObstacle[],
-  ignoreObstacle?: ActiveObstacle
+  ignoreObstacle?: ActiveObstacle,
+  rathFootprint: RunwayRathFootprint | null = null
 ): boolean {
   const spanMin = Math.min(zMin, zMax);
   const spanMax = Math.max(zMin, zMax);
+  if (
+    rathFootprint &&
+    rathFootprint.blockedLanes.includes(lane) &&
+    rathFootprint.maxZ + 3.5 >= spanMin &&
+    rathFootprint.minZ - 3.5 <= spanMax
+  ) {
+    return false;
+  }
   for (const obs of activeObstacles) {
     if (obs === ignoreObstacle || obs.clearedByShield) continue;
     if (!doesObstacleAffectLane(obs, lane)) continue;
@@ -67,13 +77,14 @@ export function pickSafeLaneForSpan(
   zMax: number,
   activeObstacles: ActiveObstacle[],
   preferred: LaneIndex,
-  random: () => number
+  random: () => number,
+  rathFootprint: RunwayRathFootprint | null = null
 ): LaneIndex | null {
-  if (isLaneClearForSpan(preferred, zMin, zMax, activeObstacles)) {
+  if (isLaneClearForSpan(preferred, zMin, zMax, activeObstacles, undefined, rathFootprint)) {
     return preferred;
   }
   const alternatives = ALL_LANES.filter(
-    (lane) => lane !== preferred && isLaneClearForSpan(lane, zMin, zMax, activeObstacles)
+    (lane) => lane !== preferred && isLaneClearForSpan(lane, zMin, zMax, activeObstacles, undefined, rathFootprint)
   );
   if (alternatives.length === 0) return null;
   if (alternatives.length === 1) return alternatives[0];

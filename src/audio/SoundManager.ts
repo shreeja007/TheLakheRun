@@ -1986,6 +1986,51 @@ export class SoundManager {
     rumbleOsc.start(now);
     rumbleOsc.stop(now + 0.58);
   }
+
+  /**
+   * Sacred Rath Procession Surge / Slip Fanfare
+   * Resonant Dhime double-hit, Bhusya brass cymbals, and warm temple horn shimmer.
+   */
+  public playRathProcessionFanfare(isSurge = false): void {
+    if (!this.initContext() || !this.ctx || !this.masterGain || this.isMutedState) return;
+    const now = this.ctx.currentTime;
+
+    this.playDhimeBass(now, 1.15);
+    this.playBhusyaCymbal(now + 0.02, true);
+    this.playDhimeStickCrack(now + 0.11, 0.9);
+    this.playDhimeBass(now + 0.20, 1.05);
+    if (isSurge) {
+      this.playDhimeStickCrack(now + 0.28, 1.0);
+    }
+
+    // Warm auspicious bronze overtone chord
+    const notes = isSurge ? [392.0, 523.25, 659.25] : [329.63, 440.0, 523.25];
+    for (let i = 0; i < notes.length; i++) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const start = now + i * 0.045;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(notes[i], start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.48);
+      osc.connect(gain);
+      gain.connect(this.out);
+      osc.start(start);
+      osc.stop(start + 0.52);
+    }
+  }
+
+  /**
+   * Crisp hemp haul-rope vault snap + brass ring chime
+   */
+  public playRathRopeVault(): void {
+    if (!this.initContext() || !this.ctx || !this.masterGain || this.isMutedState) return;
+    const now = this.ctx.currentTime;
+    this.playNoiseBurst(now, 0.06, 1800, 3.2, 0.22);
+    this.playDhimeStickCrack(now + 0.02, 0.95);
+    this.playCleanVaultCallout();
+  }
 }
 
 

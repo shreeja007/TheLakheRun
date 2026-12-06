@@ -451,23 +451,34 @@ def build_torso(mat_atlas, mat_eye) -> bpy.types.Object:
     p.add_box((0, -0.25, -0.325), (0.24, 0.50, 0.022), uv_rect=UV_SASH)
     p.add_box((0, -0.51, -0.325), (0.25, 0.04, 0.026), swatch='gold')
 
-    # 3. Athletic Upper Chest & Sunburst Yoke (Galbandi)
+    # 3. Athletic Upper Chest & Fitted Contoured Yoke Mantle (replaces flat signboard panel)
     p.add_loft([
         {'y': 0.02, 'rx': 0.32, 'rz': 0.24},
-        {'y': 0.16, 'rx': 0.36, 'rz': 0.26},
-        {'y': 0.32, 'rx': 0.42, 'rz': 0.28},
+        {'y': 0.16, 'rx': 0.37, 'rz': 0.26},
+        {'y': 0.32, 'rx': 0.43, 'rz': 0.28},
         {'y': 0.46, 'rx': 0.46, 'rz': 0.27},
-        {'y': 0.54, 'rx': 0.44, 'rz': 0.25},
-    ], segs=20, uv_rect=UV_ROBE_FABRIC)
-    p.add_planar_panel((0, 0.35, 0), rx=0.22, ry=0.17, cz=-0.278, uv_rect=UV_YOKE)
-    p.add_cylinder((0, 0.53, -0.04), 0.18, 0.21, 0.045, segs=16, swatch='gold')
+        {'y': 0.54, 'rx': 0.43, 'rz': 0.25},
+    ], segs=24, uv_rect=UV_ROBE_FABRIC)
+    # Sculpted curved chest collar mantle wrapping chest front-to-back smoothly
+    p.add_loft([
+        {'y': 0.25, 'rx': 0.31, 'rz': 0.275, 'cz': -0.02},
+        {'y': 0.38, 'rx': 0.41, 'rz': 0.295, 'cz': -0.02},
+        {'y': 0.50, 'rx': 0.45, 'rz': 0.280, 'cz': -0.01},
+        {'y': 0.545, 'rx': 0.24, 'rz': 0.210, 'cz': -0.02},
+    ], segs=22, uv_rect=UV_YOKE)
+    p.add_cylinder((0, 0.54, -0.03), 0.18, 0.22, 0.05, segs=18, swatch='gold')
 
-    # Moti Mala pearl garlands + center brooch
-    for pt in [(-0.15, 0.44, -0.295), (-0.10, 0.37, -0.308), (0, 0.33, -0.314),
-               (0.10, 0.37, -0.308), (0.15, 0.44, -0.295)]:
-        p.add_sphere(pt, 0.019, segs=8, rings=6, swatch='ivory')
-    p.add_sphere((0, 0.33, -0.316), 0.028, segs=10, rings=6, swatch='gold')
-    p.add_sphere((0, 0.33, -0.332), 0.014, segs=8, rings=6, swatch='ruby')
+    # Layered Moti Mala pearl + gold garlands & carved ruby chest brooch
+    for ring_pts, r_bead, sw in [
+        ([(-0.18, 0.46, -0.285), (-0.11, 0.39, -0.305), (0, 0.35, -0.312),
+          (0.11, 0.39, -0.305), (0.18, 0.46, -0.285)], 0.020, 'ivory'),
+        ([(-0.22, 0.48, -0.265), (-0.14, 0.32, -0.305), (0, 0.25, -0.312),
+          (0.14, 0.32, -0.305), (0.22, 0.48, -0.265)], 0.018, 'gold'),
+    ]:
+        for pt in ring_pts:
+            p.add_sphere(pt, r_bead, segs=8, rings=6, swatch=sw)
+    p.add_sphere((0, 0.34, -0.318), 0.034, segs=10, rings=6, swatch='gold')
+    p.add_sphere((0, 0.34, -0.338), 0.016, segs=8, rings=6, swatch='ruby')
 
     # Shoulder Pauldrons
     for side in (1, -1):
@@ -506,16 +517,28 @@ def build_head(mat_atlas, mat_eye) -> bpy.types.Object:
     p.add_cylinder((0, 0.245, -0.245), 0.004, 0.036, 0.095, segs=10, rot_gltf=(-18, 0, 0), swatch='gold')
     p.add_sphere((0, 0.225, -0.258), 0.017, segs=8, rings=6, swatch='ruby')
 
-    # 3-Tier Pagoda Mukut Crown + Gems + Pearl Row
-    p.add_cylinder((0, 0.44, -0.21), 0.008, 0.072, 0.28, segs=12, rot_gltf=(-12, 0, 0), swatch='gold')
-    p.add_sphere((0, 0.36, -0.235), 0.028, segs=10, rings=6, swatch='ruby')
+    # Contoured Brass Mukut Crown Arch + 3 Ornate Carved Leaf Crests + Gems
+    p.add_loft([
+        {'y': 0.28, 'rx': 0.20, 'rz': 0.18, 'cz': -0.06},
+        {'y': 0.35, 'rx': 0.22, 'rz': 0.19, 'cz': -0.07},
+        {'y': 0.41, 'rx': 0.18, 'rz': 0.16, 'cz': -0.06},
+    ], segs=18, swatch='gold')
+    p.add_loft([
+        {'y': 0.38, 'rx': 0.085, 'rz': 0.042, 'cz': -0.22},
+        {'y': 0.48, 'rx': 0.065, 'rz': 0.030, 'cz': -0.225},
+        {'y': 0.59, 'rx': 0.014, 'rz': 0.012, 'cz': -0.215},
+    ], segs=12, swatch='gold')
+    p.add_sphere((0, 0.41, -0.258), 0.030, segs=10, rings=6, swatch='ruby')
     for side in (1, -1):
-        p.add_cylinder((side * 0.12, 0.39, -0.19), 0.006, 0.052, 0.20, segs=10, rot_gltf=(-10, 0, -side * 20), swatch='gold')
-        p.add_sphere((side * 0.12, 0.34, -0.215), 0.018, segs=8, rings=6, swatch='turquoise')
-    p.add_box((0, 0.30, -0.205), (0.38, 0.055, 0.045), (-8, 0, 0), swatch='gold')
+        p.add_loft([
+            {'y': 0.35, 'rx': 0.056, 'rz': 0.028, 'cx': side * 0.135, 'cz': -0.19},
+            {'y': 0.44, 'rx': 0.042, 'rz': 0.022, 'cx': side * 0.165, 'cz': -0.185},
+            {'y': 0.51, 'rx': 0.010, 'rz': 0.010, 'cx': side * 0.185, 'cz': -0.175},
+        ], segs=10, swatch='gold')
+        p.add_sphere((side * 0.135, 0.365, -0.225), 0.020, segs=8, rings=6, swatch='turquoise')
     for i in range(9):
         px = -0.15 + i * 0.0375
-        p.add_sphere((px, 0.28, -0.225), 0.012, segs=6, rings=5, swatch='ivory')
+        p.add_sphere((px, 0.305, -0.245), 0.013, segs=6, rings=5, swatch='ivory')
 
     # Curved Upward Ivory Sabre Fangs + Chin Beard Tuft
     for side in (1, -1):
@@ -527,59 +550,81 @@ def build_head(mat_atlas, mat_eye) -> bpy.types.Object:
 
 def build_mane(mat_atlas, mat_eye) -> bpy.types.Object:
     p = PartBuilder('ManeRoot', mat_atlas, mat_eye)
-    # Integrated red yak-hair crown cap (fixes bare grey dome protruding in v05)
-    p.add_sphere((0, 0.05, 0.02), 0.26, (1.14, 0.96, 1.06), segs=14, rings=8, swatch='hair_red')
+    # Sculpted full billowing yak-hair crown & upper mantle fan (continuous flame silhouette)
+    p.add_sphere((0, 0.00, 0.06), 0.27, (1.16, 0.86, 1.04), segs=16, rings=10, swatch='hair_red')
+    p.add_loft([
+        {'y': -0.68, 'rx': 0.51, 'rz': 0.24, 'cz': 0.17, 'pleats': 9, 'pdepth': 0.032},
+        {'y': -0.44, 'rx': 0.47, 'rz': 0.22, 'cz': 0.14, 'pleats': 9, 'pdepth': 0.028},
+        {'y': -0.18, 'rx': 0.41, 'rz': 0.19, 'cz': 0.10, 'pleats': 9, 'pdepth': 0.020},
+        {'y':  0.03, 'rx': 0.30, 'rz': 0.17, 'cz': 0.05},
+        {'y':  0.14, 'rx': 0.20, 'rz': 0.14, 'cz': 0.03},
+    ], segs=24, cap_top=True, cap_bot=True, swatch='hair_red')
 
     def add_lock(phi: float, ring: float, length: float, root_r: float, spread: float, wave: float, sw: str):
         rad = math.radians(phi)
         ox, oz = math.sin(rad), math.cos(rad)
-        rx0, rz0 = ox * ring * 1.04, 0.03 + oz * ring
-        steps = 5
+        rx0, rz0 = ox * ring * 1.06, 0.04 + oz * ring
+        steps = 6
         slices = []
         for s in range(steps, -1, -1):
             t = s / steps
-            flare = spread * math.sin(t * math.pi * 0.5)
-            w = wave * math.sin(t * math.pi * 1.5)
+            flare = spread * math.sin(t * math.pi * 0.62)
+            w = wave * math.sin(t * math.pi * 1.8)
+            curled_tip = 0.07 * math.pow(t, 2.2)
             slices.append({
-                'y': 0.15 - length * t,
-                'rx': max(0.007, root_r * (1.0 - 0.86 * t)),
-                'rz': max(0.006, root_r * 0.72 * (1.0 - 0.86 * t)),
+                'y': 0.16 - length * t,
+                'rx': max(0.008, root_r * (1.0 - 0.85 * t * t)),
+                'rz': max(0.006, root_r * 0.64 * (1.0 - 0.85 * t * t)),
                 'cx': rx0 + ox * flare + oz * w,
-                'cz': rz0 + oz * flare * 0.82 - ox * w * 0.5 + t * 0.05,
+                'cz': rz0 + oz * flare * 0.88 - ox * w * 0.5 + curled_tip,
             })
         p.add_loft(slices, segs=8, cap_top=True, cap_bot=True, swatch=sw)
 
-    # Outer cascading yak-tail locks (red primary, charcoal + ivory accents)
-    outer_n = 15
+    # Outer cascading fiery yak-tail flame locks (crimson/dark-umber waves matching fiery concept mane)
+    outer_n = 21
     for i in range(outer_n):
-        phi = -135.0 + (270.0 * i) / (outer_n - 1)
+        phi = -140.0 + (280.0 * i) / (outer_n - 1)
         back = math.cos(math.radians(phi))
-        sw = 'hair_black' if i % 5 == 2 else ('hair_white' if i % 6 == 4 else 'hair_red')
+        if back > 0.35 and i % 4 == 2:
+            sw = 'hair_black'
+        else:
+            sw = 'hair_red'
         add_lock(
-            phi=phi, ring=0.24, length=0.76 + 0.34 * max(0.0, back) + (i % 2) * 0.05,
-            root_r=0.088, spread=0.19 + 0.07 * (1.0 - abs(back)),
-            wave=(1 if i % 2 else -1) * 0.032, sw=sw,
+            phi=phi, ring=0.25, length=0.72 + 0.36 * max(0.0, back) + (i % 3) * 0.04,
+            root_r=0.095, spread=0.24 + 0.10 * (1.0 - abs(back)),
+            wave=(1 if i % 2 else -1) * 0.045, sw=sw,
         )
 
-    # Inner dark depth locks
-    inner_n = 9
+    # Inner dark flame depth locks
+    inner_n = 11
     for i in range(inner_n):
-        phi = -108.0 + (216.0 * i) / (inner_n - 1)
+        phi = -112.0 + (224.0 * i) / (inner_n - 1)
         sw = 'hair_red' if i % 3 == 1 else 'hair_black'
-        add_lock(phi=phi, ring=0.16, length=0.60 + (i % 3) * 0.05, root_r=0.072, spread=0.11,
-                 wave=(-1 if i % 2 else 1) * 0.022, sw=sw)
+        add_lock(phi=phi, ring=0.17, length=0.62 + (i % 3) * 0.06, root_r=0.078, spread=0.14,
+                 wave=(-1 if i % 2 else 1) * 0.032, sw=sw)
 
-    # Wild crown crest tufts behind the mukut
-    for x, z, tilt, side in ((0.0, 0.10, -28, 0), (0.13, 0.06, -22, 1), (-0.13, 0.06, -22, -1)):
-        p.add_cylinder((x, 0.28, z + 0.06), 0.008, 0.068, 0.28, segs=8, rot_gltf=(tilt, 0, -side * 22), swatch='hair_red')
+    # Flowing curved flame-plume crest waves rising behind mukut (replaces rigid cones)
+    for phi_c, len_c, w_c in ((-42, 0.30, -0.04), (-16, 0.36, 0.03), (0, 0.40, 0.0), (16, 0.36, -0.03), (42, 0.30, 0.04)):
+        rc = math.radians(phi_c)
+        slices_c = []
+        for s in range(5):
+            t = s / 4.0
+            slices_c.append({
+                'y': 0.14 + len_c * t,
+                'rx': max(0.008, 0.062 * (1.0 - 0.88 * t)),
+                'rz': max(0.006, 0.046 * (1.0 - 0.88 * t)),
+                'cx': math.sin(rc) * (0.14 + 0.11 * math.sin(t * math.pi * 0.6)) + w_c * math.sin(t * math.pi),
+                'cz': 0.06 + 0.09 * t + 0.03 * math.sin(t * math.pi),
+            })
+        p.add_loft(slices_c, segs=8, cap_top=True, cap_bot=True, swatch='hair_red')
 
-    # Front cascading shoulder tresses
+    # Front cascading wavy crimson shoulder tresses (tucked neatly behind cheeks/pauldron rim)
     for side in (1, -1):
         p.add_loft([
-            {'y': -0.42, 'rx': 0.045, 'rz': 0.040, 'cx': side * 0.31, 'cz': -0.02},
-            {'y': -0.18, 'rx': 0.078, 'rz': 0.070, 'cx': side * 0.30, 'cz': -0.05},
-            {'y':  0.06, 'rx': 0.070, 'rz': 0.062, 'cx': side * 0.28, 'cz': -0.07},
-        ], segs=10, uv_rect=UV_MANE)
+            {'y': -0.44, 'rx': 0.038, 'rz': 0.036, 'cx': side * 0.33, 'cz': 0.02},
+            {'y': -0.20, 'rx': 0.070, 'rz': 0.064, 'cx': side * 0.31, 'cz': 0.00},
+            {'y':  0.08, 'rx': 0.068, 'rz': 0.062, 'cx': side * 0.28, 'cz': -0.02},
+        ], segs=12, swatch='hair_red')
 
     return p.to_object((0, 2.00, 0.10))
 

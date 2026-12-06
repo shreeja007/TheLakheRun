@@ -7,12 +7,12 @@
     "art-source/lakhey_cartoon_atlas.png (project original)"
   ],
   "research_basis": "docs/CHARACTER_RESEARCH.md (D-017, stylized playful interpretation)",
-  "triangles": 11284,
+  "triangles": 13952,
   "materials": [
     "Mat_LakheyAtlas",
     "Mat_LakheyEyeGlow"
   ],
-  "glb_bytes": 403536,
+  "glb_bytes": 456632,
   "node_hierarchy": [
     "TorsoRoot",
     "HeadRoot",

@@ -59,6 +59,12 @@ export class RunFeedback {
       this.show(payload.biomeName, 2, 1100, 'location', activeCallout.points);
     } else if (activeCallout.type === 'RECORD_BROKEN') {
       this.show('New personal best', 3, 1300, 'record');
+    } else if (activeCallout.type === 'LAKHEY_DOMAIN_ENTER') {
+      this.show(activeCallout.title, 4, 2400, 'domain');
+    } else if (activeCallout.type === 'LAKHEY_DOMAIN_SURVIVED') {
+      this.show(activeCallout.title, 4, 2000, 'pickup', activeCallout.points);
+    } else if (activeCallout.type === 'RATH_APPROACH') {
+      this.show(activeCallout.title, 3, 2200, 'warning');
     } else if (activeCallout.type === 'EDGE_BUMP' || activeCallout.type === 'FLAG_BRUSH' ||
       activeCallout.type === 'PULU_KISI_CHARGE') {
       // A warning outranks pickup, record, location, and routine skill callouts.
@@ -71,6 +77,12 @@ export class RunFeedback {
       this.show(`Samay Baji · Lakhey stops for ${GameManager.OFFERING_DISTRACTION_DURATION} s to eat, giving you a lead`, 3, 3200, 'pickup', activeCallout.points);
     } else if (activeCallout.type === 'PULU_KISI_EVADED' && activeCallout.puluWasCharge) {
       // Matador-dodging a barricade-smashing Pulu Kisi charge supersedes the charge warning immediately.
+      this.show(activeCallout.title, 4, 1800, 'pickup', activeCallout.points);
+    } else if (
+      activeCallout.type === 'RATH_ROPE_VAULT' ||
+      activeCallout.type === 'RATH_HAUL_SURGE' ||
+      activeCallout.type === 'RATH_PROCESSION_SLIP'
+    ) {
       this.show(activeCallout.title, 4, 1800, 'pickup', activeCallout.points);
     } else {
       const now = performance.now();

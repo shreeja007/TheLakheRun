@@ -13,7 +13,8 @@ export type ObstacleType =
   | 'BRIDGE_ROPE'
   | 'GHAT_STEPS'
   | 'PRAYER_FLAG_GALE'
-  | 'PULU_KISI_CROSSING';
+  | 'PULU_KISI_CROSSING'
+  | 'RATH_PROCESSION';
 
 export type GuardianState = 'TRACKING' | 'CLOSING' | 'CAUGHT';
 
@@ -83,6 +84,9 @@ export interface GameOverData {
   coins: number;
   bestCoins: number;
   obstacleType?: ObstacleType | 'EDGE_BUMP';
+  rathVariant?: RathVariant;
+  rathSubCause?: 'BODY' | 'HAUL_ROPE';
+  puluClashStyle?: PuluClashStyle;
   lane?: LaneIndex;
   guardianDistance: number;
 }
@@ -105,7 +109,17 @@ export type SkillCalloutType =
   | 'EDGE_BUMP'
   | 'BLESSING_COLLECTED'
   | 'BLESSING_SAVED'
-  | 'SAMAY_BAJI_OFFERING';
+  | 'SAMAY_BAJI_OFFERING'
+  | 'RATH_PROCESSION_SLIP'
+  | 'RATH_ROPE_VAULT'
+  | 'RATH_HAUL_SURGE'
+  | 'RATH_APPROACH'
+  | 'LAKHEY_DOMAIN_ENTER'
+  | 'LAKHEY_DOMAIN_SURVIVED';
+
+export type RathVariant = 'GANESH' | 'BHAIRAB' | 'KUMARI';
+export type RathMode = 'ONE_LANE_SURGE' | 'TWO_LANE_ESCAPE';
+export type PuluClashStyle = 'FLY_SIDE' | 'STAND_STUN_CATCH' | 'LAUNCH_UP_CATCH' | 'BARREL_ROLL_CATCH';
 
 export type BlessingType = 'SEL_ROTI_SHIELD' | 'SAMAY_BAJI_OFFERING';
 
@@ -119,6 +133,7 @@ export interface SkillCalloutEvent {
   lateralDir?: number;
   bonusCoins?: number;
   puluWasCharge?: boolean;
+  rathVariant?: RathVariant;
 }
 
 export type BiomeType = 'DURBAR_ALLEY' | 'RIVER_CAUSEWAY' | 'TEMPLE_HILL';

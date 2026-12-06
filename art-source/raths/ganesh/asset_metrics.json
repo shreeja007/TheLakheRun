@@ -1,0 +1,113 @@
+{
+  "asset_id": "ganesh_rath_blockout_v01",
+  "variant": "ganesh",
+  "preset": {
+    "scale": 0.8,
+    "width": 0.88,
+    "pavilion_height": 0.94,
+    "post_width": 0.115,
+    "brace_width": 0.12,
+    "garland_loops": 2,
+    "garland_beads": 7,
+    "inset_panels": false
+  },
+  "wheel_radius_m": 0.512,
+  "blender_version": "5.3.0",
+  "units": "meters",
+  "blender_forward": "-Y",
+  "gltf_forward": "+Z",
+  "gltf_up": "+Y",
+  "root_origin": [
+    0,
+    0,
+    0
+  ],
+  "bounds_blender_min": [
+    -1.0489600896835327,
+    -2.4240000247955322,
+    0.0
+  ],
+  "bounds_blender_max": [
+    1.0489600896835327,
+    1.2480000257492065,
+    4.096479892730713
+  ],
+  "bounds_gltf_min": [
+    -1.0489600896835327,
+    0.0,
+    -1.2480000257492065
+  ],
+  "bounds_gltf_max": [
+    1.0489600896835327,
+    4.096479892730713,
+    2.4240000247955322
+  ],
+  "dimensions_gltf_xyz_m": [
+    2.0979201793670654,
+    4.096479892730713,
+    3.6720000505447388
+  ],
+  "triangles": 10976,
+  "mesh_objects": 10,
+  "materials": [
+    "Chassis_RedOxide",
+    "Garland_Marigold",
+    "Lantern_AmberGlow",
+    "Roof_DarkTimber",
+    "Rope_Hemp",
+    "Seat_CrimsonCloth",
+    "Timber_Dark",
+    "Timber_Wheel",
+    "Trim_AgedBrass"
+  ],
+  "texture_images": 0,
+  "animation_clips": 0,
+  "node_names": [
+    "RathRoot",
+    "ChassisRoot",
+    "ChassisRoot_Mesh",
+    "DrawbeamRoot",
+    "DrawbeamRoot_Mesh",
+    "GarlandRoot",
+    "GarlandRoot_Mesh",
+    "PavilionRoot",
+    "PavilionRoot_Mesh",
+    "PlatformRoot",
+    "PlatformRoot_Mesh",
+    "RoofRoot",
+    "RoofRoot_Mesh",
+    "Wheel_FL",
+    "Wheel_FL_Mesh",
+    "Wheel_FR",
+    "Wheel_FR_Mesh",
+    "Wheel_RL",
+    "Wheel_RL_Mesh",
+    "Wheel_RR",
+    "Wheel_RR_Mesh"
+  ],
+  "wheel_pivots_blender": {
+    "FL": [
+      -0.8377600908279419,
+      -0.7360000014305115,
+      0.5120000243186951
+    ],
+    "FR": [
+      0.8377600908279419,
+      -0.7360000014305115,
+      0.5120000243186951
+    ],
+    "RL": [
+      -0.8377600908279419,
+      0.7360000014305115,
+      0.5120000243186951
+    ],
+    "RR": [
+      0.8377600908279419,
+      0.7360000014305115,
+      0.5120000243186951
+    ]
+  },
+  "dimensions_status": "proposed blockout dimensions, not historical measurements",
+  "glb_bytes": 832936,
+  "glb_sha256": "0a98072841039ad538da11b81411e26544f62c985593e028198ec04b509c8986"
+}

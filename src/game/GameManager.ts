@@ -1,5 +1,5 @@
 import { Application, Entity } from 'playcanvas';
-import { GameState, GameOverData, GuardianState, InputAction, LaneIndex, PlayerTelemetry, SkillCalloutEvent, BiomeType, JumpStyle, SlideStyle, DodgeStyle, JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES } from '../types';
+import { GameState, GameOverData, GuardianState, InputAction, LaneIndex, PlayerTelemetry, PuluClashStyle, RathVariant, SkillCalloutEvent, BiomeType, JumpStyle, SlideStyle, DodgeStyle, JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES } from '../types';
 import { InputManager } from '../input/InputManager';
 import { PlayerController } from '../runner/PlayerController';
 import { RoadView } from '../world/RoadView';
@@ -83,10 +83,17 @@ export class GameManager {
   private lastInputText = 'Initialized (Ready to Run)';
   private caughtSequenceTimer = 0;
   public static readonly CAUGHT_DURATION = 2.6;
-  // T061: Pulu Kisi hit sequence (Tuku flung clear) instead of Lakhey's scoop
+  // T061: Pulu Kisi hit sequence (with multiple stylized clash outcomes)
   private flungByPulu = false;
   private flungAtZ = 0;
   private flungSpeed = 10.5;
+  private puluClashStyle: PuluClashStyle = 'FLY_SIDE';
+  private forcedPuluClashStyle?: PuluClashStyle;
+  private hasTriggeredChargeClash = false;
+  /** Lakhey's Domain window inside each 420m cycle: high-stakes furious chase zone. */
+  public static readonly DOMAIN_START_M = 355;
+  public static readonly DOMAIN_END_M = 418;
+  private inLakheyDomain = false;
   /** Longest Z step tested as one collision sample; larger frame steps are subdivided. */
   public static readonly MAX_COLLISION_STEP = 0.5;
   /** Follow distance Lakhey surges to when Tuku bumps into the road edge. */
@@ -107,6 +114,7 @@ export class GameManager {
   private teaseChallengeState: 'IDLE' | 'CHALLENGE_ACTIVE' | 'BURST_ACTIVE' | 'COOLDOWN' = 'IDLE';
   private teaseTimer = 0;
   private pendingTeaseTimer = 0;
+  private rathSurgeTimer = 0;
   private isRaceFinishedState = false;
   private hasCrossedFinish = false;
   private finishCrossingTime = 0;
@@ -244,6 +252,20 @@ export class GameManager {
       }
       this.onPuluSmashCb?.(distToPlayer);
     });
+    this.obstacleManager.onRunwayRathSpawn((fp, z) => {
+      this.collectibleManager.spawnRathGuideTrail(fp.openLane, z, 5);
+      if (this.state === 'RUNNING') {
+        this.activeSkillCallout = {
+          type: 'RATH_APPROACH',
+          title: '⚠️ RATH PROCESSION AHEAD',
+          subtitle: fp.mode === 'ONE_LANE_SURGE' ? 'Take the gold Surge strip!' : 'Vault front haul ropes or take the coin Escape Lane!',
+          points: 0,
+          multiplier: this.scoreManager.getMultiplier(),
+          timestamp: performance.now(),
+          rathVariant: fp.variant,
+        };
+      }
+    });
 
     // Hook distant chariot procession spectacle audio (Dhime drum & Bhusya bronze cymbals)
     this.road.onDistantProcessionAudio((dist) => {
@@ -281,6 +303,9 @@ export class GameManager {
 
     if (this.state === 'READY') {
       if (['START', 'LEFT', 'RIGHT', 'JUMP', 'SLIDE', 'RETRY'].includes(action)) {
+        this.inLakheyDomain = false;
+        this.guardian.setDomainFury(false);
+        if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
         this.sound.unlock();
         this.player.startIntroPan();
         this.sound.playIntroFlourish();
@@ -435,12 +460,17 @@ export class GameManager {
       const progress = Math.min(1.0, 1.0 - Math.max(0, this.caughtSequenceTimer / GameManager.CAUGHT_DURATION));
 
       if (this.flungByPulu) {
-        // Tuku tumbles clear; Lakhey stops to watch; Pulu Kisi carries on its search
         const wasFlying = this.player.getCaughtProgress() < 0.55;
-        this.player.updateFlyAway(progress);
-        // Landing thump only: dust particles look like big blocks this close to the camera
-        if (wasFlying && progress >= 0.55) this.sound.playLandingSound();
-        this.guardian.update(effectiveDt, this.guardian.getX(), this.flungAtZ, false);
+        this.player.updatePuluClash(effectiveDt, progress, this.guardian.getX());
+        if (this.puluClashStyle === 'FLY_SIDE') {
+          // Tuku tumbles clear; Lakhey stops to watch; Pulu Kisi carries on its search
+          if (wasFlying && progress >= 0.55) this.sound.playLandingSound();
+          this.guardian.update(effectiveDt, this.guardian.getX(), this.flungAtZ, false);
+        } else {
+          // Stunned / launched / rolled into Lakhey's furious catch scoop
+          if (wasFlying && progress >= 0.52) this.sound.playLandingSound();
+          this.guardian.updateCaught(effectiveDt, progress, this.player.getX(), this.player.getZ());
+        }
         this.obstacleManager.update(effectiveDt, this.flungAtZ, this.flungSpeed, this.player.getX());
       } else {
         this.player.updateCaught(effectiveDt, progress, this.guardian.getX());
@@ -545,11 +575,17 @@ export class GameManager {
         this.sound.playBiomeEntryFlourish(curBiomeInfo.type);
       }
 
-      // 1–2. Difficulty curve: speed with strategic tease speed burst
+      // 1–2. Difficulty curve: speed with strategic tease speed burst & Domain frenzy
+      const inDomainNow = GameManager.isLakheyDomainDistance(currentDist);
       const baseSpeed = runSpeedAt(currentDist);
       const isBoosted = this.teaseChallengeState === 'BURST_ACTIVE';
-      this.sound.setMusicContext(biomeIdx, isBoosted);
-      const dynamicSpeed = baseSpeed + (isBoosted ? GameManager.TEASE_BOOST_SPEED : 0);
+      if (this.rathSurgeTimer > 0) {
+        this.rathSurgeTimer = Math.max(0, this.rathSurgeTimer - effectiveDt);
+      }
+      this.sound.setMusicContext(biomeIdx, isBoosted || this.rathSurgeTimer > 0 || inDomainNow);
+      const rathSurgeBoost = this.rathSurgeTimer > 0 && !isBoosted ? 2.6 : 0;
+      const domainBoost = inDomainNow && !isBoosted ? 0.9 : 0;
+      const dynamicSpeed = baseSpeed + (isBoosted ? GameManager.TEASE_BOOST_SPEED : 0) + rathSurgeBoost + domainBoost;
       this.player.setSpeed(dynamicSpeed);
       this.obstacleManager.spawnSpacing = rowSpacingAt(currentDist, dynamicSpeed);
       if (!this.raceMode) {
@@ -692,6 +728,60 @@ export class GameManager {
             this.guardian.pushBack(1.1); // Dashing past Pulu Kisi outpaces Lakhey
             if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
           }
+        } else if (
+          skill.type === 'RATH_ROPE_VAULT' ||
+          skill.type === 'RATH_HAUL_SURGE' ||
+          skill.type === 'RATH_PROCESSION_SLIP'
+        ) {
+          const rathName =
+            skill.rathVariant === 'KUMARI'
+              ? 'Kumari'
+              : skill.rathVariant === 'BHAIRAB'
+              ? 'Bhairab'
+              : 'Ganesh';
+          const bonusCoins = skill.bonusCoins || 2;
+          this.scoreManager.addCoin(bonusCoins);
+          this.progression.recordMetric('coins', bonusCoins);
+          this.player.triggerCheer();
+          this.fx.emitCoinSparkle(this.player.getX(), this.player.getY() + 0.9, this.player.getZ());
+
+          if (skill.type === 'RATH_ROPE_VAULT') {
+            pts = 220;
+            this.sound.playRathRopeVault();
+            this.fx.emitRathProcessionPetals(this.player.getX(), this.player.getY(), this.player.getZ(), false);
+            this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
+            this.triggerHitstop(0.075, 0.36);
+            this.player.triggerCameraShake(0.045, 0.16);
+            this.rathSurgeTimer = Math.max(this.rathSurgeTimer, 1.4);
+            this.guardian.pushBack(1.3);
+            title = `🪢 RATH ROPE VAULT! +${bonusCoins}🪙`;
+            subtitle = `Cleared ${rathName} Rath front haul ropes`;
+          } else if (skill.type === 'RATH_HAUL_SURGE') {
+            pts = 300;
+            this.sound.playRathProcessionFanfare(true);
+            this.fx.emitRathProcessionPetals(this.player.getX(), this.player.getY(), this.player.getZ(), true);
+            this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
+            this.triggerHitstop(0.09, 0.30);
+            this.player.triggerCameraShake(0.055, 0.18);
+            this.rathSurgeTimer = 1.9;
+            this.guardian.pushBack(2.0);
+            title = `⚡ HAUL-ROPE SURGE! +${bonusCoins}🪙`;
+            subtitle = `${rathName} Rath slipstream boost!`;
+          } else {
+            const monumental = bonusCoins >= 4;
+            pts = monumental ? 350 : 220;
+            this.sound.playRathProcessionFanfare(monumental);
+            this.fx.emitRathProcessionPetals(this.player.getX(), this.player.getY(), this.player.getZ(), monumental);
+            if (monumental) {
+              this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
+            }
+            this.triggerHitstop(0.085, 0.32);
+            this.player.triggerCameraShake(monumental ? 0.058 : 0.04, 0.18);
+            this.guardian.pushBack(monumental ? 2.4 : 1.7);
+            title = `⛩️ ${rathName.toUpperCase()} RATH SLIP! +${bonusCoins}🪙`;
+            subtitle = monumental ? `Swept past towering ${rathName} Rath` : `Glided past ${rathName} procession`;
+          }
+          if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
         }
 
         if (skill.type === 'CLEAN_VAULT' || skill.type === 'RAZOR_VAULT') {
@@ -714,10 +804,16 @@ export class GameManager {
           title = '⚡ SPEED BURST!';
           const coinTag = skill.type === 'PULU_KISI_EVADED' && skill.puluWasCharge
             ? ` · +${Math.min(5, 3 + (skill.puluSmashedCount || 0))} 🪙`
+            : skill.bonusCoins
+            ? ` · +${skill.bonusCoins} 🪙`
             : '';
           subtitle = `+3.5 m/s · Outsmarted Lakhey! (${currentMult}x)${coinTag}`;
         }
 
+        const rathBonusCoins =
+          skill.type === 'RATH_ROPE_VAULT' || skill.type === 'RATH_HAUL_SURGE' || skill.type === 'RATH_PROCESSION_SLIP'
+            ? skill.bonusCoins
+            : undefined;
         this.activeSkillCallout = {
           type: skill.type,
           title,
@@ -727,9 +823,10 @@ export class GameManager {
           timestamp: performance.now(),
           lateralDir: skill.lateralDir,
           puluWasCharge: skill.puluWasCharge,
+          rathVariant: skill.rathVariant,
           bonusCoins: skill.type === 'PULU_KISI_EVADED' && skill.puluWasCharge
             ? Math.min(5, 3 + (skill.puluSmashedCount || 0))
-            : undefined,
+            : rathBonusCoins,
         };
       }
 
@@ -848,13 +945,54 @@ export class GameManager {
         }
       }
 
+      // Lakhey's Domain: furious instant-catch festival frenzy (355m..418m per cycle)
+      if (inDomainNow && !this.inLakheyDomain) {
+        this.inLakheyDomain = true;
+        this.guardian.setDomainFury(true);
+        this.guardian.surgeCloser(1.4);
+        this.sound.playGuardianRoarExertion();
+        this.player.triggerCameraShake(0.08, 0.28);
+        if (typeof document !== 'undefined') document.body.dataset.lakheyDomain = 'active';
+        this.activeSkillCallout = {
+          type: 'LAKHEY_DOMAIN_ENTER',
+          title: "🔥 LAKHEY'S DOMAIN!",
+          subtitle: 'One mistake = instant catch! Hold your line to 418m',
+          points: 0,
+          multiplier: this.scoreManager.getMultiplier(),
+          timestamp: performance.now(),
+        };
+      } else if (!inDomainNow && this.inLakheyDomain) {
+        this.inLakheyDomain = false;
+        this.guardian.setDomainFury(false);
+        if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
+        if (currentDist >= GameManager.DOMAIN_END_M) {
+          const domainBonus = this.scoreManager.addSkillBonus(400);
+          this.scoreManager.addCoin(3);
+          this.guardian.pushBack(2.6, 5.4);
+          this.sound.playGuardianOutpaced();
+          this.sound.playNearMissCallout();
+          this.activeSkillCallout = {
+            type: 'LAKHEY_DOMAIN_SURVIVED',
+            title: '👑 DOMAIN SURVIVED!',
+            subtitle: `+${domainBonus} Fury Outrun · +3 Gold Coins`,
+            points: domainBonus,
+            multiplier: this.scoreManager.getMultiplier(),
+            timestamp: performance.now(),
+          };
+        }
+      }
+      if (this.inLakheyDomain && Math.random() < Math.min(1, 0.35 * effectiveDt * 60)) {
+        this.fx.emitAmbientBiomeMote(this.guardian.getX(), 1.25, this.guardian.getZ(), 'DURBAR_ALLEY');
+      }
+
       // Update brass coins, magnetic attraction, and collection
       const coinResult = this.collectibleManager.update(
         effectiveDt,
         this.player.getX(),
         this.player.getY(),
         this.player.getZ(),
-        this.obstacleManager.getActiveObstacles()
+        this.obstacleManager.getActiveObstacles(),
+        this.obstacleManager.getRunwayRathFootprint()
       );
 
       if (coinResult.collectedCount > 0) {
@@ -970,6 +1108,19 @@ export class GameManager {
       // A broken strand cannot end a run, even when Lakhey is already close. Keep querying so
       // soft contact cannot mask a solid obstacle at the same position or in the same slow frame.
       while (hit?.obstacleType === 'PRAYER_FLAG_GALE') {
+        if (this.inLakheyDomain && this.shieldGraceTimer <= 0) {
+          if (this.prasadShieldActive) {
+            this.sound.playWindGaleSound();
+            this.useShield();
+            break;
+          }
+          this.collisionCount++;
+          this.player.flashCollision();
+          this.sound.playWindGaleSound();
+          this.haptics.catch();
+          this.catchRunner(currentDist, 'PRAYER_FLAG_GALE', hit.lane);
+          return;
+        }
         this.collisionCount++;
         this.guardian.surgeCloser(GameManager.EDGE_BUMP_SURGE_DISTANCE);
         this.sound.playWindGaleSound();
@@ -988,10 +1139,10 @@ export class GameManager {
       if (hit) {
         if (this.shieldGraceTimer > 0) {
           // Protected contacts must not leave a solid-looking object in Tuku's path.
-          this.obstacleManager.clearShieldHit(hit.obstacle);
+          this.obstacleManager.clearShieldHit(hit.obstacle, hit.obstacleType);
         } else if (this.prasadShieldActive) {
           // Shield feedback must preserve the run/action pose and normal movement clock.
-          this.obstacleManager.clearShieldHit(hit.obstacle);
+          this.obstacleManager.clearShieldHit(hit.obstacle, hit.obstacleType);
 
           if (hit.obstacleType === 'ROLLING_MATKA') {
             this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
@@ -1001,6 +1152,9 @@ export class GameManager {
             this.sound.playWaterSplash();
           } else if (hit.obstacleType === 'BRIDGE_ROPE') {
             this.sound.playBridgeRopeSound();
+          } else if (hit.obstacleType === 'RATH_PROCESSION') {
+            this.fx.emitRathProcessionPetals(this.player.getX(), this.player.getY() + 0.5, this.player.getZ(), false);
+            this.sound.playGhantiBellChime();
           }
           this.useShield();
         } else {
@@ -1015,8 +1169,15 @@ export class GameManager {
             this.sound.playWaterSplash();
           } else if (hit.obstacleType === 'BRIDGE_ROPE') {
             this.sound.playBridgeRopeSound();
+          } else if (hit.obstacleType === 'RATH_PROCESSION') {
+            this.fx.emitRathProcessionPetals(this.player.getX(), this.player.getY() + 0.5, this.player.getZ(), false);
+            this.sound.playGhantiBellChime();
           }
-          this.catchRunner(currentDist, hit.obstacleType, hit.lane);
+          this.catchRunner(currentDist, hit.obstacleType, hit.lane, {
+            rathVariant: hit.rathVariant,
+            rathSubCause: hit.rathSubCause,
+            puluMode: hit.obstacle?.puluMode,
+          });
         }
       }
     }
@@ -1075,16 +1236,69 @@ export class GameManager {
    * Friendly, nonviolent end of a run, shared by obstacle hits and the repeated edge bump.
    * A Pulu Kisi hit (D-019) flings Tuku clear in a cartoon arc instead of Lakhey's scoop.
    */
-  private catchRunner(currentDist: number, cause: GameOverData['obstacleType'], lane?: LaneIndex): void {
+  private selectPuluClashStyle(puluMode?: 'CROSS' | 'CHARGE'): PuluClashStyle {
+    const styles: PuluClashStyle[] = ['FLY_SIDE', 'STAND_STUN_CATCH', 'LAUNCH_UP_CATCH', 'BARREL_ROLL_CATCH'];
+    if (this.forcedPuluClashStyle) {
+      const chosen = this.forcedPuluClashStyle;
+      this.forcedPuluClashStyle = undefined;
+      return chosen;
+    }
+    let storedIdx: number | null = null;
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('lakhey-run.puluClashIdx') : null;
+      if (raw !== null) {
+        const parsed = parseInt(raw, 10);
+        if (Number.isFinite(parsed) && parsed >= 0) storedIdx = parsed % styles.length;
+      }
+    } catch {
+      storedIdx = null;
+    }
+    // Keep incognito default first Pulu CHARGE hit as FLY_SIDE for baseline parity; CROSS starts with STAND_STUN_CATCH
+    let idx: number;
+    if (puluMode === 'CHARGE' && !this.hasTriggeredChargeClash && storedIdx === null) {
+      idx = 0;
+    } else if (storedIdx !== null) {
+      idx = storedIdx;
+    } else if (puluMode === 'CROSS') {
+      idx = 1;
+    } else {
+      idx = 0;
+    }
+    if (puluMode === 'CHARGE') this.hasTriggeredChargeClash = true;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('lakhey-run.puluClashIdx', String((idx + 1) % styles.length));
+      }
+    } catch {
+      // Ignore private-mode storage restrictions
+    }
+    return styles[idx];
+  }
+
+  private catchRunner(
+    currentDist: number,
+    cause: GameOverData['obstacleType'],
+    lane?: LaneIndex,
+    meta?: { rathVariant?: RathVariant; rathSubCause?: 'BODY' | 'HAUL_ROPE'; puluMode?: 'CROSS' | 'CHARGE' }
+  ): void {
+    this.inLakheyDomain = false;
+    if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
     this.flungByPulu = cause === 'PULU_KISI_CROSSING';
     if (this.flungByPulu) {
       const x = this.player.getX();
       const dir: -1 | 1 = x > 0.5 ? 1 : (x < -0.5 ? -1 : (this.player.getTelemetry().targetLane < 0 ? -1 : 1));
       this.flungAtZ = this.player.getZ();
       this.flungSpeed = this.player.getSpeed();
-      this.player.triggerFlyAway(dir);
+      this.puluClashStyle = this.selectPuluClashStyle(meta?.puluMode);
+      this.player.triggerFlyAway(dir, this.puluClashStyle);
       this.sound.playPuluKisiBell(0);
-      this.sound.playLandingSound();
+      if (this.puluClashStyle === 'FLY_SIDE') {
+        this.sound.playLandingSound();
+      } else {
+        this.guardian.triggerCatch();
+        this.sound.playGuardianRoarExertion();
+        this.fx.emitCaughtCelebration(this.player.getX(), 1.2, this.player.getZ());
+      }
     } else {
       this.guardian.triggerCatch();
       this.player.triggerCaughtSequence();
@@ -1122,6 +1336,9 @@ export class GameManager {
       coins: coinsCollected,
       bestCoins: bestCoins,
       obstacleType: cause,
+      rathVariant: meta?.rathVariant,
+      rathSubCause: meta?.rathSubCause,
+      puluClashStyle: this.flungByPulu ? this.puluClashStyle : undefined,
       lane,
       guardianDistance: this.guardian.getFollowDistance(),
     };
@@ -1177,8 +1394,9 @@ export class GameManager {
     if (this.state !== 'RUNNING') return;
     const telemetry = this.player.getTelemetry();
 
-    // Within the shield's grace window a repeat bump only warns (same as an obstacle hit).
-    if (this.edgeBumpStrike && !this.guardian.hasRecoveredFollowDistance() && this.shieldGraceTimer <= 0) {
+    // Within the shield's grace window a repeat bump only warns; inside Lakhey's Domain any unshielded bump catches immediately.
+    const lethalEdgeBump = (this.inLakheyDomain || (this.edgeBumpStrike && !this.guardian.hasRecoveredFollowDistance())) && this.shieldGraceTimer <= 0;
+    if (lethalEdgeBump) {
       this.edgeBumpStrike = false;
       if (this.prasadShieldActive) {
         // T058 (owner decision): the Sel Roti shield also blocks the catching edge bump.
@@ -1239,13 +1457,17 @@ export class GameManager {
     this.timeScale = 1.0;
     this.caughtSequenceTimer = 0;
     this.flungByPulu = false;
+    this.inLakheyDomain = false;
+    if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
     this.pendingGameOverData = undefined;
+    this.guardian.setDomainFury(false);
     this.guardian.reset(0);
     this.collisionCount = 0;
     this.edgeBumpStrike = false;
     this.teaseChallengeState = 'IDLE';
     this.teaseTimer = 0;
     this.pendingTeaseTimer = 0;
+    this.rathSurgeTimer = 0;
     this.isRaceFinishedState = false;
     this.hasCrossedFinish = false;
     this.finishCrossingTime = 0;
@@ -1284,13 +1506,17 @@ export class GameManager {
     this.timeScale = 1.0;
     this.caughtSequenceTimer = 0;
     this.flungByPulu = false;
+    this.inLakheyDomain = false;
+    if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
     this.pendingGameOverData = undefined;
+    this.guardian.setDomainFury(false);
     this.guardian.reset(0);
     this.collisionCount = 0;
     this.edgeBumpStrike = false;
     this.teaseChallengeState = 'IDLE';
     this.teaseTimer = 0;
     this.pendingTeaseTimer = 0;
+    this.rathSurgeTimer = 0;
     this.isRaceFinishedState = false;
     this.hasCrossedFinish = false;
     this.finishCrossingTime = 0;
@@ -1599,6 +1825,23 @@ export class GameManager {
 
   public getOfferingDistractionTimer(): number {
     return this.offeringDistractionTimer;
+  }
+
+  public static isLakheyDomainDistance(dist: number): boolean {
+    const cycleDist = dist % RoadView.TOTAL_CYCLE_LENGTH;
+    return cycleDist >= GameManager.DOMAIN_START_M && cycleDist < GameManager.DOMAIN_END_M;
+  }
+
+  public isLakheyDomainActive(): boolean {
+    return this.inLakheyDomain;
+  }
+
+  public setNextPuluClashStyle(style: PuluClashStyle | undefined): void {
+    this.forcedPuluClashStyle = style;
+  }
+
+  public getLastPuluClashStyle(): PuluClashStyle {
+    return this.puluClashStyle;
   }
 }
 

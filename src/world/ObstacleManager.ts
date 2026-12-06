@@ -6,7 +6,7 @@ import {
   Texture,
   Vec2,
 } from 'playcanvas';
-import { BoundingBox3D, CollisionInfo, LaneIndex, ObstacleType, SkillCalloutType } from '../types';
+import { BoundingBox3D, CollisionInfo, LaneIndex, ObstacleType, RathMode, RathVariant, SkillCalloutType } from '../types';
 import { RoadView } from './RoadView';
 import { rowPatternWeightsAt, rowSpacingAt, runSpeedAt } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
@@ -15,6 +15,7 @@ import { ObstacleArt } from './ObstacleArt';
 import { gateTravel, crossingTravel, CROSSING_LEAD_TIME, CROSSING_SPEED } from './ObstacleMotion';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
+import { RunwayRathFootprint, RunwayRathManager } from './RunwayRathManager';
 
 export interface ActiveObstacle {
   id: number;
@@ -70,7 +71,9 @@ export interface ActiveObstacle {
 
 /** Keep the exact contact so shield clearing cannot remove a neighbouring hazard. */
 export interface ObstacleCollisionInfo extends CollisionInfo {
-  obstacle: ActiveObstacle;
+  obstacle?: ActiveObstacle;
+  rathVariant?: RathVariant;
+  rathSubCause?: 'BODY' | 'HAUL_ROPE';
 }
 
 export class ObstacleManager {
@@ -145,6 +148,8 @@ export class ObstacleManager {
   private onWindGaleCb?: (x: number, y: number, z: number) => void;
   private onPuluKisiBellCb?: (dist: number) => void;
   private onPuluKisiGallopCb?: (dist: number) => void;
+  private onRunwayRathSpawnCb?: (footprint: RunwayRathFootprint, z: number) => void;
+  private runwayRath: RunwayRathManager;
 
   public onPuluKisiBell(cb: (dist: number) => void): void {
     this.onPuluKisiBellCb = cb;
@@ -172,8 +177,33 @@ export class ObstacleManager {
     this.rootEntity = new Entity('ObstaclesRoot');
     this.app.root.addChild(this.rootEntity);
 
+    this.runwayRath = new RunwayRathManager(this.app, this.rootEntity);
     this.createPools();
     this.reset(this.seed);
+  }
+
+  public onRunwayRathSpawn(cb: (footprint: RunwayRathFootprint, z: number) => void): void {
+    this.onRunwayRathSpawnCb = cb;
+  }
+
+  public getRunwayRathFootprint(): RunwayRathFootprint | null {
+    return this.runwayRath.getFootprint();
+  }
+
+  public getRunwayRathManager(): RunwayRathManager {
+    return this.runwayRath;
+  }
+
+  public spawnRunwayRath(
+    z: number,
+    mode: RathMode = 'TWO_LANE_ESCAPE',
+    variant: RathVariant = 'BHAIRAB',
+    openLane: LaneIndex = 1,
+    cycleIndex?: number,
+  ): RunwayRathFootprint {
+    const fp = this.runwayRath.spawn(z, mode, variant, openLane, cycleIndex);
+    this.onRunwayRathSpawnCb?.(fp, z);
+    return fp;
   }
 
   public onMatkaRollDust(cb: (x: number, y: number, z: number) => void): void {
@@ -1206,6 +1236,7 @@ export class ObstacleManager {
     this.activeObstacles = [];
 
     this.nextSpawnZ = this.initialSpawnZ;
+    this.runwayRath.reset();
     this.updatePuluBatchVisibility();
   }
 
@@ -1227,6 +1258,7 @@ export class ObstacleManager {
 
   public update(dt: number, playerZ: number, runSpeed = 10.5, playerX = 0): void {
     this.animTime += dt;
+    this.runwayRath.update(dt, playerZ);
 
     // 1. Update dynamic kinematics for all active obstacles
     for (const obs of this.activeObstacles) {
@@ -1529,6 +1561,25 @@ export class ObstacleManager {
     const dist = Math.max(0, -z);
     const cycleDist = ((dist % RoadView.TOTAL_CYCLE_LENGTH) + RoadView.TOTAL_CYCLE_LENGTH) % RoadView.TOTAL_CYCLE_LENGTH;
     const biomeIdx = Math.floor(cycleDist / RoadView.BIOME_LENGTH); // 0 = Durbar, 1 = Causeway, 2 = Temple Hill
+    const cycle = Math.floor(dist / RoadView.TOTAL_CYCLE_LENGTH);
+
+    // Hybrid Runway Rath corridor: sacred chariots always hold clear buffer with no obstacles/charges nearby
+    if (this.runwayRath.overlapsZ(z, 15.5)) {
+      return;
+    }
+
+    if (biomeIdx === 0 && cycle !== this.runwayRath.getLastSpawnCycle()) {
+      const openLaneChoice: LaneIndex = this.random() < 0.5 ? -1 : 1;
+      if (cycle === 0 && cycleDist >= 78 && cycleDist < 105) {
+        this.spawnRunwayRath(z, 'ONE_LANE_SURGE', 'GANESH', openLaneChoice, cycle);
+        return;
+      }
+      if (cycle >= 1 && cycleDist >= 56 && cycleDist < 95 && !(this.raceCourse && dist >= 1065)) {
+        const variant: RathVariant = cycle % 2 === 1 ? 'BHAIRAB' : 'KUMARI';
+        this.spawnRunwayRath(z, 'TWO_LANE_ESCAPE', variant, openLaneChoice, cycle);
+        return;
+      }
+    }
 
     // Pattern mix tightens with distance (see Difficulty.ts)
     const weights = rowPatternWeightsAt(dist);
@@ -1543,8 +1594,8 @@ export class ObstacleManager {
     }
 
     // Option 0 (T061): Pulu Kisi charge on the street, guaranteed once per 420 m cycle once >= 100 m
-    const cycle = Math.floor(dist / RoadView.TOTAL_CYCLE_LENGTH);
     if (biomeIdx === 0 && dist >= ObstacleManager.CHARGE_MIN_DISTANCE && cycle !== this.lastChargeCycle &&
+      !this.runwayRath.overlapsZ(z, 26.0) &&
       this.puluKisiPool.length > 0 && (this.random() < ObstacleManager.CHARGE_ROW_CHANCE || cycleDist >= 112)) {
       this.lastChargeCycle = cycle;
       this.activatePuluCharge(z, lanes[Math.floor(this.random() * 3)]);
@@ -1802,7 +1853,11 @@ export class ObstacleManager {
   }
 
   /** Clear protected contacts visually and physically; normal recycling still owns the pool. */
-  public clearShieldHit(obs: ActiveObstacle): void {
+  public clearShieldHit(obs?: ActiveObstacle, obstacleType?: ObstacleType): void {
+    if (!obs || obstacleType === 'RATH_PROCESSION') {
+      this.runwayRath.clearShieldHit();
+      return;
+    }
     obs.clearedByShield = true;
     obs.hasTriggeredCollision = true;
     obs.hasTriggeredSkillCheck = true;
@@ -2038,6 +2093,8 @@ export class ObstacleManager {
         };
       }
     }
+    const rathHit = this.runwayRath.checkCollision(playerBounds, distance);
+    if (rathHit) return rathHit;
     return null;
   }
 
@@ -2056,7 +2113,19 @@ export class ObstacleManager {
     lateralDir: number;
     puluWasCharge?: boolean;
     puluSmashedCount?: number;
+    rathVariant?: RathVariant;
+    bonusCoins?: number;
   } | null {
+    const rathSkill = this.runwayRath.checkSkill(playerX, playerY, playerZ, isJumping);
+    if (rathSkill) {
+      return {
+        type: rathSkill.type,
+        obstacleType: 'RATH_PROCESSION',
+        lateralDir: rathSkill.lateralDir,
+        rathVariant: rathSkill.variant,
+        bonusCoins: rathSkill.bonusCoins,
+      };
+    }
     for (const obs of this.activeObstacles) {
       if (obs.hasTriggeredCollision || obs.hasTriggeredSkillCheck) continue;
 

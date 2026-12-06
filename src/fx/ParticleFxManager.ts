@@ -1552,6 +1552,88 @@ export class ParticleFxManager {
     }
   }
 
+  /**
+   * Sacred Rath Procession Marigold & Sindoor Petal Cascade.
+   * Celebrates slipping past a rolling Rath chariot or vaulting its haul ropes.
+   */
+  public emitRathProcessionPetals(x: number, y: number, z: number, intense = false): void {
+    const petalCount = intense ? 24 : 16;
+    for (let i = 0; i < petalCount; i++) {
+      const p = this.getFreeParticle('MOTE');
+      if (!p) break;
+
+      p.active = true;
+      p.life = 0;
+      p.maxLife = 1.15 + Math.random() * 0.55;
+      p.x = x + (Math.random() - 0.5) * 2.4;
+      p.y = y + 0.6 + Math.random() * 1.4;
+      p.z = z - 0.8 + (Math.random() - 0.5) * 2.2;
+      p.vx = (Math.random() - 0.5) * 2.6;
+      p.vy = 1.6 + Math.random() * 2.4;
+      p.vz = (Math.random() - 0.5) * 1.6;
+      p.gravity = -4.6;
+      p.scaleStart = 0.17 + Math.random() * 0.06;
+      p.scaleEnd = 0.06;
+      p.currentScale = p.scaleStart;
+
+      const palette = i % 3;
+      if (palette === 0) {
+        p.material.diffuse.set(0.98, 0.78, 0.14); // Sayapatri Marigold Gold
+        p.material.emissive.set(0.76, 0.54, 0.10);
+      } else if (palette === 1) {
+        p.material.diffuse.set(0.96, 0.44, 0.08); // Festival Saffron Orange
+        p.material.emissive.set(0.72, 0.28, 0.04);
+      } else {
+        p.material.diffuse.set(0.88, 0.16, 0.14); // Auspicious Sindoor Crimson
+        p.material.emissive.set(0.62, 0.10, 0.08);
+      }
+      p.material.update();
+
+      p.rotX = Math.random() * 360;
+      p.rotY = Math.random() * 360;
+      p.rotZ = Math.random() * 360;
+      p.rotSpeedX = (Math.random() - 0.5) * 320;
+      p.rotSpeedY = (Math.random() - 0.5) * 360;
+      p.rotSpeedZ = (Math.random() - 0.5) * 260;
+
+      p.entity.enabled = true;
+      p.entity.setPosition(p.x, p.y, p.z);
+      p.entity.setEulerAngles(p.rotX, p.rotY, p.rotZ);
+      p.entity.setLocalScale(p.currentScale * 1.45, p.currentScale * 0.75, p.currentScale);
+    }
+
+    const sparkleCount = intense ? 14 : 8;
+    for (let i = 0; i < sparkleCount; i++) {
+      const p = this.getFreeParticle('SPARKLE');
+      if (!p) break;
+
+      const angle = (i / sparkleCount) * Math.PI * 2.0;
+      const spd = 2.0 + Math.random() * 2.2;
+      p.active = true;
+      p.life = 0;
+      p.maxLife = 0.55 + Math.random() * 0.25;
+      p.x = x + (Math.random() - 0.5) * 1.0;
+      p.y = y + 0.8 + Math.random() * 0.7;
+      p.z = z;
+      p.vx = Math.cos(angle) * spd;
+      p.vy = 1.2 + Math.random() * 1.6;
+      p.vz = Math.sin(angle) * spd;
+      p.gravity = -3.0;
+      p.scaleStart = 0.26;
+      p.scaleEnd = 0.02;
+      p.currentScale = p.scaleStart;
+
+      p.material.diffuse.set(1.0, 0.88, 0.34);
+      p.material.emissive.set(0.95, 0.72, 0.16);
+      p.material.update();
+
+      p.entity.enabled = true;
+      p.entity.setPosition(p.x, p.y, p.z);
+      p.entity.setEulerAngles(0, 0, 0);
+      p.entity.setLocalScale(p.currentScale, p.currentScale, p.currentScale);
+    }
+  }
+
   public getActiveCount(): number {
     return this.pool.filter(p => p.active).length;
   }

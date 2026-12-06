@@ -24,15 +24,15 @@ const ANIME_PARAM = typeof location !== 'undefined' ? new URLSearchParams(locati
 export const ANIME_DARK = ANIME_PARAM === 'dark';
 export const ANIME_LOOK = ANIME_PARAM !== '0';
 
-// Cel-shading light band thresholds
-export const TOON_THRESHOLD = 0.4;
-export const TOON_SMOOTHNESS = 0.02;
-export const TOON_SHADE = 0.35;
+// Cel-shading light band thresholds tuned for crisp warm-vs-indigo twilight contrast
+export const TOON_THRESHOLD = 0.34;
+export const TOON_SMOOTHNESS = 0.03;
+export const TOON_SHADE = 0.30;
 
-// Anime rim light constants (T068 character silhouette accent)
-export const RIM_START = 0.55;
-export const RIM_END = 0.75;
-export const RIM_STRENGTH = 0.45; // supervisor: 0.6 washed out dark clothing
+// Anime rim light constants (T068 character & chariot silhouette accent)
+export const RIM_START = 0.48;
+export const RIM_END = 0.72;
+export const RIM_STRENGTH = 0.52;
 
 const TOON_LOWER = (TOON_THRESHOLD - TOON_SMOOTHNESS).toFixed(4);
 const TOON_UPPER = (TOON_THRESHOLD + TOON_SMOOTHNESS).toFixed(4);

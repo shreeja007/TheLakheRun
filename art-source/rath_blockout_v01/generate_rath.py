@@ -30,7 +30,7 @@ scene.unit_settings.scale_length = 1.0
 parts = {}
 
 
-def material(name, color, roughness=0.8, metal=0.0):
+def material(name, color, roughness=0.8, metal=0.0, emission=None):
     values = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
     linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in values]
     mat = bpy.data.materials.new(name)
@@ -39,17 +39,22 @@ def material(name, color, roughness=0.8, metal=0.0):
     bsdf.inputs["Base Color"].default_value = (*linear, 1)
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metal
+    if emission is not None and "Emission Color" in bsdf.inputs:
+        bsdf.inputs["Emission Color"].default_value = (*emission, 1)
+        if "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Strength"].default_value = 2.2
     return mat
 
 
-wood = material("Timber_Dark", "#583B2B")
-wheelwood = material("Timber_Wheel", "#866747")
-red = material("Chassis_RedOxide", "#A84830")
-roofmat = material("Roof_DarkTimber", "#53493D")
-brass = material("Trim_AgedBrass", "#B49154", 0.48, 0.65)
-rope = material("Rope_Hemp", "#B7A181")
-orange = material("Garland_Marigold", "#E89A27")
-cloth = material("Seat_CrimsonCloth", "#9E3335")
+wood = material("Timber_Dark", "#4E3022")
+wheelwood = material("Timber_Wheel", "#7D593A")
+red = material("Chassis_RedOxide", "#B82924")
+roofmat = material("Roof_DarkTimber", "#443A32")
+brass = material("Trim_AgedBrass", "#D6A844", 0.36, 0.78, emission=(0.18, 0.12, 0.02))
+rope = material("Rope_Hemp", "#C4A87B")
+orange = material("Garland_Marigold", "#F59E1D", 0.65, 0.0, emission=(0.24, 0.11, 0.01))
+cloth = material("Seat_CrimsonCloth", "#AC2528")
+lantern = material("Lantern_AmberGlow", "#FFCA45", 0.25, 0.0, emission=(1.0, 0.62, 0.12))
 
 
 def root(name, parent=None, pos=(0, 0, 0)):
@@ -146,7 +151,12 @@ for label, pivot in wheel_pivots.items():
     cylinder("Disc_" + label, (x, y, z), 0.64, 0.24, wheelwood, pivot, "X", 32)
     outside = x + (0.145 if x > 0 else -0.145)
     cylinder("Face_" + label, (outside, y, z), 0.54, 0.018, wheelwood, pivot, "X", 32)
-    cylinder("Hub_" + label, (x + (0.2 if x > 0 else -0.2), y, z), 0.13, 0.2, wood, pivot, "X", 12)
+    cylinder("Hub_" + label, (x + (0.2 if x > 0 else -0.2), y, z), 0.14, 0.2, wood, pivot, "X", 12)
+    cylinder("HubCap_" + label, (x + (0.23 if x > 0 else -0.23), y, z), 0.10, 0.05, brass, pivot, "X", 12)
+    # 12 radial wooden spokes on outer face so rolling motion reads crisply
+    for deg in (0, 30, 60, 90, 120, 150):
+        sp = box("Spoke_" + label, (outside + (0.015 if x > 0 else -0.015), y, z), (0.032, 0.055, 1.04), wood, pivot, 0.004)
+        sp.rotation_euler[0] = math.radians(deg)
     # Offset nonfigural timber plugs make rotation observable without painted eyes.
     for angle in (0, 120, 240):
         a = math.radians(angle)
@@ -198,6 +208,16 @@ for x in (-0.85, 0.85):
     box("PavilionLintel", (x, 0, 3.43), (0.18, 2.05, 0.18), wood, pavilion)
 box("SeatBase", (0, 0.15, 1.96), (1.24, 1.1, 0.16), wood, pavilion)
 box("SeatCloth", (0, 0.15, 2.064), (1.28, 1.13, 0.05), cloth, pavilion)
+# Gilded Torana shrine arch frame & ceremonial front drapes
+for fx in (-0.42, 0.42):
+    box("ToranaPillar", (fx, -0.78, 2.58), (0.11, 0.09, 1.18), brass, pavilion, 0.004)
+box("ToranaCrest", (0, -0.78, 3.22), (1.02, 0.11, 0.22), brass, pavilion, 0.006)
+box("ShrineCurtain", (0, -0.74, 2.72), (0.68, 0.04, 0.92), cloth, pavilion, 0.004)
+# Crimson side festival banners & hanging eave brass lanterns
+for sx in (-0.98, 0.98):
+    for sy in (-0.82, 0.82):
+        box("SideBanner", (sx, sy, 2.86), (0.04, 0.18, 0.78), cloth, pavilion, 0.004)
+        box("BannerTip", (sx, sy, 2.45), (0.045, 0.19, 0.06), brass, pavilion, 0.003)
 
 corners = [(-1.32, -1.43, 3.53), (1.32, -1.43, 3.53),
            (1.32, 1.43, 3.53), (-1.32, 1.43, 3.53)]
@@ -213,38 +233,78 @@ canopy.data.materials.append(roofmat)
 parts[roof.name].append(canopy)
 for i in range(4):
     a, b = Vector(corners[i]), Vector(corners[(i+1) % 4])
-    beam("EaveTrim", a, b, 0.045, 0.045, brass, roof)
-    beam("HipRidge", a, (0, 0, 4.05), 0.035, 0.035, brass, roof)
+    beam("EaveTrim", a, b, 0.055, 0.055, brass, roof)
+    beam("HipRidge", a, (0, 0, 4.05), 0.04, 0.04, brass, roof)
     # Plain perimeter upturn, original geometry rather than figurative crest.
-    outer = a + Vector((a.x * 0.065, a.y * 0.065, 0.14))
-    beam("CornerUpturn", a, outer, 0.05, 0.05, wood, roof)
-cylinder("ApexBase", (0, 0, 4.065), 0.13, 0.08, brass, roof, vertices=12)
-bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=6, radius=0.085, location=(0, 0, 4.16))
-finish(bpy.context.object, "PlainApexCap", brass, roof)
+    outer = a + Vector((a.x * 0.075, a.y * 0.075, 0.16))
+    beam("CornerUpturn", a, outer, 0.055, 0.055, brass, roof)
+    # Warm glowing festival lantern suspended below each lower canopy corner
+    lx, ly = a.x * 0.88, a.y * 0.88
+    cylinder("LanternCap", (lx, ly, 3.42), 0.065, 0.05, brass, roof, vertices=10)
+    cylinder("LanternGlow", (lx, ly, 3.29), 0.078, 0.18, lantern, roof, vertices=10)
 
-# Shallow bowed drawbeam, rope ties. All rope is geometry; no texture dependencies.
-draw_points = [(0, 0.75, 0.82), (0, -0.7, 0.82), (0, -1.45, 0.69), (0, -2.55, 0.48), (0, -3.18, 0.57)]
-for a, b in zip(draw_points, draw_points[1:]):
-    beam("DrawbeamSegment", a, b, 0.22, 0.2, wood, drawbeam)
-for y, z in ((-1.52, 0.677), (-2.55, 0.48)):
-    for offset in (-0.08, -0.027, 0.027, 0.08):
-        tube("BeamBinding", [(-0.122, y+offset, z-0.11), (-0.122, y+offset, z+0.11),
-                             (0.122, y+offset, z+0.11), (0.122, y+offset, z-0.11),
-                             (-0.122, y+offset, z-0.11)], 0.013, rope, drawbeam)
+# Second tiered upper pagoda turret & towering golden gajur finial (matches concept silhouette)
+box("UpperShrineBody", (0, 0, 4.18), (1.06, 1.12, 0.36), red, roof, 0.008)
+for sx in (-0.48, 0.48):
+    for sy in (-0.52, 0.52):
+        box("UpperPost", (sx, sy, 4.38), (0.10, 0.10, 0.36), wood, roof, 0.004)
+upper_corners = [(-0.84, -0.90, 4.54), (0.84, -0.90, 4.54),
+                 (0.84, 0.90, 4.54), (-0.84, 0.90, 4.54)]
+u_verts = upper_corners + [(0, 0, 4.92)] + [(x, y, z - 0.06) for x, y, z in upper_corners]
+u_faces = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (8, 7, 6, 5)]
+u_faces += [(i, 5+i, 5+(i+1) % 4, (i+1) % 4) for i in range(4)]
+u_mesh = bpy.data.meshes.new("UpperCanopyMesh")
+u_mesh.from_pydata(u_verts, [], u_faces)
+u_mesh.update()
+u_canopy = bpy.data.objects.new("UpperCanopy", u_mesh)
+scene.collection.objects.link(u_canopy)
+u_canopy.data.materials.append(roofmat)
+parts[roof.name].append(u_canopy)
+for i in range(4):
+    ua, ub = Vector(upper_corners[i]), Vector(upper_corners[(i+1) % 4])
+    beam("UpperEaveTrim", ua, ub, 0.045, 0.045, brass, roof)
+    beam("UpperHipRidge", ua, (0, 0, 4.93), 0.032, 0.032, brass, roof)
+    beam("UpperUpturn", ua, ua + Vector((ua.x * 0.08, ua.y * 0.08, 0.13)), 0.045, 0.045, brass, roof)
+cylinder("ApexBase", (0, 0, 4.95), 0.16, 0.10, brass, roof, vertices=12)
+cylinder("ApexTier", (0, 0, 5.06), 0.11, 0.14, brass, roof, vertices=12)
+bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.085, radius2=0.015, depth=0.22, location=(0, 0, 5.22))
+finish(bpy.context.object, "GajurSpire", brass, roof)
+
+# Twin heavy front drawbeams (ghama) with coiled rope collars + diagonal trace lines.
 for side in (-1, 1):
-    tube("DrawbeamStay", [(side*0.74, -1.27, 1.56), (side*0.45, -1.48, 1.13), (0, -1.72, 0.7)], 0.024, rope, drawbeam)
-box("TowEndCap", (0, -3.16, 0.565), (0.26, 0.16, 0.23), brass, drawbeam)
+    bx = side * 0.48
+    draw_points = [(bx, 0.75, 0.82), (bx, -0.75, 0.82), (bx, -1.65, 0.72), (bx, -2.95, 0.56)]
+    for a, b in zip(draw_points, draw_points[1:]):
+        beam("DrawbeamSegment", a, b, 0.20, 0.19, wood, drawbeam)
+    for y, z in ((-1.65, 0.72), (-2.60, 0.60)):
+        for offset in (-0.07, -0.023, 0.023, 0.07):
+            tube("BeamBinding", [(bx - 0.115, y + offset, z - 0.105), (bx - 0.115, y + offset, z + 0.105),
+                                 (bx + 0.115, y + offset, z + 0.105), (bx + 0.115, y + offset, z - 0.105),
+                                 (bx - 0.115, y + offset, z - 0.105)], 0.015, rope, drawbeam)
+    tube("DrawbeamStay", [(side * 0.76, -1.25, 1.56), (bx, -2.05, 0.72)], 0.024, rope, drawbeam)
+    box("TowEndCap", (bx, -2.96, 0.56), (0.24, 0.14, 0.22), brass, drawbeam)
 
-# Cheap removable festoons; joined geometry, no cloth simulation.
+# Layered U-garland festoons across both upper eaves and middle balcony railing.
 for edge in range(4):
     a, b = Vector(corners[edge]), Vector(corners[(edge+1) % 4])
     for loop in range(3):
-        for bead in range(9):
-            t = (loop + bead / 8) / 3
+        for bead in range(8):
+            t = (loop + bead / 7) / 3
             pos = a.lerp(b, t)
-            pos.z -= 0.08 + 0.2 * math.sin(math.pi * bead / 8)
-            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.049, location=pos)
+            pos.z -= 0.08 + 0.22 * math.sin(math.pi * bead / 7)
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.056, location=pos)
             finish(bpy.context.object, "GarlandBead", orange, decor)
+rail_corners = [(-1.24, -1.38, 2.24), (1.24, -1.38, 2.24),
+                (1.24, 1.38, 2.24), (-1.24, 1.38, 2.24)]
+for edge in range(4):
+    ra, rb = Vector(rail_corners[edge]), Vector(rail_corners[(edge+1) % 4])
+    for loop in range(2):
+        for bead in range(6):
+            t = (loop + bead / 5) / 2
+            pos = ra.lerp(rb, t)
+            pos.z -= 0.06 + 0.18 * math.sin(math.pi * bead / 5)
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.048, location=pos)
+            finish(bpy.context.object, "RailGarlandBead", orange, decor)
 
 # Consolidate static subparts, retaining the ten explicit pivot/group nodes.
 bpy.context.view_layer.update()

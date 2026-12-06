@@ -1,11 +1,16 @@
 import {
   Application,
+  BLEND_ADDITIVEALPHA,
+  ADDRESS_CLAMP_TO_EDGE,
   BUFFER_DYNAMIC,
   Color,
+  CULLFACE_NONE,
   Entity,
   GraphNode,
   MeshInstance,
+  PIXELFORMAT_RGBA8,
   StandardMaterial,
+  Texture,
   Vec3,
   VertexBuffer,
   VertexFormat,
@@ -14,6 +19,7 @@ import { LaneIndex } from '../types';
 import { RoadView } from './RoadView';
 import { ActiveObstacle } from './ObstacleManager';
 import { isInChargeStampede, isLaneClearForSpan, isStationaryVaultHurdle, pickSafeLaneForSpan } from './PickupPlacement';
+import type { RunwayRathFootprint } from './RunwayRathManager';
 import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
 import { getSoftShadowTexture } from '../runner/GroundShadow';
 
@@ -26,10 +32,11 @@ export interface ActiveCoin {
   baseY: number;
   entity: Entity;
   shadowEntity: Entity;
-  // Transform-only nodes; all coins are drawn with three instanced draw calls (see syncInstances).
+  // Transform-only nodes; all coins are drawn with four instanced draw calls (see syncInstances).
   rotator: Entity;
   rimNode: GraphNode;
   holeNode: GraphNode;
+  haloNode: GraphNode;
   active: boolean;
   isCollected: boolean;
   spinYaw: number;
@@ -83,11 +90,11 @@ export class CollectibleManager {
 
   private createCoinPool(): void {
     const rimMat = new StandardMaterial();
-    rimMat.diffuse = new Color(1.0, 0.9, 0.45); // Brilliant rim edge highlight
-    rimMat.emissive = new Color(0.75, 0.55, 0.15);
+    rimMat.diffuse = new Color(1.0, 0.92, 0.42); // Brilliant rim edge highlight
+    rimMat.emissive = new Color(0.96, 0.68, 0.14);
     rimMat.useMetalness = true;
     rimMat.metalness = 0.92;
-    rimMat.gloss = 0.9;
+    rimMat.gloss = 0.92;
     rimMat.update();
 
     // Traditional square central hole (chha-paisa style)
@@ -115,14 +122,37 @@ export class CollectibleManager {
 
     // The coin used to also have a brass inner disc (0.42 x 0.06), but it sat entirely inside the
     // rim cylinder (0.44 x 0.08) and was never visible, so it is no longer drawn.
+    const haloTex = this.createCoinHaloTexture();
+    const haloMat = new StandardMaterial();
+    haloMat.name = 'CoinHaloMat';
+    haloMat.diffuse = new Color(0, 0, 0);
+    haloMat.emissiveMap = haloTex;
+    haloMat.emissive = new Color(1.0, 0.78, 0.22);
+    haloMat.opacityMap = haloTex;
+    haloMat.opacityMapChannel = 'a';
+    haloMat.opacity = 0.60;
+    haloMat.blendType = BLEND_ADDITIVEALPHA;
+    haloMat.depthWrite = false;
+    haloMat.useLighting = false;
+    haloMat.cull = CULLFACE_NONE;
+    haloMat.update();
+
     this.instanceLayers = [
       this.createInstanceLayer('CoinRimInstances', 'cylinder', rimMat),
       this.createInstanceLayer('CoinHoleInstances', 'box', darkMat),
       this.createInstanceLayer('CoinShadowInstances', 'plane', shadowMat),
+      this.createInstanceLayer('CoinHaloInstances', 'plane', haloMat),
     ];
 
     for (let i = 0; i < CollectibleManager.POOL_SIZE; i++) {
       const e = new Entity(`BrassCoin_${i}`);
+
+      // Soft warm golden glow corona facing the chase camera (non-rotating)
+      const haloNode = new GraphNode('CoinHalo');
+      haloNode.setLocalScale(0.80, 1.0, 0.80);
+      haloNode.setLocalEulerAngles(90, 0, 0);
+      haloNode.setLocalPosition(0, 0, 0.05);
+      e.addChild(haloNode);
 
       // Internal rotator node for high-speed continuous yaw rotation
       const rotator = new Entity('CoinRotator');
@@ -160,6 +190,7 @@ export class CollectibleManager {
         rotator,
         rimNode: rim,
         holeNode: centerHole,
+        haloNode,
         active: false,
         isCollected: false,
         spinYaw: (i * 25) % 360,
@@ -168,6 +199,30 @@ export class CollectibleManager {
       });
     }
     this.syncInstances();
+  }
+
+  private createCoinHaloTexture(): Texture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d')!;
+    const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 29);
+    g.addColorStop(0.0, 'rgba(255, 240, 165, 0.85)');
+    g.addColorStop(0.32, 'rgba(250, 185, 55, 0.36)');
+    g.addColorStop(0.68, 'rgba(180, 95, 15, 0.08)');
+    g.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    const tex = new Texture(this.app.graphicsDevice, {
+      width: 64,
+      height: 64,
+      format: PIXELFORMAT_RGBA8,
+      mipmaps: false,
+      addressU: ADDRESS_CLAMP_TO_EDGE,
+      addressV: ADDRESS_CLAMP_TO_EDGE,
+    });
+    tex.setSource(canvas);
+    return tex;
   }
 
   private createInstanceLayer(name: string, type: 'cylinder' | 'box' | 'plane', material: StandardMaterial) {
@@ -186,7 +241,7 @@ export class CollectibleManager {
 
   /** Copies every visible coin's world transforms into the instance buffers. */
   private syncInstances(): void {
-    const [rims, holes, shadows] = this.instanceLayers;
+    const [rims, holes, shadows, halos] = this.instanceLayers;
     let count = 0;
     for (const coin of this.activeCoins) {
       if (!coin.entity.enabled) continue;
@@ -194,6 +249,7 @@ export class CollectibleManager {
       rims.data.set(coin.rimNode.getWorldTransform().data, offset);
       holes.data.set(coin.holeNode.getWorldTransform().data, offset);
       shadows.data.set(coin.shadowEntity.getWorldTransform().data, offset);
+      halos.data.set(coin.haloNode.getWorldTransform().data, offset);
       count++;
     }
     // With no coins, still draw one instance parked far below the road. The instanced shaders then
@@ -238,7 +294,8 @@ export class CollectibleManager {
     playerX: number,
     playerY: number,
     playerZ: number,
-    activeObstacles: ActiveObstacle[] = []
+    activeObstacles: ActiveObstacle[] = [],
+    rathFootprint: RunwayRathFootprint | null = null
   ): CoinUpdateResult {
     let collectedCount = 0;
     const collectedPositions: Vec3[] = [];
@@ -257,9 +314,16 @@ export class CollectibleManager {
     for (let i = this.activeCoins.length - 1; i >= 0; i--) {
       const coin = this.activeCoins[i];
 
+      const blockedByRath =
+        rathFootprint !== null &&
+        rathFootprint.blockedLanes.includes(coin.lane) &&
+        coin.z >= rathFootprint.minZ &&
+        coin.z <= rathFootprint.maxZ;
+
       if (
         coin.z > recycleThreshold ||
         coin.isCollected ||
+        blockedByRath ||
         (coin.baseY < 1.2 && coin.z < playerZ - 1.0 && isInChargeStampede(coin.lane, coin.z, activeObstacles))
       ) {
         coin.active = false;
@@ -372,7 +436,7 @@ export class CollectibleManager {
     // 2. Spawn upcoming formations ahead of runner
     const spawnLookaheadDistance = 65.0;
     while (this.nextSpawnZ > playerZ - spawnLookaheadDistance) {
-      this.spawnCoinPattern(this.nextSpawnZ, activeObstacles);
+      this.spawnCoinPattern(this.nextSpawnZ, activeObstacles, rathFootprint);
       this.nextSpawnZ -= this.spawnSpacing;
     }
 
@@ -386,13 +450,13 @@ export class CollectibleManager {
     };
   }
 
-  private spawnCoinPattern(z: number, activeObstacles: ActiveObstacle[]): void {
+  private spawnCoinPattern(z: number, activeObstacles: ActiveObstacle[], rathFootprint: RunwayRathFootprint | null = null): void {
     // Check if there is a stationary low hurdle near this Z with clear airspace above it.
     const hurdle = activeObstacles.find(
       (obs) =>
         isStationaryVaultHurdle(obs) &&
         Math.abs(obs.z - z) < 6.0 &&
-        isLaneClearForSpan(obs.lane, obs.z - 3.2, obs.z + 3.2, activeObstacles, obs)
+        isLaneClearForSpan(obs.lane, obs.z - 3.2, obs.z + 3.2, activeObstacles, obs, rathFootprint)
     );
 
     if (hurdle) {
@@ -406,12 +470,19 @@ export class CollectibleManager {
 
     // Otherwise pick an unobstructed lane across the 4-coin ground trail [trailZ - 7.8, trailZ + 1.2].
     for (const trailZ of [z, z - 4.0]) {
-      const safeLane = pickSafeLaneForSpan(trailZ - 7.8, trailZ + 1.2, activeObstacles, preferredLane, () => this.random());
+      const safeLane = pickSafeLaneForSpan(trailZ - 7.8, trailZ + 1.2, activeObstacles, preferredLane, () => this.random(), rathFootprint);
       if (safeLane !== null) {
         this.spawnGroundTrail(safeLane, trailZ, 4);
         return;
       }
     }
+  }
+
+  /**
+   * Lays down a bright guiding ribbon of Brass Coins along the Rath Procession open corridor.
+   */
+  public spawnRathGuideTrail(openLane: LaneIndex, centerZ: number, count = 5): void {
+    this.spawnGroundTrail(openLane, centerZ + 4.8, count);
   }
 
   /**

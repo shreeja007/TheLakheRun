@@ -43,14 +43,14 @@ const textures = await page.evaluate(async () => {
     const ctx = canvas.getContext('2d');
     const rng = mulberry32(0x13579);
 
-    // Lime mortar background
-    ctx.fillStyle = '#c8c2b6';
+    // Deep dark-inked mortar background for graphic-novel brick definition
+    ctx.fillStyle = '#241311';
     ctx.fillRect(0, 0, 512, 512);
 
     const rows = 32;
     const rowH = 16;
     const brickW = 64;
-    const mortar = 2;
+    const mortar = 2.5;
 
     for (let r = 0; r < rows; r++) {
       const y = r * rowH;
@@ -59,12 +59,12 @@ const textures = await page.evaluate(async () => {
 
       for (let c = -1; c < cols; c++) {
         const x = c * brickW + xOffset;
-        const bRand = rng();
+        const bRand = (rng() - 0.5) * 32;
 
-        // Authentic Newar terracotta red-orange hue variation
-        const red = Math.floor(168 + (bRand - 0.5) * 36);
-        const green = Math.floor(62 + (rng() - 0.5) * 20);
-        const blue = Math.floor(40 + (rng() - 0.5) * 16);
+        // Shared luminance shift keeps rich Newar terracotta unified (no rainbow speckling)
+        const red = Math.max(85, Math.min(220, Math.floor(182 + bRand)));
+        const green = Math.max(28, Math.min(110, Math.floor(66 + bRand * 0.42)));
+        const blue = Math.max(20, Math.min(80, Math.floor(44 + bRand * 0.28)));
 
         ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
         const bx = x + mortar / 2;
@@ -73,21 +73,13 @@ const textures = await page.evaluate(async () => {
         const bh = rowH - mortar;
         ctx.fillRect(bx, by, bw, bh);
 
-        // Fired ceramic bevel: top/left highlight, bottom/right shadow
-        ctx.fillStyle = 'rgba(255, 235, 210, 0.16)';
-        ctx.fillRect(bx, by, bw, 1);
-        ctx.fillRect(bx, by, 1, bh);
-        ctx.fillStyle = 'rgba(40, 10, 5, 0.22)';
-        ctx.fillRect(bx, by + bh - 1, bw, 1);
-        ctx.fillRect(bx + bw - 1, by, 1, bh);
-
-        // Subtle speckle
-        for (let s = 0; s < 10; s++) {
-          const sx = bx + rng() * bw;
-          const sy = by + rng() * bh;
-          ctx.fillStyle = rng() > 0.5 ? 'rgba(255, 220, 190, 0.14)' : 'rgba(60, 20, 10, 0.18)';
-          ctx.fillRect(sx, sy, 1.5, 1.5);
-        }
+        // Clean cel highlight rim (top/left) & ink bevel (bottom/right)
+        ctx.fillStyle = 'rgba(255, 224, 185, 0.22)';
+        ctx.fillRect(bx, by, bw, 1.5);
+        ctx.fillRect(bx, by, 1.5, bh);
+        ctx.fillStyle = 'rgba(20, 6, 5, 0.36)';
+        ctx.fillRect(bx, by + bh - 1.5, bw, 1.5);
+        ctx.fillRect(bx + bw - 1.5, by, 1.5, bh);
       }
     }
 
@@ -102,14 +94,14 @@ const textures = await page.evaluate(async () => {
     const ctx = canvas.getContext('2d');
     const rng = mulberry32(0x2468a);
 
-    // Dark weathered grey mortar
-    ctx.fillStyle = '#6e6963';
+    // Deep weathered ink mortar
+    ctx.fillStyle = '#201312';
     ctx.fillRect(0, 0, 512, 512);
 
     const rows = 32;
     const rowH = 16;
     const brickW = 64;
-    const mortar = 2;
+    const mortar = 2.5;
 
     for (let r = 0; r < rows; r++) {
       const y = r * rowH;
@@ -118,12 +110,12 @@ const textures = await page.evaluate(async () => {
 
       for (let c = -1; c < cols; c++) {
         const x = c * brickW + xOffset;
-        const bRand = rng();
+        const bRand = (rng() - 0.5) * 26;
 
-        // Darker smoked terracotta red
-        const red = Math.floor(118 + (bRand - 0.5) * 36);
-        const green = Math.floor(48 + (rng() - 0.5) * 18);
-        const blue = Math.floor(34 + (rng() - 0.5) * 16);
+        // Smoked terracotta red with shared channel progression
+        const red = Math.max(60, Math.min(165, Math.floor(124 + bRand)));
+        const green = Math.max(22, Math.min(76, Math.floor(50 + bRand * 0.45)));
+        const blue = Math.max(18, Math.min(60, Math.floor(38 + bRand * 0.35)));
 
         ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
         const bx = x + mortar / 2;
@@ -132,15 +124,13 @@ const textures = await page.evaluate(async () => {
         const bh = rowH - mortar;
         ctx.fillRect(bx, by, bw, bh);
 
-        // Weathering grime/soot patch
-        if (rng() < 0.45) {
-          ctx.fillStyle = 'rgba(25, 18, 14, 0.28)';
-          ctx.fillRect(bx + rng() * 8, by, bw * 0.6, bh);
+        if (rng() < 0.38) {
+          ctx.fillStyle = 'rgba(18, 12, 14, 0.24)';
+          ctx.fillRect(bx + rng() * 8, by, bw * 0.55, bh);
         }
 
-        // Chipped brick corners
-        if (rng() < 0.25) {
-          ctx.fillStyle = '#5c5752';
+        if (rng() < 0.2) {
+          ctx.fillStyle = '#261816';
           const chipCorner = rng();
           if (chipCorner < 0.25) ctx.fillRect(bx, by, 3, 3);
           else if (chipCorner < 0.5) ctx.fillRect(bx + bw - 3, by, 3, 3);
@@ -148,21 +138,12 @@ const textures = await page.evaluate(async () => {
           else ctx.fillRect(bx + bw - 3, by + bh - 3, 3, 3);
         }
 
-        // Aged inner bevel
-        ctx.fillStyle = 'rgba(255, 220, 180, 0.10)';
-        ctx.fillRect(bx, by, bw, 1);
-        ctx.fillRect(bx, by, 1, bh);
-        ctx.fillStyle = 'rgba(15, 8, 5, 0.30)';
-        ctx.fillRect(bx, by + bh - 1, bw, 1);
-        ctx.fillRect(bx + bw - 1, by, 1, bh);
-
-        // Speckle
-        for (let s = 0; s < 12; s++) {
-          const sx = bx + rng() * bw;
-          const sy = by + rng() * bh;
-          ctx.fillStyle = rng() > 0.6 ? 'rgba(220, 190, 160, 0.12)' : 'rgba(20, 10, 8, 0.22)';
-          ctx.fillRect(sx, sy, 1.5, 1.5);
-        }
+        ctx.fillStyle = 'rgba(255, 215, 175, 0.12)';
+        ctx.fillRect(bx, by, bw, 1.5);
+        ctx.fillRect(bx, by, 1.5, bh);
+        ctx.fillStyle = 'rgba(14, 6, 6, 0.38)';
+        ctx.fillRect(bx, by + bh - 1.5, bw, 1.5);
+        ctx.fillRect(bx + bw - 1.5, by, 1.5, bh);
       }
     }
 
@@ -246,28 +227,28 @@ const textures = await page.evaluate(async () => {
     const ctx = canvas.getContext('2d');
     const rng = mulberry32(0x468ac);
 
-    // Deep slate mortar background
-    ctx.fillStyle = '#22252a';
+    // Crisp dark ink mortar background matching the illustrated twilight flagstones
+    ctx.fillStyle = '#1b1a28';
     ctx.fillRect(0, 0, 512, 512);
 
-    const rows = 16;
-    const rowH = 32;
-    const settW = 64;
-    const joint = 2;
+    const rows = 10;
+    const rowH = 512 / rows;
+    const settW = 102.4;
+    const joint = 2.8;
 
     for (let r = 0; r < rows; r++) {
       const y = r * rowH;
       const xOffset = (r % 2) * (settW / 2);
-      const cols = 512 / settW + 2;
+      const cols = Math.ceil(512 / settW) + 2;
 
       for (let c = -1; c < cols; c++) {
         const x = c * settW + xOffset;
-        const sRand = rng();
+        const vShift = (rng() - 0.5) * 18;
 
-        // Slate-grey granite sett tones
-        const red = Math.floor(62 + (sRand - 0.5) * 18);
-        const green = Math.floor(66 + (rng() - 0.5) * 18);
-        const blue = Math.floor(75 + (rng() - 0.5) * 20);
+        // Larger, softer twilight lavender-slate flagstones with warm dusk upper sheen
+        const red = Math.max(52, Math.min(120, Math.floor(84 + vShift * 1.05)));
+        const green = Math.max(50, Math.min(116, Math.floor(78 + vShift * 0.96)));
+        const blue = Math.max(66, Math.min(136, Math.floor(96 + vShift * 1.02)));
 
         ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
         const sx = x + joint / 2;
@@ -276,20 +257,19 @@ const textures = await page.evaluate(async () => {
         const sh = rowH - joint;
         ctx.fillRect(sx, sy, sw, sh);
 
-        // Chiseled sett relief
-        ctx.fillStyle = 'rgba(210, 220, 235, 0.16)';
-        ctx.fillRect(sx, sy, sw, 1);
-        ctx.fillRect(sx, sy, 1, sh);
-        ctx.fillStyle = 'rgba(12, 14, 18, 0.32)';
-        ctx.fillRect(sx, sy + sh - 1, sw, 1);
-        ctx.fillRect(sx + sw - 1, sy, 1, sh);
+        // Graphic-novel warm amber-ivory upper bevel + bold dark ink underside
+        ctx.fillStyle = 'rgba(246, 206, 172, 0.22)';
+        ctx.fillRect(sx + 1, sy + 1, sw - 2, 2);
+        ctx.fillRect(sx + 1, sy + 1, 2, sh - 2);
+        ctx.fillStyle = 'rgba(14, 13, 24, 0.44)';
+        ctx.fillRect(sx, sy + sh - 2.2, sw, 2.2);
+        ctx.fillRect(sx + sw - 2.2, sy, 2.2, sh);
 
-        // Granite quartz flecks
-        for (let s = 0; s < 14; s++) {
-          const px = sx + rng() * sw;
-          const py = sy + rng() * sh;
-          ctx.fillStyle = rng() > 0.6 ? 'rgba(220, 230, 245, 0.18)' : 'rgba(25, 28, 34, 0.26)';
-          ctx.fillRect(px, py, 1.5, 1.5);
+        // Occasional subtle chiseled horizontal stone detail line
+        if (rng() < 0.35) {
+          ctx.fillStyle = 'rgba(18, 20, 32, 0.24)';
+          const lineW = sw * (0.35 + rng() * 0.35);
+          ctx.fillRect(sx + 6 + rng() * 12, sy + sh * (0.38 + rng() * 0.24), lineW, 1.5);
         }
       }
     }
@@ -321,12 +301,12 @@ const textures = await page.evaluate(async () => {
 
       for (let c = -1; c < cols; c++) {
         const x = c * blockW + xOffset;
-        const bRand = rng();
+        const bRand = (rng() - 0.5) * 22;
 
-        // Medium weathered granite stone
-        const red = Math.floor(134 + (bRand - 0.5) * 22);
-        const green = Math.floor(138 + (rng() - 0.5) * 22);
-        const blue = Math.floor(136 + (rng() - 0.5) * 20);
+        // Medium weathered granite stone (shared luminance keeps clean cel style)
+        const red = Math.floor(132 + bRand);
+        const green = Math.floor(136 + bRand);
+        const blue = Math.floor(134 + bRand);
 
         ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
         const bx = x + joint / 2;

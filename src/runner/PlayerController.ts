@@ -15,6 +15,7 @@ import {
   JumpStyle,
   SlideStyle,
   DodgeStyle,
+  PuluClashStyle,
   JUMP_STYLE_NAMES,
   SLIDE_STYLE_NAMES,
   DODGE_STYLE_NAMES,
@@ -1817,13 +1818,109 @@ export class PlayerController {
   private flyStartX = 0;
   private flyStartZ = 0;
   private flyCamStart = new Vec3();
+  private puluClashStyle: PuluClashStyle = 'FLY_SIDE';
 
-  public triggerFlyAway(dir: -1 | 1): void {
+  public triggerFlyAway(dir: -1 | 1, style: PuluClashStyle = 'FLY_SIDE'): void {
     this.triggerCaughtSequence();
     this.flyDir = dir;
+    this.puluClashStyle = style;
     this.flyStartX = this.currentX;
     this.flyStartZ = this.currentZ;
     this.flyCamStart.copy(this.cameraEntity.getPosition());
+  }
+
+  /**
+   * Progress 0..1 over the Pulu Kisi clash sequence (supports 4 distinct comic choreography styles):
+   * - FLY_SIDE: cartwheel flung clear to street curb, sitting dazed.
+   * - STAND_STUN_CATCH: stands wobbling dizzy in-place while Lakhey sprints up & scoops aloft.
+   * - LAUNCH_UP_CATCH: skyward 720-degree trunk toss ending straight into Lakhey's joyful arms.
+   * - BARREL_ROLL_CATCH: tucked forward bowling roll along flagstones before Lakhey hoists aloft.
+   */
+  public updatePuluClash(dt: number, progress: number, guardianX: number): void {
+    const style = this.puluClashStyle;
+    if (style === 'FLY_SIDE') {
+      this.updateFlyAway(progress);
+      return;
+    }
+
+    if (style === 'STAND_STUN_CATCH') {
+      const stunEnd = 0.36;
+      if (progress < stunEnd) {
+        const p = progress / stunEnd;
+        this.caughtProgress = progress;
+        this.currentSpeed = 0;
+        this.currentY = PlayerController.GROUND_Y + Math.abs(Math.sin(p * Math.PI * 2)) * 0.04;
+        const swayZ = Math.sin(p * Math.PI * 5) * 14;
+        const wobbleYaw = Math.sin(p * Math.PI * 4) * 20;
+        this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
+        this.entity.setEulerAngles(0, wobbleYaw, swayZ);
+        this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
+        if (this.modelRoot) {
+          this.headNode?.setLocalEulerAngles(-14, Math.sin(p * 24) * 26, Math.cos(p * 18) * 14);
+          this.torsoNode?.setLocalEulerAngles(-6, wobbleYaw * 0.5, swayZ * 0.7);
+          this.leftArmNode?.setLocalEulerAngles(-35, 0, -55);
+          this.rightArmNode?.setLocalEulerAngles(-35, 0, 55);
+          this.leftElbowNode?.setLocalEulerAngles(25, 0, 0);
+          this.rightElbowNode?.setLocalEulerAngles(25, 0, 0);
+          this.leftLegNode?.setLocalEulerAngles(14, 0, 8);
+          this.rightLegNode?.setLocalEulerAngles(-14, 0, -8);
+          this.leftKneeNode?.setLocalEulerAngles(-18, 0, 0);
+          this.rightKneeNode?.setLocalEulerAngles(-18, 0, 0);
+        }
+        return;
+      }
+      this.updateCaught(dt, (progress - stunEnd) / (1 - stunEnd), guardianX);
+      return;
+    }
+
+    if (style === 'LAUNCH_UP_CATCH') {
+      const airEnd = 0.52;
+      if (progress < airEnd) {
+        const p = progress / airEnd;
+        this.caughtProgress = progress;
+        this.currentSpeed = 0;
+        this.currentZ = this.flyStartZ + 1.2 * p;
+        this.currentY = PlayerController.GROUND_Y + Math.sin(p * Math.PI) * 3.1;
+        this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
+        this.entity.setEulerAngles(360 * p, 720 * p, -this.flyDir * 120 * p);
+        this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
+        const sScale = Math.max(0.25, 0.85 - (this.currentY - PlayerController.GROUND_Y) * 0.18);
+        this.shadowEntity.setLocalScale(sScale, 1, sScale);
+        if (this.modelRoot) {
+          const wave = Math.sin(p * 28) * 26;
+          this.leftArmNode?.setLocalEulerAngles(-155 + wave, 0, -35);
+          this.rightArmNode?.setLocalEulerAngles(-155 - wave, 0, 35);
+          this.leftLegNode?.setLocalEulerAngles(25 + wave, 0, 14);
+          this.rightLegNode?.setLocalEulerAngles(-20 - wave, 0, -14);
+        }
+        return;
+      }
+      this.updateCaught(dt, (progress - airEnd) / (1 - airEnd), guardianX);
+      return;
+    }
+
+    // BARREL_ROLL_CATCH
+    const rollEnd = 0.46;
+    if (progress < rollEnd) {
+      const p = progress / rollEnd;
+      this.caughtProgress = progress;
+      this.currentSpeed = 0;
+      this.currentZ = this.flyStartZ + 2.2 * p;
+      const bounce = Math.abs(Math.sin(p * Math.PI * 2.0)) * 0.65;
+      this.currentY = PlayerController.GROUND_Y + bounce;
+      this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
+      this.entity.setEulerAngles(-720 * p, 0, this.flyDir * 24 * p);
+      this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
+      if (this.modelRoot) {
+        this.torsoNode?.setLocalEulerAngles(35, 0, 0);
+        this.leftLegNode?.setLocalEulerAngles(75, 0, 0);
+        this.rightLegNode?.setLocalEulerAngles(75, 0, 0);
+        this.leftKneeNode?.setLocalEulerAngles(-95, 0, 0);
+        this.rightKneeNode?.setLocalEulerAngles(-95, 0, 0);
+      }
+      return;
+    }
+    this.updateCaught(dt, (progress - rollEnd) / (1 - rollEnd), guardianX);
   }
 
   /** Progress 0..1 over the end-of-run sequence. */

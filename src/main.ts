@@ -81,11 +81,11 @@ skyCanvas.width = 16;
 skyCanvas.height = 256;
 const skyCtx = skyCanvas.getContext('2d')!;
 const skyGrad = skyCtx.createLinearGradient(0, 0, 0, 256);
-skyGrad.addColorStop(0.0, '#0c1024'); // deep indigo zenith
-skyGrad.addColorStop(0.35, '#1b1a38'); // twilight sapphire
-skyGrad.addColorStop(0.68, '#622e38'); // dusky warm rose
-skyGrad.addColorStop(0.85, '#a45230'); // warm sunset amber
-skyGrad.addColorStop(1.0, '#ce7635'); // golden horizon glow
+skyGrad.addColorStop(0.0, '#0c102a'); // deep indigo twilight zenith
+skyGrad.addColorStop(0.32, '#2d2356'); // dusky indigo-violet sky
+skyGrad.addColorStop(0.58, '#8a4c6b'); // hazy lavender-rose dusk mist
+skyGrad.addColorStop(0.80, '#e08253'); // warm apricot sunset band
+skyGrad.addColorStop(1.0, '#ffd47f'); // luminous golden horizon behind temples
 skyCtx.fillStyle = skyGrad;
 skyCtx.fillRect(0, 0, 16, 256);
 
@@ -111,13 +111,13 @@ skyDome.addComponent('render', {
 skyDome.setLocalScale(290, 160, 290);
 app.root.addChild(skyDome);
 
-// Lighting (Warm Sunset Festival Lantern & Sunlight)
+// Lighting (Warm Sunset Festival Lantern & Sunlight vs Cool Indigo Shade)
 const sunLight = new Entity('SunLight');
 sunLight.addComponent('light', {
   type: 'directional',
-  color: new Color(1.0, 0.88, 0.72), // Warm golden festival amber
+  color: new Color(1.0, 0.85, 0.58), // Warm golden festival amber
   castShadows: false,
-  intensity: 1.45,
+  intensity: 1.62,
 });
 sunLight.setEulerAngles(45, 30, 0);
 app.root.addChild(sunLight);
@@ -125,20 +125,20 @@ app.root.addChild(sunLight);
 const ambientFill = new Entity('AmbientFill');
 ambientFill.addComponent('light', {
   type: 'directional',
-  color: new Color(0.44, 0.42, 0.60), // Cool evening skylight fill
+  color: new Color(0.46, 0.36, 0.62), // Cool twilight indigo skylight fill
   castShadows: false,
-  intensity: 0.65, // Raised fill for character contrast against environment
+  intensity: 0.62,
 });
 ambientFill.setEulerAngles(-40, -140, 0);
 app.root.addChild(ambientFill);
 
-// Warm festival front fill light (illuminates runner & guardian faces during intro and chase)
+// Balanced front fill light: illuminates faces while letting side walls keep crisp cel shadows
 const introFrontLight = new Entity('IntroFrontLight');
 introFrontLight.addComponent('light', {
   type: 'directional',
   color: new Color(1.0, 0.84, 0.62), // Warm Newar oil lamp amber
   castShadows: false,
-  intensity: 1.35,
+  intensity: 0.88,
 });
 introFrontLight.setEulerAngles(35, -150, 0);
 app.root.addChild(introFrontLight);
@@ -794,9 +794,17 @@ game.onGameOver((data: GameOverData) => {
   }
 
   if (gameOverCauseEl) {
+    const rathName =
+      data.rathVariant === 'KUMARI'
+        ? 'Kumari Rath'
+        : data.rathVariant === 'BHAIRAB'
+        ? 'Bhairab Rath'
+        : 'Ganesh Rath';
     const obsLabel =
       data.obstacleType === 'PULU_KISI_CROSSING'
         ? 'Pulu Kisi crossing'
+        : data.obstacleType === 'RATH_PROCESSION'
+        ? `${rathName} procession`
         : data.obstacleType === 'LOW_BARRIER'
         ? 'Festival Timber Barricade (jump or dodge)'
         : data.obstacleType === 'ROLLING_MATKA'
@@ -814,11 +822,36 @@ game.onGameOver((data: GameOverData) => {
         : 'Bazaar Supply Crates (dodge)';
     const laneName = data.lane !== undefined ? laneLabels[data.lane] : '';
     const titleEl = document.querySelector('#gameover-modal .gameover-title');
-    if (titleEl) titleEl.textContent = data.obstacleType === 'PULU_KISI_CROSSING' ? 'PULU KISI BUMPED YOU' : 'GUARDIAN CAUGHT UP';
+    if (titleEl) {
+      titleEl.textContent =
+        data.obstacleType === 'PULU_KISI_CROSSING'
+          ? data.puluClashStyle === 'STAND_STUN_CATCH'
+            ? 'DAZED BY PULU KISI · CAUGHT!'
+            : data.puluClashStyle === 'LAUNCH_UP_CATCH'
+            ? 'TOSSED ALOFT INTO LAKHEY!'
+            : data.puluClashStyle === 'BARREL_ROLL_CATCH'
+            ? 'BOWLED INTO LAKHEY’S ARMS!'
+            : 'PULU KISI BUMPED YOU'
+          : data.obstacleType === 'RATH_PROCESSION'
+          ? 'RATH PROCESSION PAUSE'
+          : 'GUARDIAN CAUGHT UP';
+    }
+    const puluText =
+      data.puluClashStyle === 'STAND_STUN_CATCH'
+        ? `Pulu Kisi bumped Tuku dizzy in ${laneName}, and Lakhey rushed up behind to scoop the stunned runner joyfully!`
+        : data.puluClashStyle === 'LAUNCH_UP_CATCH'
+        ? `Pulu Kisi playfully flipped Tuku skyward in ${laneName}, landing straight into Lakhey's catching arms!`
+        : data.puluClashStyle === 'BARREL_ROLL_CATCH'
+        ? `Pulu Kisi sent Tuku barrel-rolling down the stones in ${laneName}, right into Lakhey's festive scoop!`
+        : `Pulu Kisi, searching for its master, bumped the runner clear in ${laneName}. A soft landing, and a lesson: give the white elephant room!`;
     gameOverCauseEl.textContent = data.obstacleType === 'EDGE_BUMP'
       ? `Bumped the road edge again in ${laneName} while Lakhey was close. He scooped up the runner with friendly guardian pride!`
       : data.obstacleType === 'PULU_KISI_CROSSING'
-      ? `Pulu Kisi, searching for its master, bumped the runner clear in ${laneName}. A soft landing, and a lesson: give the white elephant room!`
+      ? puluText
+      : data.obstacleType === 'RATH_PROCESSION'
+      ? data.rathSubCause === 'HAUL_ROPE'
+        ? `Paused in reverence at the ${rathName} haul ropes in ${laneName}. Vault the ropes or take the coin-lined escape lane!`
+        : `Paused in reverence before the sacred ${rathName} in ${laneName}. Lakhey scooped up the runner joyfully along the parade route!`
       : `Caught on ${obsLabel} in ${laneName}. Lakhey scooped up the runner with friendly guardian pride!`;
   }
   renderMissionStrip(document.getElementById('modal-missions-row'));
@@ -889,12 +922,21 @@ app.on('update', (dt: number) => {
   const targetConfig = BIOME_CONFIGS[currentBiome.type];
   const cycle = Math.floor(game.getRunDistance() / 420);
   const nightScale = cycle >= 2 ? 0.56 : cycle === 1 ? 0.68 : 1.0;
-  const lerpFactor = Math.min(1.0, clampedDt * 2.2);
+  const domainActive = game.isLakheyDomainActive();
+  const lerpFactor = Math.min(1.0, clampedDt * (domainActive ? 4.0 : 2.2));
 
-  targetFogColorScratch.set(targetConfig.fogColor.r * nightScale, targetConfig.fogColor.g * nightScale, targetConfig.fogColor.b * (cycle >= 1 ? 0.92 : 1.0));
-  targetClearColorScratch.set(targetConfig.clearColor.r * nightScale, targetConfig.clearColor.g * nightScale, targetConfig.clearColor.b * (cycle >= 1 ? 0.95 : 1.0));
-  targetSunColorScratch.set(targetConfig.sunColor.r * (cycle >= 1 ? 0.78 : 1.0), targetConfig.sunColor.g * (cycle >= 1 ? 0.80 : 1.0), targetConfig.sunColor.b);
-  targetAmbientColorScratch.set(targetConfig.ambientColor.r * (cycle >= 1 ? 0.82 : 1.0), targetConfig.ambientColor.g * (cycle >= 1 ? 0.86 : 1.0), targetConfig.ambientColor.b * (cycle >= 1 ? 1.05 : 1.0));
+  if (domainActive) {
+    // Lakhey's Domain fever: crimson-ember twilight mist and blazing intense guardian key light
+    targetFogColorScratch.set(0.46, 0.10, 0.11);
+    targetClearColorScratch.set(0.24, 0.05, 0.08);
+    targetSunColorScratch.set(1.0, 0.58, 0.36);
+    targetAmbientColorScratch.set(0.56, 0.20, 0.28);
+  } else {
+    targetFogColorScratch.set(targetConfig.fogColor.r * nightScale, targetConfig.fogColor.g * nightScale, targetConfig.fogColor.b * (cycle >= 1 ? 0.92 : 1.0));
+    targetClearColorScratch.set(targetConfig.clearColor.r * nightScale, targetConfig.clearColor.g * nightScale, targetConfig.clearColor.b * (cycle >= 1 ? 0.95 : 1.0));
+    targetSunColorScratch.set(targetConfig.sunColor.r * (cycle >= 1 ? 0.78 : 1.0), targetConfig.sunColor.g * (cycle >= 1 ? 0.80 : 1.0), targetConfig.sunColor.b);
+    targetAmbientColorScratch.set(targetConfig.ambientColor.r * (cycle >= 1 ? 0.82 : 1.0), targetConfig.ambientColor.g * (cycle >= 1 ? 0.86 : 1.0), targetConfig.ambientColor.b * (cycle >= 1 ? 1.05 : 1.0));
+  }
 
   currentFogColor.lerp(currentFogColor, targetFogColorScratch, lerpFactor);
   currentClearColor.lerp(currentClearColor, targetClearColorScratch, lerpFactor);
@@ -905,14 +947,14 @@ app.on('update', (dt: number) => {
   if (camera.camera) camera.camera.clearColor.copy(currentClearColor);
   if (sunLight.light) {
     sunLight.light.color.copy(currentSunColor);
-    const targetIntensity = targetConfig.sunIntensity * (cycle >= 2 ? 0.78 : cycle === 1 ? 0.85 : 1.0);
+    const targetIntensity = (domainActive ? targetConfig.sunIntensity * 1.18 : targetConfig.sunIntensity) * (cycle >= 2 ? 0.78 : cycle === 1 ? 0.85 : 1.0);
     sunLight.light.intensity += (targetIntensity - sunLight.light.intensity) * lerpFactor;
   }
   if (ambientFill.light) {
     ambientFill.light.color.copy(currentAmbientColor);
   }
-  app.scene.fog.start += (targetConfig.fogStart - app.scene.fog.start) * lerpFactor;
-  app.scene.fog.end += (targetConfig.fogEnd - app.scene.fog.end) * lerpFactor;
+  app.scene.fog.start += ((domainActive ? 26 : targetConfig.fogStart) - app.scene.fog.start) * lerpFactor;
+  app.scene.fog.end += ((domainActive ? 92 : targetConfig.fogEnd) - app.scene.fog.end) * lerpFactor;
 
   // Sky dome follows camera in X/Z and tints per biome
   const camPos = camera.getPosition();

@@ -1,10 +1,14 @@
 import {
   Application,
+  ADDRESS_CLAMP_TO_EDGE,
+  BLEND_ADDITIVEALPHA,
   Color,
+  CULLFACE_NONE,
   Entity,
   GraphNode,
   Mesh,
   MeshInstance,
+  PIXELFORMAT_RGBA8,
   StandardMaterial,
   Texture,
   Vec2,
@@ -21,13 +25,13 @@ export const BIOME_CONFIGS: Record<BiomeType, BiomeConfig> = {
     type: 'DURBAR_ALLEY',
     name: 'Durbar Royal Alley',
     tagline: 'Ancient Red Brick Sanctuary',
-    fogColor: { r: 0.22, g: 0.14, b: 0.16 },
-    clearColor: { r: 0.14, g: 0.12, b: 0.18 },
-    sunColor: { r: 1.0, g: 0.88, b: 0.72 },
-    sunIntensity: 1.45,
-    ambientColor: { r: 0.44, g: 0.42, b: 0.60 },
-    fogStart: 50,
-    fogEnd: 145,
+    fogColor: { r: 0.44, g: 0.24, b: 0.31 },
+    clearColor: { r: 0.16, g: 0.12, b: 0.24 },
+    sunColor: { r: 1.0, g: 0.84, b: 0.56 },
+    sunIntensity: 1.62,
+    ambientColor: { r: 0.44, g: 0.36, b: 0.60 },
+    fogStart: 42,
+    fogEnd: 162,
   },
   RIVER_CAUSEWAY: {
     type: 'RIVER_CAUSEWAY',
@@ -134,9 +138,11 @@ export class RoadView {
   private goldGajurMat!: StandardMaterial;
   private boulderMat!: StandardMaterial;
 
-  // Arch Lantern & Details
+  // Arch Lantern & Horizon Landmarks
   private archLanternMat!: StandardMaterial;
   private archCrestMat!: StandardMaterial;
+  private lampHaloMat!: StandardMaterial;
+  private horizonPagodaRoot?: Entity;
   private roadGroupId?: number;
   private hillPineTargets: { treeRoot: Entity; scaleMult: number }[] = [];
   private pineTemplate: { mesh: Mesh; material: StandardMaterial } | null = null;
@@ -164,6 +170,7 @@ export class RoadView {
     this.initMaterials();
     this.createRoadTiles();
     this.buildDurbarBackdrop();
+    this.buildHorizonPagoda();
     this.buildProcessionBoulevard();
     this.initBatching();
 
@@ -194,10 +201,10 @@ export class RoadView {
     this.roadMatMoss.gloss = 0.18;
     this.roadMatMoss.update();
 
-    // Longitudinal light granite lane gutters (0.14m wide strips dividing the 3 runways)
+    // Longitudinal carved granite lane inlays (0.10m wide strips dividing the 3 runways tastefully)
     this.laneGutterMat = new StandardMaterial();
-    this.laneGutterMat.diffuse = new Color(0.48, 0.49, 0.52); // Light carved granite gutter
-    this.laneGutterMat.gloss = 0.25;
+    this.laneGutterMat.diffuse = new Color(0.32, 0.28, 0.34); // Carved dusk granite inlay
+    this.laneGutterMat.gloss = 0.24;
     this.laneGutterMat.update();
 
     // Dark flagstone joints (chiseled mortar lines between paving slabs, toned down)
@@ -234,9 +241,9 @@ export class RoadView {
     this.timberMat.update();
 
     this.windowMat = new StandardMaterial();
-    this.windowMat.diffuse = new Color(0.85, 0.48, 0.08); // Candlelit interior glow
-    this.windowMat.emissive = new Color(0.48, 0.24, 0.04);
-    this.windowMat.gloss = 0.4;
+    this.windowMat.diffuse = new Color(0.88, 0.50, 0.10); // Candlelit interior glow
+    this.windowMat.emissive = new Color(0.68, 0.34, 0.06);
+    this.windowMat.gloss = 0.45;
     this.windowMat.update();
 
     this.roofMat = new StandardMaterial();
@@ -245,9 +252,9 @@ export class RoadView {
     this.roofMat.update();
 
     this.lanternMat = new StandardMaterial();
-    this.lanternMat.diffuse = new Color(0.96, 0.68, 0.15);
-    this.lanternMat.emissive = new Color(0.7, 0.45, 0.1);
-    this.lanternMat.gloss = 0.5;
+    this.lanternMat.diffuse = new Color(0.98, 0.72, 0.18);
+    this.lanternMat.emissive = new Color(0.95, 0.60, 0.14);
+    this.lanternMat.gloss = 0.55;
     this.lanternMat.update();
 
     this.ropeMat = new StandardMaterial();
@@ -370,8 +377,8 @@ export class RoadView {
     this.goldGajurMat.update();
 
     this.archLanternMat = new StandardMaterial();
-    this.archLanternMat.diffuse = new Color(1.0, 0.74, 0.18);
-    this.archLanternMat.emissive = new Color(0.85, 0.52, 0.1);
+    this.archLanternMat.diffuse = new Color(1.0, 0.76, 0.20);
+    this.archLanternMat.emissive = new Color(1.0, 0.64, 0.16);
     this.archLanternMat.gloss = 0.6;
     this.archLanternMat.update();
 
@@ -379,6 +386,8 @@ export class RoadView {
     this.archCrestMat.diffuse = new Color(0.85, 0.65, 0.25);
     this.archCrestMat.gloss = 0.4;
     this.archCrestMat.update();
+
+    this.lampHaloMat = this.createLampHaloMaterial();
 
     if (ANIME_LOOK) {
       const roadMats = [
@@ -417,7 +426,7 @@ export class RoadView {
   }
 
   private assignBatchGroup(node: GraphNode, groupId: number, filter?: (entity: Entity) => boolean): void {
-    if (node.name && node.name.startsWith('FinishDecor_')) {
+    if (node.name && (node.name.startsWith('FinishDecor_') || node.name.startsWith('HorizonPagoda_'))) {
       return;
     }
     const entity = node as Entity;
@@ -465,18 +474,17 @@ export class RoadView {
       if (rightSlab.render) rightSlab.render.material = this.roadMat;
       tile.addChild(rightSlab);
 
-      // Longitudinal carved stone gutter strips dividing lanes (X = -1.0 and X = +1.0)
-      // E-01: 0.14m wide light stone gutters with slight relief (Y = 0.008) for phone chase camera readability
+      // Longitudinal carved stone inlay strips dividing lanes (X = -1.0 and X = +1.0)
       const jointLeft = new Entity('JointL');
       jointLeft.addComponent('render', { type: 'plane' });
-      jointLeft.setLocalScale(0.14, 1, this.TILE_LENGTH);
+      jointLeft.setLocalScale(0.10, 1, this.TILE_LENGTH);
       jointLeft.setLocalPosition(-RoadView.LANE_WIDTH / 2, 0.008, -this.TILE_LENGTH / 2);
       if (jointLeft.render) jointLeft.render.material = this.laneGutterMat;
       tile.addChild(jointLeft);
 
       const jointRight = new Entity('JointR');
       jointRight.addComponent('render', { type: 'plane' });
-      jointRight.setLocalScale(0.14, 1, this.TILE_LENGTH);
+      jointRight.setLocalScale(0.10, 1, this.TILE_LENGTH);
       jointRight.setLocalPosition(RoadView.LANE_WIDTH / 2, 0.008, -this.TILE_LENGTH / 2);
       if (jointRight.render) jointRight.render.material = this.laneGutterMat;
       tile.addChild(jointRight);
@@ -621,6 +629,22 @@ export class RoadView {
       lantern.setLocalPosition(postX, 2.7, z);
       if (lantern.render) lantern.render.material = this.lanternMat;
       root.addChild(lantern);
+
+      // Soft warm amber halo + subtle ground light pool around the streetlamp
+      const halo = new Entity(`${name}_LampHalo`);
+      halo.addComponent('render', { type: 'plane' });
+      halo.setLocalScale(1.25, 1.0, 1.25);
+      halo.setLocalPosition(postX + (facingLeft ? 0.24 : -0.24), 2.7, z);
+      halo.setLocalEulerAngles(90, 0, 0);
+      if (halo.render) halo.render.material = this.lampHaloMat;
+      root.addChild(halo);
+
+      const pool = new Entity(`${name}_LampPool`);
+      pool.addComponent('render', { type: 'plane' });
+      pool.setLocalScale(1.75, 1.0, 1.75);
+      pool.setLocalPosition(facingLeft ? -2.92 : 2.92, 0.012, z);
+      if (pool.render) pool.render.material = this.lampHaloMat;
+      root.addChild(pool);
     };
 
     buildFacade(`BldgL1_${tileIdx}`, -wallDist, -7.5, 7.2, this.brickMat1, true);
@@ -1578,9 +1602,9 @@ export class RoadView {
     if (clamped === this.atmosphereCycle) return;
     this.atmosphereCycle = clamped;
     if (clamped === 0) {
-      this.lanternMat?.emissive.set(0.70, 0.45, 0.10);
-      this.windowMat?.emissive.set(0.48, 0.24, 0.04);
-      this.archLanternMat?.emissive.set(0.90, 0.56, 0.14);
+      this.lanternMat?.emissive.set(0.95, 0.60, 0.14);
+      this.windowMat?.emissive.set(0.68, 0.34, 0.06);
+      this.archLanternMat?.emissive.set(1.0, 0.64, 0.16);
     } else if (clamped === 1) {
       // Indra Jatra Night: street oil lanterns & Newar windows burn bright
       this.lanternMat?.emissive.set(1.15, 0.72, 0.18);
@@ -1683,6 +1707,17 @@ export class RoadView {
   public update(playerZ: number, dt = 0.016): void {
     this.animTime += dt;
     this.streetArt.update(dt, playerZ);
+
+    // Horizon stepped Nyatapola silhouette tracks far ahead during Durbar Royal Alley stretches
+    if (this.horizonPagodaRoot) {
+      const dist = Math.max(0, -playerZ);
+      const cycleDist = ((dist % RoadView.TOTAL_CYCLE_LENGTH) + RoadView.TOTAL_CYCLE_LENGTH) % RoadView.TOTAL_CYCLE_LENGTH;
+      const isDurbar = Math.floor(cycleDist / RoadView.BIOME_LENGTH) === 0;
+      this.horizonPagodaRoot.enabled = isDurbar;
+      if (isDurbar) {
+        this.horizonPagodaRoot.setPosition(-1.4, 0, playerZ - 108.0);
+      }
+    }
 
     // Loop tiles infinitely ahead of the player
     for (let tileIndex = 0; tileIndex < this.tiles.length; tileIndex++) {
@@ -2192,7 +2227,7 @@ export class RoadView {
       }
     }
 
-    // 3. Brass festival lantern posts along the terrace
+    // 3. Brass festival lantern posts + warm halos along the terrace
     const lamp = new Entity('TerraceLamp');
     lamp.addComponent('render', { type: 'box' });
     lamp.setLocalScale(0.28, 0.38, 0.28);
@@ -2200,12 +2235,102 @@ export class RoadView {
     if (lamp.render) lamp.render.material = this.archLanternMat;
     terraceRoot.addChild(lamp);
 
+    const lampHalo = new Entity('TerraceLampHalo');
+    lampHalo.addComponent('render', { type: 'plane' });
+    lampHalo.setLocalScale(1.30, 1.0, 1.30);
+    lampHalo.setLocalPosition(midX + 0.58, 2.38, -15.0);
+    lampHalo.setLocalEulerAngles(90, 0, 0);
+    if (lampHalo.render) lampHalo.render.material = this.lampHaloMat;
+    terraceRoot.addChild(lampHalo);
+
     const lampPole = new Entity('TerraceLampPole');
     lampPole.addComponent('render', { type: 'cylinder' });
     lampPole.setLocalScale(0.08, 2.2, 0.08);
     lampPole.setLocalPosition(midX + 0.8, 1.1, -15.0);
     if (lampPole.render) lampPole.render.material = this.timberMat;
     terraceRoot.addChild(lampPole);
+  }
+
+  private createLampHaloMaterial(): StandardMaterial {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d')!;
+    const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 29);
+    g.addColorStop(0.0, 'rgba(255, 228, 150, 0.72)');
+    g.addColorStop(0.28, 'rgba(245, 165, 65, 0.34)');
+    g.addColorStop(0.62, 'rgba(180, 90, 25, 0.09)');
+    g.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+
+    const tex = new Texture(this.app.graphicsDevice, {
+      width: 64,
+      height: 64,
+      format: PIXELFORMAT_RGBA8,
+      mipmaps: false,
+      addressU: ADDRESS_CLAMP_TO_EDGE,
+      addressV: ADDRESS_CLAMP_TO_EDGE,
+    });
+    tex.setSource(canvas);
+
+    const mat = new StandardMaterial();
+    mat.name = 'LampHaloMat';
+    mat.diffuse = new Color(0, 0, 0);
+    mat.emissiveMap = tex;
+    mat.emissive = new Color(1.0, 0.78, 0.36);
+    mat.opacityMap = tex;
+    mat.opacityMapChannel = 'a';
+    mat.opacity = 0.75;
+    mat.blendType = BLEND_ADDITIVEALPHA;
+    mat.depthWrite = false;
+    mat.useLighting = false;
+    mat.cull = CULLFACE_NONE;
+    mat.update();
+    return mat;
+  }
+
+  /** Stepped Nyatapola-style 5-tier horizon landmark temple down the Durbar vanishing point. */
+  private buildHorizonPagoda(): void {
+    const root = new Entity('HorizonPagoda_Main');
+    root.setPosition(-1.4, 0, -108.0);
+    root.setLocalScale(1.16, 1.16, 1.16);
+    this.rootEntity.addChild(root);
+    this.horizonPagodaRoot = root;
+
+    const addPart = (name: string, type: 'box' | 'cone', scale: [number, number, number], pos: [number, number, number], mat: StandardMaterial) => {
+      const e = new Entity(name);
+      e.addComponent('render', { type });
+      e.setLocalScale(scale[0], scale[1], scale[2]);
+      e.setLocalPosition(pos[0], pos[1], pos[2]);
+      if (e.render) e.render.material = mat;
+      root.addChild(e);
+    };
+
+    // Stepped stone plinth terraces
+    addPart('HP_Plinth1', 'box', [13.5, 1.4, 13.5], [0, 0.7, 0], this.curbMat);
+    addPart('HP_Plinth2', 'box', [11.2, 1.4, 11.2], [0, 2.1, 0], this.curbMat);
+    addPart('HP_Plinth3', 'box', [9.0, 1.3, 9.0], [0, 3.45, 0], this.curbLipMat);
+
+    // 5 Stepped pagoda cores and overhanging roofs
+    const tiers = [
+      { y: 5.8, roofW: 11.4, coreW: 7.4, h: 3.1, mat: this.brickMat2 },
+      { y: 9.0, roofW: 9.4, coreW: 6.0, h: 2.7, mat: this.brickMat1 },
+      { y: 11.9, roofW: 7.6, coreW: 4.8, h: 2.3, mat: this.brickMat2 },
+      { y: 14.4, roofW: 5.8, coreW: 3.6, h: 2.0, mat: this.timberMat },
+      { y: 16.6, roofW: 4.1, coreW: 2.4, h: 1.7, mat: this.timberMat },
+    ];
+    for (let i = 0; i < tiers.length; i++) {
+      const t = tiers[i];
+      addPart(`HP_Core_${i}`, 'box', [t.coreW, t.h, t.coreW], [0, t.y - t.h * 0.48, 0], t.mat);
+      addPart(`HP_Roof_${i}`, 'box', [t.roofW, 0.65, t.roofW], [0, t.y + 0.35, 0], this.roofMat);
+    }
+
+    // Golden pinnacle & sanctuary lantern dot
+    addPart('HP_Spire', 'cone', [0.85, 2.6, 0.85], [0, 18.4, 0], this.goldGajurMat);
+    addPart('HP_Glow', 'box', [1.4, 1.4, 0.2], [0, 4.9, 3.72], this.archLanternMat);
+
+    mergeStaticRenderHierarchy(this.app, root);
   }
 
   // --- T020: BACKGROUND PROCESSION SPECTACLE (THE RATHS OF INDRA JATRA) ---
@@ -2406,7 +2531,7 @@ export class RoadView {
             root.addChild(modelEntity);
             fallback.enabled = false;
             if (ANIME_LOOK) {
-              applyAnimeLookToEntity(modelEntity, false);
+              applyAnimeLookToEntity(modelEntity, true, 0.022, undefined, { rim: true });
             }
             // T038: batch the chariot's 23 parts by material. The chariots get their own group so they
             // are still culled while off-screen; the group is rebuilt once per chariot load, never mid-run.
