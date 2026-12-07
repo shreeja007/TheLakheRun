@@ -1,0 +1,9 @@
+# PARKING
+> Good ideas that are NOT for now. Parked here so they are not lost and don't pull me off the path.
+> AIs: add off-path ideas here when I choose "park it". Bring one back only when it fits the next step.
+
+| Date | Idea | Why parked / when it might fit |
+|------|------|--------------------------------|
+| 2026-10-09 | Rath Pull, Pulu Kisi mode, festival lore chapters, unlocks, online rankings (D-014) | Not in first release; finish a fun runner first |
+| 2026-10-09 | Accounts, online leaderboard, extra mini-games | AGENTS.md: only if a later ticket approves |
+| 2026-11-18 | T063 proposals C-08 / C-09 (character polish) | Proposed, not authorized; after owner review of T063 |
