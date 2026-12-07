@@ -121,9 +121,10 @@ class PartBuilder:
                 faces.append(self.bm.faces.new((c_top, rings_verts[-1][i], rings_verts[-1][ni])))
         self._assign(faces, mat, smooth)
 
-    def add_tube(self, points, radius_fn, segs=10, mat='hair', smooth=True, cap=True):
+    def add_tube(self, points, radius_fn, segs=10, mat='hair', smooth=True, cap=True, ref_dir=None):
         rings = []
         n = len(points)
+        prev_side = None
         for idx, pt in enumerate(points):
             p = Vector(pt)
             if idx == 0:
@@ -132,8 +133,18 @@ class PartBuilder:
                 tangent = (p - Vector(points[n - 2])).normalized()
             else:
                 tangent = (Vector(points[idx + 1]) - Vector(points[idx - 1])).normalized()
-            up = Vector((0, 0, 1)) if abs(tangent.y) > 0.92 else Vector((0, 1, 0))
-            side = tangent.cross(up).normalized()
+            if prev_side is None:
+                ref = Vector(ref_dir) if ref_dir is not None else (
+                    Vector((1, 0, 0)) if abs(tangent.x) < 0.85 else Vector((0, 0, 1))
+                )
+                side = tangent.cross(ref)
+                if side.length < 1e-4:
+                    side = tangent.cross(Vector((0, 1, 0)))
+                side.normalize()
+            else:
+                proj = prev_side - tangent * prev_side.dot(tangent)
+                side = proj.normalized() if proj.length > 1e-4 else prev_side
+            prev_side = side
             up2 = side.cross(tangent).normalized()
             r = radius_fn(idx / max(1, n - 1))
             rx = r[0] if isinstance(r, tuple) else r
@@ -213,61 +224,78 @@ def build_torso(mats) -> bpy.types.Object:
     # TorsoRoot at glTF (0, 0.86, 0)
     p = PartBuilder('TorsoRoot', mats)
 
-    # 1. Athletic tapered pelvis & charcoal trouser top (seamless hip junction)
+    # 1. Athletic tapered pelvis & charcoal trouser top (flush hip-thigh blend)
     p.add_capsule_loft([
-        {'y': -0.14, 'rx': 0.145, 'rz': 0.088},
-        {'y': -0.04, 'rx': 0.156, 'rz': 0.094},
-        {'y':  0.07, 'rx': 0.154, 'rz': 0.092},
+        {'y': -0.145, 'rx': 0.148, 'rz': 0.086},
+        {'y': -0.075, 'rx': 0.170, 'rz': 0.097},
+        {'y':  0.000, 'rx': 0.168, 'rz': 0.096},
+        {'y':  0.065, 'rx': 0.156, 'rz': 0.092},
     ], segs=18, mat='pants')
 
-    # 2. Longline cream underskirt hem flaring naturally below jacket
+    # 2. Longline cream underskirt hem: tailored ~6cm layered tee hem peeking below teal hoodie
     p.add_capsule_loft([
-        {'y': -0.025, 'rx': 0.172, 'rz': 0.106, 'cz': 0.004},
-        {'y':  0.075, 'rx': 0.168, 'rz': 0.103, 'cz': 0.002},
-        {'y':  0.160, 'rx': 0.164, 'rz': 0.100},
+        {'y': -0.015, 'rx': 0.171, 'rz': 0.104, 'cz': 0.002},
+        {'y':  0.035, 'rx': 0.166, 'rz': 0.100, 'cz': 0.002},
+        {'y':  0.085, 'rx': 0.146, 'rz': 0.088, 'cz': 0.004}, # tucked well inside teal waistband
     ], segs=18, mat='cream')
 
-    # Front open cream shirt strip
+    # Front open cream tee opening (sleek & flush between jacket zipper lapels)
     p.add_capsule_loft([
-        {'y': 0.12, 'rx': 0.055, 'rz': 0.030, 'cz': -0.092},
-        {'y': 0.34, 'rx': 0.062, 'rz': 0.032, 'cz': -0.098},
-        {'y': 0.50, 'rx': 0.045, 'rz': 0.028, 'cz': -0.082},
+        {'y': 0.080, 'rx': 0.040, 'rz': 0.018, 'cz': -0.091},
+        {'y': 0.270, 'rx': 0.044, 'rz': 0.018, 'cz': -0.097},
+        {'y': 0.435, 'rx': 0.043, 'rz': 0.018, 'cz': -0.098},
+        {'y': 0.515, 'rx': 0.036, 'rz': 0.016, 'cz': -0.082},
     ], segs=12, mat='cream')
 
-    # 3. Cropped tailored teal hoodie jacket (natural rounded athletic rib/shoulder silhouette)
+    # 3. Cropped tailored teal hoodie jacket (balanced hip-to-shoulder athletic taper)
     p.add_capsule_loft([
-        {'y': 0.105, 'rx': 0.170, 'rz': 0.108, 'cz': 0.004}, # ribbed waist hem
-        {'y': 0.155, 'rx': 0.166, 'rz': 0.106, 'cz': 0.004},
-        {'y': 0.285, 'rx': 0.172, 'rz': 0.110, 'cz': 0.005},
-        {'y': 0.425, 'rx': 0.190, 'rz': 0.116, 'cz': 0.006}, # broad upper chest
-        {'y': 0.515, 'rx': 0.165, 'rz': 0.102, 'cz': 0.002}, # shoulder slope
-        {'y': 0.555, 'rx': 0.092, 'rz': 0.078, 'cz': -0.004}, # collar ring
+        {'y': 0.055, 'rx': 0.172, 'rz': 0.110, 'cz': 0.002}, # ribbed waist hem
+        {'y': 0.115, 'rx': 0.168, 'rz': 0.108, 'cz': 0.003},
+        {'y': 0.270, 'rx': 0.176, 'rz': 0.112, 'cz': 0.004},
+        {'y': 0.435, 'rx': 0.200, 'rz': 0.116, 'cz': 0.004}, # broad athletic chest & shoulder bed
+        {'y': 0.515, 'rx': 0.172, 'rz': 0.102, 'cz': 0.001}, # smooth shoulder slope
+        {'y': 0.558, 'rx': 0.096, 'rz': 0.078, 'cz': -0.004}, # collar ring
     ], segs=20, mat='teal')
 
-    # Smooth sculpted folded hood resting cleanly along upper back & collar
+    # Sculpted crescent folded hood resting cleanly along upper back
     p.add_capsule_loft([
-        {'y': 0.395, 'rx': 0.105, 'rz': 0.038, 'cz': 0.112},
-        {'y': 0.440, 'rx': 0.124, 'rz': 0.048, 'cz': 0.114},
-        {'y': 0.485, 'rx': 0.118, 'rz': 0.050, 'cz': 0.095},
-        {'y': 0.525, 'rx': 0.092, 'rz': 0.048, 'cz': 0.058},
+        {'y': 0.405, 'rx': 0.118, 'rz': 0.034, 'cz': 0.112},
+        {'y': 0.450, 'rx': 0.134, 'rz': 0.046, 'cz': 0.116},
+        {'y': 0.495, 'rx': 0.122, 'rz': 0.048, 'cz': 0.095},
+        {'y': 0.532, 'rx': 0.094, 'rz': 0.046, 'cz': 0.060},
     ], segs=18, mat='teal')
     p.add_capsule_loft([
-        {'y': 0.440, 'rx': 0.100, 'rz': 0.036, 'cz': 0.108},
-        {'y': 0.500, 'rx': 0.096, 'rz': 0.042, 'cz': 0.086},
-    ], segs=16, mat='cream')
+        {'y': 0.458, 'rx': 0.106, 'rz': 0.032, 'cz': 0.104},
+        {'y': 0.512, 'rx': 0.096, 'rz': 0.040, 'cz': 0.082},
+    ], segs=14, mat='cream')
 
-    # Jacket collar ribbing & chest zip accent
-    p.add_beveled_block((-0.052, 0.31, -0.106), (0.018, 0.34, 0.018), (0, 0, -2), bevel_amt=0.005, mat='cream')
-    p.add_beveled_block(( 0.052, 0.31, -0.106), (0.018, 0.34, 0.018), (0, 0,  2), bevel_amt=0.005, mat='cream')
+    # Contoured hoodie front zipper trim hugging chest curve + marigold pull accent
+    for side in (-1, 1):
+        p.add_tube(
+            [(side * 0.038, 0.075, -0.105), (side * 0.045, 0.26, -0.110),
+             (side * 0.045, 0.42, -0.114), (side * 0.032, 0.525, -0.089)],
+            lambda _: (0.0085, 0.0075), segs=6, mat='cream'
+        )
+    p.add_beveled_block((0.036, 0.470, -0.108), (0.012, 0.024, 0.010), (10, 0, -6), bevel_amt=0.003, mat='gold')
 
-    # Contoured crossbody satchel leather strap wrapping diagonally front & back
+    # Continuous diagonal leather satchel strap cleanly clearing scarf & hugging outer jacket contour
     p.add_tube(
-        [(0.12, 0.52, -0.06), (0.04, 0.38, -0.116), (-0.06, 0.24, -0.114), (-0.16, 0.11, -0.06)],
-        lambda _: (0.022, 0.009), segs=8, mat='bag'
-    )
-    p.add_tube(
-        [(0.12, 0.52, 0.07), (0.04, 0.38, 0.122), (-0.06, 0.24, 0.118), (-0.16, 0.11, 0.08)],
-        lambda _: (0.022, 0.009), segs=8, mat='bag'
+        [
+            (0.132, 0.535,  0.004),
+            (0.122, 0.508, -0.082),
+            (0.086, 0.445, -0.114),
+            (0.044, 0.372, -0.121),
+            (-0.064, 0.215, -0.116),
+            (-0.156, 0.095, -0.050),
+            (-0.168, 0.088,  0.020),
+            (-0.158, 0.098,  0.078),
+            (-0.064, 0.225,  0.122),
+            (0.044, 0.378,  0.125),
+            (0.092, 0.455,  0.114),
+            (0.122, 0.508,  0.082),
+            (0.132, 0.535,  0.004),
+        ],
+        lambda _: (0.019, 0.0075), segs=8, mat='bag', cap=False, ref_dir=(0, 0, -1)
     )
 
     return p.to_object((0, 0.86, 0))
@@ -285,11 +313,11 @@ def build_head(mats) -> bpy.types.Object:
 
     # Smooth maroon festival collar scarf ring + knot
     p.add_capsule_loft([
-        {'y': -0.065, 'rx': 0.108, 'rz': 0.098},
-        {'y': -0.025, 'rx': 0.118, 'rz': 0.106},
-        {'y':  0.022, 'rx': 0.104, 'rz': 0.094},
+        {'y': -0.065, 'rx': 0.106, 'rz': 0.096},
+        {'y': -0.025, 'rx': 0.116, 'rz': 0.104},
+        {'y':  0.022, 'rx': 0.102, 'rz': 0.092},
     ], segs=18, mat='scarf')
-    p.add_sphere((0.082, -0.032, -0.092), 0.028, (1.1, 0.9, 0.9), segs=10, rings=8, mat='scarf')
+    p.add_sphere((0.082, -0.032, -0.092), 0.026, (1.1, 0.9, 0.9), segs=10, rings=8, mat='scarf')
 
     # Sculpted jawline + rounded anime head
     p.add_capsule_loft([
@@ -305,48 +333,53 @@ def build_head(mats) -> bpy.types.Object:
     for side in (-1, 1):
         p.add_sphere((side * 0.102, 0.125, 0.0), 0.022, (0.45, 1.2, 0.8), segs=8, rings=6, mat='skin')
 
-    # Expressive Stylized Eyes, Brows, Nose & Smile
+    # Expressive Stylized Eyes (+ specular shine glints), Brows, Nose & Warm Grin
     for side in (-1, 1):
         p.add_sphere((side * 0.042, 0.140, -0.099), 0.019, (1.1, 1.15, 0.5), segs=10, rings=8, mat='eyewhite')
         p.add_sphere((side * 0.041, 0.140, -0.106), 0.011, (0.95, 1.1, 0.45), segs=8, rings=6, mat='eyedark')
+        p.add_sphere((side * 0.041 + 0.0038, 0.1455, -0.1105), 0.0040, (1.0, 1.0, 0.55), segs=6, rings=5, mat='eyewhite')
         p.add_beveled_block((side * 0.042, 0.175, -0.101), (0.036, 0.010, 0.008), (0, 0, -side * 8), bevel_amt=0.002, mat='hair')
-    p.add_sphere((0, 0.115, -0.110), 0.011, (0.9, 1.3, 1.1), segs=8, rings=6, mat='skin')
+    p.add_sphere((0, 0.115, -0.110), 0.0105, (0.9, 1.25, 1.05), segs=8, rings=6, mat='skin')
+    # Friendly playful smile sitting 1.5mm proud of cheek/chin curvature
+    p.add_tube(
+        [(-0.022, 0.091, -0.1055), (-0.007, 0.083, -0.1082), (0.009, 0.083, -0.1082), (0.025, 0.093, -0.1050)],
+        lambda t: 0.0032 * (1.0 - 0.25 * abs(2.0 * t - 1.0)), segs=6, mat='hair'
+    )
 
-    # Layered Sculpted Hair Volume: continuous tousled rear cowl + hugging tapered anime locks
+    # Layered Sculpted Hair Volume: fuller silhouette cowl + feathered hugging locks
     p.add_capsule_loft([
-        {'y': 0.055, 'rx': 0.095, 'rz': 0.078, 'cz': 0.044}, # sleek nape taper
-        {'y': 0.120, 'rx': 0.114, 'rz': 0.106, 'cz': 0.024},
-        {'y': 0.190, 'rx': 0.118, 'rz': 0.118, 'cz': 0.015},
-        {'y': 0.244, 'rx': 0.098, 'rz': 0.104, 'cz': 0.010},
-        {'y': 0.266, 'rx': 0.050, 'rz': 0.054, 'cz': 0.010},
+        {'y': 0.055, 'rx': 0.096, 'rz': 0.080, 'cz': 0.042}, # sleek nape taper
+        {'y': 0.120, 'rx': 0.115, 'rz': 0.110, 'cz': 0.024},
+        {'y': 0.190, 'rx': 0.118, 'rz': 0.120, 'cz': 0.016},
+        {'y': 0.244, 'rx': 0.098, 'rz': 0.106, 'cz': 0.011},
+        {'y': 0.268, 'rx': 0.052, 'rz': 0.056, 'cz': 0.010},
     ], segs=20, mat='hair')
 
-    # Cohesive hugging layered hair strands blending smoothly across the nape and brow
+    # Flattened feathered hair ribbons & sweeping bangs hugging skull curvature smoothly
     strands = [
-        # Center & side sculpted back tufts tapering seamlessly into nape
-        ([(0.00, 0.245, 0.05), (0.015, 0.19, 0.112), (0.01, 0.11, 0.125), (-0.01, 0.055, 0.108)], 0.034),
-        ([(-0.045, 0.235, 0.04), (-0.068, 0.18, 0.102), (-0.082, 0.105, 0.112), (-0.065, 0.055, 0.092)], 0.032),
-        ([(0.045, 0.235, 0.04), (0.068, 0.18, 0.102), (0.082, 0.105, 0.112), (0.065, 0.055, 0.092)], 0.032),
-        # Sideburns / temporal hair waves hugging temples
-        ([(-0.08, 0.21, -0.02), (-0.108, 0.16, -0.04), (-0.104, 0.09, -0.03)], 0.024),
-        ([(0.08, 0.21, -0.02), (0.108, 0.16, -0.04), (0.104, 0.09, -0.03)], 0.024),
-        # Swept front bangs
-        ([(0.015, 0.232, -0.06), (0.048, 0.196, -0.102), (0.068, 0.162, -0.106)], 0.026),
-        ([(-0.015, 0.235, -0.06), (-0.048, 0.198, -0.104), (-0.072, 0.165, -0.106)], 0.025),
+        # Soft nape fringe lock sweeping gracefully around rear base
+        ([(-0.058, 0.082, 0.088), (-0.022, 0.066, 0.108), (0.018, 0.064, 0.108), (0.056, 0.082, 0.088)], (0.018, 0.012)),
+        # Sideburns / temporal hair locks framing cheeks cleanly ahead of ears
+        ([(-0.080, 0.212, -0.024), (-0.104, 0.160, -0.046), (-0.098, 0.088, -0.036)], (0.020, 0.012)),
+        ([( 0.080, 0.212, -0.024), ( 0.104, 0.160, -0.046), ( 0.098, 0.088, -0.036)], (0.020, 0.012)),
+        # Fuller layered windswept forehead bangs
+        ([( 0.018, 0.236, -0.058), ( 0.052, 0.198, -0.100), ( 0.074, 0.162, -0.104)], (0.026, 0.013)),
+        ([( 0.002, 0.240, -0.062), ( 0.014, 0.200, -0.108), ( 0.010, 0.168, -0.112)], (0.024, 0.012)),
+        ([(-0.018, 0.238, -0.058), (-0.052, 0.198, -0.102), (-0.074, 0.164, -0.104)], (0.025, 0.013)),
     ]
-    for pts, r0 in strands:
-        p.add_tube(pts, lambda t, rr=r0: rr * (1.0 - 0.78 * t), segs=10, mat='hair')
+    for pts, (rx0, ry0) in strands:
+        p.add_tube(pts, lambda t, rx=rx0, ry=ry0: (rx * (1.0 - 0.65 * t), ry * (1.0 - 0.65 * t)), segs=8, mat='hair')
 
-    # Golden festival tika/headband ribbon
-    p.add_tube([(-0.08, 0.215, 0.07), (0, 0.235, 0.105), (0.08, 0.215, 0.07)], lambda _: 0.011, segs=8, mat='gold')
+    # Subtle golden festival headband accent hugging rear crown smoothly inside hair mass
+    p.add_tube([(-0.078, 0.212, 0.072), (0, 0.232, 0.104), (0.078, 0.212, 0.072)], lambda _: 0.0085, segs=6, mat='gold')
 
     head_obj = p.to_object((0, 1.43, 0))
 
     # ScarfTailRoot child at (0.07, -0.02, 0.08) draping gracefully outside the collar
     st = PartBuilder('ScarfTailRoot', mats)
     st.add_tube(
-        [(0, 0.02, 0.005), (0.015, -0.02, 0.058), (0.012, -0.09, 0.085), (-0.005, -0.15, 0.092)],
-        lambda t: (0.026 * (1.0 - 0.30 * t), 0.011), segs=8, mat='scarf'
+        [(0, 0.018, 0.012), (0.014, -0.025, 0.062), (0.012, -0.092, 0.088), (-0.004, -0.152, 0.095)],
+        lambda t: (0.025 * (1.0 - 0.28 * t), 0.010), segs=8, mat='scarf', ref_dir=(0, 0, 1)
     )
     st.to_object((0.07, -0.02, 0.08), parent=head_obj)
     return head_obj
@@ -354,25 +387,26 @@ def build_head(mats) -> bpy.types.Object:
 
 def build_arms(mats) -> None:
     for side_name, side in (('Left', 1), ('Right', -1)):
-        # Upper Arm Root at (side * 0.22, 1.34, 0) - continuous sculpted shoulder dome
+        # Upper Arm Root at (side * 0.196, 1.335, 0) - natural tucked shoulder seam
         ua = PartBuilder(f'{side_name}ArmRoot', mats)
         ua.add_capsule_loft([
-            {'y': -0.225, 'rx': 0.056, 'rz': 0.054, 'cx': side * 0.028},
-            {'y': -0.120, 'rx': 0.064, 'rz': 0.060, 'cx': side * 0.016},
-            {'y': -0.015, 'rx': 0.068, 'rz': 0.064, 'cx': 0.0},
-            {'y':  0.035, 'rx': 0.054, 'rz': 0.052, 'cx': side * -0.010},
-            {'y':  0.060, 'rx': 0.022, 'rz': 0.022, 'cx': side * -0.015},
+            {'y': -0.242, 'rx': 0.048, 'rz': 0.046, 'cx': side * 0.024},
+            {'y': -0.215, 'rx': 0.053, 'rz': 0.051, 'cx': side * 0.022},
+            {'y': -0.115, 'rx': 0.058, 'rz': 0.056, 'cx': side * 0.012},
+            {'y': -0.015, 'rx': 0.058, 'rz': 0.056, 'cx': side * -0.004},
+            {'y':  0.032, 'rx': 0.044, 'rz': 0.044, 'cx': side * -0.018},
+            {'y':  0.054, 'rx': 0.018, 'rz': 0.018, 'cx': side * -0.026},
         ], segs=16, mat='teal')
-        arm_obj = ua.to_object((side * 0.22, 1.34, 0))
+        arm_obj = ua.to_object((side * 0.196, 1.335, 0))
 
-        # Elbow / Forearm Root tucked cleanly inside upper cuff (`rx 0.050 < 0.056` zero sawtooth z-fight)
+        # Elbow / Forearm Root matched seamlessly to upper sleeve (`0.051` overlap)
         fa = PartBuilder(f'{side_name}ElbowRoot', mats)
         fa.add_capsule_loft([
             {'y': -0.205, 'rx': 0.042, 'rz': 0.040}, # tapered jacket cuff
             {'y': -0.175, 'rx': 0.052, 'rz': 0.050}, # ribbed cuff bulge
             {'y': -0.095, 'rx': 0.052, 'rz': 0.050},
-            {'y':  0.000, 'rx': 0.050, 'rz': 0.048},
-            {'y':  0.030, 'rx': 0.034, 'rz': 0.034},
+            {'y':  0.000, 'rx': 0.051, 'rz': 0.049},
+            {'y':  0.042, 'rx': 0.042, 'rz': 0.040},
         ], segs=16, mat='teal')
         # Hand
         fa.add_capsule_loft([
@@ -381,19 +415,20 @@ def build_arms(mats) -> None:
             {'y': -0.200, 'rx': 0.034, 'rz': 0.026},
         ], segs=12, mat='skin')
         fa.add_sphere((side * -0.028, -0.245, -0.018), 0.014, (0.9, 1.3, 0.9), segs=8, rings=6, mat='skin')
-        fa.to_object((side * 0.03, -0.22, 0), parent=arm_obj)
+        fa.to_object((side * 0.024, -0.22, 0), parent=arm_obj)
 
 
 def build_legs(mats) -> None:
-    for side_name, hx in (('Left', 0.10), ('Right', -0.10)):
-        # Thigh Root at (hx, 0.72, 0) - domed hip cap without z-fighting intersection
+    for side_name, side in (('Left', 1), ('Right', -1)):
+        hx = side * 0.089
+        # Thigh Root at (hx, 0.72, 0) - seamless hip-pelvis blend
         th = PartBuilder(f'{side_name}LegRoot', mats)
         th.add_capsule_loft([
             {'y': -0.270, 'rx': 0.072, 'rz': 0.070},
-            {'y': -0.140, 'rx': 0.084, 'rz': 0.082},
-            {'y':  0.000, 'rx': 0.088, 'rz': 0.084},
-            {'y':  0.048, 'rx': 0.068, 'rz': 0.066},
-            {'y':  0.072, 'rx': 0.028, 'rz': 0.028},
+            {'y': -0.140, 'rx': 0.081, 'rz': 0.078},
+            {'y':  0.000, 'rx': 0.082, 'rz': 0.080, 'cx': side * -0.002},
+            {'y':  0.055, 'rx': 0.074, 'rz': 0.072, 'cx': side * -0.006},
+            {'y':  0.088, 'rx': 0.044, 'rz': 0.044, 'cx': side * -0.010},
         ], segs=16, mat='pants')
         leg_obj = th.to_object((hx, 0.72, 0))
 
@@ -422,12 +457,12 @@ def build_legs(mats) -> None:
 
 
 def build_satchel(mats) -> bpy.types.Object:
-    # SatchelRoot at (-0.18, 0.95, 0.12)
+    # SatchelRoot at (-0.185, 0.94, 0.125) resting naturally against left rear hip
     p = PartBuilder('SatchelRoot', mats)
-    p.add_beveled_block((0, 0.0, 0.018), (0.20, 0.16, 0.115), (0, -8, 0), bevel_amt=0.026, segs=2, mat='bag')
-    p.add_beveled_block((0, 0.048, 0.052), (0.205, 0.082, 0.075), (-8, -8, 0), bevel_amt=0.018, segs=2, mat='bag')
-    p.add_beveled_block((0, 0.018, 0.086), (0.042, 0.026, 0.018), (0, -8, 0), bevel_amt=0.004, mat='gold')
-    return p.to_object((-0.18, 0.95, 0.12))
+    p.add_beveled_block((0, 0.0, 0.018), (0.20, 0.16, 0.115), (0, -14, -4), bevel_amt=0.026, segs=2, mat='bag')
+    p.add_beveled_block((0, 0.048, 0.052), (0.205, 0.082, 0.075), (-8, -14, -4), bevel_amt=0.018, segs=2, mat='bag')
+    p.add_beveled_block((0, 0.018, 0.086), (0.042, 0.026, 0.018), (0, -14, -4), bevel_amt=0.004, mat='gold')
+    return p.to_object((-0.185, 0.94, 0.125))
 
 
 def render_previews() -> None:

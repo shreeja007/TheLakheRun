@@ -160,6 +160,7 @@ export class PlayerController {
   // Athletic Stride & Footstep cadence
   private appRef?: Application;
   private scarfMat?: StandardMaterial;
+  private headRestY = 1.43;
   private currentSkinId: TukuSkinId = 'teal';
   private tukuBatchId?: number;
   private strideTime = 0;
@@ -256,6 +257,8 @@ export class PlayerController {
           this.leftKneeNode = byName(RIVAL_JOINTS[10]);
           this.rightKneeNode = byName(RIVAL_JOINTS[11]);
           this.scarfTailNode = byName(RIVAL_JOINTS[12]);
+          const headRestPos = this.headNode?.getLocalPosition();
+          if (headRestPos) this.headRestY = headRestPos.y;
 
           // Enhance materials with stylized PBR properties so Tuku pops cleanly from dark alleyways
           const renders = modelEntity.findComponents('render');
@@ -278,7 +281,30 @@ export class PlayerController {
           scarf.enabled = false;
 
           if (ANIME_LOOK) {
-            applyAnimeLookToEntity(modelEntity, true, 0.02, undefined, { rim: true });
+            applyAnimeLookToEntity(modelEntity, true, 0.015, undefined, { rim: true });
+            // Keep eyes & specular catchlights free of thick inverted-hull black rings
+            const eyeMeshes = new Set<unknown>();
+            for (const r of modelEntity.findComponents('render')) {
+              const mis = (r as any).meshInstances as MeshInstance[] | undefined;
+              if (!mis) continue;
+              for (const mi of mis) {
+                const mName = (mi.material as StandardMaterial | undefined)?.name;
+                if (!(mi as any)._isAnimeOutline && (mName === 'Mat_EyeWhite' || mName === 'Mat_EyeIris')) {
+                  eyeMeshes.add(mi.mesh);
+                }
+              }
+              if (eyeMeshes.size > 0) {
+                const drop = mis.filter((mi) => (mi as any)._isAnimeOutline && eyeMeshes.has(mi.mesh));
+                for (const d of drop) {
+                  d.visible = false;
+                  for (const lid of (r as any).layers ?? []) {
+                    app.scene.layers.getLayerById(lid)?.removeMeshInstances([d]);
+                  }
+                  const idx = mis.indexOf(d);
+                  if (idx !== -1) mis.splice(idx, 1);
+                }
+              }
+            }
           }
 
           this.tukuBatchId = batchArticulatedModel(app, 'TukuBatch', modelEntity);
@@ -486,7 +512,7 @@ export class PlayerController {
       this.isSliding = false;
       this.slideElapsedTime = 0;
       this.slamTimer = 0;
-      this.headNode?.setLocalPosition(0, 1.36, 0);
+      this.headNode?.setLocalPosition(0, this.headRestY, 0);
     }
 
     if (!this.isJumping) {
@@ -818,7 +844,7 @@ export class PlayerController {
         if (this.slideElapsedTime >= PlayerController.SLIDE_DURATION) {
           this.isSliding = false;
           this.slideElapsedTime = 0;
-          this.headNode?.setLocalPosition(0, 1.36, 0);
+          this.headNode?.setLocalPosition(0, this.headRestY, 0);
         }
       }
 
@@ -880,14 +906,13 @@ export class PlayerController {
       }
     }
 
-    // Collision flash decay
+    // Collision flash & stumble decay
     if (this.collisionFlashTimer > 0) {
       this.collisionFlashTimer -= dt;
       if (this.collisionFlashTimer <= 0) {
         this.collisionFlashTimer = 0;
-        const skin = TUKU_SKINS.find((s) => s.id === this.currentSkinId) ?? TUKU_SKINS[0];
-        this.bodyMat.diffuse.set(...skin.jacketRgb);
-        this.bodyMat.update();
+        this.isStumbling = false;
+        this.setDamageFlash(false);
       }
     }
 
@@ -972,10 +997,10 @@ export class PlayerController {
             this.leftKneeNode?.setLocalEulerAngles(-(30.0 + p * 40.0), 0, 0);
             this.rightKneeNode?.setLocalEulerAngles(-(40.0 + p * 30.0), 0, 0);
 
-            this.rightArmNode?.setLocalEulerAngles(-75.0 * p, 0, 32.0 * p);
-            this.rightElbowNode?.setLocalEulerAngles(-80.0 * p, 0, 0);
-            this.leftArmNode?.setLocalEulerAngles(-18.0 * p, 0, -26.0 * p);
-            this.leftElbowNode?.setLocalEulerAngles(-65.0 * p, 0, 0);
+            this.rightArmNode?.setLocalEulerAngles(110.0 * p, 0, 26.0 * p);
+            this.rightElbowNode?.setLocalEulerAngles(52.0 * p, 0, 0);
+            this.leftArmNode?.setLocalEulerAngles(18.0 * p, 0, -24.0 * p);
+            this.leftElbowNode?.setLocalEulerAngles(68.0 * p, 0, 0);
 
             this.headNode?.setLocalEulerAngles(-6.0 * p, 10.0 * p, 0);
             this.torsoNode?.setLocalEulerAngles(-8.0 * p, 0, airBankZ);
@@ -986,13 +1011,13 @@ export class PlayerController {
             this.leftKneeNode?.setLocalEulerAngles(-68.0, 0, 0);
             this.rightKneeNode?.setLocalEulerAngles(-82.0, 0, 0);
 
-            // High teasing wave towards Lakhey
-            this.rightArmNode?.setLocalEulerAngles(-82.0 + teaseWave * 0.2, 0, 34.0);
-            this.rightElbowNode?.setLocalEulerAngles(-85.0 + teaseWave, 0, 0);
+            // High playful wave while peeking back at Lakhey (positive elbow flex only)
+            this.rightArmNode?.setLocalEulerAngles(96.0 + teaseWave * 0.25, 0, 38.0);
+            this.rightElbowNode?.setLocalEulerAngles(58.0 + Math.abs(teaseWave), 0, 0);
 
-            // Left hand cocked on hip
-            this.leftArmNode?.setLocalEulerAngles(-18.0, 0, -26.0);
-            this.leftElbowNode?.setLocalEulerAngles(-68.0, 0, 0);
+            // Left hand braced on hip
+            this.leftArmNode?.setLocalEulerAngles(18.0, 0, -24.0);
+            this.leftElbowNode?.setLocalEulerAngles(68.0, 0, 0);
 
             this.headNode?.setLocalEulerAngles(-8.0, 14.0, 8.0);
             this.torsoNode?.setLocalEulerAngles(-8.0, 4.0, airBankZ);
@@ -1003,10 +1028,10 @@ export class PlayerController {
             this.leftKneeNode?.setLocalEulerAngles(-(68.0 * (1.0 - p) + 20.0), 0, 0);
             this.rightKneeNode?.setLocalEulerAngles(-(82.0 * (1.0 - p) + 20.0), 0, 0);
 
-            this.rightArmNode?.setLocalEulerAngles(-82.0 * (1.0 - p) + 15.0 * p, 0, 34.0 * (1.0 - p) + 20.0 * p);
-            this.rightElbowNode?.setLocalEulerAngles(-85.0 * (1.0 - p) + 30.0 * p, 0, 0);
-            this.leftArmNode?.setLocalEulerAngles(-18.0 * (1.0 - p) - 15.0 * p, 0, -26.0 * (1.0 - p) - 20.0 * p);
-            this.leftElbowNode?.setLocalEulerAngles(-68.0 * (1.0 - p) + 30.0 * p, 0, 0);
+            this.rightArmNode?.setLocalEulerAngles(96.0 * (1.0 - p) + 15.0 * p, 0, 38.0 * (1.0 - p) + 20.0 * p);
+            this.rightElbowNode?.setLocalEulerAngles(58.0 * (1.0 - p) + 30.0 * p, 0, 0);
+            this.leftArmNode?.setLocalEulerAngles(18.0 * (1.0 - p) - 15.0 * p, 0, -24.0 * (1.0 - p) - 20.0 * p);
+            this.leftElbowNode?.setLocalEulerAngles(68.0 * (1.0 - p) + 30.0 * p, 0, 0);
 
             this.headNode?.setLocalEulerAngles(-8.0 * (1.0 - p), 14.0 * (1.0 - p), 0);
             this.torsoNode?.setLocalEulerAngles(-8.0 * (1.0 - p), 0, airBankZ);
@@ -1089,11 +1114,11 @@ export class PlayerController {
         // Arms & Legs blend from ready stance to sprint stride
         this.leftLegNode?.setLocalEulerAngles(legSwing * s + 12.0 * (1.0 - s), 0, 4.0 * (1.0 - s));
         this.rightLegNode?.setLocalEulerAngles(-legSwing * s - 8.0 * (1.0 - s), 0, -4.0 * (1.0 - s));
-        this.leftKneeNode?.setLocalEulerAngles((legSwing < 0 ? Math.abs(legSwing) * 1.85 : 0) * s, 0, 0);
-        this.rightKneeNode?.setLocalEulerAngles((legSwing > 0 ? Math.abs(legSwing) * 1.85 : 0) * s, 0, 0);
+        this.leftKneeNode?.setLocalEulerAngles(-(legSwing < 0 ? Math.abs(legSwing) * 1.85 : 0) * s, 0, 0);
+        this.rightKneeNode?.setLocalEulerAngles(-(legSwing > 0 ? Math.abs(legSwing) * 1.85 : 0) * s, 0, 0);
 
-        const leftElbowBend = (-65.0 + Math.sin(this.strideTime) * 25.0) * s + (-35.0) * (1.0 - s);
-        const rightElbowBend = (-65.0 - Math.sin(this.strideTime) * 25.0) * s + (-20.0) * (1.0 - s);
+        const leftElbowBend = (65.0 - Math.sin(this.strideTime) * 20.0) * s + 35.0 * (1.0 - s);
+        const rightElbowBend = (65.0 + Math.sin(this.strideTime) * 20.0) * s + 20.0 * (1.0 - s);
         this.leftArmNode?.setLocalEulerAngles(armSwing * s - 18.0 * (1.0 - s), 0, -18.0);
         this.rightArmNode?.setLocalEulerAngles(-armSwing * s + 14.0 * (1.0 - s), 0, 18.0);
         this.leftElbowNode?.setLocalEulerAngles(leftElbowBend, 0, 0);
@@ -1116,7 +1141,7 @@ export class PlayerController {
           if (slideProg < 0.20) {
             const p = slideProg / 0.20;
             this.torsoNode?.setLocalEulerAngles(20.0 * p, cutYaw * 0.5, bankAngle * 0.5);
-            this.headNode?.setLocalPosition(0, 1.36 - 0.08 * p, -0.08 * p);
+            this.headNode?.setLocalPosition(0, this.headRestY - 0.08 * p, -0.08 * p);
             this.headNode?.setLocalEulerAngles(26.0 * p, 0, 0);
 
             this.leftArmNode?.setLocalEulerAngles(-50.0 * p, 0, -20.0);
@@ -1130,7 +1155,7 @@ export class PlayerController {
             this.rightKneeNode?.setLocalEulerAngles(-85.0 * p, 0, 0);
           } else if (slideProg < 0.80) {
             this.torsoNode?.setLocalEulerAngles(25.0, cutYaw * 0.5, bankAngle * 0.5);
-            this.headNode?.setLocalPosition(0, 1.28, -0.08);
+            this.headNode?.setLocalPosition(0, this.headRestY - 0.08, -0.08);
             this.headNode?.setLocalEulerAngles(32.0, 0, 0);
 
             this.leftArmNode?.setLocalEulerAngles(35.0, 0, -24.0);
@@ -1145,7 +1170,7 @@ export class PlayerController {
           } else {
             const p = (slideProg - 0.80) / 0.20;
             this.torsoNode?.setLocalEulerAngles(25.0 * (1.0 - p), cutYaw * 0.5, bankAngle * 0.5);
-            this.headNode?.setLocalPosition(0, 1.28 + 0.08 * p, -0.08 * (1.0 - p));
+            this.headNode?.setLocalPosition(0, this.headRestY - 0.08 * (1.0 - p), -0.08 * (1.0 - p));
             this.headNode?.setLocalEulerAngles(32.0 * (1.0 - p), 0, 0);
 
             this.leftArmNode?.setLocalEulerAngles(35.0 * (1.0 - p), 0, -18.0);
@@ -1164,7 +1189,7 @@ export class PlayerController {
           // Style 2: Double-knee rockstar power slide
           this.torsoNode?.setLocalEulerAngles(38.0 * dropCurve, cutYaw * 0.5, bankAngle * 0.5);
 
-          this.headNode?.setLocalPosition(0, 1.36 - 0.05 * dropCurve, -0.08 * dropCurve);
+          this.headNode?.setLocalPosition(0, this.headRestY - 0.05 * dropCurve, -0.08 * dropCurve);
           this.headNode?.setLocalEulerAngles(-18.0 * dropCurve, cutYaw * 0.3, 0);
 
           this.leftLegNode?.setLocalEulerAngles(74.0 * dropCurve, 0, 6.0 * dropCurve);
@@ -1176,7 +1201,7 @@ export class PlayerController {
           this.leftElbowNode?.setLocalEulerAngles(45.0 * dropCurve, 0, 0);
 
           this.rightArmNode?.setLocalEulerAngles(35.0 * dropCurve, 0, 36.0 * dropCurve);
-          this.rightElbowNode?.setLocalEulerAngles(-22.0 * dropCurve, 0, 0);
+          this.rightElbowNode?.setLocalEulerAngles(26.0 * dropCurve, 0, 0);
 
           this.satchelNode?.setLocalEulerAngles(20.0 * dropCurve, -6, 0);
           this.scarfTailNode?.setLocalEulerAngles(-68.0 * dropCurve, 0, 0);
@@ -1185,7 +1210,7 @@ export class PlayerController {
           this.torsoNode?.setLocalEulerAngles(28.0 * dropCurve, cutYaw * 0.5, bankAngle * 0.5);
 
           // Head tracks forward along pavement horizon (chin tucked, eyes sharp on lane ahead - NEVER bent back!)
-          this.headNode?.setLocalPosition(0, 1.36 - 0.04 * dropCurve, -0.06 * dropCurve);
+          this.headNode?.setLocalPosition(0, this.headRestY - 0.04 * dropCurve, -0.06 * dropCurve);
           this.headNode?.setLocalEulerAngles(-12.0 * dropCurve, cutYaw * 0.3, 0);
 
           // Lead leg (Left) extended straight out gliding along flagstones
@@ -1196,19 +1221,19 @@ export class PlayerController {
           this.rightLegNode?.setLocalEulerAngles(-38.0 * dropCurve, 0, -10.0 * dropCurve);
           this.rightKneeNode?.setLocalEulerAngles(-116.0 * dropCurve, 0, 0);
 
-          // Trailing arm (Right): skimming near stone pavement for balance
-          this.rightArmNode?.setLocalEulerAngles(32.0 * dropCurve, 0, 18.0 + 16.0 * dropCurve);
-          this.rightElbowNode?.setLocalEulerAngles(-26.0 * dropCurve, 0, 0);
+          // Trailing arm (Right): skimming near stone pavement for balance (positive forward elbow flex)
+          this.rightArmNode?.setLocalEulerAngles(24.0 * dropCurve, 0, 18.0 + 18.0 * dropCurve);
+          this.rightElbowNode?.setLocalEulerAngles(28.0 * dropCurve, 0, 0);
 
-          // Lead arm (Left): flexed protectively across lower chest/ribs
-          this.leftArmNode?.setLocalEulerAngles(-18.0 * dropCurve, 0, -18.0 - 10.0 * dropCurve);
-          this.leftElbowNode?.setLocalEulerAngles(-52.0 * dropCurve, 0, 0);
+          // Lead arm (Left): flexed protectively across lower chest/ribs (positive forward elbow flex)
+          this.leftArmNode?.setLocalEulerAngles(22.0 * dropCurve, 0, -18.0 - 10.0 * dropCurve);
+          this.leftElbowNode?.setLocalEulerAngles(68.0 * dropCurve, 0, 0);
 
           this.satchelNode?.setLocalEulerAngles(18.0 * dropCurve, -6, 0);
           this.scarfTailNode?.setLocalEulerAngles(-55.0 * dropCurve, 0, 0);
         }
       } else if (isRunning && this.isTeasing) {
-        this.headNode?.setLocalPosition(0, 1.36, 0);
+        this.headNode?.setLocalPosition(0, this.headRestY, 0);
 
         // Dynamic transition blending during entry spin and exit spin
         let blendWeight = 1.0;
@@ -1347,7 +1372,7 @@ export class PlayerController {
         this.satchelNode?.setLocalEulerAngles(Math.sin(strideAngle * 2.0) * 12.0, -8, 0);
         this.scarfTailNode?.setLocalEulerAngles(18.0 * blendWeight - 32.0 * (1.0 - blendWeight) + Math.sin(strideAngle * 3.5) * 14.0, Math.cos(strideAngle * 2.2) * 10.0, 0);
       } else if (isRunning) {
-        this.headNode?.setLocalPosition(0, 1.36, 0);
+        this.headNode?.setLocalPosition(0, this.headRestY, 0);
         // Full athletic sprint stride cycle with true biomechanical counter-rotation (C-08 fuller reach)
         const speedRatio = Math.min(1.0, Math.max(0, (this.currentSpeed - 10.5) / 5.5));
         const strideAngle = this.strideTime;
@@ -1426,9 +1451,9 @@ export class PlayerController {
         const cheer = this.cheerTimer > 0 ? Math.sin(cheerP * Math.PI) : 0;
         if (cheer > 0 && stumble === 0) {
           const pump = Math.sin(cheerP * Math.PI * 3.0) * 10.0;
-          rightArmPitch += (-160.0 + pump - rightArmPitch) * cheer;
-          rightArmRoll += (12.0 - rightArmRoll) * cheer;
-          rightElbow += (-40.0 - rightElbow) * cheer;
+          rightArmPitch += (142.0 + pump - rightArmPitch) * cheer;
+          rightArmRoll += (14.0 - rightArmRoll) * cheer;
+          rightElbow += (52.0 - rightElbow) * cheer;
         }
         this.leftArmNode?.setLocalEulerAngles(leftArmPitch, 0, leftArmRoll);
         this.rightArmNode?.setLocalEulerAngles(rightArmPitch, 0, rightArmRoll);
@@ -1485,14 +1510,14 @@ export class PlayerController {
         const bounceY = answer * answer * 0.14 * motion;
         this.currentY = PlayerController.GROUND_Y + bounceY;
 
-        // Right Arm: Playful teasing "Come on, catch me!" wave towards Lakhey
-        const teaseWave = Math.sin(phase * 4) * answer * 34.0 * motion;
-        this.rightArmNode?.setLocalEulerAngles(-78.0 + teaseWave * 0.2, 0, 34.0);
-        this.rightElbowNode?.setLocalEulerAngles(-85.0 + teaseWave, 0, 0);
+        // Right Arm: Playful forward-up teasing "Come on, catch me!" wave towards Lakhey (+X pitches arm forward-up)
+        const teaseWave = Math.sin(phase * 4) * answer * 26.0 * motion;
+        this.rightArmNode?.setLocalEulerAngles(96.0 + teaseWave * 0.2, 0, 38.0);
+        this.rightElbowNode?.setLocalEulerAngles(58.0 + teaseWave, 0, 0);
 
-        // Left Arm: Hand confidently planted on hip
-        this.leftArmNode?.setLocalEulerAngles(-16.0, 0, -26.0);
-        this.leftElbowNode?.setLocalEulerAngles(-72.0, 0, 0);
+        // Left Arm: Hand confidently braced near hip (positive pitch bends elbow forward cleanly)
+        this.leftArmNode?.setLocalEulerAngles(16.0, 0, -24.0);
+        this.leftElbowNode?.setLocalEulerAngles(68.0, 0, 0);
 
         // Torso & Pelvis swagger sway
         const torsoSway = Math.sin(phase) * 7.0 * motion;
@@ -1518,11 +1543,11 @@ export class PlayerController {
         const leapArc = Math.sin(tA * Math.PI);
         this.currentY = PlayerController.GROUND_Y + leapArc * 0.26;
 
-        // Both arms throw up and out in a cheeky celebration/taunt gesture
-        this.leftArmNode?.setLocalEulerAngles(-100.0 * leapArc, 0, -42.0 * leapArc);
-        this.leftElbowNode?.setLocalEulerAngles(-30.0 * leapArc, 0, 0);
-        this.rightArmNode?.setLocalEulerAngles(-100.0 * leapArc, 0, 42.0 * leapArc);
-        this.rightElbowNode?.setLocalEulerAngles(-30.0 * leapArc, 0, 0);
+        // Both arms throw forward & upward in a cheeky celebration/taunt gesture (positive elbow flex)
+        this.leftArmNode?.setLocalEulerAngles(112.0 * leapArc, 0, -38.0 * leapArc);
+        this.leftElbowNode?.setLocalEulerAngles(32.0 * leapArc, 0, 0);
+        this.rightArmNode?.setLocalEulerAngles(112.0 * leapArc, 0, 38.0 * leapArc);
+        this.rightElbowNode?.setLocalEulerAngles(32.0 * leapArc, 0, 0);
 
         this.headNode?.setLocalEulerAngles(-18.0 * leapArc, 0, 0);
         this.torsoNode?.setLocalEulerAngles(-8.0 * leapArc, 0, 0);
@@ -1778,8 +1803,7 @@ export class PlayerController {
     this.collisionFlashTimer = 0.35;
     this.isStumbling = true;
     this.triggerCameraShake(0.28, 0.3);
-    this.bodyMat.diffuse.set(0.88, 0.12, 0.15); // Flash Crimson on impact
-    this.bodyMat.update();
+    this.setDamageFlash(true);
   }
 
   private cachedBounds: BoundingBox3D = {
@@ -1916,7 +1940,7 @@ export class PlayerController {
         const p = progress / stunEnd;
         this.caughtProgress = progress;
         this.currentSpeed = 0;
-        this.currentX = this.flyStartX + this.flyDir * 0.45 * p;
+        this.currentX = this.flyStartX + this.flyDir * 0.55 * p;
         this.currentZ = this.flyStartZ - 0.55 * p;
         this.currentY = PlayerController.GROUND_Y + Math.abs(Math.sin(p * Math.PI * 2)) * 0.04;
         const swayZ = Math.sin(p * Math.PI * 5) * 14;
@@ -1936,6 +1960,13 @@ export class PlayerController {
           this.leftKneeNode?.setLocalEulerAngles(-18, 0, 0);
           this.rightKneeNode?.setLocalEulerAngles(-18, 0, 0);
         }
+        const s = p * p * (3 - 2 * p);
+        this.cameraEntity.setPosition(
+          this.flyCamStart.x + (this.currentX + this.flyDir * 2.8 - this.flyCamStart.x) * s,
+          this.flyCamStart.y + (2.15 - this.flyCamStart.y) * s,
+          this.flyCamStart.z + (this.currentZ + 2.2 - this.flyCamStart.z) * s
+        );
+        this.cameraEntity.lookAt(new Vec3(this.currentX, 1.10, this.currentZ));
         return;
       }
       this.updateCaught(dt, (progress - stunEnd) / (1 - stunEnd), guardianX);
@@ -1948,6 +1979,7 @@ export class PlayerController {
         const p = progress / airEnd;
         this.caughtProgress = progress;
         this.currentSpeed = 0;
+        this.currentX = this.flyStartX + this.flyDir * 0.55 * Math.sin(p * Math.PI);
         this.currentZ = this.flyStartZ + 1.2 * p;
         this.currentY = PlayerController.GROUND_Y + Math.sin(p * Math.PI) * 3.1;
         this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
@@ -1961,19 +1993,28 @@ export class PlayerController {
           this.rightArmNode?.setLocalEulerAngles(-155 - wave, 0, 35);
           this.leftLegNode?.setLocalEulerAngles(25 + wave, 0, 14);
           this.rightLegNode?.setLocalEulerAngles(-20 - wave, 0, -14);
+          this.scarfTailNode?.setLocalEulerAngles(Math.sin(p * 24) * 28, 0, 0);
         }
+        const s = Math.sin(p * Math.PI * 0.5);
+        this.cameraEntity.setPosition(
+          this.flyCamStart.x + (this.currentX + this.flyDir * 3.1 - this.flyCamStart.x) * s,
+          this.flyCamStart.y + (2.4 - this.flyCamStart.y) * s,
+          this.flyCamStart.z + (this.currentZ + 2.6 - this.flyCamStart.z) * s
+        );
+        this.cameraEntity.lookAt(new Vec3(this.currentX, Math.max(1.0, this.currentY * 0.72 + 0.45), this.currentZ));
         return;
       }
       this.updateCaught(dt, (progress - airEnd) / (1 - airEnd), guardianX);
       return;
     }
 
-    // BARREL_ROLL_CATCH
+    // BARREL_ROLL_CATCH: angled bowling arc & same-side forward camera so Lakhey never eclipses Tuku
     const rollEnd = 0.46;
     if (progress < rollEnd) {
       const p = progress / rollEnd;
       this.caughtProgress = progress;
       this.currentSpeed = 0;
+      this.currentX = this.flyStartX + this.flyDir * 0.85 * Math.sin(p * Math.PI * 0.72);
       this.currentZ = this.flyStartZ + 2.2 * p;
       const bounce = Math.abs(Math.sin(p * Math.PI * 2.0)) * 0.65;
       this.currentY = PlayerController.GROUND_Y + bounce;
@@ -1987,6 +2028,13 @@ export class PlayerController {
         this.leftKneeNode?.setLocalEulerAngles(-95, 0, 0);
         this.rightKneeNode?.setLocalEulerAngles(-95, 0, 0);
       }
+      const s = p * p * (3 - 2 * p);
+      this.cameraEntity.setPosition(
+        this.flyCamStart.x + (this.currentX + this.flyDir * 3.0 - this.flyCamStart.x) * s,
+        this.flyCamStart.y + (1.95 - this.flyCamStart.y) * s,
+        this.flyCamStart.z + (this.currentZ + 1.8 - this.flyCamStart.z) * s
+      );
+      this.cameraEntity.lookAt(new Vec3(this.currentX, Math.max(0.8, this.currentY), this.currentZ));
       return;
     }
     this.updateCaught(dt, (progress - rollEnd) / (1 - rollEnd), guardianX);
@@ -2219,11 +2267,12 @@ export class PlayerController {
     this.shadowEntity.setLocalScale(0.8, 1, 0.8);
 
     // Expressive festival ready teasing standoff pose: Tuku faces Lakhey and playfully waves
-    this.rightArmNode?.setLocalEulerAngles(-78.0, 0, 34.0);
-    this.rightElbowNode?.setLocalEulerAngles(-85.0, 0, 0);
-    this.leftArmNode?.setLocalEulerAngles(-16.0, 0, -26.0);
-    this.leftElbowNode?.setLocalEulerAngles(-72.0, 0, 0);
+    this.rightArmNode?.setLocalEulerAngles(96.0, 0, 38.0);
+    this.rightElbowNode?.setLocalEulerAngles(58.0, 0, 0);
+    this.leftArmNode?.setLocalEulerAngles(16.0, 0, -24.0);
+    this.leftElbowNode?.setLocalEulerAngles(68.0, 0, 0);
     this.torsoNode?.setLocalEulerAngles(0, 0, -4.0);
+    this.headNode?.setLocalPosition(0, this.headRestY, 0);
     this.headNode?.setLocalEulerAngles(-4.0, -12.0, 8.0);
     this.leftLegNode?.setLocalEulerAngles(12.0, -4.0, 6.0);
     this.leftKneeNode?.setLocalEulerAngles(-18.0, 0, 0);
@@ -2282,6 +2331,68 @@ export class PlayerController {
     }
   }
 
+  private visitTukuMaterials(fn: (mat: StandardMaterial) => void): void {
+    const visited = new Set<StandardMaterial>();
+    const visit = (mat: StandardMaterial | undefined | null) => {
+      if (!mat || visited.has(mat)) return;
+      visited.add(mat);
+      fn(mat);
+    };
+
+    if (this.modelRoot) {
+      for (const r of this.modelRoot.findComponents('render')) {
+        const mis = (r as any).meshInstances as Array<{ material?: StandardMaterial; _isAnimeOutline?: boolean }> | undefined;
+        if (!mis) continue;
+        for (const mi of mis) {
+          if (!mi._isAnimeOutline) visit(mi.material);
+        }
+      }
+    }
+
+    const batches = (this.appRef?.batcher as any)?._batchList as Array<{ batchGroupId: number; meshInstance?: { material?: StandardMaterial; _isAnimeOutline?: boolean } }> | undefined;
+    if (batches && this.tukuBatchId !== undefined) {
+      for (const batch of batches) {
+        if (batch.batchGroupId === this.tukuBatchId && !batch.meshInstance?._isAnimeOutline) {
+          visit(batch.meshInstance?.material);
+        }
+      }
+    }
+  }
+
+  private static readonly DAMAGE_FLASH_OUTFIT_MATS = new Set([
+    'Mat_TealJacket',
+    'Mat_CreamShirt',
+    'Mat_MaroonScarf',
+    'Mat_CharcoalPants',
+    'Mat_SatchelLeather',
+    'Mat_ShoeSole',
+    'Mat_MarigoldAccent',
+  ]);
+
+  private setDamageFlash(active: boolean): void {
+    const skin = TUKU_SKINS.find((s) => s.id === this.currentSkinId) ?? TUKU_SKINS[0];
+    if (active) {
+      this.bodyMat.diffuse.set(0.88, 0.12, 0.15);
+    } else {
+      this.bodyMat.diffuse.set(...skin.jacketRgb);
+    }
+    this.bodyMat.update();
+
+    // Only pulse named clothing/body materials with lighting enabled so ink outlines stay black
+    this.visitTukuMaterials((mat) => {
+      if (mat.useLighting === false) return;
+      if (PlayerController.DAMAGE_FLASH_OUTFIT_MATS.has(mat.name)) {
+        if (active) mat.emissive.set(0.72, 0.08, 0.10);
+        else mat.emissive.set(0, 0, 0);
+        mat.update();
+      } else if (mat.name === 'Mat_WarmSkin') {
+        if (active) mat.emissive.set(0.26, 0.03, 0.04);
+        else mat.emissive.set(0, 0, 0);
+        mat.update();
+      }
+    });
+  }
+
   public applyOutfitTheme(skinId: TukuSkinId): void {
     this.currentSkinId = skinId;
     const skin = TUKU_SKINS.find((s) => s.id === skinId) ?? TUKU_SKINS[0];
@@ -2293,8 +2404,7 @@ export class PlayerController {
       this.scarfMat.update();
     }
 
-    const applyToMat = (mat: StandardMaterial | undefined | null) => {
-      if (!mat) return;
+    this.visitTukuMaterials((mat) => {
       if (mat.name === 'Mat_TealJacket') {
         mat.diffuse.set(...skin.jacketRgb);
         mat.update();
@@ -2305,23 +2415,9 @@ export class PlayerController {
         mat.diffuse.set(...skin.accentRgb);
         mat.update();
       }
-    };
-
-    if (this.modelRoot) {
-      for (const r of this.modelRoot.findComponents('render')) {
-        const mis = (r as any).meshInstances as Array<{ material?: StandardMaterial }> | undefined;
-        if (!mis) continue;
-        for (const mi of mis) applyToMat(mi.material);
-      }
-    }
-
-    const batches = (this.appRef?.batcher as any)?._batchList as Array<{ batchGroupId: number; meshInstance?: { material?: StandardMaterial } }> | undefined;
-    if (batches && this.tukuBatchId !== undefined) {
-      for (const batch of batches) {
-        if (batch.batchGroupId === this.tukuBatchId) {
-          applyToMat(batch.meshInstance?.material);
-        }
-      }
+    });
+    if (this.collisionFlashTimer <= 0) {
+      this.setDamageFlash(false);
     }
   }
 
