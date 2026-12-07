@@ -1,6 +1,6 @@
 # T074 — Cited research for Swayambhu and Sagarmatha (D-017, D-023)
 
-**Status:** PLANNED (after T073; owner must authorize)
+**Status:** REVIEW (authorized 2026-12-07 "B, start T074 now"; research done by Codex with web search, spot-checked by Claude; see `reports/T074_RESULT.md`)
 **Milestone:** Polish and owner review
 **Dependencies:** D-017, D-023
 **Read:** `AGENTS.md`, `docs/CHARACTER_RESEARCH.md` (format and source style), `src/world/RoadView.ts` (where the places are drawn)

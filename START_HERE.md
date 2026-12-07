@@ -33,7 +33,8 @@ Polish and owner review. The Dec 6-7 scope is now decided (D-020..D-025, 2026-12
 
 ## Next step (only ONE)
 - Owner playtests staging on a real phone (Domain harshness, rope vault "VAULT -> DODGE", anime look frame rate),
-  then accepts or rejects T073. After that: T074 research, T075 edge cases, then master + deploy.
+  then accepts or rejects T073. T074 research is done (REVIEW: keep both places, no game change).
+  After that: T075 edge cases, then master + deploy.
 
 ## Open questions
 - Lakhey's Domain: too harsh? Decide in the phone playtest (D-024).
