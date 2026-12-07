@@ -1,6 +1,6 @@
 # T073 — Merge-audit fixes: 11 bugs, rath stutter + size, renames, nonviolent wording, 2 test updates
 
-**Status:** REVIEW (authorized by owner 2026-12-07; built + verified 25/25 suites; edge cases moved to T075; see `reports/T073_RESULT.md`)
+**Status:** ACCEPTED 2026-12-07 by the owner after a playtest (D-026). Built + verified 25/25 suites; edge cases and the two-lane rath clarity fix are in T075; see `reports/T073_RESULT.md`
 **Milestone:** Polish and owner review
 **Branch:** `staging` (only working branch; see root `DECISIONS.md` 2026-12-07)
 **Dependencies:** D-020..D-025 (owner answers 2026-12-07), audit `inbox/2026-12-07_claude_merge-audit.md`

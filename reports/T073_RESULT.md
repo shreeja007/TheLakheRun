@@ -1,7 +1,7 @@
 # T073 — implementation result
 
 **Implementation state:** COMPLETE for bugs 1–6, 9, renames, wording, tests and rath size. Bugs 7, 8, 10, 11 fixed in their main case; 5 edge cases found in review moved to T075  
-**Director review state:** PENDING  
+**Director review state:** ACCEPTED 2026-12-07 (D-026). Owner playtest: all good except the two-lane rath, where the open side is not named; fix is T075 item 1  
 **Date:** 2026-12-07  
 **Ticket:** `tasks/T073_MERGE_AUDIT_FIXES.md`  
 **Workers:** Antigravity Gemini 4 Hydrogen **high** (parts 1–3, edit-only, no shell). Codex gpt-6.2-sol **high** read-only (2 reviews). Claude: briefs, small fixes, all builds/tests, revert of part 3.
