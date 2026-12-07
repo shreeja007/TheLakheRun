@@ -495,8 +495,8 @@ export class CollectibleManager {
   /**
    * Lays down a bright guiding ribbon of Brass Coins along the Rath Procession open corridor.
    */
-  public spawnRathGuideTrail(openLane: LaneIndex, centerZ: number, count = 5): void {
-    this.spawnGroundTrail(openLane, centerZ + 4.8, count);
+  public spawnRathGuideTrail(openLane: LaneIndex, startZ: number, count = 5): void {
+    this.spawnGroundTrail(openLane, startZ, count);
   }
 
   /**

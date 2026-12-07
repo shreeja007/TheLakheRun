@@ -37,6 +37,9 @@ const LANE_X: Record<LaneIndex, number> = {
   [1]: 2.0,
 };
 
+/** Front haul-rope offset in TWO_LANE_ESCAPE (+Z ahead of chariot center), giving ~12.9m clearance after vaulting. */
+const TWO_LANE_ROPE_Z = 14.5;
+
 const RATH_SCALE: Record<RathMode, Record<RathVariant, number>> = {
   ONE_LANE_SURGE: {
     GANESH: 0.94,
@@ -75,6 +78,7 @@ export class RunwayRathManager {
   private signMaterials = new Map<string, StandardMaterial>();
 
   private active = false;
+  private withinCameraRange = false;
   private mode: RathMode = 'ONE_LANE_SURGE';
   private variant: RathVariant = 'GANESH';
   private z = -90;
@@ -112,7 +116,22 @@ export class RunwayRathManager {
     this.twoLaneRigRoot = this.buildTwoLaneEscapeRig();
     this.oneLaneRigRoot.enabled = false;
     this.twoLaneRigRoot.enabled = false;
-    this.containerRoot.enabled = false;
+    // Keep containerRoot permanently enabled so batched rath rigs never re-enable and trigger mid-run batch rebuilds.
+    this.containerRoot.enabled = true;
+    this.containerRoot.setPosition(0, -120, 0);
+
+    if (typeof window === 'undefined' || (window as unknown as { __game?: unknown }).__game) {
+      this.prepareAllVariants();
+    } else {
+      window.addEventListener('lakhey-ready', () => this.prepareAllVariants(), { once: true });
+    }
+  }
+
+  /** Preload and batch every rath variant during load/READY so spawning mid-run triggers zero batch rebuilds. */
+  public prepareAllVariants(): void {
+    for (const variant of ['GANESH', 'BHAIRAB', 'KUMARI'] as RathVariant[]) {
+      this.ensureVariantModel(variant);
+    }
   }
 
   private createVariantRig(variant: RathVariant): VariantRig {
@@ -192,26 +211,26 @@ export class RunwayRathManager {
     // Front vaultable haul-rope assembly mounted at chariot center (X = 0 -> covers [-1.72, +1.72])
     const frontRopes = new Entity('FrontHaulRopes');
     root.addChild(frontRopes);
-    // Twin horizontal taut haul ropes across the 2 lanes at vault height y = 0.54m (z = +7.0m, well ahead of drawbeam)
-    this.box(frontRopes, 'HaulRopeTop', [3.35, 0.11, 0.11], [0, 0.56, 7.0], ropeMat);
-    this.box(frontRopes, 'HaulRopeLow', [3.25, 0.08, 0.08], [0, 0.36, 7.0], ropeMat);
+    // Twin horizontal taut haul ropes across the 2 lanes at vault height y = 0.56m, well ahead of drawbeam
+    this.box(frontRopes, 'HaulRopeTop', [3.35, 0.11, 0.11], [0, 0.56, TWO_LANE_ROPE_Z], ropeMat);
+    this.box(frontRopes, 'HaulRopeLow', [3.25, 0.08, 0.08], [0, 0.36, TWO_LANE_ROPE_Z], ropeMat);
 
     // Diagonal twin lead-ropes tying back from front crossbar toward chariot beams
     for (const side of [-1, 1]) {
-      const diag = this.box(frontRopes, `HaulDiag_${side}`, [0.09, 0.09, 3.8], [side * 0.92, 0.52, 5.2], ropeMat);
-      diag.setLocalEulerAngles(0, side * 12, 0);
-      this.box(frontRopes, `RopePost_${side}`, [0.20, 0.85, 0.20], [side * 1.62, 0.425, 7.0], postMat);
-      this.box(frontRopes, `RopeCap_${side}`, [0.26, 0.18, 0.26], [side * 1.62, 0.90, 7.0], goldMat);
-      this.box(frontRopes, `Ribbon_${side}`, [0.32, 0.13, 0.13], [side * 0.65, 0.56, 7.0], bandMat);
+      const diag = this.box(frontRopes, `HaulDiag_${side}`, [0.09, 0.09, 11.1], [side * 0.92, 0.52, 9.0], ropeMat);
+      diag.setLocalEulerAngles(0, side * 6, 0);
+      this.box(frontRopes, `RopePost_${side}`, [0.20, 0.85, 0.20], [side * 1.62, 0.425, TWO_LANE_ROPE_Z], postMat);
+      this.box(frontRopes, `RopeCap_${side}`, [0.26, 0.18, 0.26], [side * 1.62, 0.90, TWO_LANE_ROPE_Z], goldMat);
+      this.box(frontRopes, `Ribbon_${side}`, [0.32, 0.13, 0.13], [side * 0.65, 0.56, TWO_LANE_ROPE_Z], bandMat);
     }
 
-    const cueMat = this.getSignMaterial('VAULT / DODGE', '#a72b20', '#fff5df');
-    this.box(frontRopes, 'Cue_RATH_ROPE', [1.45, 0.54, 0.04], [0, 1.32, 7.0], cueMat);
+    const cueMat = this.getSignMaterial('VAULT -> DODGE', '#a72b20', '#fff5df');
+    this.box(frontRopes, 'Cue_RATH_ROPE', [1.55, 0.54, 0.04], [0, 1.32, TWO_LANE_ROPE_Z], cueMat);
 
     // Subtle glowing gold lantern bollards framing the adjacent open escape lane
     const escapeStrip = new Entity('EscapeLanternStrip');
     root.addChild(escapeStrip);
-    for (const bz of [-1.8, 2.2, 6.2]) {
+    for (const bz of [-1.8, 3.4, 8.6, 13.8]) {
       this.box(escapeStrip, `EscPost_${bz}`, [0.16, 0.68, 0.16], [0, 0.34, bz], postMat);
       this.box(escapeStrip, `EscGlow_${bz}`, [0.24, 0.26, 0.24], [0, 0.78, bz], goldMat);
     }
@@ -338,7 +357,9 @@ export class RunwayRathManager {
         batcher?: { getBatches(id: number): { meshInstance: { visible: boolean } }[] };
       }
     ).batcher;
-    const withinRange = this.active && this.containerRoot.enabled;
+    const withinRange = this.active && this.withinCameraRange;
+    this.oneLaneRigRoot.enabled = withinRange && this.mode === 'ONE_LANE_SURGE';
+    this.twoLaneRigRoot.enabled = withinRange && this.mode === 'TWO_LANE_ESCAPE';
     for (const variant of ['GANESH', 'BHAIRAB', 'KUMARI'] as RathVariant[]) {
       const rig = this.rigs[variant];
       const showRig = withinRange && this.variant === variant;
@@ -366,15 +387,16 @@ export class RunwayRathManager {
 
   public overlapsZ(z: number, margin = 16.0): boolean {
     if (!this.active) return false;
-    const minCorridor = Math.min(this.z, this.spawnZ) - 10.0;
-    const maxCorridor = Math.max(this.z, this.spawnZ) + margin + 6.0;
+    const ropeExtent = this.mode === 'TWO_LANE_ESCAPE' ? TWO_LANE_ROPE_Z + 1.5 : 8.5;
+    const minCorridor = Math.min(this.z, this.spawnZ) - margin;
+    const maxCorridor = Math.max(this.z, this.spawnZ) + margin + ropeExtent;
     return z >= minCorridor && z <= maxCorridor;
   }
 
   public getFootprint(): RunwayRathFootprint | null {
     if (!this.active) return null;
     const minZ = this.mode === 'ONE_LANE_SURGE' ? this.z - 4.0 : this.z - 3.0;
-    const maxZ = this.mode === 'ONE_LANE_SURGE' ? this.z + 8.5 : this.z + 8.4;
+    const maxZ = this.mode === 'ONE_LANE_SURGE' ? this.z + 8.5 : this.z + TWO_LANE_ROPE_Z + 1.5;
     return {
       minZ,
       maxZ,
@@ -406,9 +428,8 @@ export class RunwayRathManager {
     this.shieldBypassed = false;
     this.collisionTriggered = false;
 
+    this.withinCameraRange = true;
     this.containerRoot.setPosition(0, 0, this.z);
-    this.containerRoot.enabled = true;
-    this.rigs[variant].root.enabled = true;
     this.ensureVariantModel(variant);
 
     const scale = RATH_SCALE[mode][variant];
@@ -488,8 +509,8 @@ export class RunwayRathManager {
     }
 
     const nearCamera = Math.abs(this.z - playerZ) < 105.0;
-    if (this.containerRoot.enabled !== nearCamera) {
-      this.containerRoot.enabled = nearCamera;
+    if (this.withinCameraRange !== nearCamera) {
+      this.withinCameraRange = nearCamera;
       this.syncBatchVisibility();
     }
   }
@@ -512,11 +533,11 @@ export class RunwayRathManager {
         ? -1
         : 1;
 
-    // 1. Two-lane taut front haul ropes (y = 0.56m, z = z + 7.0m) - cleanly vaultable!
-    if (this.mode === 'TWO_LANE_ESCAPE') {
-      const ropeMinZ = this.z + 6.7;
-      const ropeMaxZ = this.z + 7.3;
-      if (bounds.maxZ > ropeMinZ && bounds.minZ < ropeMaxZ && bounds.minY < 0.72) {
+    // 1. Two-lane taut front haul ropes (y = 0.56m, z = z + TWO_LANE_ROPE_Z) - cleanly vaultable!
+    if (this.mode === 'TWO_LANE_ESCAPE' && !this.ropeVaultTriggered) {
+      const ropeMinZ = this.z + TWO_LANE_ROPE_Z - 0.3;
+      const ropeMaxZ = this.z + TWO_LANE_ROPE_Z + 0.3;
+      if (bounds.maxZ > ropeMinZ && bounds.minZ < ropeMaxZ && bounds.minY < 0.42) {
         this.collisionTriggered = true;
         return {
           collided: true,
@@ -552,7 +573,7 @@ export class RunwayRathManager {
   }
 
   public checkCollisionSubCause(playerZ: number): 'BODY' | 'HAUL_ROPE' {
-    if (this.mode === 'TWO_LANE_ESCAPE' && playerZ > this.z + 5.6) {
+    if (this.mode === 'TWO_LANE_ESCAPE' && playerZ > this.z + TWO_LANE_ROPE_Z - 1.4) {
       return 'HAUL_ROPE';
     }
     return 'BODY';
@@ -576,10 +597,10 @@ export class RunwayRathManager {
     if (
       this.mode === 'TWO_LANE_ESCAPE' &&
       !this.ropeVaultTriggered &&
-      Math.abs(playerZ - (this.z + 7.0)) <= 0.85 &&
+      Math.abs(playerZ - (this.z + TWO_LANE_ROPE_Z)) <= 0.85 &&
       Math.abs(playerX - this.centerX) <= this.halfWidth &&
       isJumping &&
-      playerY >= 0.80
+      playerY >= 0.92
     ) {
       this.ropeVaultTriggered = true;
       return {
@@ -619,7 +640,8 @@ export class RunwayRathManager {
 
   public deactivate(): void {
     this.active = false;
-    this.containerRoot.enabled = false;
+    this.withinCameraRange = false;
+    this.containerRoot.setPosition(0, -120, 0);
     this.syncBatchVisibility();
   }
 

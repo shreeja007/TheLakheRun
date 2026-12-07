@@ -65,13 +65,15 @@ try {
       music: document.getElementById('setting-music').value, effects: document.getElementById('setting-effects').value,
       shake: document.getElementById('setting-shake').checked, vibration: document.getElementById('setting-vibration').checked,
       vibrationDisabled: document.getElementById('setting-vibration').disabled,
+      tapSteer: document.getElementById('setting-tap-steer').checked,
     }));
-    assert.deepEqual(defaults, { music: '100', effects: '100', shake: false, vibration: true, vibrationDisabled: false });
+    assert.deepEqual(defaults, { music: '100', effects: '100', shake: false, vibration: true, vibrationDisabled: false, tapSteer: false });
     await page.click('#btn-settings');
     await page.fill('#setting-music', '40');
     await page.fill('#setting-effects', '65');
     await page.check('#setting-shake');
     await page.uncheck('#setting-vibration');
+    await page.check('#setting-tap-steer');
     const applied = await page.evaluate(() => {
       const game = window.__game;
       return { musicVolume: game.sound.musicVolume, effectsVolume: game.sound.effectsVolume,
@@ -93,9 +95,12 @@ try {
     const restored = await page.evaluate(() => ({
       music: document.getElementById('setting-music').value, effects: document.getElementById('setting-effects').value,
       shake: document.getElementById('setting-shake').checked, vibration: document.getElementById('setting-vibration').checked,
+      tapSteer: document.getElementById('setting-tap-steer').checked,
+      tapHalfSteerApplied: window.__game.input.tapHalfSteer,
       musicVolume: window.__game.sound.musicVolume, shakeScale: window.__game.player.shakeScale,
     }));
-    assert.deepEqual(restored, { music: '40', effects: '65', shake: true, vibration: false, musicVolume: 0.4, shakeScale: 0 });
+    assert.deepEqual(restored, { music: '40', effects: '65', shake: true, vibration: false,
+      tapSteer: true, tapHalfSteerApplied: true, musicVolume: 0.4, shakeScale: 0 });
     results.settings = { defaults, applied, stateWhileOpen, restored };
 
     // Audio really uses separate buses: after the first tap creates the AudioContext, bus gains follow.

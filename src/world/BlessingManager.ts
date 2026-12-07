@@ -9,6 +9,7 @@ import { BlessingType, LaneIndex } from '../types';
 import { RoadView } from './RoadView';
 import { ActiveObstacle } from './ObstacleManager';
 import { isInChargeStampede, isLaneClearForSpan, isStationaryVaultHurdle, pickSafeLaneForSpan } from './PickupPlacement';
+import type { RunwayRathFootprint } from './RunwayRathManager';
 import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
 
 export interface ActiveBlessing {
@@ -262,7 +263,10 @@ export class BlessingManager {
     playerX: number,
     playerY: number,
     playerZ: number,
-    activeObstacles: ActiveObstacle[] = []
+    activeObstacles: ActiveObstacle[] = [],
+    rathFootprint: RunwayRathFootprint | null = null,
+    bridgeFootprint: { startZ: number; endZ: number; bridgeLane: LaneIndex } | null = null,
+    riverZ: number | null = null
   ): BlessingUpdateResult {
     let collectedShield = false;
     let collectedOffering = false;
@@ -272,10 +276,22 @@ export class BlessingManager {
     const recycleThreshold = playerZ + 8.0;
     for (let i = this.activeBlessings.length - 1; i >= 0; i--) {
       const blessing = this.activeBlessings[i];
+      const blockedByRath =
+        rathFootprint !== null &&
+        rathFootprint.blockedLanes.includes(blessing.lane) &&
+        blessing.z >= rathFootprint.minZ &&
+        blessing.z <= rathFootprint.maxZ;
+      const offSingleBridge =
+        bridgeFootprint !== null &&
+        blessing.z <= bridgeFootprint.startZ + 2.0 &&
+        blessing.z >= bridgeFootprint.endZ - 2.0 &&
+        blessing.lane !== bridgeFootprint.bridgeLane;
 
       if (
         blessing.z > recycleThreshold ||
         blessing.isCollected ||
+        blockedByRath ||
+        offSingleBridge ||
         (blessing.baseY < 1.2 && blessing.z < playerZ - 1.0 && isInChargeStampede(blessing.lane, blessing.z, activeObstacles))
       ) {
         blessing.active = false;
@@ -333,7 +349,7 @@ export class BlessingManager {
     // 2. Spawn upcoming blessings ahead of runner
     const spawnLookaheadDistance = 65.0;
     while (this.nextSpawnZ > playerZ - spawnLookaheadDistance) {
-      this.spawnNextBlessing(this.nextSpawnZ, activeObstacles);
+      this.spawnNextBlessing(this.nextSpawnZ, activeObstacles, rathFootprint, bridgeFootprint, riverZ);
       this.nextSpawnZ -= this.spawnSpacing;
     }
 
@@ -344,10 +360,47 @@ export class BlessingManager {
     };
   }
 
-  private spawnNextBlessing(z: number, activeObstacles: ActiveObstacle[]): void {
+  private spawnNextBlessing(
+    z: number,
+    activeObstacles: ActiveObstacle[],
+    rathFootprint: RunwayRathFootprint | null = null,
+    bridgeFootprint: { startZ: number; endZ: number; bridgeLane: LaneIndex } | null = null,
+    riverZ: number | null = null
+  ): void {
     const isSelRoti = this.random() > 0.45;
     const type: BlessingType = isSelRoti ? 'SEL_ROTI_SHIELD' : 'SAMAY_BAJI_OFFERING';
     const groundY = type === 'SEL_ROTI_SHIELD' ? 0.75 : 0.65;
+
+    const isInBridgeCorridor = (targetZ: number): boolean =>
+      bridgeFootprint !== null && targetZ <= bridgeFootprint.startZ + 6.0 && targetZ >= bridgeFootprint.endZ - 6.0;
+    const isInRiverGap = (targetZ: number): boolean =>
+      riverZ !== null && Math.abs(targetZ - riverZ) <= 4.5;
+
+    if (isInRiverGap(z)) return;
+
+    // On the single-lane bridge corridor, food may only spawn on the bridge deck lane itself.
+    if (isInBridgeCorridor(z) && bridgeFootprint) {
+      const bridgeHurdle = activeObstacles.find(
+        (obs) =>
+          obs.lane === bridgeFootprint.bridgeLane &&
+          isStationaryVaultHurdle(obs) &&
+          Math.abs(obs.z - z) < 5.0 &&
+          isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs, rathFootprint)
+      );
+      if (bridgeHurdle) {
+        this.spawnBlessing(type, bridgeHurdle.lane, bridgeHurdle.z, 1.65);
+        return;
+      }
+      for (const offset of [0, -4.0, -8.0, 4.0]) {
+        const targetZ = z + offset;
+        if (targetZ > bridgeFootprint.startZ - 1.5 || targetZ < bridgeFootprint.endZ + 1.5) continue;
+        if (isLaneClearForSpan(bridgeFootprint.bridgeLane, targetZ - 2.2, targetZ + 2.2, activeObstacles, undefined, rathFootprint)) {
+          this.spawnBlessing(type, bridgeFootprint.bridgeLane, targetZ, groundY);
+          return;
+        }
+      }
+      return;
+    }
 
     const lanes: LaneIndex[] = [-1, 0, 1];
     const preferredLane = lanes[Math.floor(this.random() * 3)];
@@ -358,7 +411,9 @@ export class BlessingManager {
         obs.lane === preferredLane &&
         isStationaryVaultHurdle(obs) &&
         Math.abs(obs.z - z) < 5.0 &&
-        isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs)
+        !isInRiverGap(obs.z) &&
+        (!isInBridgeCorridor(obs.z) || obs.lane === bridgeFootprint?.bridgeLane) &&
+        isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs, rathFootprint)
     );
     if (preferredHurdle) {
       this.spawnBlessing(type, preferredHurdle.lane, preferredHurdle.z, 1.65);
@@ -367,7 +422,8 @@ export class BlessingManager {
 
     for (const offset of [0, -4.0, -8.0, 4.0]) {
       const targetZ = z + offset;
-      const safeLane = pickSafeLaneForSpan(targetZ - 2.2, targetZ + 2.2, activeObstacles, preferredLane, () => this.random());
+      if (isInRiverGap(targetZ) || isInBridgeCorridor(targetZ)) continue;
+      const safeLane = pickSafeLaneForSpan(targetZ - 2.2, targetZ + 2.2, activeObstacles, preferredLane, () => this.random(), rathFootprint);
       if (safeLane !== null) {
         this.spawnBlessing(type, safeLane, targetZ, groundY);
         return;
@@ -378,7 +434,9 @@ export class BlessingManager {
       (obs) =>
         isStationaryVaultHurdle(obs) &&
         Math.abs(obs.z - z) < 5.0 &&
-        isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs)
+        !isInRiverGap(obs.z) &&
+        (!isInBridgeCorridor(obs.z) || obs.lane === bridgeFootprint?.bridgeLane) &&
+        isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs, rathFootprint)
     );
     if (fallbackHurdle) {
       this.spawnBlessing(type, fallbackHurdle.lane, fallbackHurdle.z, 1.65);

@@ -52,8 +52,8 @@ export function isLaneClearForSpan(
   if (
     rathFootprint &&
     rathFootprint.blockedLanes.includes(lane) &&
-    rathFootprint.maxZ + 3.5 >= spanMin &&
-    rathFootprint.minZ - 3.5 <= spanMax
+    rathFootprint.maxZ + 8.0 >= spanMin &&
+    rathFootprint.minZ - 4.0 <= spanMax
   ) {
     return false;
   }

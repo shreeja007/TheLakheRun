@@ -16,6 +16,7 @@ import { gateTravel, crossingTravel, CROSSING_LEAD_TIME, CROSSING_SPEED } from '
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
 import { RunwayRathFootprint, RunwayRathManager } from './RunwayRathManager';
+import { doesObstacleAffectLane } from './PickupPlacement';
 import {
   SpecialCrossingsManager,
   SpecialCrossingCollision,
@@ -211,6 +212,10 @@ export class ObstacleManager {
     if (!this.specialCrossings.isBridgeActive()) return null;
     const st = this.specialCrossings.getBridgeStatus(-1e9);
     return { startZ: st.startZ, endZ: st.endZ, bridgeLane: st.bridgeLane };
+  }
+
+  public getActiveRiverZ(): number | null {
+    return this.specialCrossings.getRiverZ();
   }
 
   public spawnRiverGap(z: number, cycle = 0): void {
@@ -1580,7 +1585,10 @@ export class ObstacleManager {
         const latest = this.activeObstacles[this.activeObstacles.length - 1];
         if (latest.type === 'PULU_KISI_CROSSING' && latest.puluMode === 'CHARGE') {
           const barricadeZ = latest.z + 8.5;
-          const spaceFree = !this.activeObstacles.some((o) => o !== latest && Math.abs(o.z - barricadeZ) < 6.0);
+          const spaceFree =
+            !this.runwayRath.overlapsZ(barricadeZ, 12.0) &&
+            !this.specialCrossings.overlapsZ(barricadeZ, 12.0) &&
+            !this.activeObstacles.some((o) => o !== latest && Math.abs(o.z - barricadeZ) < 6.0);
           if (spaceFree && this.lowBarrierPool.length >= 2 && this.overheadBeamPool.length >= 1) {
             this.activateStandardObstacle('LOW_BARRIER', -1, barricadeZ);
             this.activateStandardObstacle('OVERHEAD_BEAM', 0, barricadeZ);
@@ -1614,7 +1622,7 @@ export class ObstacleManager {
     const cycle = Math.floor(dist / RoadView.TOTAL_CYCLE_LENGTH);
 
     // Hybrid Runway Rath corridor & Specialty River/Bridge corridors keep clean separation
-    if (this.runwayRath.overlapsZ(z, 15.5) || this.specialCrossings.overlapsZ(z, 9.0)) {
+    if (this.runwayRath.overlapsZ(z, 15.5) || this.specialCrossings.overlapsZ(z, 14.0)) {
       return;
     }
 
@@ -1638,24 +1646,43 @@ export class ObstacleManager {
       cycleDist < 226 &&
       cycle !== this.specialCrossings.getLastBridgeCycle() &&
       !this.runwayRath.overlapsZ(z, 24.0) &&
+      !this.runwayRath.overlapsZ(z - 15.0, 24.0) &&
       !this.specialCrossings.overlapsZ(z, 18.0) &&
+      !this.specialCrossings.overlapsZ(z - 15.0, 20.0) &&
       !(this.raceCourse && dist >= 1035);
     if (canSpawnBridge) {
-      const bridgeLane = lanes[Math.floor(this.random() * 3)];
-      this.spawnSingleBridge(z, bridgeLane, cycle);
-      return;
+      const clearLanes = lanes.filter(
+        (l) => !this.activeObstacles.some((o) => o.z <= z + 18.0 && o.z >= z - 4.0 && doesObstacleAffectLane(o, l))
+      );
+      if (clearLanes.length > 0) {
+        const bridgeLane = clearLanes[Math.floor(this.random() * clearLanes.length)];
+        this.spawnSingleBridge(z, bridgeLane, cycle);
+        return;
+      }
     }
 
     if (biomeIdx === 0 && cycle !== this.runwayRath.getLastSpawnCycle()) {
       const openLaneChoice: LaneIndex = this.random() < 0.5 ? -1 : 1;
       if (cycle === 0 && cycleDist >= 78 && cycleDist < 105) {
-        this.spawnRunwayRath(z, 'ONE_LANE_SURGE', 'GANESH', openLaneChoice, cycle);
-        return;
+        const rathZ = z - 8.0;
+        if (
+          !this.specialCrossings.overlapsZ(rathZ, 16.0) &&
+          !this.activeObstacles.some((o) => o.z <= rathZ + 16.0 && o.z >= rathZ - 10.0)
+        ) {
+          this.spawnRunwayRath(rathZ, 'ONE_LANE_SURGE', 'GANESH', openLaneChoice, cycle);
+          return;
+        }
       }
       if (cycle >= 1 && cycleDist >= 56 && cycleDist < 95 && !(this.raceCourse && dist >= 1065)) {
-        const variant: RathVariant = cycle % 2 === 1 ? 'BHAIRAB' : 'KUMARI';
-        this.spawnRunwayRath(z, 'TWO_LANE_ESCAPE', variant, openLaneChoice, cycle);
-        return;
+        const rathZ = z - 12.0;
+        if (
+          !this.specialCrossings.overlapsZ(rathZ, 24.0) &&
+          !this.activeObstacles.some((o) => o.z <= rathZ + 24.0 && o.z >= rathZ - 12.0)
+        ) {
+          const variant: RathVariant = cycle % 2 === 1 ? 'BHAIRAB' : 'KUMARI';
+          this.spawnRunwayRath(rathZ, 'TWO_LANE_ESCAPE', variant, openLaneChoice, cycle);
+          return;
+        }
       }
     }
 
@@ -1990,14 +2017,21 @@ export class ObstacleManager {
 
   private updatePuluCharge(obs: ActiveObstacle, dt: number, playerZ: number, playerX: number, runSpeed: number): void {
     const distToPlayer = playerZ - obs.z; // positive while Tuku is still approaching
-    const closing = runSpeed + ObstacleManager.CHARGE_SPEED;
+    const effectiveRunSpeed = this.raceCourse ? runSpeedAt(Math.max(0, -obs.z)) : runSpeed;
+    const closing = effectiveRunSpeed + ObstacleManager.CHARGE_SPEED;
     obs.puluStateTime = (obs.puluStateTime || 0) + dt;
     obs.puluAnimTime = (obs.puluAnimTime || 0) + dt;
 
     if (obs.puluChargeState === 'SEARCH' && distToPlayer / closing <= ObstacleManager.CHARGE_REACT_TIME) {
-      // Lock onto the lane Tuku is in right now
       let lane: LaneIndex = 0;
-      if (playerX < -1.0) lane = -1; else if (playerX > 1.0) lane = 1;
+      if (this.raceCourse) {
+        // Derive target lane deterministically from shared race seed + obstacle Z so both players see identical barricades cleared.
+        const h = Math.imul(this.seed ^ Math.round(-obs.z * 10), 2654435761) >>> 0;
+        lane = ([-1, 0, 1] as const)[h % 3];
+      } else {
+        // Solo: lock onto the lane Tuku is in right now
+        if (playerX < -1.0) lane = -1; else if (playerX > 1.0) lane = 1;
+      }
       obs.lane = lane;
       obs.puluStartX = obs.slideX;
       obs.puluTargetX = RoadView.LANE_X[lane];
@@ -2059,8 +2093,8 @@ export class ObstacleManager {
         obs.puluSmashKickTimer = Math.max(0, obs.puluSmashKickTimer - dt);
       }
       if (state === 'CHARGE') {
-        const smashMinX = obs.slideX - 1.25;
-        const smashMaxX = obs.slideX + 1.25;
+        const smashMinX = obs.slideX - 0.9;
+        const smashMaxX = obs.slideX + 0.9;
         const smashMinZ = obs.z - 1.25;
         const smashMaxZ = obs.z + 2.25;
         for (const other of this.activeObstacles) {

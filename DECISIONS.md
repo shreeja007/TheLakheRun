@@ -18,4 +18,4 @@
 | 2026-12-07 | Keep oncoming raths, but no stutter and smaller files (D-022) | Owner answer |
 | 2026-12-07 | Swayambhu + Sagarmatha get cited research; invented places drop "Sacred" (D-023) | D-017 rule |
 | 2026-12-07 | Keep Lakhey's Domain + new Pulu endings for now; judge harshness on phone; tone down combat words (D-024) | Owner answer; nonviolent framing |
-| 2026-12-07 | Faster Lakhey recovery after edge bump; Pulu earlier/more often; update the 2 tests (D-025) | Owner answer; Pulu was rarely seen |
+| 2026-12-07 | Faster Lakhey recovery after edge bump; Pulu earlier/more often (street, from 100 m); update the 2 tests (D-025) | Owner answer; Pulu was rarely seen |

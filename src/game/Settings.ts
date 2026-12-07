@@ -56,6 +56,7 @@ export function loadSettings(): GameSettings {
       if (typeof saved.reduceShake === 'boolean') settings.reduceShake = saved.reduceShake;
       if (typeof saved.vibration === 'boolean') settings.vibration = saved.vibration;
       if (typeof saved.showOnScreenButtons === 'boolean') settings.showOnScreenButtons = saved.showOnScreenButtons;
+      if (typeof saved.tapHalfSteer === 'boolean') settings.tapHalfSteer = saved.tapHalfSteer;
     }
   } catch {
     // Unreadable or blocked storage: keep defaults.

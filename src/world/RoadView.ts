@@ -35,7 +35,7 @@ export const BIOME_CONFIGS: Record<BiomeType, BiomeConfig> = {
   },
   RIVER_CAUSEWAY: {
     type: 'RIVER_CAUSEWAY',
-    name: 'Sacred River Causeway',
+    name: 'River Causeway',
     tagline: 'Ghat Bridge & Prayer Flags',
     fogColor: { r: 0.15, g: 0.20, b: 0.24 },
     clearColor: { r: 0.10, g: 0.16, b: 0.22 },
@@ -1999,7 +1999,7 @@ export class RoadView {
     } else if (biomeIdx === 1) {
       return {
         type: 'RIVER_CAUSEWAY',
-        name: 'Sacred River Causeway',
+        name: 'River Causeway',
         tagline: 'Ghat Bridge & Prayer Flags',
         progress: biomeProgress,
       };
@@ -3141,9 +3141,7 @@ export class RoadView {
     if ((window as any).__game) {
       loadModel();
     } else {
-      window.addEventListener('lakhey-ready', () => {
-        setTimeout(loadModel, 200);
-      }, { once: true });
+      window.addEventListener('lakhey-ready', loadModel, { once: true });
     }
 
     return root;

@@ -1,0 +1,1039 @@
+diff -ru --strip-trailing-cr v2/src/game/GameManager.ts part3-final/src/game/GameManager.ts
+--- v2/src/game/GameManager.ts	2026-12-07 14:32:27.447140900 +0545
++++ part3-final/src/game/GameManager.ts	2026-12-07 16:06:48.684467800 +0545
+@@ -1,5 +1,5 @@
+ import { Application, Entity } from 'playcanvas';
+-import { GameState, GameOverData, GuardianState, InputAction, LaneIndex, PlayerTelemetry, PuluClashStyle, RathVariant, SkillCalloutEvent, BiomeType, JumpStyle, SlideStyle, DodgeStyle, JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES } from '../types';
++import { GameState, GameOverData, GuardianState, InputAction, LaneIndex, PlayerTelemetry, PuluClashStyle, RathVariant, SkillCalloutEvent, SkillCalloutType, BiomeType, JumpStyle, SlideStyle, DodgeStyle, JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES } from '../types';
+ import { InputManager } from '../input/InputManager';
+ import { PlayerController } from '../runner/PlayerController';
+ import { RoadView } from '../world/RoadView';
+@@ -71,7 +71,18 @@
+   private progression: ProgressionManager;
+   private lastSoloMilestone = 0;
+ 
++  private static readonly SAFETY_CALLOUT_TYPES = new Set<SkillCalloutType>([
++    'RIVER_APPROACH',
++    'SINGLE_BRIDGE_ENTER',
++    'RATH_APPROACH',
++    'PULU_KISI_CHARGE',
++    'EDGE_BUMP',
++    'FLAG_BRUSH',
++    'LAKHEY_DOMAIN_ENTER',
++    'BLESSING_SAVED',
++  ]);
+   private activeSkillCallout?: SkillCalloutEvent;
++  private pendingSafetyCallout?: SkillCalloutEvent;
+   private isRecordBrokenInRun = false;
+   private timeScale = 1.0;
+   private hitstopTimer = 0;
+@@ -138,6 +149,13 @@
+     this.scoreManager = new ScoreManager();
+     this.guardian = new GuardianController(app);
+     this.player = new PlayerController(app, camera);
++    const canAttachArt = (): boolean =>
++      this.state === 'READY' ||
++      this.state === 'GAME_OVER' ||
++      this.state === 'CAUGHT' ||
++      (this.state === 'PAUSED' && this.player.getTelemetry().distance <= 0);
++    this.road.setCanAttachArt(canAttachArt);
++    this.obstacleManager.getRunwayRathManager().setCanAttachArt(canAttachArt);
+     this.input = new InputManager(canvas);
+     this.sound = new SoundManager();
+     this.fx = new ParticleFxManager(app);
+@@ -228,14 +246,14 @@
+       if (this.state !== 'RUNNING') return;
+       this.sound.playPuluKisiBell(0);
+       this.player.triggerCameraShake(0.09, 0.30);
+-      this.activeSkillCallout = {
++      this.setSkillCallout({
+         type: 'PULU_KISI_CHARGE',
+         title: '🐘 Pulu Kisi charges! Change lanes!',
+         subtitle: 'Tearing through the street — dodge its path!',
+         points: 0,
+         multiplier: this.scoreManager.getMultiplier(),
+         timestamp: performance.now(),
+-      };
++      });
+     });
+     this.obstacleManager.onPuluWindupStomp((x, z) => {
+       if (this.state === 'RUNNING') {
+@@ -258,7 +276,7 @@
+       const guideCount = fp.mode === 'TWO_LANE_ESCAPE' ? 6 : 5;
+       this.collectibleManager.spawnRathGuideTrail(fp.openLane, guideStartZ, guideCount);
+       if (this.state === 'RUNNING') {
+-        this.activeSkillCallout = {
++        this.setSkillCallout({
+           type: 'RATH_APPROACH',
+           title: '⚠️ RATH PROCESSION AHEAD',
+           subtitle: fp.mode === 'ONE_LANE_SURGE' ? 'Take the gold Surge strip!' : 'Take the coin Escape Lane — or vault ropes, then dodge!',
+@@ -266,35 +284,35 @@
+           multiplier: this.scoreManager.getMultiplier(),
+           timestamp: performance.now(),
+           rathVariant: fp.variant,
+-        };
++        });
+       }
+     });
+ 
+     this.obstacleManager.onRiverApproach(() => {
+       if (this.state === 'RUNNING') {
+         this.sound.playWaterSplash();
+-        this.activeSkillCallout = {
++        this.setSkillCallout({
+           type: 'RIVER_APPROACH',
+           title: '🌊 RUSHING RIVER SURGE!',
+           subtitle: 'Time your JUMP cleanly across the turquoise channel!',
+           points: 0,
+           multiplier: this.scoreManager.getMultiplier(),
+           timestamp: performance.now(),
+-        };
++        });
+       }
+     });
+ 
+     this.obstacleManager.onBridgeApproach((lane) => {
+       if (this.state === 'RUNNING') {
+         const laneName = lane === -1 ? 'LEFT' : lane === 1 ? 'RIGHT' : 'CENTER';
+-        this.activeSkillCallout = {
++        this.setSkillCallout({
+           type: 'SINGLE_BRIDGE_ENTER',
+           title: `🌉 SINGLE-LANE BRIDGE · GO ${laneName}!`,
+           subtitle: 'Steer onto the suspension deck — Jump & Slide only!',
+           points: 0,
+           multiplier: this.scoreManager.getMultiplier(),
+           timestamp: performance.now(),
+-        };
++        });
+       }
+     });
+ 
+@@ -470,6 +488,7 @@
+   private step(dt: number): void {
+     // Pause preserves the whole simulation, including airborne/lane/intro timing.
+     if (this.state === 'PAUSED') {
++      this.attachDeferredArt();
+       this.notifyTelemetry();
+       return;
+     }
+@@ -530,7 +549,8 @@
+       return;
+     }
+ 
+-    if (!isRunning) this.road.attachStreetArt();
++    if (!isRunning) this.attachDeferredArt();
++    this.pendingSafetyCallout = undefined;
+ 
+     // Player & road progression
+     const guardianDist = this.guardian.getFollowDistance();
+@@ -568,14 +588,14 @@
+         if (this.teaseTimer <= 0) {
+           this.teaseChallengeState = 'COOLDOWN';
+           this.teaseTimer = GameManager.TEASE_COOLDOWN;
+-          this.activeSkillCallout = {
++          this.setSkillCallout({
+             type: 'TEASE_TAUNT',
+             title: 'TEASE EXPIRED!',
+             subtitle: 'No hazard cleared · Lakhey stays close',
+             points: 0,
+             multiplier: this.scoreManager.getMultiplier(),
+             timestamp: performance.now(),
+-          };
++          });
+         }
+       } else if (this.teaseChallengeState === 'BURST_ACTIVE') {
+         this.teaseTimer -= effectiveDt;
+@@ -876,7 +896,7 @@
+           skill.type === 'RATH_ROPE_VAULT' || skill.type === 'RATH_HAUL_SURGE' || skill.type === 'RATH_PROCESSION_SLIP'
+             ? skill.bonusCoins
+             : undefined;
+-        this.activeSkillCallout = {
++        this.setSkillCallout({
+           type: skill.type,
+           title,
+           subtitle: `${subtitle} (${currentMult}x)`,
+@@ -889,7 +909,7 @@
+           bonusCoins: skill.type === 'PULU_KISI_EVADED' && skill.puluWasCharge
+             ? Math.min(5, 3 + (skill.puluSmashedCount || 0))
+             : rathBonusCoins,
+-        };
++        });
+       }
+ 
+       // Check Race Final Stretch and Finish Line
+@@ -897,14 +917,14 @@
+         if (currentDist >= GameManager.FINAL_STRETCH_DISTANCE && !this.finalStretchTriggered) {
+           this.finalStretchTriggered = true;
+           this.sound.playGhantiBellChime();
+-          this.activeSkillCallout = {
++          this.setSkillCallout({
+             type: 'MILESTONE_CLEARED',
+             title: '🏁 FINAL STRETCH!',
+             subtitle: '120m to the Festival Finish Line!',
+             points: 100,
+             multiplier: this.scoreManager.getMultiplier(),
+             timestamp: performance.now(),
+-          };
++          });
+         }
+         if (currentDist >= GameManager.RACE_DISTANCE && !this.hasCrossedFinish) {
+           this.hasCrossedFinish = true;
+@@ -913,14 +933,14 @@
+           this.fx.emitCaughtCelebration(this.player.getX(), 1.5, this.player.getZ());
+           this.sound.playHighScoreCelebration();
+           this.sound.playGhantiBellChime();
+-          this.activeSkillCallout = {
++          this.setSkillCallout({
+             type: 'RECORD_BROKEN',
+             title: '🏆 FINISH LINE CROSSED!',
+             subtitle: `Completed the course! ${(currentDist).toFixed(1)}m!`,
+             points: 500,
+             multiplier: this.scoreManager.getMultiplier(),
+             timestamp: performance.now(),
+-          };
++          });
+         }
+       }
+ 
+@@ -930,14 +950,14 @@
+         this.sound.playHighScoreCelebration();
+         this.player.triggerCameraShake(0.052, 0.22);
+         this.isRecordBrokenInRun = true;
+-        this.activeSkillCallout = {
++        this.setSkillCallout({
+           type: 'RECORD_BROKEN',
+           title: '🏆 NEW PERSONAL BEST!',
+           subtitle: `${currentDist.toFixed(1)}m Reached!`,
+           points: 100,
+           multiplier: this.scoreManager.getMultiplier(),
+           timestamp: performance.now(),
+-        };
++        });
+       }
+ 
+       // Phase 4: Torana Gateway Arch Milestone Celebrations (140m, 280m, 420m, etc.)
+@@ -967,14 +987,14 @@
+ 
+         // 6. Celebratory Torana Milestone Callout Event
+         if (!this.finalStretchTriggered) {
+-          this.activeSkillCallout = {
++          this.setSkillCallout({
+             type: 'MILESTONE_CLEARED',
+             title: `⛩️ ${milestoneMeters}m TORANA CLEARED!`,
+             subtitle: `${newBiome.name} Unlocked! (+${bonusAwarded})`,
+             points: bonusAwarded,
+             multiplier: currentMult,
+             timestamp: performance.now(),
+-          };
++          });
+         }
+ 
+         // 7. Friendly Guardian Surge Pushback; Lakhey does his three hops at the gateway (T060)
+@@ -994,14 +1014,14 @@
+             this.progression.awardCoins(bonusCoins);
+             this.sound.playGhantiBellChime();
+             this.fx.emitToranaMilestoneCelebration(this.player.getX(), 4.5, this.player.getZ() - 4);
+-            this.activeSkillCallout = {
++            this.setSkillCallout({
+               type: 'MILESTONE_CLEARED',
+               title: `${title} (+${bonusCoins} 🪙)`,
+               subtitle: this.progression.getSoloRankTitle(meters),
+               points: bonusCoins * 5,
+               multiplier: this.scoreManager.getMultiplier(),
+               timestamp: performance.now(),
+-            };
++            });
+             break;
+           }
+         }
+@@ -1015,14 +1035,14 @@
+         this.sound.playGuardianRoarExertion();
+         this.player.triggerCameraShake(0.08, 0.28);
+         if (typeof document !== 'undefined') document.body.dataset.lakheyDomain = 'active';
+-        this.activeSkillCallout = {
++        this.setSkillCallout({
+           type: 'LAKHEY_DOMAIN_ENTER',
+           title: "🔥 LAKHEY'S DOMAIN!",
+           subtitle: 'One mistake = instant catch! Hold your line to 418m',
+           points: 0,
+           multiplier: this.scoreManager.getMultiplier(),
+           timestamp: performance.now(),
+-        };
++        });
+       } else if (!inDomainNow && this.inLakheyDomain) {
+         this.inLakheyDomain = false;
+         this.guardian.setDomainFury(false);
+@@ -1033,14 +1053,14 @@
+           this.guardian.pushBack(2.6, 5.4);
+           this.sound.playGuardianOutpaced();
+           this.sound.playNearMissCallout();
+-          this.activeSkillCallout = {
++          this.setSkillCallout({
+             type: 'LAKHEY_DOMAIN_SURVIVED',
+             title: '👑 DOMAIN SURVIVED!',
+             subtitle: `+${domainBonus} Fury Outrun · +3 Gold Coins`,
+             points: domainBonus,
+             multiplier: this.scoreManager.getMultiplier(),
+             timestamp: performance.now(),
+-          };
++          });
+         }
+       }
+       if (this.inLakheyDomain && Math.random() < Math.min(1, 0.35 * effectiveDt * 60)) {
+@@ -1073,14 +1093,14 @@
+           const { multiplier, upgraded } = this.scoreManager.boostMultiplier();
+           if (upgraded) {
+             this.sound.playMultiplierUp(multiplier);
+-            this.activeSkillCallout = {
++            this.setSkillCallout({
+               type: 'COMBO_SURGE',
+               title: `${multiplier}x COMBO SURGE!`,
+               subtitle: 'Rapid Coin Streak',
+               points: 25 * multiplier,
+               multiplier,
+               timestamp: performance.now(),
+-            };
++            });
+           }
+         }
+       }
+@@ -1124,24 +1144,24 @@
+           for (let c = 0; c < 5; c++) this.scoreManager.addCoin();
+           const bonusAwarded = this.scoreManager.addSkillBonus(100);
+           this.shieldGraceTimer = Math.max(this.shieldGraceTimer, 1.5);
+-          this.activeSkillCallout = {
++          this.setSkillCallout({
+             type: 'BLESSING_COLLECTED',
+             title: '🛡️ EXTRA SEL ROTI (+5 Coins!)',
+             subtitle: `Shield overflow bonus (+${bonusAwarded})`,
+             points: bonusAwarded,
+             multiplier: this.scoreManager.getMultiplier(),
+             timestamp: performance.now(),
+-          };
++          });
+         } else {
+           const bonusAwarded = this.scoreManager.addSkillBonus(75);
+-          this.activeSkillCallout = {
++          this.setSkillCallout({
+             type: 'BLESSING_COLLECTED',
+             title: '🛡️ SEL ROTI SHIELD!',
+             subtitle: `Blocks your next crash (+${bonusAwarded})`,
+             points: bonusAwarded,
+             multiplier: this.scoreManager.getMultiplier(),
+             timestamp: performance.now(),
+-          };
++          });
+         }
+       }
+ 
+@@ -1159,14 +1179,14 @@
+           );
+         }
+         const bonusAwarded = this.scoreManager.addSkillBonus(120);
+-        this.activeSkillCallout = {
++        this.setSkillCallout({
+           type: 'SAMAY_BAJI_OFFERING',
+           title: '🍲 SAMAY BAJI SNACK!',
+           subtitle: `Lakhey stops for a bite! (+3.2m lead, +${bonusAwarded})`,
+           points: bonusAwarded,
+           multiplier: this.scoreManager.getMultiplier(),
+           timestamp: performance.now(),
+-        };
++        });
+       }
+ 
+       // 3D AABB Collision query (subdivided when a slow frame moves Tuku further than an obstacle is deep)
+@@ -1191,14 +1211,14 @@
+         this.guardian.surgeCloser(GameManager.EDGE_BUMP_SURGE_DISTANCE);
+         this.sound.playWindGaleSound();
+         this.haptics.bump();
+-        this.activeSkillCallout = {
++        this.setSkillCallout({
+           type: 'FLAG_BRUSH',
+           title: "Flags brushed — Lakhey's closer",
+           subtitle: 'Keep running; duck under loose flags to keep Lakhey back',
+           points: 0,
+           multiplier: this.scoreManager.getMultiplier(),
+           timestamp: performance.now(),
+-        };
++        });
+         hit = this.checkSweptCollisions(previousPlayerZ, currentDist);
+       }
+ 
+@@ -1302,14 +1322,14 @@
+     this.fx.emitShieldShatter(this.player.getX(), this.player.getY() + 0.5, this.player.getZ());
+     this.player.triggerCameraShake(0.05, 0.2);
+     this.guardian.pushBack(1.4, 4.8);
+-    this.activeSkillCallout = {
++    this.setSkillCallout({
+       type: 'BLESSING_SAVED',
+       title: '🛡️ SHIELD USED UP!',
+       subtitle: 'Your Sel Roti shield took the hit',
+       points: 0,
+       multiplier: this.scoreManager.getMultiplier(),
+       timestamp: performance.now(),
+-    };
++    });
+   }
+ 
+   /**
+@@ -1462,14 +1482,14 @@
+         '😎 "TOO FAST FOR YOU!"',
+       ];
+       const title = titles[teaseResult.variant] || '😜 TEASE DARE!';
+-      this.activeSkillCallout = {
++      this.setSkillCallout({
+         type: 'TEASE_TAUNT',
+         title,
+         subtitle: 'Clear next hazard for speed burst! (4.5s)',
+         points: 0,
+         multiplier: this.scoreManager.getMultiplier(),
+         timestamp: performance.now(),
+-      };
++      });
+       this.lastInputText = `[${source}] -> Mid-Run Tease (Taunt #${teaseResult.variant + 1}) OK`;
+       return 'started';
+     }
+@@ -1509,7 +1529,7 @@
+     this.sound.playGuardianRoarExertion();
+     this.player.triggerCameraShake(0.12, 0.22);
+     this.fx.emitDodgeSkid(telemetry.x + dir * 0.6, PlayerController.GROUND_Y, telemetry.z, dir);
+-    this.activeSkillCallout = {
++    this.setSkillCallout({
+       type: 'EDGE_BUMP',
+       title: "Blocked! Lakhey's closing in",
+       subtitle: 'Bump again before he drops back and he catches you',
+@@ -1517,7 +1537,7 @@
+       multiplier: this.scoreManager.getMultiplier(),
+       timestamp: performance.now(),
+       lateralDir: dir,
+-    };
++    });
+   }
+ 
+   public isEdgeBumpStrikeActive(): boolean {
+@@ -1525,6 +1545,8 @@
+   }
+ 
+   public retry(): void {
++    // Instant retry from CAUGHT skips GAME_OVER: attach models that finished loading mid-run before the next run starts.
++    this.attachDeferredArt();
+     this.runId++;
+     this.fx.reset();
+     this.player.reset();
+@@ -1541,6 +1563,7 @@
+     this.player.setShieldActive(false);
+     this.scoreManager.resetRun();
+     this.activeSkillCallout = undefined;
++    this.pendingSafetyCallout = undefined;
+     this.isRecordBrokenInRun = false;
+     this.hitstopTimer = 0;
+     this.lastMilestoneIndex = 0;
+@@ -1591,6 +1614,7 @@
+     this.player.setShieldActive(false);
+     this.scoreManager.resetRun();
+     this.activeSkillCallout = undefined;
++    this.pendingSafetyCallout = undefined;
+     this.isRecordBrokenInRun = false;
+     this.hitstopTimer = 0;
+     this.lastMilestoneIndex = 0;
+@@ -1619,6 +1643,20 @@
+     this.notifyTelemetry();
+   }
+ 
++  private attachDeferredArt(): void {
++    this.road.attachStreetArt();
++    this.obstacleManager.getRunwayRathManager().attachPendingVariants();
++  }
++
++  private setSkillCallout(event: SkillCalloutEvent): void {
++    if (GameManager.SAFETY_CALLOUT_TYPES.has(event.type)) {
++      this.pendingSafetyCallout = event;
++      this.activeSkillCallout = event;
++    } else if (!this.pendingSafetyCallout) {
++      this.activeSkillCallout = event;
++    }
++  }
++
+   /** Prepare without letting lobby/countdown time advance hazards. Solo rules stay intact. */
+   public prepareRace(seed: number): void {
+     if (!this.raceMode) this.soloSeed = this.obstacleManager.getSeed();
+@@ -1675,6 +1713,7 @@
+   public setState(newState: GameState): void {
+     if (this.state !== newState) {
+       this.state = newState;
++      this.attachDeferredArt();
+       if (this.onStateChangeCb) {
+         this.onStateChangeCb(this.state);
+       }
+diff -ru --strip-trailing-cr v2/src/game/ProgressionManager.ts part3-final/src/game/ProgressionManager.ts
+--- v2/src/game/ProgressionManager.ts	2026-12-07 14:32:27.448151800 +0545
++++ part3-final/src/game/ProgressionManager.ts	2026-12-07 16:06:48.755984000 +0545
+@@ -170,7 +170,8 @@
+ 
+   public startRun(): void {
+     this.runCoinsBanked = 0;
+-    // Rotate out missions completed and paid in the previous run
++    // Rotate out missions completed and paid in the previous run without reusing any ID active at rotation start
++    const initialActiveIds = new Set(this.state.activeMissionIds);
+     let rotated = false;
+     for (let i = 0; i < this.state.activeMissionIds.length; i++) {
+       const mState = this.missions[i];
+@@ -180,7 +181,7 @@
+         for (let step = 0; step < MISSION_CATALOG.length; step++) {
+           const idx = (this.state.nextMissionCursor + step) % MISSION_CATALOG.length;
+           const candidate = MISSION_CATALOG[idx].id;
+-          if (!this.state.activeMissionIds.includes(candidate)) {
++          if (!this.state.activeMissionIds.includes(candidate) && !initialActiveIds.has(candidate)) {
+             this.state.activeMissionIds[i] = candidate;
+             this.state.nextMissionCursor = (idx + 1) % MISSION_CATALOG.length;
+             break;
+diff -ru --strip-trailing-cr v2/src/world/ObstacleManager.ts part3-final/src/world/ObstacleManager.ts
+--- v2/src/world/ObstacleManager.ts	2026-12-07 14:32:27.451146300 +0545
++++ part3-final/src/world/ObstacleManager.ts	2026-12-07 16:06:48.825294600 +0545
+@@ -58,6 +58,8 @@
+   puluStateTime?: number;
+   puluStartX?: number;
+   puluTargetX?: number;
++  puluPlannedLane?: LaneIndex;
++  puluPlannedSmashTargets?: Set<ActiveObstacle>;
+   puluSmashedCount?: number;
+   puluSmashKickTimer?: number;
+   puluJoints?: {
+@@ -112,6 +114,14 @@
+   public static readonly CHARGE_WINDUP_TIME = 0.40;
+   public static readonly CHARGE_MIN_DISTANCE = 100; // m before the first charge (reachable inside Cycle 0 Durbar)
+   public static readonly CHARGE_ROW_CHANCE = 0.28; // per street row; at most one charge per 420 m cycle
++  private static readonly STATIC_SMASH_TYPES = new Set<ObstacleType>([
++    'LOW_BARRIER',
++    'TALL_BLOCK',
++    'OVERHEAD_BEAM',
++    'GHAT_STEPS',
++    'BRIDGE_ROPE',
++    'PRAYER_FLAG_GALE',
++  ]);
+   private lastChargeCycle = -1;
+   private onPuluKisiChargeCb?: (lane: LaneIndex) => void;
+   private onPuluWindupStompCb?: (x: number, z: number) => void;
+@@ -1263,6 +1273,8 @@
+     for (const obs of this.activeObstacles) {
+       this.deactivateEntity(obs);
+       obs.hasTriggeredSkillCheck = false;
++      obs.puluPlannedLane = undefined;
++      obs.puluPlannedSmashTargets = undefined;
+       if (obs.guideTrackEntity) {
+         obs.guideTrackEntity.enabled = false;
+       }
+@@ -1588,12 +1600,17 @@
+           const spaceFree =
+             !this.runwayRath.overlapsZ(barricadeZ, 12.0) &&
+             !this.specialCrossings.overlapsZ(barricadeZ, 12.0) &&
+-            !this.activeObstacles.some((o) => o !== latest && Math.abs(o.z - barricadeZ) < 6.0);
++            // Race courses ignore rolling pots here: their live z depends on each racer's timing (T073 A10).
++            !this.activeObstacles.some((o) => o !== latest && !(this.raceCourse && o.type === 'ROLLING_MATKA') &&
++              Math.abs(o.z - barricadeZ) < 6.0);
+           if (spaceFree && this.lowBarrierPool.length >= 2 && this.overheadBeamPool.length >= 1) {
+             this.activateStandardObstacle('LOW_BARRIER', -1, barricadeZ);
+             this.activateStandardObstacle('OVERHEAD_BEAM', 0, barricadeZ);
+             this.activateStandardObstacle('LOW_BARRIER', 1, barricadeZ);
+           }
++          if (this.raceCourse) {
++            this.planRacePuluSmashTargets(latest);
++          }
+         }
+       }
+       // Solo retains its existing curve. In races the row's position determines its
+@@ -1652,7 +1669,7 @@
+       !(this.raceCourse && dist >= 1035);
+     if (canSpawnBridge) {
+       const clearLanes = lanes.filter(
+-        (l) => !this.activeObstacles.some((o) => o.z <= z + 18.0 && o.z >= z - 4.0 && doesObstacleAffectLane(o, l))
++        (l) => !this.activeObstacles.some((o) => o.z <= z + (o.type === 'ROLLING_MATKA' ? 30.0 : 18.0) && o.z >= z - 4.0 && doesObstacleAffectLane(o, l))
+       );
+       if (clearLanes.length > 0) {
+         const bridgeLane = clearLanes[Math.floor(this.random() * clearLanes.length)];
+@@ -1667,7 +1684,7 @@
+         const rathZ = z - 8.0;
+         if (
+           !this.specialCrossings.overlapsZ(rathZ, 16.0) &&
+-          !this.activeObstacles.some((o) => o.z <= rathZ + 16.0 && o.z >= rathZ - 10.0)
++          !this.activeObstacles.some((o) => o.z <= rathZ + (o.type === 'ROLLING_MATKA' ? 32.0 : 16.0) && o.z >= rathZ - 10.0)
+         ) {
+           this.spawnRunwayRath(rathZ, 'ONE_LANE_SURGE', 'GANESH', openLaneChoice, cycle);
+           return;
+@@ -1677,7 +1694,7 @@
+         const rathZ = z - 12.0;
+         if (
+           !this.specialCrossings.overlapsZ(rathZ, 24.0) &&
+-          !this.activeObstacles.some((o) => o.z <= rathZ + 24.0 && o.z >= rathZ - 12.0)
++          !this.activeObstacles.some((o) => o.z <= rathZ + (o.type === 'ROLLING_MATKA' ? 34.0 : 24.0) && o.z >= rathZ - 12.0)
+         ) {
+           const variant: RathVariant = cycle % 2 === 1 ? 'BHAIRAB' : 'KUMARI';
+           this.spawnRunwayRath(rathZ, 'TWO_LANE_ESCAPE', variant, openLaneChoice, cycle);
+@@ -1694,7 +1711,12 @@
+ 
+     // Entrances/crossings belong to the street, not to the bridge or mountain track.
+     if (biomeIdx !== 0 && roll < gateEnd) {
+-      this.activateStandardObstacle(this.pickThematicHazard(biomeIdx), lanes[Math.floor(this.random() * 3)], z);
++      let type = this.pickThematicHazard(biomeIdx);
++      const lane = lanes[Math.floor(this.random() * 3)];
++      if (type === 'ROLLING_MATKA' && !this.canSpawnMovingObstacle('ROLLING_MATKA', z, lane)) {
++        type = this.pickStaticFallback(biomeIdx);
++      }
++      this.activateStandardObstacle(type, lane, z);
+       return;
+     }
+ 
+@@ -1735,13 +1757,19 @@
+         } else {
+           type = this.random() < 0.6 ? 'ROLLING_MATKA' : 'LOW_BARRIER';
+         }
++        if (type === 'ROLLING_MATKA' && !this.canSpawnMovingObstacle('ROLLING_MATKA', z, oppositeLane)) {
++          type = this.pickStaticFallback(biomeIdx);
++        }
+         this.activateStandardObstacle(type, oppositeLane, z);
+       }
+     } else if (roll < singleEnd) {
+       // Pattern 2: Single hazard (1 lane blocked, 2 lanes completely open)
+       const laneIndex = Math.floor(this.random() * 3);
+       const lane = lanes[laneIndex];
+-      const type = this.pickThematicHazard(biomeIdx);
++      let type = this.pickThematicHazard(biomeIdx);
++      if (type === 'ROLLING_MATKA' && !this.canSpawnMovingObstacle('ROLLING_MATKA', z, lane)) {
++        type = this.pickStaticFallback(biomeIdx);
++      }
+       this.activateStandardObstacle(type, lane, z);
+     } else if (roll < doubleEnd) {
+       // Pattern 3: Double hazard (1 lane guaranteed completely open, 2 lanes obstructed)
+@@ -1751,7 +1779,10 @@
+       const blockedLanes = lanes.filter((l) => l !== openLane);
+ 
+       for (const lane of blockedLanes) {
+-        const type = this.pickThematicHazard(biomeIdx);
++        let type = this.pickThematicHazard(biomeIdx);
++        if (type === 'ROLLING_MATKA' && !this.canSpawnMovingObstacle('ROLLING_MATKA', z, lane)) {
++          type = this.pickStaticFallback(biomeIdx);
++        }
+         this.activateStandardObstacle(type, lane, z);
+       }
+     } else {
+@@ -1768,6 +1799,76 @@
+     }
+   }
+ 
++  /** Static fallback hazard used when a moving obstacle's swept path would enter a rath or bridge corridor. */
++  private pickStaticFallback(biomeIdx: number): ObstacleType {
++    if (biomeIdx === 1) return 'GHAT_STEPS';
++    if (biomeIdx === 2) return 'OVERHEAD_BEAM';
++    return 'LOW_BARRIER';
++  }
++
++  /** Prevents spawning moving obstacles whose swept path enters an active or approaching rath escape lane or bridge corridor. */
++  private canSpawnMovingObstacle(
++    type: 'ROLLING_MATKA' | 'SLIDING_GATE' | 'PULU_KISI_CROSSING',
++    z: number,
++    lane?: LaneIndex,
++    slideCenter?: number,
++    puluMode: 'CROSS' | 'CHARGE' = 'CROSS'
++  ): boolean {
++    let sweepMinZ: number;
++    let sweepMaxZ: number;
++    let sweptLanes: LaneIndex[];
++
++    if (type === 'ROLLING_MATKA') {
++      sweepMinZ = z - 28.0;
++      sweepMaxZ = z + 1.0;
++      sweptLanes = lane !== undefined ? [lane] : [-1, 0, 1];
++    } else if (type === 'SLIDING_GATE') {
++      sweepMinZ = z - 1.5;
++      sweepMaxZ = z + 1.5;
++      sweptLanes = (slideCenter ?? 0) > 0 ? [0, 1] : [-1, 0];
++    } else {
++      sweepMinZ = z - 2.0;
++      sweepMaxZ = puluMode === 'CHARGE' ? z + 22.0 : z + 2.0;
++      sweptLanes = [-1, 0, 1];
++    }
++
++    const fp = this.runwayRath.getFootprint();
++    if (fp && sweepMaxZ >= fp.minZ - 15.5 && sweepMinZ <= fp.maxZ + 18.0) {
++      if (sweptLanes.includes(fp.openLane) || type !== 'ROLLING_MATKA') {
++        return false;
++      }
++    }
++
++    const bridge = this.getActiveBridgeFootprint();
++    if (bridge && sweepMaxZ >= bridge.endZ - 14.0 && sweepMinZ <= bridge.startZ + 14.0) {
++      return false;
++    }
++
++    const dist = Math.max(0, -z);
++    const cycle = Math.floor(dist / RoadView.TOTAL_CYCLE_LENGTH);
++    const cycleStartZ = -cycle * RoadView.TOTAL_CYCLE_LENGTH;
++
++    // Only rolling pots travel along z into a rath that spawns later; crossings, gates and charges stay put,
++    // and blocking them here halved Pulu crossings (D-019 wants ~6-8 % of street rows).
++    if (type === 'ROLLING_MATKA' && cycle !== this.runwayRath.getLastSpawnCycle()) {
++      const rathMinZ = cycle === 0 ? cycleStartZ - 115.0 : cycleStartZ - 112.0;
++      const rathMaxZ = cycle === 0 ? cycleStartZ - 70.0 : cycleStartZ - 44.0;
++      if (sweepMaxZ >= rathMinZ && sweepMinZ <= rathMaxZ) {
++        return false;
++      }
++    }
++
++    if (cycle !== this.specialCrossings.getLastBridgeCycle() && !(this.raceCourse && dist >= 1035)) {
++      const bridgeMinZ = cycleStartZ - 256.0 - 14.0;
++      const bridgeMaxZ = cycleStartZ - 192.0 + 14.0;
++      if (sweepMaxZ >= bridgeMinZ && sweepMinZ <= bridgeMaxZ) {
++        return false;
++      }
++    }
++
++    return true;
++  }
++
+   /** A biome-themed obstacle that can always be cleared by a jump or a slide. */
+   private pickPassableHazard(biomeIdx: number): ObstacleType {
+     const r = this.random();
+@@ -2001,8 +2102,40 @@
+     obs.puluSmashedCount = 0;
+     obs.puluSmashKickTimer = 0;
+     obs.dustTimer = 0;
++    obs.puluPlannedLane = undefined;
++    obs.puluPlannedSmashTargets = undefined;
+     this.setChargeBounds(obs);
+     this.activeObstacles.push(obs);
++    if (this.raceCourse) {
++      this.planRacePuluSmashTargets(obs);
++    }
++  }
++
++  private raceChargeTargetLane(z: number): LaneIndex {
++    const h = Math.imul(this.seed ^ Math.round(-z * 10), 2654435761) >>> 0;
++    return ([-1, 0, 1] as const)[h % 3];
++  }
++
++  private planRacePuluSmashTargets(pulu: ActiveObstacle): void {
++    const targetLane = pulu.puluPlannedLane ?? this.raceChargeTargetLane(pulu.z);
++    pulu.puluPlannedLane = targetLane;
++    const baseSpeed = runSpeedAt(Math.max(0, -pulu.z));
++    // Bound reach by worst-case Tease-boosted closing speed so player speed/timing cannot change cleared rows.
++    const boostedSpeed = baseSpeed + 3.5;
++    const reactDist = ObstacleManager.CHARGE_REACT_TIME * (baseSpeed + ObstacleManager.CHARGE_SPEED);
++    const remainingAtLaunch = Math.max(0, reactDist - ObstacleManager.CHARGE_WINDUP_TIME * boostedSpeed);
++    const chargeTime = remainingAtLaunch / (boostedSpeed + ObstacleManager.CHARGE_SPEED);
++    const maxReachZ = pulu.z + ObstacleManager.CHARGE_SPEED * chargeTime + 2.25;
++
++    const planned = new Set<ActiveObstacle>();
++    for (const other of this.activeObstacles) {
++      if (other === pulu || other.clearedByShield || other.hasTriggeredCollision) continue;
++      if (!ObstacleManager.STATIC_SMASH_TYPES.has(other.type)) continue;
++      if (other.lane === targetLane && other.z > pulu.z && other.z <= maxReachZ) {
++        planned.add(other);
++      }
++    }
++    pulu.puluPlannedSmashTargets = planned;
+   }
+ 
+   private setChargeBounds(obs: ActiveObstacle): void {
+@@ -2025,9 +2158,7 @@
+     if (obs.puluChargeState === 'SEARCH' && distToPlayer / closing <= ObstacleManager.CHARGE_REACT_TIME) {
+       let lane: LaneIndex = 0;
+       if (this.raceCourse) {
+-        // Derive target lane deterministically from shared race seed + obstacle Z so both players see identical barricades cleared.
+-        const h = Math.imul(this.seed ^ Math.round(-obs.z * 10), 2654435761) >>> 0;
+-        lane = ([-1, 0, 1] as const)[h % 3];
++        lane = obs.puluPlannedLane ?? this.raceChargeTargetLane(obs.z);
+       } else {
+         // Solo: lock onto the lane Tuku is in right now
+         if (playerX < -1.0) lane = -1; else if (playerX > 1.0) lane = 1;
+@@ -2044,6 +2175,14 @@
+       obs.puluStateTime = 0;
+       this.onPuluWindupStompCb?.(obs.slideX, obs.z);
+     } else if (obs.puluChargeState === 'CHARGE' && obs.z > playerZ + 1.2) {
++      if (this.raceCourse && obs.puluPlannedSmashTargets) {
++        for (const target of obs.puluPlannedSmashTargets) {
++          if (!target.clearedByShield && !target.hasTriggeredCollision) {
++            this.smashObstacleByPulu(obs, target, playerZ);
++          }
++        }
++        obs.puluPlannedSmashTargets.clear();
++      }
+       // Past Tuku: veer off toward the nearer roadside and keep searching elsewhere
+       obs.puluChargeState = 'EXIT';
+       obs.puluStateTime = 0;
+@@ -2093,16 +2232,32 @@
+         obs.puluSmashKickTimer = Math.max(0, obs.puluSmashKickTimer - dt);
+       }
+       if (state === 'CHARGE') {
+-        const smashMinX = obs.slideX - 0.9;
+-        const smashMaxX = obs.slideX + 0.9;
+-        const smashMinZ = obs.z - 1.25;
+-        const smashMaxZ = obs.z + 2.25;
+-        for (const other of this.activeObstacles) {
+-          if (other === obs || other.clearedByShield || other.hasTriggeredCollision) continue;
+-          if (other.type === 'PULU_KISI_CROSSING') continue;
+-          const ob = other.bounds;
+-          if (ob.maxX >= smashMinX && ob.minX <= smashMaxX && ob.maxZ >= smashMinZ && ob.minZ <= smashMaxZ) {
+-            this.smashObstacleByPulu(obs, other, playerZ);
++        if (this.raceCourse) {
++          if (obs.puluPlannedSmashTargets) {
++            const smashMaxZ = obs.z + 2.25;
++            for (const target of obs.puluPlannedSmashTargets) {
++              if (target.clearedByShield || target.hasTriggeredCollision) {
++                obs.puluPlannedSmashTargets.delete(target);
++                continue;
++              }
++              if (target.bounds.minZ <= smashMaxZ) {
++                obs.puluPlannedSmashTargets.delete(target);
++                this.smashObstacleByPulu(obs, target, playerZ);
++              }
++            }
++          }
++        } else {
++          const smashMinX = obs.slideX - 0.9;
++          const smashMaxX = obs.slideX + 0.9;
++          const smashMinZ = obs.z - 1.25;
++          const smashMaxZ = obs.z + 2.25;
++          for (const other of this.activeObstacles) {
++            if (other === obs || other.clearedByShield || other.hasTriggeredCollision) continue;
++            if (other.type === 'PULU_KISI_CROSSING') continue;
++            const ob = other.bounds;
++            if (ob.maxX >= smashMinX && ob.minX <= smashMaxX && ob.maxZ >= smashMinZ && ob.minZ <= smashMaxZ) {
++              this.smashObstacleByPulu(obs, other, playerZ);
++            }
+           }
+         }
+       }
+diff -ru --strip-trailing-cr v2/src/world/RoadView.ts part3-final/src/world/RoadView.ts
+--- v2/src/world/RoadView.ts	2026-12-07 14:32:27.452146700 +0545
++++ part3-final/src/world/RoadView.ts	2026-12-07 16:06:48.889617300 +0545
+@@ -171,6 +171,12 @@
+   private processionWheelPitch = 0;
+   private processionAudioTimer = 0;
+   private onDistantProcessionAudioCb?: (distance: number) => void;
++  private canAttachArt: () => boolean = () => true;
++  private pendingChariotAttaches: (() => void)[] = [];
++
++  public setCanAttachArt(fn: () => boolean): void {
++    this.canAttachArt = fn;
++  }
+ 
+   constructor(app: Application) {
+     this.app = app;
+@@ -2015,8 +2021,13 @@
+ 
+   /** Swap in deferred street & hill models once loaded. Call outside a run only. */
+   public attachStreetArt(): void {
++    if (!this.canAttachArt()) return;
+     this.streetArt.attach();
+     this.attachPineTemplate();
++    if (this.pendingChariotAttaches.length > 0) {
++      const pending = this.pendingChariotAttaches.splice(0);
++      for (const attach of pending) attach();
++    }
+   }
+ 
+   private loadDeferredHillProps(): void {
+@@ -3112,27 +3123,36 @@
+     root.addChild(fallback);
+ 
+     // 2. Load high-fidelity 3D model after the game is playable (deferred background art)
++    const attachModel = (asset: any) => {
++      if (!asset?.resource) return;
++      const modelEntity = asset.resource.instantiateRenderEntity();
++      if (modelEntity) {
++        modelEntity.name = `${name}_Mesh`;
++        root.addChild(modelEntity);
++        fallback.enabled = false;
++        if (ANIME_LOOK) {
++          applyAnimeLookToEntity(modelEntity, true, 0.022, undefined, { rim: true });
++        }
++        // T038: batch the chariot's 23 parts by material. The chariots get their own group so they
++        // are still culled while off-screen; the group is rebuilt once per chariot load, never mid-run.
++        batchArticulatedModel(this.app, `${name}Batch`, modelEntity);
++
++        // Collect all wheel nodes for realistic rolling kinematics
++        modelEntity.forEach((node: GraphNode) => {
++          if (node.name && node.name.startsWith('Wheel_')) {
++            wheelArray.push(node as Entity);
++          }
++        });
++      }
++    };
++
+     const loadModel = () => {
+       this.app.assets.loadFromUrl(glbUrl, 'container', (err, asset) => {
+         if (!err && asset && asset.resource) {
+-          const modelEntity = (asset.resource as any).instantiateRenderEntity();
+-          if (modelEntity) {
+-            modelEntity.name = `${name}_Mesh`;
+-            root.addChild(modelEntity);
+-            fallback.enabled = false;
+-            if (ANIME_LOOK) {
+-              applyAnimeLookToEntity(modelEntity, true, 0.022, undefined, { rim: true });
+-            }
+-            // T038: batch the chariot's 23 parts by material. The chariots get their own group so they
+-            // are still culled while off-screen; the group is rebuilt once per chariot load, never mid-run.
+-            batchArticulatedModel(this.app, `${name}Batch`, modelEntity);
+-
+-            // Collect all wheel nodes for realistic rolling kinematics
+-            modelEntity.forEach((node: GraphNode) => {
+-              if (node.name && node.name.startsWith('Wheel_')) {
+-                wheelArray.push(node as Entity);
+-              }
+-            });
++          if (this.canAttachArt()) {
++            attachModel(asset);
++          } else {
++            this.pendingChariotAttaches.push(() => attachModel(asset));
+           }
+         }
+       });
+diff -ru --strip-trailing-cr v2/src/world/RunwayRathManager.ts part3-final/src/world/RunwayRathManager.ts
+--- v2/src/world/RunwayRathManager.ts	2026-12-07 14:32:27.452146700 +0545
++++ part3-final/src/world/RunwayRathManager.ts	2026-12-07 16:06:48.977193500 +0545
+@@ -28,6 +28,7 @@
+   wheels: Entity[];
+   loaded: boolean;
+   loading: boolean;
++  pendingAsset?: any;
+   batchGroupId?: number;
+ }
+ 
+@@ -95,6 +96,11 @@
+   private shieldBypassed = false;
+   private collisionTriggered = false;
+   private lastSpawnCycle = -1;
++  private canAttachArt: () => boolean = () => true;
++
++  public setCanAttachArt(fn: () => boolean): void {
++    this.canAttachArt = fn;
++  }
+ 
+   constructor(app: Application, parentRoot: Entity) {
+     this.app = app;
+@@ -211,17 +217,17 @@
+     // Front vaultable haul-rope assembly mounted at chariot center (X = 0 -> covers [-1.72, +1.72])
+     const frontRopes = new Entity('FrontHaulRopes');
+     root.addChild(frontRopes);
+-    // Twin horizontal taut haul ropes across the 2 lanes at vault height y = 0.56m, well ahead of drawbeam
+-    this.box(frontRopes, 'HaulRopeTop', [3.35, 0.11, 0.11], [0, 0.56, TWO_LANE_ROPE_Z], ropeMat);
+-    this.box(frontRopes, 'HaulRopeLow', [3.25, 0.08, 0.08], [0, 0.36, TWO_LANE_ROPE_Z], ropeMat);
++    // Twin horizontal taut haul ropes across the 2 lanes (top at y = 0.42m to match collision height)
++    this.box(frontRopes, 'HaulRopeTop', [3.35, 0.11, 0.11], [0, 0.365, TWO_LANE_ROPE_Z], ropeMat);
++    this.box(frontRopes, 'HaulRopeLow', [3.25, 0.08, 0.08], [0, 0.21, TWO_LANE_ROPE_Z], ropeMat);
+ 
+     // Diagonal twin lead-ropes tying back from front crossbar toward chariot beams
+     for (const side of [-1, 1]) {
+-      const diag = this.box(frontRopes, `HaulDiag_${side}`, [0.09, 0.09, 11.1], [side * 0.92, 0.52, 9.0], ropeMat);
++      const diag = this.box(frontRopes, `HaulDiag_${side}`, [0.09, 0.09, 11.1], [side * 0.92, 0.365, 9.0], ropeMat);
+       diag.setLocalEulerAngles(0, side * 6, 0);
+-      this.box(frontRopes, `RopePost_${side}`, [0.20, 0.85, 0.20], [side * 1.62, 0.425, TWO_LANE_ROPE_Z], postMat);
+-      this.box(frontRopes, `RopeCap_${side}`, [0.26, 0.18, 0.26], [side * 1.62, 0.90, TWO_LANE_ROPE_Z], goldMat);
+-      this.box(frontRopes, `Ribbon_${side}`, [0.32, 0.13, 0.13], [side * 0.65, 0.56, TWO_LANE_ROPE_Z], bandMat);
++      this.box(frontRopes, `RopePost_${side}`, [0.20, 0.64, 0.20], [side * 1.62, 0.32, TWO_LANE_ROPE_Z], postMat);
++      this.box(frontRopes, `RopeCap_${side}`, [0.26, 0.18, 0.26], [side * 1.62, 0.69, TWO_LANE_ROPE_Z], goldMat);
++      this.box(frontRopes, `Ribbon_${side}`, [0.32, 0.13, 0.13], [side * 0.65, 0.365, TWO_LANE_ROPE_Z], bandMat);
+     }
+ 
+     const cueMat = this.getSignMaterial('VAULT -> DODGE', '#a72b20', '#fff5df');
+@@ -292,9 +298,49 @@
+     return e;
+   }
+ 
++  public attachPendingVariants(): void {
++    if (!this.canAttachArt()) return;
++    for (const variant of ['GANESH', 'BHAIRAB', 'KUMARI'] as RathVariant[]) {
++      const rig = this.rigs[variant];
++      if (!rig.loaded && rig.pendingAsset) {
++        const asset = rig.pendingAsset;
++        rig.pendingAsset = undefined;
++        this.attachVariantAsset(variant, asset);
++      }
++    }
++  }
++
++  private attachVariantAsset(variant: RathVariant, asset: any): void {
++    const rig = this.rigs[variant];
++    if (rig.loaded || !asset?.resource) return;
++    const modelEntity = asset.resource.instantiateRenderEntity() as Entity | undefined;
++    if (!modelEntity) return;
++    modelEntity.name = `Runway_${variant}_GLB`;
++    rig.root.addChild(modelEntity);
++    const fb = rig.root.findByName(`RunwayRathFallback_${variant}`);
++    if (fb) fb.enabled = false;
++
++    if (ANIME_LOOK) {
++      applyAnimeLookToEntity(modelEntity, true, 0.022, undefined, { rim: true });
++    }
++    rig.wheels = [];
++    const collectWheels = (node: any) => {
++      if (node.name && node.name.startsWith('Wheel_')) {
++        rig.wheels.push(node as Entity);
++      }
++      for (const child of node.children) collectWheels(child);
++    };
++    collectWheels(modelEntity);
++
++    rig.batchGroupId = batchArticulatedModel(this.app, `RunwayRathBatch_${variant}`, modelEntity);
++    rig.loaded = true;
++    rig.loading = false;
++    this.syncBatchVisibility();
++  }
++
+   private ensureVariantModel(variant: RathVariant): void {
+     const rig = this.rigs[variant];
+-    if (rig.loaded || rig.loading) return;
++    if (rig.loaded || rig.loading || rig.pendingAsset) return;
+     rig.loading = true;
+ 
+     const fileMap: Record<RathVariant, string> = {
+@@ -305,30 +351,16 @@
+     const url = assetUrl(fileMap[variant]);
+ 
+     const attachContainer = (asset: any) => {
+-      if (!asset?.resource) return;
+-      const modelEntity = asset.resource.instantiateRenderEntity() as Entity | undefined;
+-      if (!modelEntity) return;
+-      modelEntity.name = `Runway_${variant}_GLB`;
+-      rig.root.addChild(modelEntity);
+-      const fb = rig.root.findByName(`RunwayRathFallback_${variant}`);
+-      if (fb) fb.enabled = false;
+-
+-      if (ANIME_LOOK) {
+-        applyAnimeLookToEntity(modelEntity, true, 0.022, undefined, { rim: true });
++      if (!asset?.resource) {
++        rig.loading = false;
++        return;
++      }
++      if (this.canAttachArt()) {
++        this.attachVariantAsset(variant, asset);
++      } else {
++        rig.pendingAsset = asset;
++        rig.loading = false;
+       }
+-      rig.wheels = [];
+-      const collectWheels = (node: any) => {
+-        if (node.name && node.name.startsWith('Wheel_')) {
+-          rig.wheels.push(node as Entity);
+-        }
+-        for (const child of node.children) collectWheels(child);
+-      };
+-      collectWheels(modelEntity);
+-
+-      rig.batchGroupId = batchArticulatedModel(this.app, `RunwayRathBatch_${variant}`, modelEntity);
+-      rig.loaded = true;
+-      rig.loading = false;
+-      this.syncBatchVisibility();
+     };
+ 
+     // Reuse already-registered asset from RoadView first so duplicate HTTP transfers never happen.
+@@ -533,7 +565,7 @@
+         ? -1
+         : 1;
+ 
+-    // 1. Two-lane taut front haul ropes (y = 0.56m, z = z + TWO_LANE_ROPE_Z) - cleanly vaultable!
++    // 1. Two-lane taut front haul ropes (top y = 0.42m, z = z + TWO_LANE_ROPE_Z) - cleanly vaultable!
+     if (this.mode === 'TWO_LANE_ESCAPE' && !this.ropeVaultTriggered) {
+       const ropeMinZ = this.z + TWO_LANE_ROPE_Z - 0.3;
+       const ropeMaxZ = this.z + TWO_LANE_ROPE_Z + 0.3;

@@ -334,7 +334,7 @@ try {
     });
     const r = results.edgeBumpRecovered;
     assert.equal(r.strikeAfterFirst, true);
-    assert.ok(r.recoveredAfterS !== null && r.recoveredAfterS > 5, JSON.stringify(r));
+    assert.ok(r.recoveredAfterS !== null && r.recoveredAfterS >= 2.5 && r.recoveredAfterS <= 4.5, JSON.stringify(r));
     assert.equal(r.stateAfterSecondBump, 'RUNNING');
     assert.equal(r.strikeAgain, true);
     await context.close();

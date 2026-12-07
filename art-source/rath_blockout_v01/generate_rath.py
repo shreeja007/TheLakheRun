@@ -370,7 +370,7 @@ bpy.context.view_layer.objects.active = rath
 glb = OUT / "kumari_rath_blockout_v01.glb"
 bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True,
                           export_yup=True, export_animations=False, export_extras=True,
-                          export_cameras=False, export_lights=False)
+                          export_cameras=False, export_lights=False, export_texcoords=False)
 metrics["glb_bytes"] = glb.stat().st_size
 metrics["glb_sha256"] = hashlib.sha256(glb.read_bytes()).hexdigest()
 (OUT / "asset_metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf8")

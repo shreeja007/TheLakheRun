@@ -347,6 +347,10 @@ export class SpecialCrossingsManager {
     return this.riverActive;
   }
 
+  public getRiverZ(): number | null {
+    return this.riverActive ? this.riverZ : null;
+  }
+
   public getLastRiverCycle(): number {
     return this.lastRiverCycle;
   }

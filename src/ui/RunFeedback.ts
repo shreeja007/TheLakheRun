@@ -37,14 +37,21 @@ export class RunFeedback {
     }
 
     if (dare) {
-      // Pinned for the entire dare, including biome/record events and pause/resume.
+      // Pinned for the entire dare, including biome/record events and pause/resume,
+      // while safety warnings always take priority.
       this.dare = true;
       this.biome = payload.currentBiome;
-      this.lastEvent = activeCallout;
-      this.show('Clear the next hazard!', 5, 0, 'dare');
+      this.show('Clear the next hazard!', 4, 0, 'dare');
+      if (activeCallout && activeCallout !== this.lastEvent) {
+        this.lastEvent = activeCallout;
+        this.showSafetyWarning(activeCallout);
+      }
       return;
     }
-    if (this.dare) { this.clear(); this.dare = false; }
+    if (this.dare) {
+      this.dare = false;
+      if (this.element.dataset.kind === 'dare') this.clear();
+    }
 
     const locationChanged = this.biome !== payload.currentBiome;
     if (locationChanged) {
@@ -54,32 +61,24 @@ export class RunFeedback {
     if (!activeCallout || activeCallout === this.lastEvent) return;
     this.lastEvent = activeCallout;
 
+    if (this.showSafetyWarning(activeCallout)) return;
+
     if (activeCallout.type === 'MILESTONE_CLEARED') {
       // One announcement for the transition and its existing awarded bonus.
       this.show(payload.biomeName, 2, 1100, 'location', activeCallout.points);
     } else if (activeCallout.type === 'RECORD_BROKEN') {
       this.show('New personal best', 3, 1300, 'record');
-    } else if (activeCallout.type === 'LAKHEY_DOMAIN_ENTER') {
-      this.show(activeCallout.title, 4, 2400, 'domain');
     } else if (activeCallout.type === 'LAKHEY_DOMAIN_SURVIVED') {
       this.show(activeCallout.title, 4, 2000, 'pickup', activeCallout.points);
-    } else if (activeCallout.type === 'RATH_APPROACH' || activeCallout.type === 'RIVER_APPROACH' || activeCallout.type === 'SINGLE_BRIDGE_ENTER') {
-      this.show(activeCallout.title, 4, 2200, 'warning');
     } else if (activeCallout.type === 'RIVER_CLEARED' || activeCallout.type === 'SINGLE_BRIDGE_CLEARED') {
       this.show(activeCallout.title, 3, 1800, 'pickup', activeCallout.points);
-    } else if (activeCallout.type === 'EDGE_BUMP' || activeCallout.type === 'FLAG_BRUSH' ||
-      activeCallout.type === 'PULU_KISI_CHARGE') {
-      // A warning outranks pickup, record, location, and routine skill callouts.
-      this.show(activeCallout.title, 4, 1300, 'warning');
-    } else if (activeCallout.type === 'BLESSING_SAVED') {
-      this.show('🛡️ SHIELD SAVED!', 4, 1400, 'warning');
     } else if (activeCallout.type === 'BLESSING_COLLECTED') {
       this.show('Sel Roti shield · Blocks one crash', 3, 3200, 'pickup', activeCallout.points);
     } else if (activeCallout.type === 'SAMAY_BAJI_OFFERING') {
       this.show(`Samay Baji · Lakhey stops for ${GameManager.OFFERING_DISTRACTION_DURATION} s to eat, giving you a lead`, 3, 3200, 'pickup', activeCallout.points);
     } else if (activeCallout.type === 'PULU_KISI_EVADED' && activeCallout.puluWasCharge) {
       // Matador-dodging a barricade-smashing Pulu Kisi charge supersedes the charge warning immediately.
-      this.show(activeCallout.title, 4, 1800, 'pickup', activeCallout.points);
+      this.show(activeCallout.title, 6, 1800, 'pickup', activeCallout.points);
     } else if (
       activeCallout.type === 'RATH_ROPE_VAULT' ||
       activeCallout.type === 'RATH_HAUL_SURGE' ||
@@ -93,6 +92,27 @@ export class RunFeedback {
       const awarded = activeCallout.type === 'COMBO_SURGE' ? 0 : activeCallout.points;
       if (this.show(activeCallout.title, 1, 850, 'skill', awarded)) this.lastRoutineAt = now;
     }
+  }
+
+  private showSafetyWarning(callout: SkillCalloutEvent): boolean {
+    if (callout.type === 'LAKHEY_DOMAIN_ENTER') {
+      this.show(callout.title, 6, 2400, 'domain');
+      return true;
+    }
+    if (callout.type === 'RATH_APPROACH' || callout.type === 'RIVER_APPROACH' || callout.type === 'SINGLE_BRIDGE_ENTER') {
+      this.show(callout.title, 6, 2200, 'warning');
+      return true;
+    }
+    if (callout.type === 'EDGE_BUMP' || callout.type === 'FLAG_BRUSH' || callout.type === 'PULU_KISI_CHARGE') {
+      // A warning outranks dare, pickup, record, location, and routine skill callouts.
+      this.show(callout.title, 6, 1300, 'warning');
+      return true;
+    }
+    if (callout.type === 'BLESSING_SAVED') {
+      this.show('🛡️ SHIELD SAVED!', 6, 1400, 'warning');
+      return true;
+    }
+    return false;
   }
 
   private show(text: string, priority: number, duration: number, kind: string, points = 0): boolean {

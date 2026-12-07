@@ -91,6 +91,7 @@ interface StoredProgression {
   equippedSkin: TukuSkinId;
   starterShields: number;
   activeMissionIds: string[];
+  completedMissionIds: string[];
   nextMissionCursor: number;
   bestRankMeters: number;
 }
@@ -112,6 +113,7 @@ export class ProgressionManager {
       equippedSkin: 'teal',
       starterShields: 0,
       activeMissionIds: ['vault_3', 'coins_20', 'slide_3'],
+      completedMissionIds: [],
       nextMissionCursor: 3,
       bestRankMeters: 0,
     };
@@ -134,12 +136,16 @@ export class ProgressionManager {
         if (!next) break;
         activeIds.push(next.id);
       }
+      const completedIds = Array.isArray(parsed.completedMissionIds)
+        ? parsed.completedMissionIds.filter((id): id is string => typeof id === 'string' && activeIds.includes(id))
+        : [];
       return {
         walletCoins: typeof parsed.walletCoins === 'number' && parsed.walletCoins >= 0 ? Math.floor(parsed.walletCoins) : 0,
         unlockedSkins: unlocked,
         equippedSkin: equipped,
         starterShields: typeof parsed.starterShields === 'number' && parsed.starterShields >= 0 ? Math.floor(parsed.starterShields) : 0,
         activeMissionIds: activeIds,
+        completedMissionIds: completedIds,
         nextMissionCursor: typeof parsed.nextMissionCursor === 'number' ? parsed.nextMissionCursor % MISSION_CATALOG.length : 3,
         bestRankMeters: typeof parsed.bestRankMeters === 'number' && parsed.bestRankMeters >= 0 ? parsed.bestRankMeters : 0,
       };
@@ -156,27 +162,36 @@ export class ProgressionManager {
     this.missions = this.state.activeMissionIds
       .map((id) => MISSION_CATALOG.find((m) => m.id === id))
       .filter((def): def is MissionDef => Boolean(def))
-      .map((def) => ({ def, progress: 0, completedThisRun: false }));
+      .map((def) => {
+        const paid = this.state.completedMissionIds.includes(def.id);
+        return { def, progress: paid ? def.target : 0, completedThisRun: paid };
+      });
   }
 
   public startRun(): void {
     this.runCoinsBanked = 0;
-    // Rotate out missions completed in the previous run
+    // Rotate out missions completed and paid in the previous run without reusing any ID active at rotation start
+    const initialActiveIds = new Set(this.state.activeMissionIds);
     let rotated = false;
     for (let i = 0; i < this.state.activeMissionIds.length; i++) {
       const mState = this.missions[i];
-      if (mState?.completedThisRun) {
+      const id = this.state.activeMissionIds[i];
+      if (mState?.completedThisRun || this.state.completedMissionIds.includes(id)) {
         rotated = true;
         for (let step = 0; step < MISSION_CATALOG.length; step++) {
           const idx = (this.state.nextMissionCursor + step) % MISSION_CATALOG.length;
           const candidate = MISSION_CATALOG[idx].id;
-          if (!this.state.activeMissionIds.includes(candidate)) {
+          if (!this.state.activeMissionIds.includes(candidate) && !initialActiveIds.has(candidate)) {
             this.state.activeMissionIds[i] = candidate;
             this.state.nextMissionCursor = (idx + 1) % MISSION_CATALOG.length;
             break;
           }
         }
       }
+    }
+    if (this.state.completedMissionIds.length > 0) {
+      this.state.completedMissionIds = [];
+      rotated = true;
     }
     this.syncMissionInstances();
     if (rotated) this.save();
@@ -245,7 +260,10 @@ export class ProgressionManager {
         : Math.min(m.def.target, m.progress + amount);
       if (m.progress >= m.def.target) {
         m.completedThisRun = true;
-        this.state.walletCoins += m.def.rewardCoins;
+        if (!this.state.completedMissionIds.includes(m.def.id)) {
+          this.state.completedMissionIds.push(m.def.id);
+          this.state.walletCoins += m.def.rewardCoins;
+        }
         completed.push(m.def);
       }
     }

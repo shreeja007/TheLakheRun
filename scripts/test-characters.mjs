@@ -180,11 +180,13 @@ try {
   });
   const cycles = spawns.charges.map(d => `${Math.floor(d / 420)}`);
   assert.ok(spawns.charges.length > 0, 'charges do happen');
-  assert.ok(spawns.charges.every(d => d >= 250 && Math.floor((d % 420) / 140) === 0), 'street only, after 250 m');
   assert.ok(spawns.charges.length <= spawns.rows / 20, `charges are rare (${spawns.charges.length} of ${spawns.rows} rows)`);
+  // D-025: charges start earlier (from 100 m, no longer only after 250 m)
+  assert.ok(spawns.charges.every(d => d >= 100), `no charge before 100 m (${spawns.charges.filter(d => d < 100).join(', ')})`);
+  assert.ok(spawns.charges.some(d => d < 250), 'at least one early charge before 250 m across the seeds');
   const crossShare = spawns.crossings / spawns.streetRows;
   assert.ok(crossShare > 0.04 && crossShare < 0.1, `crossings ~7 % of street rows (${(crossShare * 100).toFixed(1)} %)`);
-  record(`Charges: ${spawns.charges.length} in ${spawns.rows} rows over 8 seeds (street only, after 250 m); crossings ${(crossShare * 100).toFixed(1)} % of street rows`, JSON.stringify(cycles));
+  record(`Charges: ${spawns.charges.length} in ${spawns.rows} rows over 8 seeds; crossings ${(crossShare * 100).toFixed(1)} % of street rows`, JSON.stringify(cycles));
 
   // 6. Spectators turn to watch Tuku pass (T062)
   const crowd = await page.evaluate(() => {
@@ -208,6 +210,53 @@ try {
     assert.ok(Math.abs(crowd.near - crowd.base) > 10, `spectators turn to watch (${crowd.near.toFixed(1)}° vs ${crowd.base}°)`);
     record('Spectators turn to watch Tuku as he passes');
   }
+
+  // 7. Regression checks: A4 flash decays while CAUGHT; A5 Pulu charge clears only its charging lane
+  await freshRun(page);
+  const flashDecay = await page.evaluate(() => {
+    const g = window.__game; const p = g.getPlayer();
+    p.flashCollision();
+    const timerAtHit = p.collisionFlashTimer;
+    g.catchRunner(p.getTelemetry().distance, 'LOW_BARRIER', 0);
+    for (let i = 0; i < 30; i++) g.update(1 / 60);
+    return { timerAtHit, state: g.getState(), timerAfterHalfSec: p.collisionFlashTimer };
+  });
+  assert.ok(flashDecay.timerAtHit > 0, 'hit starts the red collision flash');
+  assert.equal(flashDecay.state, 'CAUGHT', 'still in CAUGHT scene at 0.5 s');
+  assert.equal(flashDecay.timerAfterHalfSec, 0, 'red hit flash decays during CAUGHT');
+  record('Tuku red hit flash decays during CAUGHT');
+
+  await freshRun(page);
+  const laneSmash = await page.evaluate(() => {
+    const g = window.__game; const om = g.getObstacleManager(); const p = g.getPlayer();
+    let smashEvents = 0;
+    const prevSmash = g.onPuluSmashCb;
+    g.onPuluSmash((d) => { smashEvents++; prevSmash?.(d); });
+    om.activatePuluCharge(p.getZ() - 75, 0);
+    const charge = om.getActiveObstacles().find(o => o.puluMode === 'CHARGE');
+    for (let i = 0; i < 400 && charge.puluChargeState === 'SEARCH'; i++) g.update(1 / 60);
+    for (let i = 0; i < 18; i++) g.update(1 / 60);
+    g.triggerAction('LEFT', 'lane smash dodge');
+    for (let i = 0; i < 200 && charge.puluChargeState !== 'CHARGE'; i++) g.update(1 / 60);
+    const barZ = charge.z + 5;
+    om.activateStandardObstacle('LOW_BARRIER', -1, barZ);
+    om.activateStandardObstacle('LOW_BARRIER', 0, barZ);
+    om.activateStandardObstacle('LOW_BARRIER', 1, barZ);
+    const barriers = om.getActiveObstacles().filter(o => o.type === 'LOW_BARRIER');
+    for (let i = 0; i < 90 && charge.z <= barZ + 2; i++) g.update(1 / 60);
+    g.onPuluSmashCb = prevSmash;
+    return {
+      smashEvents,
+      puluSmashedCount: charge.puluSmashedCount || 0,
+      clearedLanes: barriers.filter(b => b.clearedByShield).map(b => b.lane),
+      intactLanes: barriers.filter(b => !b.clearedByShield).map(b => b.lane).sort((a, b) => a - b),
+    };
+  });
+  assert.equal(laneSmash.puluSmashedCount, 1, 'Pulu smashes only the centre-lane obstacle');
+  assert.equal(laneSmash.smashEvents, 1, 'Pulu smash callback fires once');
+  assert.deepEqual(laneSmash.clearedLanes, [0]);
+  assert.deepEqual(laneSmash.intactLanes, [-1, 1]);
+  record('Centre-lane Pulu charge clears only its own lane and fires smash feedback once');
 
   await context.close();
 } finally {

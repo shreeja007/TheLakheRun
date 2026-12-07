@@ -289,7 +289,7 @@ export class PlayerController {
               if (!mis) continue;
               for (const mi of mis) {
                 const mName = (mi.material as StandardMaterial | undefined)?.name;
-                if (!(mi as any)._isAnimeOutline && (mName === 'Mat_EyeWhite' || mName === 'Mat_EyeIris')) {
+                if (!(mi as any)._isAnimeOutline && (mName === 'Mat_EyeWhite' || mName === 'Mat_EyeDark')) {
                   eyeMeshes.add(mi.mesh);
                 }
               }
@@ -907,14 +907,7 @@ export class PlayerController {
     }
 
     // Collision flash & stumble decay
-    if (this.collisionFlashTimer > 0) {
-      this.collisionFlashTimer -= dt;
-      if (this.collisionFlashTimer <= 0) {
-        this.collisionFlashTimer = 0;
-        this.isStumbling = false;
-        this.setDamageFlash(false);
-      }
-    }
+    this.decayCollisionFlash(dt);
 
     // 4. Procedural 3D Character Articulation (True Joint Kinetics)
     if (this.modelRoot) {
@@ -2364,10 +2357,29 @@ export class PlayerController {
     'Mat_CreamShirt',
     'Mat_MaroonScarf',
     'Mat_CharcoalPants',
-    'Mat_SatchelLeather',
-    'Mat_ShoeSole',
+    'Mat_CharcoalBag',
+    'Mat_CreamSole',
     'Mat_MarigoldAccent',
   ]);
+
+  /** Clears any active hit flash and stumble state immediately. */
+  public clearCollisionFlash(): void {
+    if (this.collisionFlashTimer <= 0 && !this.isStumbling) return;
+    this.collisionFlashTimer = 0;
+    this.isStumbling = false;
+    this.setDamageFlash(false);
+  }
+
+  /** Decays the temporary red hit flash back to the equipped outfit materials. */
+  public decayCollisionFlash(dt: number): void {
+    if (this.collisionFlashTimer <= 0) return;
+    this.collisionFlashTimer -= dt;
+    if (this.collisionFlashTimer <= 0) {
+      this.collisionFlashTimer = 0;
+      this.isStumbling = false;
+      this.setDamageFlash(false);
+    }
+  }
 
   private setDamageFlash(active: boolean): void {
     const skin = TUKU_SKINS.find((s) => s.id === this.currentSkinId) ?? TUKU_SKINS[0];

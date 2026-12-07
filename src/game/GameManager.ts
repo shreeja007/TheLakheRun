@@ -254,12 +254,14 @@ export class GameManager {
       this.onPuluSmashCb?.(distToPlayer);
     });
     this.obstacleManager.onRunwayRathSpawn((fp, z) => {
-      this.collectibleManager.spawnRathGuideTrail(fp.openLane, z, 5);
+      const guideStartZ = fp.mode === 'TWO_LANE_ESCAPE' ? z + 13.0 : z + 4.8;
+      const guideCount = fp.mode === 'TWO_LANE_ESCAPE' ? 6 : 5;
+      this.collectibleManager.spawnRathGuideTrail(fp.openLane, guideStartZ, guideCount);
       if (this.state === 'RUNNING') {
         this.activeSkillCallout = {
           type: 'RATH_APPROACH',
           title: '⚠️ RATH PROCESSION AHEAD',
-          subtitle: fp.mode === 'ONE_LANE_SURGE' ? 'Take the gold Surge strip!' : 'Vault front haul ropes or take the coin Escape Lane!',
+          subtitle: fp.mode === 'ONE_LANE_SURGE' ? 'Take the gold Surge strip!' : 'Take the coin Escape Lane — or vault ropes, then dodge!',
           points: 0,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
@@ -335,15 +337,21 @@ export class GameManager {
     }
 
     if (this.state === 'READY') {
-      if (['START', 'LEFT', 'RIGHT', 'JUMP', 'SLIDE', 'RETRY'].includes(action)) {
+      if (['START', 'LEFT', 'RIGHT', 'JUMP', 'SLIDE'].includes(action)) {
         this.inLakheyDomain = false;
         this.guardian.setDomainFury(false);
         if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
         this.sound.unlock();
+        this.activateRunStartPerks();
         this.player.startIntroPan();
         this.sound.playIntroFlourish();
         this.sound.startMusic();
         this.setState('RUNNING');
+        if (action === 'START') {
+          this.lastInputText = `[${source}] -> Started Run`;
+          this.notifyTelemetry();
+          return;
+        }
       }
     }
 
@@ -400,15 +408,7 @@ export class GameManager {
         break;
 
       case 'START':
-        if (this.state === 'READY') {
-          this.sound.unlock();
-          this.activateRunStartPerks();
-          this.player.startIntroPan();
-          this.sound.playIntroFlourish();
-          this.sound.startMusic();
-          this.setState('RUNNING');
-          this.lastInputText = `[${source}] -> Started Run`;
-        } else if (this.state === 'PAUSED') {
+        if (this.state === 'PAUSED') {
           this.sound.startMusic();
           this.setState('RUNNING');
           this.lastInputText = `[${source}] -> Resumed`;
@@ -490,6 +490,7 @@ export class GameManager {
     if (isCaught) {
       this.bestMarker.update(0, 0, false);
       this.caughtSequenceTimer -= effectiveDt;
+      this.player.decayCollisionFlash(effectiveDt);
       const progress = Math.min(1.0, 1.0 - Math.max(0, this.caughtSequenceTimer / GameManager.CAUGHT_DURATION));
 
       if (this.caughtByRiver) {
@@ -519,6 +520,7 @@ export class GameManager {
       this.fx.update(effectiveDt);
 
       if (this.caughtSequenceTimer <= 0) {
+        this.player.clearCollisionFlash();
         this.setState('GAME_OVER');
         if (this.onGameOverCb && this.pendingGameOverData) {
           this.onGameOverCb(this.pendingGameOverData);
@@ -754,11 +756,11 @@ export class GameManager {
             this.guardian.pushBack(1.85);
             if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
             title = smashed > 0
-              ? `🐘 JUGGERNAUT DODGED! +${bonusCoins}🪙`
+              ? `🐘 PULU DODGED! +${bonusCoins}🪙`
               : `🐘 CHARGE DODGED! +${bonusCoins}🪙`;
             subtitle = smashed > 0
-              ? `Dodged past ${smashed} smashed barrier${smashed > 1 ? 's' : ''} · +${bonusCoins} Coins`
-              : `Matador sidestep · +${bonusCoins} Coins`;
+              ? `Dodged past ${smashed} cleared barrier${smashed > 1 ? 's' : ''} · +${bonusCoins} Coins`
+              : `Quick sidestep · +${bonusCoins} Coins`;
           } else {
             title = '🐘 PULU KISI EVADED!';
             subtitle = '+180 Crossroad Dash';
@@ -813,10 +815,9 @@ export class GameManager {
             this.fx.emitVaultSpeedStreaks(this.player.getX(), this.player.getY(), this.player.getZ());
             this.triggerHitstop(0.075, 0.36);
             this.player.triggerCameraShake(0.045, 0.16);
-            this.rathSurgeTimer = Math.max(this.rathSurgeTimer, 1.4);
             this.guardian.pushBack(1.3);
             title = `🪢 RATH ROPE VAULT! +${bonusCoins}🪙`;
-            subtitle = `Cleared ${rathName} Rath front haul ropes`;
+            subtitle = `Cleared ${rathName} Rath front haul ropes — dodge clear!`;
           } else if (skill.type === 'RATH_HAUL_SURGE') {
             pts = 300;
             this.sound.playRathProcessionFanfare(true);
@@ -1099,7 +1100,10 @@ export class GameManager {
         this.player.getX(),
         this.player.getY(),
         this.player.getZ(),
-        this.obstacleManager.getActiveObstacles()
+        this.obstacleManager.getActiveObstacles(),
+        this.obstacleManager.getRunwayRathFootprint(),
+        this.obstacleManager.getActiveBridgeFootprint(),
+        this.obstacleManager.getActiveRiverZ()
       );
 
       if (blessingResult.collectedShield) {

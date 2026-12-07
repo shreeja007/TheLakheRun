@@ -28,10 +28,12 @@ Polish and owner review. The Dec 6-7 scope is now decided (D-020..D-025, 2026-12
 - 2026-12-07: owner answered the 6 audit decisions (all as recommended): anime ON by default, keep shop/missions/
   colour outfits/charms, keep oncoming raths (no stutter, smaller), research Swayambhu + Sagarmatha and drop
   "Sacred" on invented places, keep Domain + Pulu endings (judge on phone), accept the 2 tuning changes.
+- 2026-12-07: T073 fixes built (REVIEW): 25/25 suites headless, offline 6.27 MB, see `reports/T073_RESULT.md`.
+  5 edge cases from the Codex review moved to T075 (a one-go attempt broke 5 suites and was reverted).
 
 ## Next step (only ONE)
-- Owner authorizes fix ticket `tasks/T073_MERGE_AUDIT_FIXES.md`; worker builds it on staging, Claude verifies
-  (25/25 suites, download ≤ 6.5 MB). Then T074 research, then phone playtest, then master.
+- Owner playtests staging on a real phone (Domain harshness, rope vault "VAULT -> DODGE", anime look frame rate),
+  then accepts or rejects T073. After that: T074 research, T075 edge cases, then master + deploy.
 
 ## Open questions
 - Lakhey's Domain: too harsh? Decide in the phone playtest (D-024).
@@ -39,7 +41,8 @@ Polish and owner review. The Dec 6-7 scope is now decided (D-020..D-025, 2026-12
 
 ## Important files
 - `docs/10_DECISIONS.md` - official decision log (D-001..D-025)
-- `tasks/00_TASK_INDEX.md` - ticket table (up to T074; Dec 6-7 work has no ticket of its own, T073 fixes it)
+- `tasks/00_TASK_INDEX.md` - ticket table (up to T075; Dec 6-7 work has no ticket of its own, T073 fixes it)
+- `reports/T073_RESULT.md` - latest fix ticket result
 - `reports/OVERNIGHT_POLISH_2026-12-04.md` - T069-T072 summary + 25-suite results
 - `10_USER_SIMULATION_AND_PROBLEMS.md` - simulated 10-user playtest (headless, not real users)
 - `docs/RELEASE_CHECKLIST.md` - automated + phone checks before release

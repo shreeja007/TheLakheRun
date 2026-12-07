@@ -325,6 +325,38 @@ try {
   await shot(page, '05-edge-bump-shield');
   record('Sel Roti shield blocks the catching edge bump');
 
+  // -------------------------------------------------------------
+  // Test 8 (T073 A1): Starter charm activates on first Play and once on Retry
+  // -------------------------------------------------------------
+  const starterCharmTest = await page.evaluate(() => {
+    const g = window.__game;
+    const prog = g.getProgression();
+    g.reset();
+    prog.awardCoins(40);
+    prog.buyStarterShield();
+    prog.buyStarterShield();
+    const beforePlay = prog.getStarterShieldCount();
+    g.triggerAction('START', 'blessings test (first play)');
+    const afterPlay = {
+      state: g.getState(),
+      shield: g.isPrasadShieldActive(),
+      remaining: prog.getStarterShieldCount(),
+    };
+    g.reset();
+    g.triggerAction('RETRY', 'blessings test (retry)');
+    const afterRetry = {
+      state: g.getState(),
+      shield: g.isPrasadShieldActive(),
+      remaining: prog.getStarterShieldCount(),
+    };
+    return { beforePlay, afterPlay, afterRetry };
+  });
+
+  assert.equal(starterCharmTest.beforePlay, 2, 'Two starter charms carried before starting');
+  assert.deepEqual(starterCharmTest.afterPlay, { state: 'RUNNING', shield: true, remaining: 1 }, 'Starter charm activates on Play and consumes one');
+  assert.deepEqual(starterCharmTest.afterRetry, { state: 'RUNNING', shield: true, remaining: 0 }, 'Starter charm consumes only one on Retry');
+  record('Bought head-start charm activates on first Play and once per Retry');
+
   await context.close();
 } finally {
   await browser.close();
