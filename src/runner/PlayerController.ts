@@ -120,6 +120,7 @@ export class PlayerController {
 
   private currentLane: LaneIndex = 0;
   private targetLane: LaneIndex = 0;
+  private allowedLaneLock: LaneIndex | null = null;
   private currentX = 0.45;
   private currentY = PlayerController.GROUND_Y;
   private currentZ = 0;
@@ -377,9 +378,28 @@ export class PlayerController {
     return this.isIntroPanning;
   }
 
+  public setAllowedLaneLock(lane: LaneIndex | null): void {
+    this.allowedLaneLock = lane;
+  }
+
+  public getAllowedLaneLock(): LaneIndex | null {
+    return this.allowedLaneLock;
+  }
+
+  public snapToLane(lane: LaneIndex): void {
+    this.targetLane = lane;
+    this.currentLane = lane;
+    this.currentX = RoadView.LANE_X[lane];
+    this.lateralVelocity = 0;
+  }
+
   public moveLeft(forcedVariant?: number): boolean {
     if (this.isTeasing) {
       this.cancelTease();
+    }
+    if (this.allowedLaneLock !== null && this.targetLane <= this.allowedLaneLock) {
+      this.triggerRailTap(-1);
+      return false;
     }
     if (this.targetLane > -1) {
       this.targetLane = (this.targetLane - 1) as LaneIndex;
@@ -398,6 +418,10 @@ export class PlayerController {
     if (this.isTeasing) {
       this.cancelTease();
     }
+    if (this.allowedLaneLock !== null && this.targetLane >= this.allowedLaneLock) {
+      this.triggerRailTap(1);
+      return false;
+    }
     if (this.targetLane < 1) {
       this.targetLane = (this.targetLane + 1) as LaneIndex;
       this.dodgeDirection = 1;
@@ -409,6 +433,11 @@ export class PlayerController {
     }
     this.triggerEdgeBump(1);
     return false;
+  }
+
+  private triggerRailTap(dir: -1 | 1): void {
+    this.edgeBumpDir = dir;
+    this.edgeBumpTimer = 0.14;
   }
 
   /** Swiping toward a side with no lane: knock against the edge (visual) and notify the game. */
@@ -1829,6 +1858,44 @@ export class PlayerController {
     this.flyCamStart.copy(this.cameraEntity.getPosition());
   }
 
+  public triggerRiverSweep(dir: -1 | 1): void {
+    this.triggerCaughtSequence();
+    this.flyDir = dir;
+    this.flyStartX = this.currentX;
+    this.flyStartZ = this.currentZ;
+    this.flyCamStart.copy(this.cameraEntity.getPosition());
+  }
+
+  /** Progress 0..1 when the mountain river current sweeps Tuku downstream across the rapid channel. */
+  public updateSweptByRiver(progress: number): void {
+    this.caughtProgress = progress;
+    this.currentSpeed = 0;
+    const dir = this.flyDir;
+    const sweepEase = Math.pow(Math.min(1, progress), 0.78);
+    this.currentX = this.flyStartX + dir * 5.8 * sweepEase;
+    this.currentZ = this.flyStartZ - 1.4 * Math.sin(sweepEase * Math.PI * 0.5);
+    this.currentY = PlayerController.GROUND_Y - 0.42 * Math.sin(Math.min(1, progress * 1.4) * Math.PI * 0.5) + Math.abs(Math.sin(progress * Math.PI * 4)) * 0.14;
+    this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
+    this.entity.setEulerAngles(-24 + Math.sin(progress * 18) * 14, 180 + dir * (65 + progress * 220), Math.cos(progress * 14) * 28);
+    this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
+    this.shadowEntity.setLocalScale(0.5, 1, 0.5);
+    if (this.modelRoot) {
+      const flail = Math.sin(progress * 32) * 32;
+      this.leftArmNode?.setLocalEulerAngles(-135 + flail, 0, -45);
+      this.rightArmNode?.setLocalEulerAngles(-135 - flail, 0, 45);
+      this.leftLegNode?.setLocalEulerAngles(40 + flail * 0.6, 0, 14);
+      this.rightLegNode?.setLocalEulerAngles(25 - flail * 0.6, 0, -14);
+    }
+    const c = Math.min(1, progress / 0.65);
+    const s = c * c * (3 - 2 * c);
+    this.cameraEntity.setPosition(
+      this.flyCamStart.x + dir * 2.2 * s,
+      this.flyCamStart.y + (3.2 - this.flyCamStart.y) * s,
+      this.flyCamStart.z + 1.2 * s
+    );
+    this.cameraEntity.lookAt(new Vec3(this.currentX * 0.7, Math.max(0.4, this.currentY), this.currentZ));
+  }
+
   /**
    * Progress 0..1 over the Pulu Kisi clash sequence (supports 4 distinct comic choreography styles):
    * - FLY_SIDE: cartwheel flung clear to street curb, sitting dazed.
@@ -1849,9 +1916,11 @@ export class PlayerController {
         const p = progress / stunEnd;
         this.caughtProgress = progress;
         this.currentSpeed = 0;
+        this.currentX = this.flyStartX + this.flyDir * 0.45 * p;
+        this.currentZ = this.flyStartZ - 0.55 * p;
         this.currentY = PlayerController.GROUND_Y + Math.abs(Math.sin(p * Math.PI * 2)) * 0.04;
         const swayZ = Math.sin(p * Math.PI * 5) * 14;
-        const wobbleYaw = Math.sin(p * Math.PI * 4) * 20;
+        const wobbleYaw = Math.sin(p * Math.PI * 4) * 22;
         this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
         this.entity.setEulerAngles(0, wobbleYaw, swayZ);
         this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
@@ -2101,6 +2170,7 @@ export class PlayerController {
   public reset(): void {
     this.currentLane = 0;
     this.targetLane = 0;
+    this.allowedLaneLock = null;
     this.currentX = 0.45;
     this.currentY = PlayerController.GROUND_Y;
     this.currentZ = 0;

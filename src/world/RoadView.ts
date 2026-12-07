@@ -64,10 +64,12 @@ interface RoadTileData {
   durbarRoot: Entity;
   riverRoot: Entity;
   hillRoot: Entity;
+  caveRoot: Entity;
   gatewayRoot: Entity;
   finishDecor?: Entity;
   prayerWheels: Entity[];
   waterPlane?: Entity;
+  pingSwingPivot?: Entity;
 }
 
 export class RoadView {
@@ -137,12 +139,20 @@ export class RoadView {
   private incenseEmbersMat!: StandardMaterial;
   private goldGajurMat!: StandardMaterial;
   private boulderMat!: StandardMaterial;
+  private caveRockMat!: StandardMaterial;
+  private swayambhuEyesMat!: StandardMaterial;
+  private kiteMat!: StandardMaterial;
+  private sagarmathaRockMat!: StandardMaterial;
+  private sagarmathaSnowMat!: StandardMaterial;
 
   // Arch Lantern & Horizon Landmarks
   private archLanternMat!: StandardMaterial;
   private archCrestMat!: StandardMaterial;
   private lampHaloMat!: StandardMaterial;
   private horizonPagodaRoot?: Entity;
+  private horizonSagarmathaRoot?: Entity;
+  private flyingKitesRoot?: Entity;
+  private flyingKites: { root: Entity; baseX: number; baseY: number; zOffset: number; phase: number }[] = [];
   private roadGroupId?: number;
   private hillPineTargets: { treeRoot: Entity; scaleMult: number }[] = [];
   private pineTemplate: { mesh: Mesh; material: StandardMaterial } | null = null;
@@ -171,6 +181,8 @@ export class RoadView {
     this.createRoadTiles();
     this.buildDurbarBackdrop();
     this.buildHorizonPagoda();
+    this.buildHorizonSagarmatha();
+    this.buildFlyingKites();
     this.buildProcessionBoulevard();
     this.initBatching();
 
@@ -369,6 +381,28 @@ export class RoadView {
     this.boulderMat.gloss = 0.15;
     this.boulderMat.update();
 
+    this.caveRockMat = new StandardMaterial();
+    this.caveRockMat.diffuse = new Color(0.17, 0.14, 0.21); // Deep sculpted Gupha cavern limestone
+    this.caveRockMat.emissive = new Color(0.025, 0.015, 0.035);
+    this.caveRockMat.gloss = 0.24;
+    this.caveRockMat.update();
+
+    this.swayambhuEyesMat = this.createSwayambhuEyesMaterial();
+
+    this.kiteMat = this.createKiteMaterial();
+
+    this.sagarmathaRockMat = new StandardMaterial();
+    this.sagarmathaRockMat.diffuse = new Color(0.24, 0.23, 0.36);
+    this.sagarmathaRockMat.emissive = new Color(0.11, 0.10, 0.18);
+    this.sagarmathaRockMat.gloss = 0.14;
+    this.sagarmathaRockMat.update();
+
+    this.sagarmathaSnowMat = new StandardMaterial();
+    this.sagarmathaSnowMat.diffuse = new Color(0.88, 0.92, 0.99);
+    this.sagarmathaSnowMat.emissive = new Color(0.09, 0.11, 0.16);
+    this.sagarmathaSnowMat.gloss = 0.34;
+    this.sagarmathaSnowMat.update();
+
     // 5. Ceremonial Torana Arch Golden Gajur & Lanterns
     this.goldGajurMat = new StandardMaterial();
     this.goldGajurMat.diffuse = new Color(0.96, 0.78, 0.22);
@@ -426,7 +460,14 @@ export class RoadView {
   }
 
   private assignBatchGroup(node: GraphNode, groupId: number, filter?: (entity: Entity) => boolean): void {
-    if (node.name && (node.name.startsWith('FinishDecor_') || node.name.startsWith('HorizonPagoda_'))) {
+    if (
+      node.name &&
+      (node.name.startsWith('FinishDecor_') ||
+        node.name.startsWith('HorizonPagoda_') ||
+        node.name.startsWith('HorizonSagarmatha_') ||
+        node.name.startsWith('FlyingKites_') ||
+        node.name.startsWith('PingSwingPivot'))
+    ) {
       return;
     }
     const entity = node as Entity;
@@ -530,20 +571,44 @@ export class RoadView {
       if (rightCurbLip.render) rightCurbLip.render.material = this.curbLipMat;
       tile.addChild(rightCurbLip);
 
+      // Tiles 0..6: Durbar, 7..10: River, 11..13: Open Hill, 14..15: Sacred Cave (fixed per tile since loop = 14*30 = 420m)
+      const tileCenterDist = Math.max(0, -zPos + this.TILE_LENGTH / 2);
+      const tileCycleDist = tileCenterDist % RoadView.TOTAL_CYCLE_LENGTH;
+      const slotBiome = Math.floor(tileCycleDist / RoadView.BIOME_LENGTH);
+      const isIntro = i < this.INTRO_TILE_COUNT;
+
       // --- 1. BIOME 1 ROOT: DURBAR SQUARE ROYAL ALLEY ---
       const durbarRoot = new Entity(`DurbarRoot_${i}`);
       tile.addChild(durbarRoot);
-      this.buildDurbarScenery(durbarRoot, i, roadWidth);
+      if (isIntro || slotBiome === 0) {
+        this.buildDurbarScenery(durbarRoot, i, roadWidth);
+      }
 
       // --- 2. BIOME 2 ROOT: SACRED RIVERBANK GHAT & STONE BRIDGE ---
       const riverRoot = new Entity(`RiverRoot_${i}`);
       tile.addChild(riverRoot);
-      const waterEntity = this.buildRiverScenery(riverRoot, i, roadWidth);
+      let waterEntity: Entity | undefined;
+      let pingSwingPivot: Entity | undefined;
+      if (!isIntro && slotBiome === 1) {
+        const res = this.buildRiverScenery(riverRoot, i, roadWidth);
+        waterEntity = res.waterEntity;
+        pingSwingPivot = res.pingSwingPivot;
+      }
 
       // --- 3. BIOME 3 ROOT: HIMALAYAN PINE & TEMPLE HILL PASS ---
       const hillRoot = new Entity(`HillRoot_${i}`);
       tile.addChild(hillRoot);
-      const prayerWheels = this.buildHillScenery(hillRoot, i, roadWidth);
+      let prayerWheels: Entity[] = [];
+      if (!isIntro && slotBiome === 2 && tileCycleDist < 360) {
+        prayerWheels = this.buildHillScenery(hillRoot, i, roadWidth);
+      }
+
+      // --- 3b. SACRED HIMALAYAN CAVE ROOT (Lakhey's Domain Climax: 360m–420m) ---
+      const caveRoot = new Entity(`CaveRoot_${i}`);
+      tile.addChild(caveRoot);
+      if (!isIntro && slotBiome === 2 && tileCycleDist >= 360) {
+        this.buildCaveScenery(caveRoot, i, roadWidth);
+      }
 
       // --- 4. CEREMONIAL TORANA GATEWAY ARCH ROOT ---
       const gatewayRoot = new Entity(`GatewayRoot_${i}`);
@@ -555,10 +620,12 @@ export class RoadView {
         durbarRoot,
         riverRoot,
         hillRoot,
+        caveRoot,
         gatewayRoot,
         finishDecor,
         prayerWheels,
         waterPlane: waterEntity,
+        pingSwingPivot,
       };
 
       this.tiles.push(tileData);
@@ -847,7 +914,7 @@ export class RoadView {
   }
 
   // --- BUILD BIOME 2: SACRED RIVERBANK GHAT & STONE BRIDGE ---
-  private buildRiverScenery(root: Entity, tileIdx: number, roadWidth: number): Entity {
+  private buildRiverScenery(root: Entity, tileIdx: number, roadWidth: number): { waterEntity: Entity; pingSwingPivot?: Entity } {
     const balustradeDist = roadWidth / 2 + 0.25; // X = ~3.65
 
     // 1. Wide shimmering river water plane below bridge (animated in update)
@@ -1120,9 +1187,96 @@ export class RoadView {
     if (ridgeR.render) ridgeR.render.material = this.distantRidgeMat;
     riverStatic.addChild(ridgeR);
 
+    // 10. Traditional Nepali Dashain Bamboo Swing (Linge Ping) on elevated riverside bank
+    let pingSwingPivot: Entity | undefined;
+    if (tileIdx === 8) {
+      pingSwingPivot = this.buildLingePing(root, riverStatic, tileIdx, -9.8, -14.5);
+    }
+
     mergeStaticRenderHierarchy(this.app, riverStatic);
 
-    return water;
+    return { waterEntity: water, pingSwingPivot };
+  }
+
+  /** Traditional 4-pole lashed bamboo Dashain swing (Linge Ping) with gently swinging rope seat. */
+  private buildLingePing(dynamicRoot: Entity, staticParent: Entity, tileIdx: number, x: number, z: number): Entity {
+    const landing = new Entity(`LingePingBase_${tileIdx}`);
+    landing.addComponent('render', { type: 'box' });
+    landing.setLocalScale(4.6, 2.0, 5.2);
+    landing.setLocalPosition(x, -1.35, z);
+    if (landing.render) landing.render.material = this.brickMat1;
+    staticParent.addChild(landing);
+
+    const coping = new Entity(`LingePingCoping_${tileIdx}`);
+    coping.addComponent('render', { type: 'box' });
+    coping.setLocalScale(4.9, 0.26, 5.5);
+    coping.setLocalPosition(x, -0.25, z);
+    if (coping.render) coping.render.material = this.stoneBalustradeMat;
+    staticParent.addChild(coping);
+
+    const frameHeight = 6.2;
+    const apexY = 0.0 + frameHeight;
+    const legs: [number, number, number, number][] = [
+      [-1.5, -1.2, 16, -12],
+      [-1.5, 1.2, -16, -12],
+      [1.5, -1.2, 16, 12],
+      [1.5, 1.2, -16, 12],
+    ];
+    for (let i = 0; i < legs.length; i++) {
+      const [bx, bz, rx, rz] = legs[i];
+      const pole = new Entity(`PingPole_${i}`);
+      pole.addComponent('render', { type: 'cylinder' });
+      pole.setLocalScale(0.16, frameHeight + 0.8, 0.16);
+      pole.setLocalPosition(x + bx * 0.55, apexY * 0.5, z + bz * 0.55);
+      pole.setLocalEulerAngles(rx, 0, rz);
+      if (pole.render) pole.render.material = this.ropeMat;
+      staticParent.addChild(pole);
+    }
+
+    const crossbar = new Entity(`PingCrossbar_${tileIdx}`);
+    crossbar.addComponent('render', { type: 'cylinder' });
+    crossbar.setLocalScale(0.18, 2.9, 0.18);
+    crossbar.setLocalPosition(x, apexY - 0.35, z);
+    crossbar.setLocalEulerAngles(0, 0, 90);
+    if (crossbar.render) crossbar.render.material = this.ropeMat;
+    staticParent.addChild(crossbar);
+
+    for (const s of [-0.75, 0.75]) {
+      const ribbon = new Entity(`PingRibbon_${s}`);
+      ribbon.addComponent('render', { type: 'box' });
+      ribbon.setLocalScale(0.24, 0.9, 0.18);
+      ribbon.setLocalPosition(x + s, apexY - 0.55, z);
+      if (ribbon.render) ribbon.render.material = s < 0 ? this.pennantMats[1] : this.pennantMats[0];
+      staticParent.addChild(ribbon);
+    }
+
+    // Dynamic swinging rope + seat pivot merged into 1 single non-shadow-casting draw call
+    const swingPivot = new Entity(`PingSwingPivot_${tileIdx}`);
+    swingPivot.setLocalPosition(x, apexY - 0.35, z);
+    dynamicRoot.addChild(swingPivot);
+
+    const ropeLen = 4.6;
+    for (const rx of [-0.45, 0.45]) {
+      const rope = new Entity(`PingRope_${rx}`);
+      rope.addComponent('render', { type: 'cylinder' });
+      rope.setLocalScale(0.05, ropeLen, 0.05);
+      rope.setLocalPosition(rx, -ropeLen / 2, 0);
+      if (rope.render) rope.render.material = this.timberMat;
+      swingPivot.addChild(rope);
+    }
+    const seat = new Entity('PingSeat');
+    seat.addComponent('render', { type: 'box' });
+    seat.setLocalScale(1.1, 0.12, 0.36);
+    seat.setLocalPosition(0, -ropeLen, 0);
+    if (seat.render) seat.render.material = this.timberMat;
+    swingPivot.addChild(seat);
+    mergeStaticRenderHierarchy(this.app, swingPivot);
+    if (swingPivot.render) {
+      swingPivot.render.castShadows = false;
+      swingPivot.render.receiveShadows = false;
+    }
+
+    return swingPivot;
   }
 
   private buildPrayerFlagSpan(root: Entity, tileIdx: number, zOffset: number): void {
@@ -1274,11 +1428,19 @@ export class RoadView {
       this.hillPineTargets.push({ treeRoot, scaleMult });
     };
 
-    buildPineTree(`PineL1_${tileIdx}`, -terraceDist - 4.3, 4.45, -5.0, 1.12, 15);
-    buildPineTree(`PineL2_${tileIdx}`, -terraceDist - 4.8, 4.45, -14.0, 1.25, 45);
-    buildPineTree(`PineL3_${tileIdx}`, -terraceDist - 4.4, 4.45, -23.0, 1.05, 75);
-    buildPineTree(`PineR1_${tileIdx}`, terraceDist + 4.3, 4.75, -8.0, 1.20, 30);
-    buildPineTree(`PineR2_${tileIdx}`, terraceDist + 5.0, 4.75, -18.0, 1.30, 60);
+    if (tileIdx !== 12 && tileIdx % 2 === 1) {
+      buildPineTree(`PineL1_${tileIdx}`, -terraceDist - 4.3, 4.45, -5.0, 1.12, 15);
+    } else if (tileIdx % 2 === 0 && tileIdx !== 12) {
+      buildPineTree(`PineL1_${tileIdx}`, -terraceDist - 4.3, 4.45, -5.0, 1.12, 15);
+      buildPineTree(`PineL2_${tileIdx}`, -terraceDist - 4.8, 4.45, -14.0, 1.25, 45);
+    }
+    buildPineTree(`PineL3_${tileIdx}`, -terraceDist - 4.4, 4.45, -24.0, 1.05, 75);
+    if (tileIdx % 2 === 1 || tileIdx === 12) {
+      buildPineTree(`PineR1_${tileIdx}`, terraceDist + 4.3, 4.75, -8.0, 1.20, 30);
+    }
+    if (tileIdx % 2 === 1) {
+      buildPineTree(`PineR2_${tileIdx}`, terraceDist + 5.0, 4.75, -18.0, 1.30, 60);
+    }
     buildPineTree(`PineR3_${tileIdx}`, terraceDist + 4.5, 4.75, -26.0, 1.08, 90);
 
     // 3. Rows of Gilded Bronze Prayer Wheels (Mani Khorlo)
@@ -1347,50 +1509,244 @@ export class RoadView {
     buildBrazier(`BrazierL_${tileIdx}`, -terraceDist + 0.35, -15.0);
     buildBrazier(`BrazierR_${tileIdx}`, terraceDist - 0.35, -15.0);
 
-    // 5. Distant Golden Mountain Stupa Silhouette (Swayambhu / Boudhanath Style Horizon)
-    this.buildDistantMountainStupa(root, tileIdx, -28.0);
+    // 5. Iconic Swayambhunath Hilltop Stupa (built prominently on open Hill vista tile 12)
+    if (tileIdx === 12) {
+      this.buildDistantMountainStupa(root, tileIdx, -22.0);
+    }
+
+    // Portal into the Himalayan Sacred Cave at the far end of the final open-hill tile (tileIdx = 13 -> ~356m)
+    if (tileIdx === 13) {
+      this.buildCaveMouthPortal(root, -26.5);
+    }
 
     return wheels;
   }
 
+  /** Carved Nepali limestone cave portal marking entry into Lakhey's Domain (355m–418m). */
+  private buildCaveMouthPortal(root: Entity, zPos: number): void {
+    const portal = new Entity('CaveMouthPortal');
+    portal.setLocalPosition(0, 0, zPos);
+    root.addChild(portal);
+
+    const portalStatic = new Entity('CaveMouthStatic');
+    portal.addChild(portalStatic);
+
+    for (const side of [-1, 1]) {
+      const cliff = new Entity(`CaveMouthWall_${side}`);
+      cliff.addComponent('render', { type: 'box' });
+      cliff.setLocalScale(3.6, 11.2, 5.5);
+      cliff.setLocalPosition(side * 6.0, 5.4, 0);
+      cliff.setLocalEulerAngles(0, side * -8, side * 7);
+      if (cliff.render) cliff.render.material = this.caveRockMat;
+      portalStatic.addChild(cliff);
+
+      const brazier = new Entity(`CaveEntranceDiyo_${side}`);
+      brazier.addComponent('render', { type: 'box' });
+      brazier.setLocalScale(0.55, 0.75, 0.55);
+      brazier.setLocalPosition(side * 4.2, 2.2, 2.2);
+      if (brazier.render) brazier.render.material = this.archLanternMat;
+      portalStatic.addChild(brazier);
+    }
+
+    // High craggy arch lintel well above runner camera (y = 8.8..11.2)
+    const archCenter = new Entity('CaveMouthLintel');
+    archCenter.addComponent('render', { type: 'box' });
+    archCenter.setLocalScale(14.5, 2.8, 5.2);
+    archCenter.setLocalPosition(0, 9.8, 0);
+    if (archCenter.render) archCenter.render.material = this.caveRockMat;
+    portalStatic.addChild(archCenter);
+
+    for (let s = 0; s < 5; s++) {
+      const fang = new Entity(`CaveMouthFang_${s}`);
+      fang.addComponent('render', { type: 'cone' });
+      const sx = -3.8 + s * 1.9;
+      fang.setLocalScale(1.1, 2.1 + (s % 2) * 0.6, 1.1);
+      fang.setLocalPosition(sx, 7.8, 0.4);
+      fang.setLocalEulerAngles(180, s * 25, 0);
+      if (fang.render) fang.render.material = this.boulderMat;
+      portalStatic.addChild(fang);
+    }
+
+    this.buildPrayerFlagSpan(portalStatic, 99, 2.6);
+    mergeStaticRenderHierarchy(this.app, portalStatic);
+    if (portalStatic.render) portalStatic.render.castShadows = false;
+  }
+
+  /** Sacred Cavern Gupha Scenery (360m–420m) inspired by Gupteshwor & Mahendra Gupha. */
+  private buildCaveScenery(root: Entity, tileIdx: number, roadWidth: number): void {
+    const caveStatic = new Entity(`CaveStatic_${tileIdx}`);
+    root.addChild(caveStatic);
+
+    const wallX = roadWidth / 2 + 1.85; // ~5.25 (clear of running lanes & roadside curbs)
+    // Flanking cavern cliff walls + angled limestone vault ceiling high above camera view (y = 9.8)
+    for (const side of [-1, 1]) {
+      const wall = new Entity(`CaveWall_${side}`);
+      wall.addComponent('render', { type: 'box' });
+      wall.setLocalScale(2.8, 10.5, this.TILE_LENGTH);
+      wall.setLocalPosition(side * wallX, 5.0, -this.TILE_LENGTH / 2);
+      wall.setLocalEulerAngles(0, 0, side * 9);
+      if (wall.render) wall.render.material = this.caveRockMat;
+      caveStatic.addChild(wall);
+
+      const ceilingShoulder = new Entity(`CaveVaultShoulder_${side}`);
+      ceilingShoulder.addComponent('render', { type: 'box' });
+      ceilingShoulder.setLocalScale(6.2, 2.2, this.TILE_LENGTH);
+      ceilingShoulder.setLocalPosition(side * 3.1, 9.8, -this.TILE_LENGTH / 2);
+      ceilingShoulder.setLocalEulerAngles(0, 0, side * 24);
+      if (ceilingShoulder.render) ceilingShoulder.render.material = this.caveRockMat;
+      caveStatic.addChild(ceilingShoulder);
+    }
+
+    const roofApex = new Entity('CaveVaultApex');
+    roofApex.addComponent('render', { type: 'box' });
+    roofApex.setLocalScale(9.5, 2.4, this.TILE_LENGTH);
+    roofApex.setLocalPosition(0, 10.6, -this.TILE_LENGTH / 2);
+    if (roofApex.render) roofApex.render.material = this.caveRockMat;
+    caveStatic.addChild(roofApex);
+
+    // Repeating limestone ribs, hanging stalactites (safely above y=6.8), stalagmites, and warm shrine Diyo lamps
+    const zSlices = [-5.0, -15.0, -25.0];
+    for (let idx = 0; idx < zSlices.length; idx++) {
+      const z = zSlices[idx];
+      for (const side of [-1, 1]) {
+        const rib = new Entity(`CaveRib_${idx}_${side}`);
+        rib.addComponent('render', { type: 'box' });
+        rib.setLocalScale(1.3, 9.5, 1.4);
+        rib.setLocalPosition(side * (wallX - 0.7), 4.6, z);
+        rib.setLocalEulerAngles(0, 12 * side, side * 10);
+        if (rib.render) rib.render.material = this.timberMat;
+        caveStatic.addChild(rib);
+
+        const stalagmite = new Entity(`Stalagmite_${idx}_${side}`);
+        stalagmite.addComponent('render', { type: 'cone' });
+        stalagmite.setLocalScale(0.95, 2.4 + (idx % 2) * 0.7, 0.95);
+        stalagmite.setLocalPosition(side * (roadWidth / 2 + 0.85), 1.1, z);
+        if (stalagmite.render) stalagmite.render.material = this.timberMat;
+        caveStatic.addChild(stalagmite);
+
+        const stalactite = new Entity(`Stalactite_${idx}_${side}`);
+        stalactite.addComponent('render', { type: 'cone' });
+        stalactite.setLocalScale(0.85, 2.5 + ((idx + 1) % 2) * 0.7, 0.85);
+        stalactite.setLocalPosition(side * 2.5, 8.2, z - 1.5);
+        stalactite.setLocalEulerAngles(180, idx * 35, 0);
+        if (stalactite.render) stalactite.render.material = this.timberMat;
+        caveStatic.addChild(stalactite);
+      }
+
+      // Nepali Cave Shrine Niches & Butter Lamp Alcoves
+      const shrineSide = idx % 2 === 0 ? -1 : 1;
+      const shrinePlinth = new Entity(`CaveShrine_${idx}`);
+      shrinePlinth.addComponent('render', { type: 'box' });
+      shrinePlinth.setLocalScale(0.7, 1.1, 0.7);
+      shrinePlinth.setLocalPosition(shrineSide * (roadWidth / 2 + 0.55), 0.55, z + 2.2);
+      if (shrinePlinth.render) shrinePlinth.render.material = this.boulderMat;
+      caveStatic.addChild(shrinePlinth);
+
+      const diyo = new Entity(`CaveDiyo_${idx}`);
+      diyo.addComponent('render', { type: 'cylinder' });
+      diyo.setLocalScale(0.32, 0.24, 0.32);
+      diyo.setLocalPosition(shrineSide * (roadWidth / 2 + 0.55), 1.22, z + 2.2);
+      if (diyo.render) diyo.render.material = this.archLanternMat;
+      caveStatic.addChild(diyo);
+
+      const shrineChaityaBase = new Entity(`CaveChaityaBase_${idx}`);
+      shrineChaityaBase.addComponent('render', { type: 'box' });
+      shrineChaityaBase.setLocalScale(0.65, 0.72, 0.65);
+      shrineChaityaBase.setLocalPosition(-shrineSide * (roadWidth / 2 + 0.55), 0.36, z + 2.2);
+      if (shrineChaityaBase.render) shrineChaityaBase.render.material = this.boulderMat;
+      caveStatic.addChild(shrineChaityaBase);
+
+      const shrineChaitya = new Entity(`CaveChaitya_${idx}`);
+      shrineChaitya.addComponent('render', { type: 'cone' });
+      shrineChaitya.setLocalScale(0.46, 0.90, 0.46);
+      shrineChaitya.setLocalPosition(-shrineSide * (roadWidth / 2 + 0.55), 1.15, z + 2.2);
+      if (shrineChaitya.render) shrineChaitya.render.material = this.pennantMats[1];
+      caveStatic.addChild(shrineChaitya);
+    }
+
+    mergeStaticRenderHierarchy(this.app, caveStatic);
+    if (caveStatic.render) caveStatic.render.castShadows = false;
+  }
+
   private buildDistantMountainStupa(root: Entity, tileIdx: number, zOffset: number): void {
     const stupaRoot = new Entity(`DistantStupa_${tileIdx}`);
-    // Flank placement crowning the high mountain ridge
-    const flankX = (tileIdx % 2 === 0) ? 24.0 : -24.0;
-    stupaRoot.setLocalPosition(flankX, 10.0, zOffset);
+    // Prominent hillside mound framing left/right vistas clearly on both desktop & mobile
+    const side = tileIdx === 12 ? -1 : (tileIdx % 2 === 0 ? 1 : -1);
+    const flankX = side * 13.6;
+    stupaRoot.setLocalPosition(flankX, 4.6, zOffset);
+    stupaRoot.setLocalEulerAngles(0, side * -10, 0);
     root.addChild(stupaRoot);
 
-    // Stepped Square Base Plinth
-    const base = new Entity('StupaBase');
-    base.addComponent('render', { type: 'box' });
-    base.setLocalScale(8.0, 2.0, 8.0);
-    base.setLocalPosition(0, 1.0, 0);
-    if (base.render) base.render.material = this.mossStoneMat;
-    stupaRoot.addChild(base);
+    const staticGroup = new Entity(`SwayambhuStatic_${tileIdx}`);
+    stupaRoot.addChild(staticGroup);
 
-    // Massive Hemispherical Stupa Dome (Garbha)
-    const dome = new Entity('StupaDome');
-    dome.addComponent('render', { type: 'cylinder' });
-    dome.setLocalScale(6.5, 3.5, 6.5);
-    dome.setLocalPosition(0, 3.75, 0);
-    if (dome.render) dome.render.material = this.curbLipMat;
-    stupaRoot.addChild(dome);
+    // Hilltop stone sanctuary platform & eastern Swayambhu staircase
+    const hillBase = new Entity('SwayambhuHillBase');
+    hillBase.addComponent('render', { type: 'box' });
+    hillBase.setLocalScale(9.6, 2.2, 9.6);
+    hillBase.setLocalPosition(0, 0.6, 0);
+    if (hillBase.render) hillBase.render.material = this.mossStoneMat;
+    staticGroup.addChild(hillBase);
 
-    // Harmika Cube (All-Seeing Wisdom Eyes)
-    const harmika = new Entity('Harmika');
+    for (let st = 0; st < 7; st++) {
+      const stair = new Entity(`SwayambhuStep_${st}`);
+      stair.addComponent('render', { type: 'box' });
+      stair.setLocalScale(2.6, 0.35, 0.65);
+      stair.setLocalPosition(-side * (4.2 + st * 0.42), 1.45 - st * 0.35, 0);
+      if (stair.render) stair.render.material = this.curbLipMat;
+      staticGroup.addChild(stair);
+    }
+
+    // Whitewashed Hemispherical Garbha Dome (reuses shared cream material to avoid extra batching slots)
+    const dome = new Entity('SwayambhuDome');
+    dome.addComponent('render', { type: 'sphere' });
+    dome.setLocalScale(6.6, 4.6, 6.6);
+    dome.setLocalPosition(0, 3.2, 0);
+    if (dome.render) dome.render.material = this.pennantMats[3];
+    staticGroup.addChild(dome);
+
+    // Golden Harmika Cube with Custom All-Seeing Wisdom Eyes
+    const harmika = new Entity('HarmikaWisdomEyes');
     harmika.addComponent('render', { type: 'box' });
-    harmika.setLocalScale(3.2, 1.8, 3.2);
-    harmika.setLocalPosition(0, 6.4, 0);
-    if (harmika.render) harmika.render.material = this.goldGajurMat;
-    stupaRoot.addChild(harmika);
+    harmika.setLocalScale(2.5, 1.5, 2.5);
+    harmika.setLocalPosition(0, 5.75, 0);
+    if (harmika.render) harmika.render.material = this.swayambhuEyesMat;
+    staticGroup.addChild(harmika);
 
-    // Conical Tiered Golden Spire (13 Bhumis to Nirvana)
-    const spire = new Entity('Spire');
-    spire.addComponent('render', { type: 'cone' });
-    spire.setLocalScale(2.6, 5.5, 2.6);
-    spire.setLocalPosition(0, 10.0, 0);
-    if (spire.render) spire.render.material = this.goldGajurMat;
-    stupaRoot.addChild(spire);
+    // Stepped 13-Tier Conical Golden Spire (Chakravali) & Parasol Gajur
+    const tierHeights = [6.9, 7.7, 8.5, 9.4];
+    const tierWidths = [2.3, 1.8, 1.3, 0.85];
+    for (let t = 0; t < tierHeights.length; t++) {
+      const tier = new Entity(`SpireTier_${t}`);
+      tier.addComponent('render', { type: 'cylinder' });
+      tier.setLocalScale(tierWidths[t], 0.72, tierWidths[t]);
+      tier.setLocalPosition(0, tierHeights[t], 0);
+      if (tier.render) tier.render.material = this.goldGajurMat;
+      staticGroup.addChild(tier);
+    }
+    const spireCap = new Entity('SpireCap');
+    spireCap.addComponent('render', { type: 'cone' });
+    spireCap.setLocalScale(0.95, 1.7, 0.95);
+    spireCap.setLocalPosition(0, 10.6, 0);
+    if (spireCap.render) spireCap.render.material = this.goldGajurMat;
+    staticGroup.addChild(spireCap);
+
+    // Radiating Lung-ta Prayer Flags fanning from spire apex down to courtyard poles
+    for (let f = 0; f < 4; f++) {
+      const ang = (f / 4) * Math.PI * 2 + 0.4;
+      const sx = Math.cos(ang) * 2.2;
+      const sz = Math.sin(ang) * 2.2;
+      const flagStr = new Entity(`SwayambhuFlags_${f}`);
+      flagStr.addComponent('render', { type: 'box' });
+      flagStr.setLocalScale(0.18, 0.28, 4.8);
+      flagStr.setLocalPosition(sx, 7.6, sz);
+      flagStr.setLocalEulerAngles(36, (-ang * 180) / Math.PI + 90, 0);
+      if (flagStr.render) flagStr.render.material = this.prayerFlagMats[f % this.prayerFlagMats.length];
+      staticGroup.addChild(flagStr);
+    }
+
+    mergeStaticRenderHierarchy(this.app, staticGroup);
+    if (staticGroup.render) staticGroup.render.castShadows = false;
   }
 
   // --- BUILD CEREMONIAL TORANA GATEWAY ARCH ---
@@ -1574,9 +1930,11 @@ export class RoadView {
     const cycleDist = effectiveCenterDist % RoadView.TOTAL_CYCLE_LENGTH;
     const biomeIdx = Math.floor(cycleDist / RoadView.BIOME_LENGTH);
 
+    const isCave = (biomeIdx === 2 && cycleDist >= 360);
     tile.durbarRoot.enabled = (biomeIdx === 0);
     tile.riverRoot.enabled = (biomeIdx === 1);
-    tile.hillRoot.enabled = (biomeIdx === 2);
+    tile.hillRoot.enabled = (biomeIdx === 2 && !isCave);
+    tile.caveRoot.enabled = isCave;
 
     // Check if a 140m milestone falls within (tileStartDist, tileEndDist]
     const tileStartDist = tileDistance;
@@ -1708,14 +2066,44 @@ export class RoadView {
     this.animTime += dt;
     this.streetArt.update(dt, playerZ);
 
+    const dist = Math.max(0, -playerZ);
+    const cycleDist = ((dist % RoadView.TOTAL_CYCLE_LENGTH) + RoadView.TOTAL_CYCLE_LENGTH) % RoadView.TOTAL_CYCLE_LENGTH;
+    const biomeIdx = Math.floor(cycleDist / RoadView.BIOME_LENGTH);
+    const isDurbar = biomeIdx === 0;
+    const isInCave = biomeIdx === 2 && cycleDist >= 355;
+
     // Horizon stepped Nyatapola silhouette tracks far ahead during Durbar Royal Alley stretches
     if (this.horizonPagodaRoot) {
-      const dist = Math.max(0, -playerZ);
-      const cycleDist = ((dist % RoadView.TOTAL_CYCLE_LENGTH) + RoadView.TOTAL_CYCLE_LENGTH) % RoadView.TOTAL_CYCLE_LENGTH;
-      const isDurbar = Math.floor(cycleDist / RoadView.BIOME_LENGTH) === 0;
       this.horizonPagodaRoot.enabled = isDurbar;
       if (isDurbar) {
         this.horizonPagodaRoot.setPosition(-1.4, 0, playerZ - 108.0);
+      }
+    }
+
+    // Iconic snow-capped Mt. Sagarmatha massif rises across the open valley & hill horizon
+    if (this.horizonSagarmathaRoot) {
+      const showEverest = !isDurbar && !isInCave;
+      this.horizonSagarmathaRoot.enabled = showEverest;
+      if (showEverest) {
+        this.horizonSagarmathaRoot.setPosition(0, 0, playerZ - 115.0);
+      }
+    }
+
+    // Floating festival Changa kites in upper twilight sky (Durbar & River Causeway)
+    if (this.flyingKitesRoot) {
+      const showKites = biomeIdx === 0;
+      this.flyingKitesRoot.enabled = showKites;
+      if (showKites) {
+        for (const k of this.flyingKites) {
+          const sx = k.baseX + Math.sin(this.animTime * 0.9 + k.phase) * 1.4;
+          const sy = k.baseY + Math.cos(this.animTime * 1.3 + k.phase) * 0.55;
+          k.root.setPosition(sx, sy, playerZ + k.zOffset);
+          k.root.setEulerAngles(
+            76 + Math.sin(this.animTime * 1.5 + k.phase) * 8,
+            Math.sin(this.animTime * 1.1 + k.phase) * 14,
+            Math.sin(this.animTime * 0.8 + k.phase) * 10
+          );
+        }
       }
     }
 
@@ -1731,6 +2119,11 @@ export class RoadView {
         }
       }
 
+      // Gently swing the Dashain Linge Ping bamboo swings along active riverbank tiles
+      if (tile.riverRoot.enabled && tile.pingSwingPivot) {
+        tile.pingSwingPivot.setLocalEulerAngles(Math.sin(this.animTime * 2.1 + tileIndex) * 20, 0, 0);
+      }
+
       // Subtle sacred river ripple and water current motion
       if (tile.riverRoot.enabled && tile.waterPlane) {
         const rippleX = Math.sin(this.animTime * 0.75 + tileZ * 0.05) * 0.25;
@@ -1738,8 +2131,9 @@ export class RoadView {
         tile.waterPlane.setLocalPosition(rippleX, rippleY, -this.TILE_LENGTH / 2);
       }
 
-      // If tile is more than two tile lengths behind the player, recycle it ahead
-      if (tileIndex >= this.INTRO_TILE_COUNT && tileZ - playerZ > this.TILE_LENGTH * 2.2) {
+      // If tile is more than two tile lengths behind the player, loop forward cleanly (handles debug jumps too)
+      let recycleSteps = 0;
+      while (tileIndex >= this.INTRO_TILE_COUNT && tile.root.getPosition().z - playerZ > this.TILE_LENGTH * 2.2 && recycleSteps++ < this.TILE_COUNT) {
         let frontZ = 0;
         for (const other of this.tiles) {
           const oz = other.root.getPosition().z;
@@ -2307,18 +2701,18 @@ export class RoadView {
       root.addChild(e);
     };
 
-    // Stepped stone plinth terraces
-    addPart('HP_Plinth1', 'box', [13.5, 1.4, 13.5], [0, 0.7, 0], this.curbMat);
-    addPart('HP_Plinth2', 'box', [11.2, 1.4, 11.2], [0, 2.1, 0], this.curbMat);
-    addPart('HP_Plinth3', 'box', [9.0, 1.3, 9.0], [0, 3.45, 0], this.curbLipMat);
+    // Stepped stone plinth terraces (compact 3-material horizon silhouette so far temple stays ultra light on draw calls)
+    addPart('HP_Plinth1', 'box', [13.5, 1.4, 13.5], [0, 0.7, 0], this.roofMat);
+    addPart('HP_Plinth2', 'box', [11.2, 1.4, 11.2], [0, 2.1, 0], this.roofMat);
+    addPart('HP_Plinth3', 'box', [9.0, 1.3, 9.0], [0, 3.45, 0], this.roofMat);
 
     // 5 Stepped pagoda cores and overhanging roofs
     const tiers = [
-      { y: 5.8, roofW: 11.4, coreW: 7.4, h: 3.1, mat: this.brickMat2 },
+      { y: 5.8, roofW: 11.4, coreW: 7.4, h: 3.1, mat: this.brickMat1 },
       { y: 9.0, roofW: 9.4, coreW: 6.0, h: 2.7, mat: this.brickMat1 },
-      { y: 11.9, roofW: 7.6, coreW: 4.8, h: 2.3, mat: this.brickMat2 },
-      { y: 14.4, roofW: 5.8, coreW: 3.6, h: 2.0, mat: this.timberMat },
-      { y: 16.6, roofW: 4.1, coreW: 2.4, h: 1.7, mat: this.timberMat },
+      { y: 11.9, roofW: 7.6, coreW: 4.8, h: 2.3, mat: this.brickMat1 },
+      { y: 14.4, roofW: 5.8, coreW: 3.6, h: 2.0, mat: this.roofMat },
+      { y: 16.6, roofW: 4.1, coreW: 2.4, h: 1.7, mat: this.roofMat },
     ];
     for (let i = 0; i < tiers.length; i++) {
       const t = tiers[i];
@@ -2328,9 +2722,205 @@ export class RoadView {
 
     // Golden pinnacle & sanctuary lantern dot
     addPart('HP_Spire', 'cone', [0.85, 2.6, 0.85], [0, 18.4, 0], this.goldGajurMat);
-    addPart('HP_Glow', 'box', [1.4, 1.4, 0.2], [0, 4.9, 3.72], this.archLanternMat);
+    addPart('HP_Glow', 'box', [1.4, 1.4, 0.2], [0, 4.9, 3.72], this.goldGajurMat);
 
     mergeStaticRenderHierarchy(this.app, root);
+    if (root.render) {
+      root.render.castShadows = false;
+      root.render.receiveShadows = false;
+    }
+  }
+
+  /** Creates Swayambhunath All-Seeing Wisdom Eyes + Nepali nose symbol (एक) + third eye texture. */
+  private createSwayambhuEyesMaterial(): StandardMaterial {
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    // Golden Harmika backdrop
+    ctx.fillStyle = '#E8B73B';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.strokeStyle = '#9D6A12';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, 122, 122);
+
+    // Calm arched brows
+    ctx.strokeStyle = '#141B4D';
+    ctx.lineWidth = 5;
+    for (const ex of [38, 90]) {
+      ctx.beginPath();
+      ctx.moveTo(ex - 18, 42);
+      ctx.quadraticCurveTo(ex, 28, ex + 18, 40);
+      ctx.stroke();
+
+      // White eye sclera
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.ellipse(ex, 54, 15, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#141B4D';
+      ctx.stroke();
+
+      // Serene deep sapphire iris
+      ctx.fillStyle = '#1C3D8C';
+      ctx.beginPath();
+      ctx.arc(ex, 54, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crimson & gold Urna (Third Eye)
+    ctx.fillStyle = '#B81D24';
+    ctx.beginPath();
+    ctx.arc(64, 30, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FBE28A';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Curly Nepali '1' (एक) nose symbol beneath the eyes
+    ctx.strokeStyle = '#141B4D';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(64, 72, 7, Math.PI * 0.2, Math.PI * 1.9);
+    ctx.quadraticCurveTo(56, 86, 65, 98);
+    ctx.stroke();
+
+    const tex = new Texture(this.app.graphicsDevice, {
+      width: 128,
+      height: 128,
+      format: PIXELFORMAT_RGBA8,
+      mipmaps: true,
+    });
+    tex.setSource(canvas);
+
+    const mat = new StandardMaterial();
+    mat.name = 'SwayambhuEyesMat';
+    mat.diffuseMap = tex;
+    mat.diffuse = new Color(1, 1, 1);
+    mat.emissive = new Color(0.28, 0.22, 0.06);
+    mat.gloss = 0.65;
+    mat.update();
+    return mat;
+  }
+
+  /** Creates vibrant Nepali festival Changa paper diamond kite sprite material. */
+  private createKiteMaterial(): StandardMaterial {
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, 128, 128);
+
+    // Classic Nepali Changa diamond with vibrant quarters
+    const drawDiamond = (color: string, pts: [number, number][]) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawDiamond('#E23434', [[64, 10], [108, 48], [64, 48]]);
+    drawDiamond('#F4B41A', [[64, 10], [64, 48], [20, 48]]);
+    drawDiamond('#168C84', [[20, 48], [64, 48], [64, 92]]);
+    drawDiamond('#F4EDE0', [[64, 48], [108, 48], [64, 92]]);
+
+    // Crescent paper stabilizer tail (Phurka)
+    drawDiamond('#E23434', [[64, 90], [78, 120], [50, 120]]);
+
+    // Bamboo bow & spine lines
+    ctx.strokeStyle = '#2B1B12';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(64, 10);
+    ctx.lineTo(64, 92);
+    ctx.moveTo(20, 48);
+    ctx.quadraticCurveTo(64, 24, 108, 48);
+    ctx.stroke();
+
+    const tex = new Texture(this.app.graphicsDevice, {
+      width: 128,
+      height: 128,
+      format: PIXELFORMAT_RGBA8,
+      mipmaps: false,
+      addressU: ADDRESS_CLAMP_TO_EDGE,
+      addressV: ADDRESS_CLAMP_TO_EDGE,
+    });
+    tex.setSource(canvas);
+
+    const mat = new StandardMaterial();
+    mat.name = 'NepaliKiteMat';
+    mat.diffuseMap = tex;
+    mat.emissiveMap = tex;
+    mat.emissive = new Color(0.55, 0.48, 0.42);
+    mat.opacityMap = tex;
+    mat.opacityMapChannel = 'a';
+    mat.alphaTest = 0.25;
+    mat.cull = CULLFACE_NONE;
+    mat.useLighting = false;
+    mat.update();
+    return mat;
+  }
+
+  /** Builds the towering snow-capped Mt. Sagarmatha massif rising behind River & Hill passes. */
+  private buildHorizonSagarmatha(): void {
+    const root = new Entity('HorizonSagarmatha_Main');
+    root.setPosition(0, 0, -112.0);
+    this.rootEntity.addChild(root);
+    this.horizonSagarmathaRoot = root;
+
+    const addPeak = (name: string, type: 'cone' | 'box', scale: [number, number, number], pos: [number, number, number], rotY: number, mat: StandardMaterial) => {
+      const e = new Entity(name);
+      e.addComponent('render', { type });
+      e.setLocalScale(scale[0], scale[1], scale[2]);
+      e.setLocalPosition(pos[0], pos[1], pos[2]);
+      e.setLocalEulerAngles(0, rotY, 0);
+      if (e.render) e.render.material = mat;
+      root.addChild(e);
+    };
+
+    // Broad dark Himalayan foothills & ridge spine spanning full valley horizon (grounds mountains seamlessly)
+    addPeak('FoothillSpineW', 'cone', [54, 18, 30], [-36, 8.0, 6], 20, this.sagarmathaRockMat);
+    addPeak('FoothillSpineC', 'cone', [66, 20, 34], [0, 9.0, 5], 12, this.sagarmathaRockMat);
+    addPeak('FoothillSpineE', 'cone', [54, 19, 30], [38, 8.5, 6], -18, this.sagarmathaRockMat);
+
+    // Central Mt. Sagarmatha massif: rugged granite base + snugly seated summit glacier facet
+    addPeak('SagarmathaBaseRock', 'cone', [58, 29, 32], [1.5, 13.5, 0], 26, this.sagarmathaRockMat);
+    addPeak('SagarmathaSnowCap', 'cone', [18, 12.5, 12], [1.5, 22.0, 0.4], 26, this.sagarmathaSnowMat);
+    addPeak('SagarmathaGlacierSpur', 'cone', [16, 16, 12], [-5.5, 16.5, 3.2], -12, this.sagarmathaRockMat);
+
+    // Flanking Nuptse (west) & Lhotse (east) ridges anchored deep into foothills
+    addPeak('NuptseRock', 'cone', [48, 22, 28], [-23, 10.5, 3.5], -14, this.sagarmathaRockMat);
+    addPeak('NuptseSnow', 'cone', [13, 8.5, 9], [-23, 17.0, 3.8], -14, this.sagarmathaSnowMat);
+    addPeak('LhotseRock', 'cone', [50, 23, 28], [25, 11.0, 3.0], 24, this.sagarmathaRockMat);
+    addPeak('LhotseSnow', 'cone', [14, 9.5, 10], [25, 17.6, 3.4], 24, this.sagarmathaSnowMat);
+
+    mergeStaticRenderHierarchy(this.app, root);
+    if (root.render) root.render.castShadows = false;
+    root.enabled = false;
+  }
+
+  /** Places 3 light animated Nepali Changa kites gently bobbing high across the twilight sky. */
+  private buildFlyingKites(): void {
+    const root = new Entity('FlyingKites_Main');
+    this.rootEntity.addChild(root);
+    this.flyingKitesRoot = root;
+
+    const specs = [
+      { baseX: -5.4, baseY: 9.8, zOffset: -30.0, phase: 0.4, scale: 1.45 },
+      { baseX: 4.6, baseY: 11.6, zOffset: -46.0, phase: 2.3, scale: 1.65 },
+    ];
+    for (let i = 0; i < specs.length; i++) {
+      const sp = specs[i];
+      const k = new Entity(`ChangaKite_${i}`);
+      k.addComponent('render', { type: 'plane', castShadows: false, receiveShadows: false });
+      k.setLocalScale(sp.scale, 1.0, sp.scale);
+      k.setLocalEulerAngles(80, 0, 0);
+      if (k.render) k.render.material = this.kiteMat;
+      root.addChild(k);
+      this.flyingKites.push({ root: k, baseX: sp.baseX, baseY: sp.baseY, zOffset: sp.zOffset, phase: sp.phase });
+    }
   }
 
   // --- T020: BACKGROUND PROCESSION SPECTACLE (THE RATHS OF INDRA JATRA) ---

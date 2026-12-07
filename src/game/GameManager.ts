@@ -83,8 +83,9 @@ export class GameManager {
   private lastInputText = 'Initialized (Ready to Run)';
   private caughtSequenceTimer = 0;
   public static readonly CAUGHT_DURATION = 2.6;
-  // T061: Pulu Kisi hit sequence (with multiple stylized clash outcomes)
+  // T061: Pulu Kisi hit sequence (with multiple stylized clash outcomes) & Himalayan River sweep
   private flungByPulu = false;
+  private caughtByRiver = false;
   private flungAtZ = 0;
   private flungSpeed = 10.5;
   private puluClashStyle: PuluClashStyle = 'FLY_SIDE';
@@ -265,6 +266,38 @@ export class GameManager {
           rathVariant: fp.variant,
         };
       }
+    });
+
+    this.obstacleManager.onRiverApproach(() => {
+      if (this.state === 'RUNNING') {
+        this.sound.playWaterSplash();
+        this.activeSkillCallout = {
+          type: 'RIVER_APPROACH',
+          title: '🌊 RUSHING RIVER SURGE!',
+          subtitle: 'Time your JUMP cleanly across the turquoise channel!',
+          points: 0,
+          multiplier: this.scoreManager.getMultiplier(),
+          timestamp: performance.now(),
+        };
+      }
+    });
+
+    this.obstacleManager.onBridgeApproach((lane) => {
+      if (this.state === 'RUNNING') {
+        const laneName = lane === -1 ? 'LEFT' : lane === 1 ? 'RIGHT' : 'CENTER';
+        this.activeSkillCallout = {
+          type: 'SINGLE_BRIDGE_ENTER',
+          title: `🌉 SINGLE-LANE BRIDGE · GO ${laneName}!`,
+          subtitle: 'Steer onto the suspension deck — Jump & Slide only!',
+          points: 0,
+          multiplier: this.scoreManager.getMultiplier(),
+          timestamp: performance.now(),
+        };
+      }
+    });
+
+    this.obstacleManager.onSingleBridgeSpawn((bridgeLane, startZ) => {
+      this.collectibleManager.spawnGroundTrail(bridgeLane, startZ + 11.5, 5);
     });
 
     // Hook distant chariot procession spectacle audio (Dhime drum & Bhusya bronze cymbals)
@@ -459,7 +492,14 @@ export class GameManager {
       this.caughtSequenceTimer -= effectiveDt;
       const progress = Math.min(1.0, 1.0 - Math.max(0, this.caughtSequenceTimer / GameManager.CAUGHT_DURATION));
 
-      if (this.flungByPulu) {
+      if (this.caughtByRiver) {
+        this.player.updateSweptByRiver(progress);
+        this.guardian.update(effectiveDt, this.guardian.getX(), this.flungAtZ, false);
+        if (Math.random() < Math.min(1, 0.35 * effectiveDt * 60)) {
+          this.fx.emitWaterSplash(this.player.getX(), 0.08, this.player.getZ());
+        }
+        this.obstacleManager.update(effectiveDt, this.flungAtZ, this.flungSpeed, this.player.getX());
+      } else if (this.flungByPulu) {
         const wasFlying = this.player.getCaughtProgress() < 0.55;
         this.player.updatePuluClash(effectiveDt, progress, this.guardian.getX());
         if (this.puluClashStyle === 'FLY_SIDE') {
@@ -598,6 +638,10 @@ export class GameManager {
 
       this.obstacleManager.update(effectiveDt, this.player.getZ(), dynamicSpeed, this.player.getX());
 
+      // Single-Lane Jholunge Bridge lane lock (keeps runner strictly on the plank deck so only Jump/Slide apply)
+      const bridgeStatus = this.obstacleManager.getBridgeStatus(this.player.getZ());
+      this.player.setAllowedLaneLock(bridgeStatus.onBridge ? bridgeStatus.bridgeLane : null);
+
       // Update combo multiplier timer decay
       this.scoreManager.update(effectiveDt);
 
@@ -728,6 +772,23 @@ export class GameManager {
             this.guardian.pushBack(1.1); // Dashing past Pulu Kisi outpaces Lakhey
             if (this.guardian.getFollowDistance() >= 4.4) this.sound.playGuardianOutpaced();
           }
+        } else if (skill.type === 'RIVER_CLEARED') {
+          title = '🌊 RIVER SURGE LEAP!';
+          subtitle = '+75 Clean Water Clearance';
+          pts = 75;
+          this.sound.playWaterSplash();
+          this.sound.playCleanVaultCallout();
+          this.triggerHitstop(0.06, 0.45);
+          this.player.triggerCameraShake(0.032, 0.12);
+          this.fx.emitWaterSplash(this.player.getX(), 0.05, this.player.getZ());
+          this.guardian.pushBack(0.75);
+        } else if (skill.type === 'SINGLE_BRIDGE_CLEARED') {
+          title = '🌉 BRIDGE CROSSED!';
+          subtitle = '+120 Single-Lane Mastery';
+          pts = 120;
+          this.sound.playNearMissCallout();
+          this.player.triggerCheer();
+          this.guardian.pushBack(0.95);
         } else if (
           skill.type === 'RATH_ROPE_VAULT' ||
           skill.type === 'RATH_HAUL_SURGE' ||
@@ -992,7 +1053,8 @@ export class GameManager {
         this.player.getY(),
         this.player.getZ(),
         this.obstacleManager.getActiveObstacles(),
-        this.obstacleManager.getRunwayRathFootprint()
+        this.obstacleManager.getRunwayRathFootprint(),
+        this.obstacleManager.getActiveBridgeFootprint()
       );
 
       if (coinResult.collectedCount > 0) {
@@ -1139,17 +1201,31 @@ export class GameManager {
       if (hit) {
         if (this.shieldGraceTimer > 0) {
           // Protected contacts must not leave a solid-looking object in Tuku's path.
-          this.obstacleManager.clearShieldHit(hit.obstacle, hit.obstacleType);
+          this.obstacleManager.clearShieldHit(hit.obstacle, hit.obstacleType, hit.specialCollision);
+          if (hit.obstacleType === 'RIVER_GAP' && hit.specialCollision?.fromBridgeEdge) {
+            const st = this.obstacleManager.getBridgeStatus(this.player.getZ());
+            if (st.active) {
+              this.player.snapToLane(st.bridgeLane);
+              this.player.setAllowedLaneLock(st.bridgeLane);
+            }
+          }
         } else if (this.prasadShieldActive) {
           // Shield feedback must preserve the run/action pose and normal movement clock.
-          this.obstacleManager.clearShieldHit(hit.obstacle, hit.obstacleType);
+          this.obstacleManager.clearShieldHit(hit.obstacle, hit.obstacleType, hit.specialCollision);
 
           if (hit.obstacleType === 'ROLLING_MATKA') {
             this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
             this.sound.playPotSmash();
-          } else if (hit.obstacleType === 'GHAT_STEPS') {
+          } else if (hit.obstacleType === 'GHAT_STEPS' || hit.obstacleType === 'RIVER_GAP') {
             this.fx.emitWaterSplash(this.player.getX(), 0.1, this.player.getZ());
             this.sound.playWaterSplash();
+            if (hit.specialCollision?.fromBridgeEdge) {
+              const st = this.obstacleManager.getBridgeStatus(this.player.getZ());
+              if (st.active) {
+                this.player.snapToLane(st.bridgeLane);
+                this.player.setAllowedLaneLock(st.bridgeLane);
+              }
+            }
           } else if (hit.obstacleType === 'BRIDGE_ROPE') {
             this.sound.playBridgeRopeSound();
           } else if (hit.obstacleType === 'RATH_PROCESSION') {
@@ -1164,7 +1240,7 @@ export class GameManager {
           if (hit.obstacleType === 'ROLLING_MATKA') {
             this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
             this.sound.playPotSmash();
-          } else if (hit.obstacleType === 'GHAT_STEPS') {
+          } else if (hit.obstacleType === 'GHAT_STEPS' || hit.obstacleType === 'RIVER_GAP') {
             this.fx.emitWaterSplash(this.player.getX(), 0.1, this.player.getZ());
             this.sound.playWaterSplash();
           } else if (hit.obstacleType === 'BRIDGE_ROPE') {
@@ -1282,9 +1358,19 @@ export class GameManager {
     meta?: { rathVariant?: RathVariant; rathSubCause?: 'BODY' | 'HAUL_ROPE'; puluMode?: 'CROSS' | 'CHARGE' }
   ): void {
     this.inLakheyDomain = false;
+    this.player.setAllowedLaneLock(null);
     if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
+    this.caughtByRiver = cause === 'RIVER_GAP';
     this.flungByPulu = cause === 'PULU_KISI_CROSSING';
-    if (this.flungByPulu) {
+    if (this.caughtByRiver) {
+      const x = this.player.getX();
+      const dir: -1 | 1 = x >= 0 ? 1 : -1;
+      this.flungAtZ = this.player.getZ();
+      this.flungSpeed = this.player.getSpeed();
+      this.player.triggerRiverSweep(dir);
+      this.sound.playWaterSplash();
+      this.fx.emitWaterSplash(x, 0.2, this.flungAtZ);
+    } else if (this.flungByPulu) {
       const x = this.player.getX();
       const dir: -1 | 1 = x > 0.5 ? 1 : (x < -0.5 ? -1 : (this.player.getTelemetry().targetLane < 0 ? -1 : 1));
       this.flungAtZ = this.player.getZ();
@@ -1457,6 +1543,7 @@ export class GameManager {
     this.timeScale = 1.0;
     this.caughtSequenceTimer = 0;
     this.flungByPulu = false;
+    this.caughtByRiver = false;
     this.inLakheyDomain = false;
     if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
     this.pendingGameOverData = undefined;
@@ -1506,6 +1593,7 @@ export class GameManager {
     this.timeScale = 1.0;
     this.caughtSequenceTimer = 0;
     this.flungByPulu = false;
+    this.caughtByRiver = false;
     this.inLakheyDomain = false;
     if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
     this.pendingGameOverData = undefined;

@@ -295,7 +295,8 @@ export class CollectibleManager {
     playerY: number,
     playerZ: number,
     activeObstacles: ActiveObstacle[] = [],
-    rathFootprint: RunwayRathFootprint | null = null
+    rathFootprint: RunwayRathFootprint | null = null,
+    bridgeFootprint: { startZ: number; endZ: number; bridgeLane: LaneIndex } | null = null
   ): CoinUpdateResult {
     let collectedCount = 0;
     const collectedPositions: Vec3[] = [];
@@ -436,7 +437,7 @@ export class CollectibleManager {
     // 2. Spawn upcoming formations ahead of runner
     const spawnLookaheadDistance = 65.0;
     while (this.nextSpawnZ > playerZ - spawnLookaheadDistance) {
-      this.spawnCoinPattern(this.nextSpawnZ, activeObstacles, rathFootprint);
+      this.spawnCoinPattern(this.nextSpawnZ, activeObstacles, rathFootprint, bridgeFootprint);
       this.nextSpawnZ -= this.spawnSpacing;
     }
 
@@ -450,7 +451,12 @@ export class CollectibleManager {
     };
   }
 
-  private spawnCoinPattern(z: number, activeObstacles: ActiveObstacle[], rathFootprint: RunwayRathFootprint | null = null): void {
+  private spawnCoinPattern(
+    z: number,
+    activeObstacles: ActiveObstacle[],
+    rathFootprint: RunwayRathFootprint | null = null,
+    bridgeFootprint: { startZ: number; endZ: number; bridgeLane: LaneIndex } | null = null
+  ): void {
     // Check if there is a stationary low hurdle near this Z with clear airspace above it.
     const hurdle = activeObstacles.find(
       (obs) =>
@@ -462,6 +468,14 @@ export class CollectibleManager {
     if (hurdle) {
       // Spawn airborne vault arc directly over hurdle.
       this.spawnVaultArc(hurdle.lane, hurdle.z);
+      return;
+    }
+
+    // Keep Single-Lane Bridge coin patterns strictly centered on the single wooden deck lane
+    if (bridgeFootprint && z <= bridgeFootprint.startZ + 6.0 && z >= bridgeFootprint.endZ - 6.0) {
+      if (isLaneClearForSpan(bridgeFootprint.bridgeLane, z - 7.8, z + 1.2, activeObstacles, undefined, rathFootprint)) {
+        this.spawnGroundTrail(bridgeFootprint.bridgeLane, z, 3);
+      }
       return;
     }
 

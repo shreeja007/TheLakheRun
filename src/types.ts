@@ -14,7 +14,8 @@ export type ObstacleType =
   | 'GHAT_STEPS'
   | 'PRAYER_FLAG_GALE'
   | 'PULU_KISI_CROSSING'
-  | 'RATH_PROCESSION';
+  | 'RATH_PROCESSION'
+  | 'RIVER_GAP';
 
 export type GuardianState = 'TRACKING' | 'CLOSING' | 'CAUGHT';
 
@@ -115,7 +116,11 @@ export type SkillCalloutType =
   | 'RATH_HAUL_SURGE'
   | 'RATH_APPROACH'
   | 'LAKHEY_DOMAIN_ENTER'
-  | 'LAKHEY_DOMAIN_SURVIVED';
+  | 'LAKHEY_DOMAIN_SURVIVED'
+  | 'RIVER_APPROACH'
+  | 'RIVER_CLEARED'
+  | 'SINGLE_BRIDGE_ENTER'
+  | 'SINGLE_BRIDGE_CLEARED';
 
 export type RathVariant = 'GANESH' | 'BHAIRAB' | 'KUMARI';
 export type RathMode = 'ONE_LANE_SURGE' | 'TWO_LANE_ESCAPE';

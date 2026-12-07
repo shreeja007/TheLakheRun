@@ -63,8 +63,10 @@ export class RunFeedback {
       this.show(activeCallout.title, 4, 2400, 'domain');
     } else if (activeCallout.type === 'LAKHEY_DOMAIN_SURVIVED') {
       this.show(activeCallout.title, 4, 2000, 'pickup', activeCallout.points);
-    } else if (activeCallout.type === 'RATH_APPROACH') {
-      this.show(activeCallout.title, 3, 2200, 'warning');
+    } else if (activeCallout.type === 'RATH_APPROACH' || activeCallout.type === 'RIVER_APPROACH' || activeCallout.type === 'SINGLE_BRIDGE_ENTER') {
+      this.show(activeCallout.title, 4, 2200, 'warning');
+    } else if (activeCallout.type === 'RIVER_CLEARED' || activeCallout.type === 'SINGLE_BRIDGE_CLEARED') {
+      this.show(activeCallout.title, 3, 1800, 'pickup', activeCallout.points);
     } else if (activeCallout.type === 'EDGE_BUMP' || activeCallout.type === 'FLAG_BRUSH' ||
       activeCallout.type === 'PULU_KISI_CHARGE') {
       // A warning outranks pickup, record, location, and routine skill callouts.

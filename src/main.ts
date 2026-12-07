@@ -817,6 +817,8 @@ game.onGameOver((data: GameOverData) => {
         ? 'Two-tier River Timber Hurdle'
         : data.obstacleType === 'BRIDGE_ROPE'
         ? 'Suspension Bridge Cable'
+        : data.obstacleType === 'RIVER_GAP'
+        ? 'Rushing Himalayan River Channel (jump across)'
         : data.obstacleType === 'PRAYER_FLAG_GALE'
         ? 'Himalayan Prayer Flag Gale'
         : 'Bazaar Supply Crates (dodge)';
@@ -832,6 +834,8 @@ game.onGameOver((data: GameOverData) => {
             : data.puluClashStyle === 'BARREL_ROLL_CATCH'
             ? 'BOWLED INTO LAKHEY’S ARMS!'
             : 'PULU KISI BUMPED YOU'
+          : data.obstacleType === 'RIVER_GAP'
+          ? 'SWEPT BY THE HIMALAYAN RIVER!'
           : data.obstacleType === 'RATH_PROCESSION'
           ? 'RATH PROCESSION PAUSE'
           : 'GUARDIAN CAUGHT UP';
@@ -848,6 +852,8 @@ game.onGameOver((data: GameOverData) => {
       ? `Bumped the road edge again in ${laneName} while Lakhey was close. He scooped up the runner with friendly guardian pride!`
       : data.obstacleType === 'PULU_KISI_CROSSING'
       ? puluText
+      : data.obstacleType === 'RIVER_GAP'
+      ? `The turquoise Himalayan current swept Tuku downstream in ${laneName}! Watch for the glowing river lip and JUMP cleanly across (or land on the single-lane bridge)!`
       : data.obstacleType === 'RATH_PROCESSION'
       ? data.rathSubCause === 'HAUL_ROPE'
         ? `Paused in reverence at the ${rathName} haul ropes in ${laneName}. Vault the ropes or take the coin-lined escape lane!`
@@ -926,11 +932,11 @@ app.on('update', (dt: number) => {
   const lerpFactor = Math.min(1.0, clampedDt * (domainActive ? 4.0 : 2.2));
 
   if (domainActive) {
-    // Lakhey's Domain fever: crimson-ember twilight mist and blazing intense guardian key light
-    targetFogColorScratch.set(0.46, 0.10, 0.11);
-    targetClearColorScratch.set(0.24, 0.05, 0.08);
-    targetSunColorScratch.set(1.0, 0.58, 0.36);
-    targetAmbientColorScratch.set(0.56, 0.20, 0.28);
+    // Lakhey's Domain Sacred Gupha Cavern: deep crimson-indigo cave haze with glowing butter-lamp key warmth
+    targetFogColorScratch.set(0.24, 0.05, 0.09);
+    targetClearColorScratch.set(0.08, 0.03, 0.06);
+    targetSunColorScratch.set(1.0, 0.52, 0.30);
+    targetAmbientColorScratch.set(0.46, 0.16, 0.24);
   } else {
     targetFogColorScratch.set(targetConfig.fogColor.r * nightScale, targetConfig.fogColor.g * nightScale, targetConfig.fogColor.b * (cycle >= 1 ? 0.92 : 1.0));
     targetClearColorScratch.set(targetConfig.clearColor.r * nightScale, targetConfig.clearColor.g * nightScale, targetConfig.clearColor.b * (cycle >= 1 ? 0.95 : 1.0));
@@ -953,14 +959,16 @@ app.on('update', (dt: number) => {
   if (ambientFill.light) {
     ambientFill.light.color.copy(currentAmbientColor);
   }
-  app.scene.fog.start += ((domainActive ? 26 : targetConfig.fogStart) - app.scene.fog.start) * lerpFactor;
-  app.scene.fog.end += ((domainActive ? 92 : targetConfig.fogEnd) - app.scene.fog.end) * lerpFactor;
+  app.scene.fog.start += ((domainActive ? 18 : targetConfig.fogStart) - app.scene.fog.start) * lerpFactor;
+  app.scene.fog.end += ((domainActive ? 74 : targetConfig.fogEnd) - app.scene.fog.end) * lerpFactor;
 
   // Sky dome follows camera in X/Z and tints per biome
   const camPos = camera.getPosition();
   skyDome.setPosition(camPos.x, 0, camPos.z);
   if (skyMat.emissive) {
-    const r = 0.72 + currentSunColor.r * 0.28, gC = 0.72 + currentSunColor.g * 0.28, b = 0.72 + currentSunColor.b * 0.28;
+    const r = domainActive ? 0.38 : 0.72 + currentSunColor.r * 0.28;
+    const gC = domainActive ? 0.14 : 0.72 + currentSunColor.g * 0.28;
+    const b = domainActive ? 0.22 : 0.72 + currentSunColor.b * 0.28;
     const e = skyMat.emissive;
     // R2-05: only re-upload when the biome tint actually moved (it is static most of the run).
     if (Math.abs(e.r - r) + Math.abs(e.g - gC) + Math.abs(e.b - b) > 0.001) {

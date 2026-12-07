@@ -16,6 +16,11 @@ import { gateTravel, crossingTravel, CROSSING_LEAD_TIME, CROSSING_SPEED } from '
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
 import { RunwayRathFootprint, RunwayRathManager } from './RunwayRathManager';
+import {
+  SpecialCrossingsManager,
+  SpecialCrossingCollision,
+  BridgeDeckStatus,
+} from './SpecialCrossingsManager';
 
 export interface ActiveObstacle {
   id: number;
@@ -74,6 +79,7 @@ export interface ObstacleCollisionInfo extends CollisionInfo {
   obstacle?: ActiveObstacle;
   rathVariant?: RathVariant;
   rathSubCause?: 'BODY' | 'HAUL_ROPE';
+  specialCollision?: SpecialCrossingCollision;
 }
 
 export class ObstacleManager {
@@ -149,7 +155,9 @@ export class ObstacleManager {
   private onPuluKisiBellCb?: (dist: number) => void;
   private onPuluKisiGallopCb?: (dist: number) => void;
   private onRunwayRathSpawnCb?: (footprint: RunwayRathFootprint, z: number) => void;
+  private onSingleBridgeSpawnCb?: (bridgeLane: LaneIndex, startZ: number) => void;
   private runwayRath: RunwayRathManager;
+  private specialCrossings: SpecialCrossingsManager;
 
   public onPuluKisiBell(cb: (dist: number) => void): void {
     this.onPuluKisiBellCb = cb;
@@ -178,8 +186,48 @@ export class ObstacleManager {
     this.app.root.addChild(this.rootEntity);
 
     this.runwayRath = new RunwayRathManager(this.app, this.rootEntity);
+    this.specialCrossings = new SpecialCrossingsManager(this.app);
     this.createPools();
     this.reset(this.seed);
+  }
+
+  public onRiverApproach(cb: (z: number) => void): void {
+    this.specialCrossings.onRiverApproach(cb);
+  }
+
+  public onBridgeApproach(cb: (lane: LaneIndex, startZ: number) => void): void {
+    this.specialCrossings.onBridgeApproach(cb);
+  }
+
+  public onSingleBridgeSpawn(cb: (bridgeLane: LaneIndex, startZ: number) => void): void {
+    this.onSingleBridgeSpawnCb = cb;
+  }
+
+  public getBridgeStatus(playerZ: number): BridgeDeckStatus {
+    return this.specialCrossings.getBridgeStatus(playerZ);
+  }
+
+  public getActiveBridgeFootprint(): { startZ: number; endZ: number; bridgeLane: LaneIndex } | null {
+    if (!this.specialCrossings.isBridgeActive()) return null;
+    const st = this.specialCrossings.getBridgeStatus(-1e9);
+    return { startZ: st.startZ, endZ: st.endZ, bridgeLane: st.bridgeLane };
+  }
+
+  public spawnRiverGap(z: number, cycle = 0): void {
+    this.specialCrossings.spawnRiverGap(z, cycle);
+  }
+
+  public spawnSingleBridge(startZ: number, bridgeLane: LaneIndex, cycle = 0): { startZ: number; endZ: number; bridgeLane: LaneIndex } {
+    const span = this.specialCrossings.spawnSingleBridge(startZ, bridgeLane, cycle);
+    if (this.lowBarrierPool.length > 0) this.activateStandardObstacle('LOW_BARRIER', bridgeLane, startZ - 8.5);
+    if (this.bridgeRopePool.length > 0) this.activateStandardObstacle('BRIDGE_ROPE', bridgeLane, startZ - 16.5);
+    if (this.lowBarrierPool.length > 0) this.activateStandardObstacle('LOW_BARRIER', bridgeLane, startZ - 24.5);
+    this.onSingleBridgeSpawnCb?.(bridgeLane, startZ);
+    return span;
+  }
+
+  public getSpecialCrossingsManager(): SpecialCrossingsManager {
+    return this.specialCrossings;
   }
 
   public onRunwayRathSpawn(cb: (footprint: RunwayRathFootprint, z: number) => void): void {
@@ -1237,6 +1285,7 @@ export class ObstacleManager {
 
     this.nextSpawnZ = this.initialSpawnZ;
     this.runwayRath.reset();
+    this.specialCrossings.reset();
     this.updatePuluBatchVisibility();
   }
 
@@ -1259,6 +1308,7 @@ export class ObstacleManager {
   public update(dt: number, playerZ: number, runSpeed = 10.5, playerX = 0): void {
     this.animTime += dt;
     this.runwayRath.update(dt, playerZ);
+    this.specialCrossings.update(dt, playerZ);
 
     // 1. Update dynamic kinematics for all active obstacles
     for (const obs of this.activeObstacles) {
@@ -1563,8 +1613,36 @@ export class ObstacleManager {
     const biomeIdx = Math.floor(cycleDist / RoadView.BIOME_LENGTH); // 0 = Durbar, 1 = Causeway, 2 = Temple Hill
     const cycle = Math.floor(dist / RoadView.TOTAL_CYCLE_LENGTH);
 
-    // Hybrid Runway Rath corridor: sacred chariots always hold clear buffer with no obstacles/charges nearby
-    if (this.runwayRath.overlapsZ(z, 15.5)) {
+    // Hybrid Runway Rath corridor & Specialty River/Bridge corridors keep clean separation
+    if (this.runwayRath.overlapsZ(z, 15.5) || this.specialCrossings.overlapsZ(z, 9.0)) {
+      return;
+    }
+
+    // Rare Rushing River Surge between biomes (jump across to survive; Cycle 0 ~150m & rare Cycle 1+ biome borders)
+    const canSpawnRiver =
+      cycle !== this.specialCrossings.getLastRiverCycle() &&
+      !this.runwayRath.overlapsZ(z, 18.0) &&
+      !this.specialCrossings.overlapsZ(z, 20.0) &&
+      !(this.raceCourse && dist >= 1060) &&
+      ((cycle === 0 && cycleDist >= 145 && cycleDist < 164) ||
+        (cycle >= 1 && ((cycleDist >= 136 && cycleDist < 160) || (cycleDist >= 274 && cycleDist < 296)) && this.random() < 0.55));
+    if (canSpawnRiver) {
+      this.spawnRiverGap(z, cycle);
+      return;
+    }
+
+    // Single-Lane Suspension Bridge corridor inside River Causeway (192m..226m per cycle -> Jump & Slide only!)
+    const canSpawnBridge =
+      biomeIdx === 1 &&
+      cycleDist >= 192 &&
+      cycleDist < 226 &&
+      cycle !== this.specialCrossings.getLastBridgeCycle() &&
+      !this.runwayRath.overlapsZ(z, 24.0) &&
+      !this.specialCrossings.overlapsZ(z, 18.0) &&
+      !(this.raceCourse && dist >= 1035);
+    if (canSpawnBridge) {
+      const bridgeLane = lanes[Math.floor(this.random() * 3)];
+      this.spawnSingleBridge(z, bridgeLane, cycle);
       return;
     }
 
@@ -1853,7 +1931,11 @@ export class ObstacleManager {
   }
 
   /** Clear protected contacts visually and physically; normal recycling still owns the pool. */
-  public clearShieldHit(obs?: ActiveObstacle, obstacleType?: ObstacleType): void {
+  public clearShieldHit(obs?: ActiveObstacle, obstacleType?: ObstacleType, specialHit?: SpecialCrossingCollision): void {
+    if (obstacleType === 'RIVER_GAP') {
+      this.specialCrossings.clearShieldHit(specialHit);
+      return;
+    }
     if (!obs || obstacleType === 'RATH_PROCESSION') {
       this.runwayRath.clearShieldHit();
       return;
@@ -2095,6 +2177,16 @@ export class ObstacleManager {
     }
     const rathHit = this.runwayRath.checkCollision(playerBounds, distance);
     if (rathHit) return rathHit;
+    const specialHit = this.specialCrossings.checkCollision(playerBounds, distance);
+    if (specialHit) {
+      return {
+        collided: true,
+        obstacleType: 'RIVER_GAP',
+        lane: specialHit.lane,
+        distance,
+        specialCollision: specialHit,
+      };
+    }
     return null;
   }
 
@@ -2124,6 +2216,14 @@ export class ObstacleManager {
         lateralDir: rathSkill.lateralDir,
         rathVariant: rathSkill.variant,
         bonusCoins: rathSkill.bonusCoins,
+      };
+    }
+    const specialSkill = this.specialCrossings.checkSkill(playerX, playerY, playerZ, isJumping);
+    if (specialSkill) {
+      return {
+        type: specialSkill.type,
+        obstacleType: 'RIVER_GAP',
+        lateralDir: specialSkill.lateralDir,
       };
     }
     for (const obs of this.activeObstacles) {
