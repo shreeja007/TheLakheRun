@@ -1,6 +1,6 @@
 # DECISIONS
 > Final unless I change them. AIs: never go against these silently.
-> The full official log is `docs/10_DECISIONS.md` (D-001..D-019). This is the short version.
+> The full official log is `docs/10_DECISIONS.md` (D-001..D-025). This is the short version.
 
 | Date | Decision | Why |
 |------|----------|-----|
@@ -11,5 +11,11 @@
 | 2026-11-11 | Tuku outfit locked (D-018); Pulu Kisi = rare charging "boss" hazard (D-019) | Four-phase character plan |
 | 2026-11-16 | Claude supervises; Antigravity preferred worker, Codex as fallback | Save Claude tokens |
 | 2026-11-19 | ~~master and staging stay untouched; staging_v2 holds everything merged~~ (replaced 2026-12-07) | Safe base |
-| 2026-11-20 | Anime look stays behind the `?anime=` URL flag until D-020 is approved | Owner not yet reviewed |
+| 2026-11-20 | ~~Anime look stays behind the `?anime=` URL flag until D-020 is approved~~ (replaced 2026-12-07 by D-020) | Owner not yet reviewed |
 | 2026-12-07 | Only two branches: **master** = live, owner-accepted; **staging** = all work, both laptops. All Dec 4-7 work merged into staging; T072 bookmarked as tag `t072-tested`. master only after fixes (T073), owner decisions and a phone playtest | 6 branches on 2 laptops caused drift; merge audit: worth keeping, not release-ready |
+| 2026-12-07 | Anime look ON by default, `?anime=0` off (D-020) | Owner answer, merge audit; phone frame-rate check before master |
+| 2026-12-07 | Keep coins (no real money), Bazaar shop, missions, charms, 4 Tuku colour variants of the locked outfit (D-021) | Owner answer; built work, adds replay |
+| 2026-12-07 | Keep oncoming raths, but no stutter and smaller files (D-022) | Owner answer |
+| 2026-12-07 | Swayambhu + Sagarmatha get cited research; invented places drop "Sacred" (D-023) | D-017 rule |
+| 2026-12-07 | Keep Lakhey's Domain + new Pulu endings for now; judge harshness on phone; tone down combat words (D-024) | Owner answer; nonviolent framing |
+| 2026-12-07 | Faster Lakhey recovery after edge bump; Pulu earlier/more often; update the 2 tests (D-025) | Owner answer; Pulu was rarely seen |

@@ -10,8 +10,7 @@ Indra Jatra-inspired Kathmandu street. Tuku runs; Lakhey chases (nonviolent). Do
 build released on the web (currently Vercel), with owner acceptance, rights/provenance cleared.
 
 ## Current phase
-Polish and owner review - but scope grew fast on the other laptop (Dec 6-7) without tickets.
-Owner decisions are needed before any more building.
+Polish and owner review. The Dec 6-7 scope is now decided (D-020..D-025, 2026-12-07): keep it, fix it (T073).
 
 ## Where we are now (synced 2026-12-07)
 - Accepted by owner: T001-T034 (D-016). Live site https://thelakherun.vercel.app/ = master (T040).
@@ -26,25 +25,25 @@ Owner decisions are needed before any more building.
   deliberate rule changes); 11 bugs (6 verified); download 6.9 MB of 7 MB. See `inbox/2026-12-07_claude_merge-audit.md`.
 - Not tested anywhere: real phone for T035+, iPhone/Safari, real GPU.
 
-## Next step (only ONE)
-- Owner answers the 6 decisions below, then fix ticket T073 on staging (the 11 bugs + what the decisions remove).
+- 2026-12-07: owner answered the 6 audit decisions (all as recommended): anime ON by default, keep shop/missions/
+  colour outfits/charms, keep oncoming raths (no stutter, smaller), research Swayambhu + Sagarmatha and drop
+  "Sacred" on invented places, keep Domain + Pulu endings (judge on phone), accept the 2 tuning changes.
 
-## Open questions (6 decisions from the merge audit)
-1. Anime look ON by default (overrides 2026-11-20) = D-020?
-2. Coin shop, missions, 4 Tuku colour outfits, charms (D-014 parked unlocks; D-018 locked outfit)?
-3. Oncoming raths in the run (related to parked Rath Pull; +920 KB)?
-4. Swayambhu / Sagarmatha / "Sacred Gupha cave": add cited research (D-017) or rename generic?
-5. Lakhey "Domain" instant-catch + new Pulu catch endings (D-019)?
-6. Faster Lakhey recovery after edge bump + Pulu more often/earlier (2 tests to update)?
+## Next step (only ONE)
+- Owner authorizes fix ticket `tasks/T073_MERGE_AUDIT_FIXES.md`; worker builds it on staging, Claude verifies
+  (25/25 suites, download ≤ 6.5 MB). Then T074 research, then phone playtest, then master.
+
+## Open questions
+- Lakhey's Domain: too harsh? Decide in the phone playtest (D-024).
 - Older: QA-09 Lakhey fade, QA-06/QA-07; `docs/13_OPEN_QUESTIONS.md` Q01-Q16.
 
 ## Important files
-- `docs/10_DECISIONS.md` - official decision log (D-001..D-019)
-- `tasks/00_TASK_INDEX.md` - ticket table (has T069-T072; no Dec 6-7 rows)
+- `docs/10_DECISIONS.md` - official decision log (D-001..D-025)
+- `tasks/00_TASK_INDEX.md` - ticket table (up to T074; Dec 6-7 work has no ticket of its own, T073 fixes it)
 - `reports/OVERNIGHT_POLISH_2026-12-04.md` - T069-T072 summary + 25-suite results
 - `10_USER_SIMULATION_AND_PROBLEMS.md` - simulated 10-user playtest (headless, not real users)
 - `docs/RELEASE_CHECKLIST.md` - automated + phone checks before release
 - `docs/00_PROJECT_STATUS.md` - stale after 2026-11-18
 
 ---
-Last synced: 2026-12-07 by claude (after pulling the other laptop's work)
+Last synced: 2026-12-07 by claude (after the owner's 6 decisions)

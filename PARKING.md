@@ -7,3 +7,4 @@
 | 2026-10-09 | Rath Pull, Pulu Kisi mode, festival lore chapters, unlocks, online rankings (D-014) | Not in first release; finish a fun runner first |
 | 2026-10-09 | Accounts, online leaderboard, extra mini-games | AGENTS.md: only if a later ticket approves |
 | 2026-11-18 | T063 proposals C-08 / C-09 (character polish) | Proposed, not authorized; after owner review of T063 |
+| 2026-12-07 | Minor visuals from the merge-audit screenshots: hazard banner overlaps the zone label; Lakhey's mane covers Tuku up close; a confetti cube shows behind the Tease button | Small; after T073, or during the phone playtest if they bother you |

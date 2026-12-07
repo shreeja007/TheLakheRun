@@ -67,6 +67,8 @@
 | [T070](T070_ENVIRONMENT_BLENDER_PROPS_AND_WATER.md) | Phase 2: Blender 5.3 Deodar Pine props, textured Bagmati river, right-flank courtyard framing, pre-merged masonry & soft coin shadows | Autonomous overnight Phase 2 (`feat/intensive-polish`) | REVIEW; build + 6 environment/street/obstacle/clarity/delivery suites pass; director acceptance pending |
 | [T071](T071_UI_HUD_AND_UX_POLISH.md) | Phase 3: UI/HUD/UX polish (`F01–F05`), compact `320x568` & `667x375` fit, Tease Dare clarity, festival copy, live room-code uppercase | Autonomous overnight Phase 3 (`feat/intensive-polish`) | REVIEW; build + all 8 UI/HUD/first-minute/settings/race/polish suites pass; director acceptance pending |
 | [T072](T072_VFX_OUTLINES_AUDIO_AND_HYGIENE.md) | Phase 4: Distance-scaled anime ink outlines, ambient mote & milestone VFX clearance, `pine_deodar.glb` offline precache, `-2.70 MB` dead PNG cleanup | Autonomous overnight Phase 4 (`feat/intensive-polish`) | REVIEW; build + audio/sensory/blessings/shield/anime/server/delivery suites pass; director acceptance pending |
+| [T073](T073_MERGE_AUDIT_FIXES.md) | Merge-audit fixes: 11 bugs, rath stutter + size (≤ 6.5 MB), drop "Sacred" on invented places, nonviolent wording, 2 test updates (D-020..D-025) | Fix ticket after 2026-12-07 merge into `staging` | READY FOR APPROVAL |
+| [T074](T074_PLACES_RESEARCH_SWAYAMBHU_SAGARMATHA.md) | Cited research for Swayambhu and Sagarmatha; keep/change list for their in-game depiction (D-017, D-023) | Research, after T073 | PLANNED |
 
 ## Archived UI and art tickets
 
