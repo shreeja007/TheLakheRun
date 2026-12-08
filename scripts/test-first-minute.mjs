@@ -116,7 +116,18 @@ try {
         record('I camera timing / unchanged start movement', { first: first.normalAt, retry: retry.normalAt });
         await tease(page);
         assert.match(await page.locator('#first-minute-hint').innerText(), /Lakhey comes closer.*4\.5.*speed burst/);
-        await page.evaluate(() => { window.__game.setDebugDistance(141); window.__game.update(0); });
+        await page.evaluate(() => {
+          const g = window.__game;
+          const obstacles = g.getObstacleManager();
+          obstacles.nextSpawnZ = -1e6;
+          obstacles.spawnRiverGap(-160);
+          g.setDebugDistance(141);
+          g.update(0);
+        });
+        assert.match(await text(page), /RUSHING RIVER SURGE!/);
+        // The page is frozen. Send one telemetry update after the warning timer clears.
+        await page.locator('#run-feedback[data-kind="warning"]').waitFor({ state: 'hidden' });
+        await page.evaluate(() => window.__game.notifyTelemetry());
         assert.equal(await text(page), 'Clear the next hazard!');
         await shot(page, 'tease');
         // Expiry of routine timers must never hide an active dare instruction; resume restores it.

@@ -1,6 +1,6 @@
 # T075 — T073 follow-ups: two-lane rath clarity, same-frame warnings, rolling pots, friend-race barricades, slow-load rath hitch, rope height
 
-**Status:** IN PROGRESS (authorized 2026-12-07; item 1 done 2026-12-08, 25/25 suites; items 2-6 to do)
+**Status:** IN PROGRESS (authorized 2026-12-07; items 1-2 done 2026-12-08, 25/25 suites each; items 3-6 to do)
 **Milestone:** Polish and owner review
 **Branch:** `staging`
 **Dependencies:** T073 (parts 1+2 kept), Codex review 2026-12-07, owner playtest 2026-12-07, D-019, D-022, D-025
@@ -18,6 +18,7 @@ Make the two-lane rath readable (owner playtest), then fix the five edge cases C
    - The rope vault stays an optional skill: no collision, spawn or tuning change.
    - Add a test check that the warning names the correct side for both a left and a right open lane.
 2. **Same-frame warnings (A11 rest):** a river/bridge/rath/charge warning set in the same frame as a biome label, pickup or skill callout can be overwritten before the HUD reads it. Keep a safety slot. "SHIELD SAVED!" (`BLESSING_SAVED`) must count as safety too, or it disappears behind the edge-bump warning (`test:blessings`). Expected test updates: `test-first-minute.mjs` (the river warning may briefly replace the dare) and `test-polish.mjs` (river warning may replace the "River Causeway" label). Investigate first why the dare banner was hidden 1.5 s after the river jump in `test-first-minute.mjs:125` with the attempt.
+   - **Done 2026-12-08:** one setter `setSkillCallout` in `GameManager.ts`; a safety callout (8 types incl. `BLESSING_SAVED`) is protected until the next telemetry emit delivers it; shield/Domain beat edge-bump/flag-brush in the same frame. Cause of the attempt's dare failure: at 141 m the river warning now survives the 140 m milestone and outranks the dare; the frozen test page then needs one telemetry update after the warning expires. Tests: `test-hazard-clarity` case I (new), `test-first-minute` and `test-polish` force one river and expect its warning.
 3. **Rolling pots into the rath (A8 rest):** a rolling pot spawned before an oncoming rath can roll into the rath's only open lane. Block **rolling pots only**. Pulu crossings, charges and sliding gates must keep the part-2 rules: the attempt blocked them too and Pulu crossings fell from ~5 % to 2.5 % of street rows (`test:characters` needs 4–10 %, D-019 wants 6–8 %).
 4. **Friend-race barricades (A10 rest):** both racers must get the same barricades and smashes. Decide smash targets when the charge spawns (seed, row, lane; static obstacles only) and ignore rolling pots in the race-mode barricade space check. Solo mode unchanged.
 5. **Slow-load rath hitch (A6 rest):** if a rath GLB finishes loading after Play, it is batched mid-run (one stutter). Defer it to a non-running moment, including instant retry from the catch scene. The home screen and street must stay within draw-call limits (`test:environment` ≤ 170) even when art loads late.

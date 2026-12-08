@@ -1,5 +1,5 @@
 import { Application, Entity } from 'playcanvas';
-import { GameState, GameOverData, GuardianState, InputAction, LaneIndex, PlayerTelemetry, PuluClashStyle, RathVariant, SkillCalloutEvent, BiomeType, JumpStyle, SlideStyle, DodgeStyle, JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES } from '../types';
+import { GameState, GameOverData, GuardianState, InputAction, LaneIndex, PlayerTelemetry, PuluClashStyle, RathVariant, SkillCalloutEvent, SkillCalloutType, BiomeType, JumpStyle, SlideStyle, DodgeStyle, JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES } from '../types';
 import { InputManager } from '../input/InputManager';
 import { PlayerController } from '../runner/PlayerController';
 import { RoadView } from '../world/RoadView';
@@ -17,6 +17,16 @@ import { BestMarker } from '../world/BestMarker';
 import { ProgressionManager } from './ProgressionManager';
 
 const LANE_NAMES: Record<LaneIndex, string> = { [-1]: 'LEFT', 0: 'CENTER', 1: 'RIGHT' };
+const SAFETY_CALLOUT_TYPES = new Set<SkillCalloutType>([
+  'LAKHEY_DOMAIN_ENTER',
+  'RATH_APPROACH',
+  'RIVER_APPROACH',
+  'SINGLE_BRIDGE_ENTER',
+  'EDGE_BUMP',
+  'FLAG_BRUSH',
+  'PULU_KISI_CHARGE',
+  'BLESSING_SAVED',
+]);
 
 export interface GameTelemetryPayload {
   runId: number;
@@ -74,6 +84,7 @@ export class GameManager {
   private lastSoloMilestone = 0;
 
   private activeSkillCallout?: SkillCalloutEvent;
+  private pendingSafetyCallout?: SkillCalloutEvent;
   private isRecordBrokenInRun = false;
   private timeScale = 1.0;
   private hitstopTimer = 0;
@@ -230,14 +241,14 @@ export class GameManager {
       if (this.state !== 'RUNNING') return;
       this.sound.playPuluKisiBell(0);
       this.player.triggerCameraShake(0.09, 0.30);
-      this.activeSkillCallout = {
+      this.setSkillCallout({
         type: 'PULU_KISI_CHARGE',
         title: '🐘 Pulu Kisi charges! Change lanes!',
         subtitle: 'Tearing through the street — dodge its path!',
         points: 0,
         multiplier: this.scoreManager.getMultiplier(),
         timestamp: performance.now(),
-      };
+      });
     });
     this.obstacleManager.onPuluWindupStomp((x, z) => {
       if (this.state === 'RUNNING') {
@@ -261,7 +272,7 @@ export class GameManager {
       this.collectibleManager.spawnRathGuideTrail(fp.openLane, guideStartZ, guideCount);
       if (this.state === 'RUNNING') {
         const laneName = LANE_NAMES[fp.openLane];
-        this.activeSkillCallout = {
+        this.setSkillCallout({
           type: 'RATH_APPROACH',
           title: fp.mode === 'ONE_LANE_SURGE' ? '⚠️ RATH PROCESSION AHEAD' : `⚠️ RATH AHEAD · GO ${laneName}!`,
           subtitle: fp.mode === 'ONE_LANE_SURGE' ? 'Take the gold Surge strip!' : `Open lane ${laneName} — or jump the ropes, then dodge`,
@@ -269,35 +280,35 @@ export class GameManager {
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
           rathVariant: fp.variant,
-        };
+        });
       }
     });
 
     this.obstacleManager.onRiverApproach(() => {
       if (this.state === 'RUNNING') {
         this.sound.playWaterSplash();
-        this.activeSkillCallout = {
+        this.setSkillCallout({
           type: 'RIVER_APPROACH',
           title: '🌊 RUSHING RIVER SURGE!',
           subtitle: 'Time your JUMP cleanly across the turquoise channel!',
           points: 0,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
-        };
+        });
       }
     });
 
     this.obstacleManager.onBridgeApproach((lane) => {
       if (this.state === 'RUNNING') {
         const laneName = LANE_NAMES[lane];
-        this.activeSkillCallout = {
+        this.setSkillCallout({
           type: 'SINGLE_BRIDGE_ENTER',
           title: `🌉 SINGLE-LANE BRIDGE · GO ${laneName}!`,
           subtitle: 'Steer onto the suspension deck — Jump & Slide only!',
           points: 0,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
-        };
+        });
       }
     });
 
@@ -571,14 +582,14 @@ export class GameManager {
         if (this.teaseTimer <= 0) {
           this.teaseChallengeState = 'COOLDOWN';
           this.teaseTimer = GameManager.TEASE_COOLDOWN;
-          this.activeSkillCallout = {
+          this.setSkillCallout({
             type: 'TEASE_TAUNT',
             title: 'TEASE EXPIRED!',
             subtitle: 'No hazard cleared · Lakhey stays close',
             points: 0,
             multiplier: this.scoreManager.getMultiplier(),
             timestamp: performance.now(),
-          };
+          });
         }
       } else if (this.teaseChallengeState === 'BURST_ACTIVE') {
         this.teaseTimer -= effectiveDt;
@@ -879,7 +890,7 @@ export class GameManager {
           skill.type === 'RATH_ROPE_VAULT' || skill.type === 'RATH_HAUL_SURGE' || skill.type === 'RATH_PROCESSION_SLIP'
             ? skill.bonusCoins
             : undefined;
-        this.activeSkillCallout = {
+        this.setSkillCallout({
           type: skill.type,
           title,
           subtitle: `${subtitle} (${currentMult}x)`,
@@ -892,7 +903,7 @@ export class GameManager {
           bonusCoins: skill.type === 'PULU_KISI_EVADED' && skill.puluWasCharge
             ? Math.min(5, 3 + (skill.puluSmashedCount || 0))
             : rathBonusCoins,
-        };
+        });
       }
 
       // Check Race Final Stretch and Finish Line
@@ -900,14 +911,14 @@ export class GameManager {
         if (currentDist >= GameManager.FINAL_STRETCH_DISTANCE && !this.finalStretchTriggered) {
           this.finalStretchTriggered = true;
           this.sound.playGhantiBellChime();
-          this.activeSkillCallout = {
+          this.setSkillCallout({
             type: 'MILESTONE_CLEARED',
             title: '🏁 FINAL STRETCH!',
             subtitle: '120m to the Festival Finish Line!',
             points: 100,
             multiplier: this.scoreManager.getMultiplier(),
             timestamp: performance.now(),
-          };
+          });
         }
         if (currentDist >= GameManager.RACE_DISTANCE && !this.hasCrossedFinish) {
           this.hasCrossedFinish = true;
@@ -916,14 +927,14 @@ export class GameManager {
           this.fx.emitCaughtCelebration(this.player.getX(), 1.5, this.player.getZ());
           this.sound.playHighScoreCelebration();
           this.sound.playGhantiBellChime();
-          this.activeSkillCallout = {
+          this.setSkillCallout({
             type: 'RECORD_BROKEN',
             title: '🏆 FINISH LINE CROSSED!',
             subtitle: `Completed the course! ${(currentDist).toFixed(1)}m!`,
             points: 500,
             multiplier: this.scoreManager.getMultiplier(),
             timestamp: performance.now(),
-          };
+          });
         }
       }
 
@@ -933,14 +944,14 @@ export class GameManager {
         this.sound.playHighScoreCelebration();
         this.player.triggerCameraShake(0.052, 0.22);
         this.isRecordBrokenInRun = true;
-        this.activeSkillCallout = {
+        this.setSkillCallout({
           type: 'RECORD_BROKEN',
           title: '🏆 NEW PERSONAL BEST!',
           subtitle: `${currentDist.toFixed(1)}m Reached!`,
           points: 100,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
-        };
+        });
       }
 
       // Phase 4: Torana Gateway Arch Milestone Celebrations (140m, 280m, 420m, etc.)
@@ -970,14 +981,14 @@ export class GameManager {
 
         // 6. Celebratory Torana Milestone Callout Event
         if (!this.finalStretchTriggered) {
-          this.activeSkillCallout = {
+          this.setSkillCallout({
             type: 'MILESTONE_CLEARED',
             title: `⛩️ ${milestoneMeters}m TORANA CLEARED!`,
             subtitle: `${newBiome.name} Unlocked! (+${bonusAwarded})`,
             points: bonusAwarded,
             multiplier: currentMult,
             timestamp: performance.now(),
-          };
+          });
         }
 
         // 7. Friendly Guardian Surge Pushback; Lakhey does his three hops at the gateway (T060)
@@ -997,14 +1008,14 @@ export class GameManager {
             this.progression.awardCoins(bonusCoins);
             this.sound.playGhantiBellChime();
             this.fx.emitToranaMilestoneCelebration(this.player.getX(), 4.5, this.player.getZ() - 4);
-            this.activeSkillCallout = {
+            this.setSkillCallout({
               type: 'MILESTONE_CLEARED',
               title: `${title} (+${bonusCoins} 🪙)`,
               subtitle: this.progression.getSoloRankTitle(meters),
               points: bonusCoins * 5,
               multiplier: this.scoreManager.getMultiplier(),
               timestamp: performance.now(),
-            };
+            });
             break;
           }
         }
@@ -1018,14 +1029,14 @@ export class GameManager {
         this.sound.playGuardianRoarExertion();
         this.player.triggerCameraShake(0.08, 0.28);
         if (typeof document !== 'undefined') document.body.dataset.lakheyDomain = 'active';
-        this.activeSkillCallout = {
+        this.setSkillCallout({
           type: 'LAKHEY_DOMAIN_ENTER',
           title: "🔥 LAKHEY'S DOMAIN!",
           subtitle: 'One mistake = instant catch! Hold your line to 418m',
           points: 0,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
-        };
+        });
       } else if (!inDomainNow && this.inLakheyDomain) {
         this.inLakheyDomain = false;
         this.guardian.setDomainFury(false);
@@ -1036,14 +1047,14 @@ export class GameManager {
           this.guardian.pushBack(2.6, 5.4);
           this.sound.playGuardianOutpaced();
           this.sound.playNearMissCallout();
-          this.activeSkillCallout = {
+          this.setSkillCallout({
             type: 'LAKHEY_DOMAIN_SURVIVED',
             title: '👑 DOMAIN SURVIVED!',
             subtitle: `+${domainBonus} Fury Outrun · +3 Gold Coins`,
             points: domainBonus,
             multiplier: this.scoreManager.getMultiplier(),
             timestamp: performance.now(),
-          };
+          });
         }
       }
       if (this.inLakheyDomain && Math.random() < Math.min(1, 0.35 * effectiveDt * 60)) {
@@ -1076,14 +1087,14 @@ export class GameManager {
           const { multiplier, upgraded } = this.scoreManager.boostMultiplier();
           if (upgraded) {
             this.sound.playMultiplierUp(multiplier);
-            this.activeSkillCallout = {
+            this.setSkillCallout({
               type: 'COMBO_SURGE',
               title: `${multiplier}x COMBO SURGE!`,
               subtitle: 'Rapid Coin Streak',
               points: 25 * multiplier,
               multiplier,
               timestamp: performance.now(),
-            };
+            });
           }
         }
       }
@@ -1127,24 +1138,24 @@ export class GameManager {
           for (let c = 0; c < 5; c++) this.scoreManager.addCoin();
           const bonusAwarded = this.scoreManager.addSkillBonus(100);
           this.shieldGraceTimer = Math.max(this.shieldGraceTimer, 1.5);
-          this.activeSkillCallout = {
+          this.setSkillCallout({
             type: 'BLESSING_COLLECTED',
             title: '🛡️ EXTRA SEL ROTI (+5 Coins!)',
             subtitle: `Shield overflow bonus (+${bonusAwarded})`,
             points: bonusAwarded,
             multiplier: this.scoreManager.getMultiplier(),
             timestamp: performance.now(),
-          };
+          });
         } else {
           const bonusAwarded = this.scoreManager.addSkillBonus(75);
-          this.activeSkillCallout = {
+          this.setSkillCallout({
             type: 'BLESSING_COLLECTED',
             title: '🛡️ SEL ROTI SHIELD!',
             subtitle: `Blocks your next crash (+${bonusAwarded})`,
             points: bonusAwarded,
             multiplier: this.scoreManager.getMultiplier(),
             timestamp: performance.now(),
-          };
+          });
         }
       }
 
@@ -1162,14 +1173,14 @@ export class GameManager {
           );
         }
         const bonusAwarded = this.scoreManager.addSkillBonus(120);
-        this.activeSkillCallout = {
+        this.setSkillCallout({
           type: 'SAMAY_BAJI_OFFERING',
           title: '🍲 SAMAY BAJI SNACK!',
           subtitle: `Lakhey stops for a bite! (+3.2m lead, +${bonusAwarded})`,
           points: bonusAwarded,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
-        };
+        });
       }
 
       // 3D AABB Collision query (subdivided when a slow frame moves Tuku further than an obstacle is deep)
@@ -1194,14 +1205,14 @@ export class GameManager {
         this.guardian.surgeCloser(GameManager.EDGE_BUMP_SURGE_DISTANCE);
         this.sound.playWindGaleSound();
         this.haptics.bump();
-        this.activeSkillCallout = {
+        this.setSkillCallout({
           type: 'FLAG_BRUSH',
           title: "Flags brushed — Lakhey's closer",
           subtitle: 'Keep running; duck under loose flags to keep Lakhey back',
           points: 0,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
-        };
+        });
         hit = this.checkSweptCollisions(previousPlayerZ, currentDist);
       }
 
@@ -1305,14 +1316,14 @@ export class GameManager {
     this.fx.emitShieldShatter(this.player.getX(), this.player.getY() + 0.5, this.player.getZ());
     this.player.triggerCameraShake(0.05, 0.2);
     this.guardian.pushBack(1.4, 4.8);
-    this.activeSkillCallout = {
+    this.setSkillCallout({
       type: 'BLESSING_SAVED',
       title: '🛡️ SHIELD USED UP!',
       subtitle: 'Your Sel Roti shield took the hit',
       points: 0,
       multiplier: this.scoreManager.getMultiplier(),
       timestamp: performance.now(),
-    };
+    });
   }
 
   /**
@@ -1465,14 +1476,14 @@ export class GameManager {
         '😎 "TOO FAST FOR YOU!"',
       ];
       const title = titles[teaseResult.variant] || '😜 TEASE DARE!';
-      this.activeSkillCallout = {
+      this.setSkillCallout({
         type: 'TEASE_TAUNT',
         title,
         subtitle: 'Clear next hazard for speed burst! (4.5s)',
         points: 0,
         multiplier: this.scoreManager.getMultiplier(),
         timestamp: performance.now(),
-      };
+      });
       this.lastInputText = `[${source}] -> Mid-Run Tease (Taunt #${teaseResult.variant + 1}) OK`;
       return 'started';
     }
@@ -1512,7 +1523,7 @@ export class GameManager {
     this.sound.playGuardianRoarExertion();
     this.player.triggerCameraShake(0.12, 0.22);
     this.fx.emitDodgeSkid(telemetry.x + dir * 0.6, PlayerController.GROUND_Y, telemetry.z, dir);
-    this.activeSkillCallout = {
+    this.setSkillCallout({
       type: 'EDGE_BUMP',
       title: "Blocked! Lakhey's closing in",
       subtitle: 'Bump again before he drops back and he catches you',
@@ -1520,7 +1531,7 @@ export class GameManager {
       multiplier: this.scoreManager.getMultiplier(),
       timestamp: performance.now(),
       lateralDir: dir,
-    };
+    });
   }
 
   public isEdgeBumpStrikeActive(): boolean {
@@ -1544,6 +1555,7 @@ export class GameManager {
     this.player.setShieldActive(false);
     this.scoreManager.resetRun();
     this.activeSkillCallout = undefined;
+    this.pendingSafetyCallout = undefined;
     this.isRecordBrokenInRun = false;
     this.hitstopTimer = 0;
     this.lastMilestoneIndex = 0;
@@ -1594,6 +1606,7 @@ export class GameManager {
     this.player.setShieldActive(false);
     this.scoreManager.resetRun();
     this.activeSkillCallout = undefined;
+    this.pendingSafetyCallout = undefined;
     this.isRecordBrokenInRun = false;
     this.hitstopTimer = 0;
     this.lastMilestoneIndex = 0;
@@ -1716,6 +1729,19 @@ export class GameManager {
   public getRunDistance(): number {
     if (this.raceMode && this.hasCrossedFinish) return GameManager.RACE_DISTANCE;
     return this.pendingGameOverData?.finalDistance ?? this.player.getTelemetry().distance;
+  }
+
+  private setSkillCallout(callout: SkillCalloutEvent): void {
+    const isSafetyCallout = SAFETY_CALLOUT_TYPES.has(callout.type);
+    const pendingType = this.pendingSafetyCallout?.type;
+    if (pendingType) {
+      if (!isSafetyCallout) return;
+      if ((pendingType === 'BLESSING_SAVED' || pendingType === 'LAKHEY_DOMAIN_ENTER') &&
+          (callout.type === 'EDGE_BUMP' || callout.type === 'FLAG_BRUSH')) return;
+    }
+
+    this.activeSkillCallout = callout;
+    if (isSafetyCallout) this.pendingSafetyCallout = callout;
   }
 
   public getActiveSkillCallout(): SkillCalloutEvent | undefined {
@@ -1884,7 +1910,9 @@ export class GameManager {
         p.biomeProgress = biomeInfo.progress;
         p.hasFlagHazard = hasFlagHazard;
       }
+      const deliveredCallout = this.cachedPayload.activeCallout;
       this.onTelemetryCb(this.cachedPayload);
+      if (this.pendingSafetyCallout === deliveredCallout) this.pendingSafetyCallout = undefined;
     }
   }
 

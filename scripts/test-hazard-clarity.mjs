@@ -510,6 +510,42 @@ try {
   record('CASE_H_TWO_LANE_RATH_OPEN_LANE', caseHResults);
   results.caseH = caseHResults;
 
+  // CASE I: Safety callouts survive until delivery
+  console.log('--- Testing Case I: Same-Frame Safety Callouts ---');
+  const caseIResults = await page.evaluate(() => {
+    const { g, p, m } = window.prepareHazardTest();
+    m.spawnRunwayRath(p.getZ() - 40, 'TWO_LANE_ESCAPE', 'BHAIRAB', 1, 1);
+    // Use the real Tease producer without the input handler's implicit telemetry emit.
+    const firstTease = g.tryStartTease('hazard clarity test');
+    const beforeDelivery = g.getActiveSkillCallout()?.type;
+    window.__game.notifyTelemetry();
+    p.cancelTease();
+    g.teaseChallengeState = 'IDLE';
+    const secondTease = g.tryStartTease('hazard clarity test');
+    const afterDelivery = g.getActiveSkillCallout()?.type;
+
+    const { g: shieldGame, p: shieldPlayer } = window.prepareHazardTest();
+    shieldGame.activatePrasadShield();
+    shieldPlayer.snapToLane(1);
+    shieldPlayer.moveRight(); // First edge bump brings Lakhey closer.
+    shieldPlayer.moveRight(); // The shield absorbs the second edge bump.
+    shieldPlayer.moveRight(); // Grace permits another bump before telemetry.
+    const shieldBeforeDelivery = shieldGame.getActiveSkillCallout()?.type;
+    shieldGame.notifyTelemetry();
+    shieldPlayer.moveRight();
+    const shieldAfterDelivery = shieldGame.getActiveSkillCallout()?.type;
+
+    return { firstTease, beforeDelivery, secondTease, afterDelivery, shieldBeforeDelivery, shieldAfterDelivery };
+  });
+  assert.equal(caseIResults.firstTease, 'started', 'Tease must attempt a same-frame callout');
+  assert.equal(caseIResults.beforeDelivery, 'RATH_APPROACH', 'Tease must leave the pending rath warning intact');
+  assert.equal(caseIResults.secondTease, 'started', 'Tease must attempt another callout after telemetry');
+  assert.equal(caseIResults.afterDelivery, 'TEASE_TAUNT', 'Tease may replace a delivered rath warning');
+  assert.equal(caseIResults.shieldBeforeDelivery, 'BLESSING_SAVED', 'An edge bump must preserve the pending shield warning');
+  assert.equal(caseIResults.shieldAfterDelivery, 'EDGE_BUMP', 'An edge bump may replace a delivered shield warning');
+  record('CASE_I_SAME_FRAME_SAFETY_CALLOUTS', caseIResults);
+  results.caseI = caseIResults;
+
   writeFileSync(resolve(directory, 'results.json'), JSON.stringify({ checks, results, errors }, null, 2));
   console.log('ALL HAZARD CLARITY TESTS PASSED.');
   await context.close();

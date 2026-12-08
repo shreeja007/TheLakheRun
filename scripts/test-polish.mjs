@@ -56,24 +56,30 @@ try {
     await page.click('#btn-play');
     const initial = await bounds(page);
     await capture(page, `initial-${width}x${height}`);
-    await page.evaluate(() => {
+    await page.evaluate(baseline => {
       const game = window.__game;
       const player = game.getPlayer();
       for (let i = 0; i < 95; i++) player.update(1 / 60, true);
       game.getScoreManager().registerScore(100);
       // Exercise the actual biome, record and milestone producers with collision disabled
       // only for this controlled HUD capture. Normal collision is covered by test:ui.
-      game.getObstacleManager().checkCollisions = () => undefined;
+      const obstacles = game.getObstacleManager();
+      obstacles.checkCollisions = () => undefined;
+      if (!baseline) {
+        // Use a single river encounter to keep the warning competing with the milestone.
+        obstacles.nextSpawnZ = -1e6;
+        obstacles.spawnRiverGap(-160);
+      }
       game.setDebugDistance(141);
       game.update(1 / 60);
-    });
+    }, baseline);
     if (!baseline) await page.clock.runFor(180);
     else await page.waitForTimeout(180);
     const milestone = await bounds(page);
     await capture(page, `milestone-${width}x${height}`);
     if (!baseline) {
       assert.equal(await page.locator('#run-feedback').isVisible(), true);
-      assert.match(await page.locator('#run-feedback-text').textContent(), /River/);
+      assert.match(await page.locator('#run-feedback-text').textContent(), /RUSHING RIVER SURGE!/);
       assert.equal(milestone.feedback.height <= 30, true, JSON.stringify(milestone));
       assert.equal(milestone.feedback.bottom <= milestone.header.bottom + 1, true);
       for (const r of [milestone.header, milestone.controls, milestone.feedback, milestone.multiplier]) {
@@ -96,7 +102,7 @@ try {
         assert.equal(milestone.flash, '');
       }
     }
-    // A burst of ordinary actions must not cover/replace an important location message.
+    // A burst of ordinary actions must leave the river warning visible.
     await page.evaluate(() => {
       for (let i = 0; i < 6; i++) {
         window.__game.activeSkillCallout = { type: 'CLEAN_VAULT', title: 'CLEAN VAULT!',
@@ -107,7 +113,7 @@ try {
     await capture(page, `burst-${width}x${height}`);
     if (!baseline) {
       assert.equal(await page.locator('#run-feedback').count(), 1);
-      assert.match(await page.locator('#run-feedback-text').textContent(), /River/);
+      assert.match(await page.locator('#run-feedback-text').textContent(), /RUSHING RIVER SURGE!/);
       await page.evaluate(() => {
         window.__game.triggerAction('RIGHT', 'Pause regression');
         window.__game.triggerAction('JUMP', 'Pause regression');
