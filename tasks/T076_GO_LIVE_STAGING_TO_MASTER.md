@@ -1,6 +1,6 @@
 # T076 — Go live: fast-forward master to staging and verify the live site
 
-**Status:** IN PROGRESS (authorized 2026-12-09, D-028)
+**Status:** DONE 2026-12-09: live site = master 35596da, verified (see `reports/T076_RESULT.md`); owner phone check pending
 **Milestone:** Release
 **Branch:** `master` (fast-forward from `staging`; no new code)
 **Dependencies:** D-028; staging 360ac3b (code = 9b51782, 25/25 suites headless 2026-12-08)
