@@ -13,7 +13,7 @@ build released on the web (currently Vercel), with owner acceptance, rights/prov
 Polish and owner review. The Dec 6-7 scope is now decided (D-020..D-025, 2026-12-07): keep it, fix it (T073).
 
 ## Where we are now (synced 2026-12-07)
-- Accepted by owner: T001-T034 (D-016). Live site https://thelakherun.vercel.app/ = master (T040).
+- Accepted by owner: T001-T034 (D-016). Live site https://thelakherun.vercel.app/ = master. 2026-12-09: owner chose "Go live now" (D-028, T076): master = staging (T041-T075 items 1-4), before the phone playtest.
 - 2026-12-07: all work merged into **staging** (old staging_v2 / feat/* branches deleted, nothing lost).
   Fallback tag `t072-tested` = last commit with tickets + full 25/25 suite pass.
 - Built with tickets, not accepted: T035-T072. T069-T072 (Blender characters/pines/river, UI F01-F05,

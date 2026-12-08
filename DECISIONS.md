@@ -20,3 +20,4 @@
 | 2026-12-07 | Keep Lakhey's Domain + new Pulu endings for now; judge harshness on phone; tone down combat words (D-024) | Owner answer; nonviolent framing |
 | 2026-12-07 | Faster Lakhey recovery after edge bump; Pulu earlier/more often (street, from 100 m); update the 2 tests (D-025) | Owner answer; Pulu was rarely seen |
 | 2026-12-08 | Rolling pot hit = pot bursts + Lakhey 2.2 m closer (like prayer flags), still catches in Lakhey's Domain; new T075 item 4 (D-027) | Owner: players confused pots with power-ups/harmless flags |
+| 2026-12-09 | Go live now: master = staging (T041-T075 items 1-4), live site updated before the phone playtest; overrides the 2026-12-07 phone-test-before-master rule for this release (D-028, ticket T076) | Owner: "Go live now" (Claude had recommended a phone test first) |
