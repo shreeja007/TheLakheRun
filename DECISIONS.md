@@ -19,3 +19,4 @@
 | 2026-12-07 | Swayambhu + Sagarmatha get cited research; invented places drop "Sacred" (D-023) | D-017 rule |
 | 2026-12-07 | Keep Lakhey's Domain + new Pulu endings for now; judge harshness on phone; tone down combat words (D-024) | Owner answer; nonviolent framing |
 | 2026-12-07 | Faster Lakhey recovery after edge bump; Pulu earlier/more often (street, from 100 m); update the 2 tests (D-025) | Owner answer; Pulu was rarely seen |
+| 2026-12-08 | Rolling pot hit = pot bursts + Lakhey 2.2 m closer (like prayer flags), still catches in Lakhey's Domain; new T075 item 4 (D-027) | Owner: players confused pots with power-ups/harmless flags |
