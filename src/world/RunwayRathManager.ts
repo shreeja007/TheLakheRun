@@ -217,17 +217,17 @@ export class RunwayRathManager {
     // Front vaultable haul-rope assembly mounted at chariot center (X = 0 -> covers [-1.72, +1.72])
     const frontRopes = new Entity('FrontHaulRopes');
     root.addChild(frontRopes);
-    // Twin horizontal taut haul ropes across the 2 lanes at vault height y = 0.56m, well ahead of drawbeam
-    this.box(frontRopes, 'HaulRopeTop', [3.35, 0.11, 0.11], [0, 0.56, TWO_LANE_ROPE_Z], ropeMat);
-    this.box(frontRopes, 'HaulRopeLow', [3.25, 0.08, 0.08], [0, 0.36, TWO_LANE_ROPE_Z], ropeMat);
+    // Twin horizontal taut haul ropes across the 2 lanes (top at y = 0.42m to match collision height)
+    this.box(frontRopes, 'HaulRopeTop', [3.35, 0.11, 0.11], [0, 0.365, TWO_LANE_ROPE_Z], ropeMat);
+    this.box(frontRopes, 'HaulRopeLow', [3.25, 0.08, 0.08], [0, 0.21, TWO_LANE_ROPE_Z], ropeMat);
 
     // Diagonal twin lead-ropes tying back from front crossbar toward chariot beams
     for (const side of [-1, 1]) {
-      const diag = this.box(frontRopes, `HaulDiag_${side}`, [0.09, 0.09, 11.1], [side * 0.92, 0.52, 9.0], ropeMat);
+      const diag = this.box(frontRopes, `HaulDiag_${side}`, [0.09, 0.09, 11.1], [side * 0.92, 0.365, 9.0], ropeMat);
       diag.setLocalEulerAngles(0, side * 6, 0);
-      this.box(frontRopes, `RopePost_${side}`, [0.20, 0.85, 0.20], [side * 1.62, 0.425, TWO_LANE_ROPE_Z], postMat);
-      this.box(frontRopes, `RopeCap_${side}`, [0.26, 0.18, 0.26], [side * 1.62, 0.90, TWO_LANE_ROPE_Z], goldMat);
-      this.box(frontRopes, `Ribbon_${side}`, [0.32, 0.13, 0.13], [side * 0.65, 0.56, TWO_LANE_ROPE_Z], bandMat);
+      this.box(frontRopes, `RopePost_${side}`, [0.20, 0.64, 0.20], [side * 1.62, 0.32, TWO_LANE_ROPE_Z], postMat);
+      this.box(frontRopes, `RopeCap_${side}`, [0.26, 0.18, 0.26], [side * 1.62, 0.69, TWO_LANE_ROPE_Z], goldMat);
+      this.box(frontRopes, `Ribbon_${side}`, [0.32, 0.13, 0.13], [side * 0.65, 0.365, TWO_LANE_ROPE_Z], bandMat);
     }
 
     const cueMat = this.getSignMaterial('JUMP + DODGE', '#a72b20', '#fff5df');
@@ -570,7 +570,7 @@ export class RunwayRathManager {
         ? -1
         : 1;
 
-    // 1. Two-lane taut front haul ropes (y = 0.56m, z = z + TWO_LANE_ROPE_Z) - cleanly vaultable!
+    // 1. Two-lane taut front haul ropes (top y = 0.42m, z = z + TWO_LANE_ROPE_Z) - cleanly vaultable!
     if (this.mode === 'TWO_LANE_ESCAPE' && !this.ropeVaultTriggered) {
       const ropeMinZ = this.z + TWO_LANE_ROPE_Z - 0.3;
       const ropeMaxZ = this.z + TWO_LANE_ROPE_Z + 0.3;
