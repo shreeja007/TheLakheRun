@@ -546,6 +546,130 @@ try {
   record('CASE_I_SAME_FRAME_SAFETY_CALLOUTS', caseIResults);
   results.caseI = caseIResults;
 
+  // CASE J: Rolling pots leave the oncoming rath's open lane clear
+  console.log('--- Testing Case J: Rolling Pots at the Rath Corridor ---');
+  const caseJResults = await page.evaluate(() => {
+    const { p, m } = window.prepareHazardTest();
+    const startZ = p.getZ();
+    const openLane = 1;
+    const approachZ = startZ - 14.5;
+    const distantZ = startZ - 80;
+    m.activateStandardObstacle('ROLLING_MATKA', openLane, approachZ);
+    m.activateStandardObstacle('ROLLING_MATKA', openLane, distantZ);
+    const [approaching, distant] = m.getActiveObstacles();
+    m.spawnRunwayRath(startZ - 40, 'TWO_LANE_ESCAPE', 'BHAIRAB', openLane, 1);
+
+    const dt = 1 / 60;
+    const runSpeed = 10.5;
+    let overlapped = false;
+    let stoppedZ = null;
+    for (let frame = 1; frame <= 240; frame++) {
+      m.update(dt, startZ - frame * dt * runSpeed, runSpeed);
+      const corridor = m.getRunwayRathFootprint();
+      if (m.getActiveObstacles().includes(approaching)) {
+        if (corridor && approaching.bounds.minZ <= corridor.maxZ && approaching.bounds.maxZ >= corridor.minZ) {
+          overlapped = true;
+        }
+        if (approaching.rollSpeedZ === 0 && stoppedZ === null) stoppedZ = approaching.z;
+      }
+    }
+
+    return { overlapped, stoppedZ, approachZ, finalApproachZ: approaching.z, distantZ, finalDistantZ: distant.z };
+  });
+  assert.equal(caseJResults.overlapped, false, 'The rolling pot must stay outside the moving rath corridor');
+  assert.ok(caseJResults.stoppedZ !== null && caseJResults.stoppedZ < caseJResults.approachZ,
+    'The approaching pot must roll and then stop while it is still active');
+  assert.equal(caseJResults.finalApproachZ, caseJResults.stoppedZ, 'The stopped pot must stay in place');
+  assert.ok(caseJResults.finalDistantZ < caseJResults.distantZ, 'A distant pot must keep rolling forward');
+
+  caseJResults.spawnSweeps = await page.evaluate(() => {
+    const { m } = window.prepareHazardTest();
+    const dt = 1 / 60;
+    const runSpeed = 10.5;
+
+    return [
+      { rowZ: -490, bothLanes: false },
+      { rowZ: -490, bothLanes: true },
+      { rowZ: -90, bothLanes: false },
+    ].map(({ rowZ, bothLanes }) => {
+      const startZ = rowZ + 75 - dt * runSpeed;
+      const spawnRow = () => {
+        m.nextSpawnZ = rowZ;
+        m.update(dt, startZ, runSpeed);
+        m.nextSpawnZ = -1e6;
+        return m.getRunwayRathFootprint();
+      };
+
+      m.reset(42);
+      const initialPrng = m.currentPrngState;
+      const baseline = spawnRow();
+      const baselinePrng = m.currentPrngState;
+      const preferred = baseline.openLane;
+      const alternate = preferred === 0 ? -baseline.blockedLanes[0] : -preferred;
+
+      m.reset(42);
+      // 12 m past the initial near edge, outside the row's stationary rath spawn guard.
+      const potZ = baseline.maxZ + 12;
+      m.activateStandardObstacle('ROLLING_MATKA', preferred, potZ);
+      const preferredPot = m.getActiveObstacles()[0];
+      if (bothLanes) {
+        preferredPot.rollSpeedZ = 0;
+        m.activateStandardObstacle('ROLLING_MATKA', alternate, potZ);
+      }
+      const alternatePot = m.getActiveObstacles()[1];
+      m.currentPrngState = initialPrng; // Keep the row's random draws identical to the baseline.
+      const rath = spawnRow();
+      const samePrng = m.currentPrngState === baselinePrng;
+      const preferredPotKept = m.getActiveObstacles().includes(preferredPot);
+      const preferredPotPooled = m.rollingMatkaPool.includes(preferredPot) && !preferredPot.entity.enabled;
+      const alternatePotKept = m.getActiveObstacles().includes(alternatePot);
+      let reachedRath = false;
+      let overlapped = false;
+      for (let frame = 0; frame <= 600; frame++) {
+        const playerZ = startZ - frame * dt * runSpeed;
+        if (frame > 0) m.update(dt, playerZ, runSpeed);
+        const corridor = m.getRunwayRathFootprint();
+        if (!corridor) break;
+        overlapped ||= m.getActiveObstacles().some(o =>
+          o.type === 'ROLLING_MATKA' && o.lane === corridor.openLane &&
+          o.bounds.minZ <= corridor.maxZ && o.bounds.maxZ >= corridor.minZ);
+        if (playerZ <= corridor.minZ) {
+          reachedRath = true;
+          break;
+        }
+      }
+
+      return {
+        mode: baseline.mode, bothLanes, preferred, alternate, openLane: rath?.openLane,
+        sameFootprintZ: rath?.minZ === baseline.minZ && rath?.maxZ === baseline.maxZ,
+        sameChariotLane: rath?.blockedLanes[0] === baseline.blockedLanes[0],
+        samePrng, preferredPotKept, preferredPotPooled, alternatePotKept, overlapped, reachedRath,
+      };
+    });
+  });
+  for (const sweep of caseJResults.spawnSweeps) {
+    // ONE_LANE_SURGE keeps its gold strip in the center: a conflicting pot is recycled, never moved around.
+    const oneLane = sweep.mode === 'ONE_LANE_SURGE';
+    assert.equal(sweep.sameFootprintZ, true, `${sweep.mode} must spawn at the original Z`);
+    assert.equal(sweep.samePrng, true, `${sweep.mode} must keep the original random sequence`);
+    assert.equal(sweep.reachedRath, true, `The runner must reach ${sweep.mode}`);
+    assert.equal(sweep.overlapped, false, `${sweep.mode}'s final open lane must stay clear of pots`);
+    assert.equal(sweep.openLane, sweep.bothLanes || oneLane ? sweep.preferred : sweep.alternate,
+      `${sweep.mode} must use the clear lane, or keep the original lane if both have pots`);
+    assert.equal(sweep.preferredPotKept, !sweep.bothLanes && !oneLane, 'A pot in the original lane must stay unless both lanes conflict');
+    if (sweep.bothLanes || oneLane) {
+      assert.equal(sweep.preferredPotPooled, true, 'The conflicting pot in the final open lane must return to the pool');
+    }
+    if (sweep.bothLanes) {
+      assert.equal(sweep.alternatePotKept, true, 'The pot in the blocked lane must remain active');
+    }
+    if (sweep.mode === 'ONE_LANE_SURGE') {
+      assert.equal(sweep.sameChariotLane, true, 'The one-lane rath must keep its chariot lane');
+    }
+  }
+  record('CASE_J_ROLLING_POTS_AT_RATH_CORRIDOR', caseJResults);
+  results.caseJ = caseJResults;
+
   writeFileSync(resolve(directory, 'results.json'), JSON.stringify({ checks, results, errors }, null, 2));
   console.log('ALL HAZARD CLARITY TESTS PASSED.');
   await context.close();

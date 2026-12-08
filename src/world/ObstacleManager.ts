@@ -8,20 +8,26 @@ import {
 } from 'playcanvas';
 import { BoundingBox3D, CollisionInfo, LaneIndex, ObstacleType, RathMode, RathVariant, SkillCalloutType } from '../types';
 import { RoadView } from './RoadView';
-import { rowPatternWeightsAt, rowSpacingAt, runSpeedAt } from '../game/Difficulty';
+import { BASE_RUN_SPEED, rowPatternWeightsAt, rowSpacingAt, runSpeedAt } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
 import { PULU_RIG_JOINTS } from '../runner/RigSchema';
 import { ObstacleArt } from './ObstacleArt';
 import { gateTravel, crossingTravel, CROSSING_LEAD_TIME, CROSSING_SPEED } from './ObstacleMotion';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
-import { RunwayRathFootprint, RunwayRathManager } from './RunwayRathManager';
+import { RATH_MOTION, RunwayRathFootprint, RunwayRathManager } from './RunwayRathManager';
 import { doesObstacleAffectLane } from './PickupPlacement';
 import {
   SpecialCrossingsManager,
   SpecialCrossingCollision,
   BridgeDeckStatus,
 } from './SpecialCrossingsManager';
+
+const HAZARD_SPAWN_LOOKAHEAD = 75.0;
+const HAZARD_RECYCLE_DISTANCE = 12.0;
+const MAX_MATKA_ROLL_SPEED = 2.8;
+const MAX_RATH_ADVANCE_SPEED = RATH_MOTION.ONE_LANE_SURGE.speed;
+const MATKA_RATH_CLEARANCE = 0.5; // Includes the pot's 0.38 m half-depth.
 
 export interface ActiveObstacle {
   id: number;
@@ -1314,15 +1320,25 @@ export class ObstacleManager {
     this.animTime += dt;
     this.runwayRath.update(dt, playerZ);
     this.specialCrossings.update(dt, playerZ);
+    const rath = this.runwayRath.getFootprint();
 
     // 1. Update dynamic kinematics for all active obstacles
     for (const obs of this.activeObstacles) {
       if (obs.clearedByShield) continue;
       const distToPlayer = Math.abs(obs.z - playerZ);
 
-      if (obs.type === 'ROLLING_MATKA') {
-        // Roll along Z down lane towards runner
-        obs.z += obs.rollSpeedZ * dt;
+      if (obs.type === 'ROLLING_MATKA' && obs.rollSpeedZ !== 0) {
+        const nextZ = obs.z + obs.rollSpeedZ * dt;
+        if (rath && obs.lane === rath.openLane && obs.bounds.maxZ >= rath.minZ) {
+          // Leave room for the oncoming rath to advance even after the pot stops.
+          const secondsToRecycle = Math.max(0, playerZ + HAZARD_RECYCLE_DISTANCE - nextZ) / BASE_RUN_SPEED;
+          const corridorEnd = rath.maxZ + MAX_RATH_ADVANCE_SPEED * secondsToRecycle;
+          if (nextZ <= corridorEnd + MATKA_RATH_CLEARANCE) {
+            obs.rollSpeedZ = 0;
+            continue;
+          }
+        }
+        obs.z = nextZ;
 
         // Realistic pitch rotation: dTheta = (speed / radius) * dt
         // Radius is 0.35m
@@ -1543,42 +1559,15 @@ export class ObstacleManager {
     }
 
     // 2. Recycle obstacles that have passed behind the camera
-    const recycleThreshold = playerZ + 12.0;
+    const recycleThreshold = playerZ + HAZARD_RECYCLE_DISTANCE;
     for (let i = this.activeObstacles.length - 1; i >= 0; i--) {
-      const obs = this.activeObstacles[i];
-      if (obs.z > recycleThreshold) {
-        this.deactivateEntity(obs);
-        if (obs.guideTrackEntity) {
-          obs.guideTrackEntity.enabled = false;
-        }
-        if (obs.type === 'LOW_BARRIER') {
-          this.lowBarrierPool.push(obs);
-        } else if (obs.type === 'TALL_BLOCK') {
-          this.tallBlockPool.push(obs);
-        } else if (obs.type === 'ROLLING_MATKA') {
-          this.rollingMatkaPool.push(obs);
-        } else if (obs.type === 'SLIDING_GATE') {
-          this.slidingGatePool.push(obs);
-        } else if (obs.type === 'OVERHEAD_BEAM') {
-          this.overheadBeamPool.push(obs);
-        } else if (obs.type === 'GHAT_STEPS') {
-          this.ghatStepsPool.push(obs);
-        } else if (obs.type === 'BRIDGE_ROPE') {
-          this.bridgeRopePool.push(obs);
-        } else if (obs.type === 'PRAYER_FLAG_GALE') {
-          this.prayerFlagGalePool.push(obs);
-        } else if (obs.type === 'PULU_KISI_CROSSING') {
-          this.puluKisiPool.push(obs);
-        }
-        this.activeObstacles.splice(i, 1);
-      }
+      if (this.activeObstacles[i].z > recycleThreshold) this.recycleObstacle(i);
     }
 
     // 3. Spawn next hazard row if runner is approaching
-    const spawnLookaheadDistance = 75.0; // Keep track populated 75m ahead
-    while (this.nextSpawnZ > playerZ - spawnLookaheadDistance) {
+    while (this.nextSpawnZ > playerZ - HAZARD_SPAWN_LOOKAHEAD) {
       const prevCount = this.activeObstacles.length;
-      this.spawnHazardRow(this.nextSpawnZ);
+      this.spawnHazardRow(this.nextSpawnZ, playerZ);
       // During live runs, accompany a charging Pulu Kisi with a breakable street blockade at z + 8.5
       // so every charge visibly blasts through real obstacles in its path without skewing single-row tests.
       if (this.activeObstacles.length > prevCount) {
@@ -1598,14 +1587,64 @@ export class ObstacleManager {
       }
       // Solo retains its existing curve. In races the row's position determines its
       // spacing, independently of the frame in which it enters the lookahead window.
-      const rowDistance = Math.max(0, -this.nextSpawnZ - spawnLookaheadDistance);
+      const rowDistance = Math.max(0, -this.nextSpawnZ - HAZARD_SPAWN_LOOKAHEAD);
       this.nextSpawnZ -= this.raceCourse
         ? rowSpacingAt(rowDistance, runSpeedAt(rowDistance)) : this.spawnSpacing;
     }
     this.updatePuluBatchVisibility();
   }
 
-  private spawnHazardRow(z: number): void {
+  private recycleObstacle(index: number): void {
+    const obs = this.activeObstacles[index];
+    this.deactivateEntity(obs);
+    if (obs.guideTrackEntity) obs.guideTrackEntity.enabled = false;
+    if (obs.type === 'LOW_BARRIER') {
+      this.lowBarrierPool.push(obs);
+    } else if (obs.type === 'TALL_BLOCK') {
+      this.tallBlockPool.push(obs);
+    } else if (obs.type === 'ROLLING_MATKA') {
+      this.rollingMatkaPool.push(obs);
+    } else if (obs.type === 'SLIDING_GATE') {
+      this.slidingGatePool.push(obs);
+    } else if (obs.type === 'OVERHEAD_BEAM') {
+      this.overheadBeamPool.push(obs);
+    } else if (obs.type === 'GHAT_STEPS') {
+      this.ghatStepsPool.push(obs);
+    } else if (obs.type === 'BRIDGE_ROPE') {
+      this.bridgeRopePool.push(obs);
+    } else if (obs.type === 'PRAYER_FLAG_GALE') {
+      this.prayerFlagGalePool.push(obs);
+    } else if (obs.type === 'PULU_KISI_CROSSING') {
+      this.puluKisiPool.push(obs);
+    }
+    this.activeObstacles.splice(index, 1);
+  }
+
+  private clearRathOpenLane(z: number, mode: RathMode, preferred: LaneIndex, alternate: LaneIndex, playerZ: number): LaneIndex {
+    const { minZOffset, maxZOffset, speed } = RATH_MOTION[mode];
+    const overlapsBeforePass = (obs: ActiveObstacle): boolean => {
+      if (obs.type !== 'ROLLING_MATKA' || obs.clearedByShield || obs.bounds.maxZ < z + minZOffset || obs.bounds.minZ > playerZ) {
+        return false;
+      }
+      // Use the base runner pace and the pot's current roll speed to bound how far they can close.
+      const secondsToPass = Math.max(0, playerZ - obs.bounds.minZ) / (BASE_RUN_SPEED + obs.rollSpeedZ);
+      const corridorEnd = z + maxZOffset + (speed - obs.rollSpeedZ) * secondsToPass;
+      return obs.z <= corridorEnd + MATKA_RATH_CLEARANCE;
+    };
+
+    if (!this.activeObstacles.some((obs) => obs.lane === preferred && overlapsBeforePass(obs))) return preferred;
+    if (!this.activeObstacles.some((obs) => obs.lane === alternate && overlapsBeforePass(obs))) return alternate;
+
+    // Both routes have a conflict. Recycle the preferred lane's pots while they're still far ahead
+    // so a stopped pot can't end up beside the advancing rath when Tuku arrives.
+    for (let i = this.activeObstacles.length - 1; i >= 0; i--) {
+      const obs = this.activeObstacles[i];
+      if (obs.lane === preferred && overlapsBeforePass(obs)) this.recycleObstacle(i);
+    }
+    return preferred;
+  }
+
+  private spawnHazardRow(z: number, playerZ = z + HAZARD_SPAWN_LOOKAHEAD): void {
     // Keep final stretch and finish line open for a clean race sprint
     if (this.raceCourse && -z >= 1085 && -z <= 1135) return;
 
@@ -1669,6 +1708,9 @@ export class ObstacleManager {
           !this.specialCrossings.overlapsZ(rathZ, 16.0) &&
           !this.activeObstacles.some((o) => o.z <= rathZ + 16.0 && o.z >= rathZ - 10.0)
         ) {
+          // The gold strip stays in the center lane beside the chariot (two lanes stay free here),
+          // so pots the advancing rath would sweep onto the strip are recycled instead of moving it.
+          this.clearRathOpenLane(rathZ, 'ONE_LANE_SURGE', 0, 0, playerZ);
           this.spawnRunwayRath(rathZ, 'ONE_LANE_SURGE', 'GANESH', openLaneChoice, cycle);
           return;
         }
@@ -1680,7 +1722,9 @@ export class ObstacleManager {
           !this.activeObstacles.some((o) => o.z <= rathZ + 24.0 && o.z >= rathZ - 12.0)
         ) {
           const variant: RathVariant = cycle % 2 === 1 ? 'BHAIRAB' : 'KUMARI';
-          this.spawnRunwayRath(rathZ, 'TWO_LANE_ESCAPE', variant, openLaneChoice, cycle);
+          const otherLane = openLaneChoice === -1 ? 1 : -1;
+          const openLane = this.clearRathOpenLane(rathZ, 'TWO_LANE_ESCAPE', openLaneChoice, otherLane, playerZ);
+          this.spawnRunwayRath(rathZ, 'TWO_LANE_ESCAPE', variant, openLane, cycle);
           return;
         }
       }
@@ -1812,6 +1856,18 @@ export class ObstacleManager {
 
     if (pool.length === 0) return;
 
+    // Take the usual speed draw even if the pot will be skipped so later rows keep their random sequence.
+    const rollSpeedZ = type === 'ROLLING_MATKA' ? -(1.8 + this.random() * 1.0) : 0;
+    if (type === 'ROLLING_MATKA') {
+      const rath = this.runwayRath.getFootprint();
+      if (rath && lane === rath.openLane && z + MATKA_RATH_CLEARANCE >= rath.minZ) {
+        // At the slowest running pace and fastest roll, this bounds the time to catch a pot.
+        const approachTime = HAZARD_SPAWN_LOOKAHEAD / (BASE_RUN_SPEED - MAX_MATKA_ROLL_SPEED);
+        const halfSweep = (Math.abs(rollSpeedZ) + MAX_RATH_ADVANCE_SPEED) * approachTime / 2;
+        if (this.runwayRath.overlapsZ(z - halfSweep, MATKA_RATH_CLEARANCE + halfSweep)) return;
+      }
+    }
+
     const obs = pool.pop()!;
     const posX = RoadView.LANE_X[lane];
     obs.entity.setPosition(posX, 0, z);
@@ -1822,7 +1878,7 @@ export class ObstacleManager {
     obs.hasTriggeredSkillCheck = false;
     obs.clearedByShield = false;
     obs.rollPitch = 0;
-    obs.rollSpeedZ = type === 'ROLLING_MATKA' ? -(1.8 + this.random() * 1.0) : 0;
+    obs.rollSpeedZ = rollSpeedZ;
     obs.dustTimer = 0;
     if (type === 'PRAYER_FLAG_GALE') {
       obs.flagBreakTime = undefined;

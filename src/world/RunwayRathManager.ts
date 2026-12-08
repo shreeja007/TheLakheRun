@@ -40,6 +40,11 @@ const LANE_X: Record<LaneIndex, number> = {
 /** Front haul-rope offset in TWO_LANE_ESCAPE (+Z ahead of chariot center), giving ~12.9m clearance after vaulting. */
 const TWO_LANE_ROPE_Z = 14.5;
 
+export const RATH_MOTION = {
+  ONE_LANE_SURGE: { minZOffset: -4.0, maxZOffset: 8.5, speed: 3.4 },
+  TWO_LANE_ESCAPE: { minZOffset: -3.0, maxZOffset: TWO_LANE_ROPE_Z + 1.5, speed: 2.4 },
+} as const;
+
 const RATH_SCALE: Record<RathMode, Record<RathVariant, number>> = {
   ONE_LANE_SURGE: {
     GANESH: 0.94,
@@ -411,19 +416,17 @@ export class RunwayRathManager {
 
   public overlapsZ(z: number, margin = 16.0): boolean {
     if (!this.active) return false;
-    const ropeExtent = this.mode === 'TWO_LANE_ESCAPE' ? TWO_LANE_ROPE_Z + 1.5 : 8.5;
     const minCorridor = Math.min(this.z, this.spawnZ) - margin;
-    const maxCorridor = Math.max(this.z, this.spawnZ) + margin + ropeExtent;
+    const maxCorridor = Math.max(this.z, this.spawnZ) + margin + RATH_MOTION[this.mode].maxZOffset;
     return z >= minCorridor && z <= maxCorridor;
   }
 
   public getFootprint(): RunwayRathFootprint | null {
     if (!this.active) return null;
-    const minZ = this.mode === 'ONE_LANE_SURGE' ? this.z - 4.0 : this.z - 3.0;
-    const maxZ = this.mode === 'ONE_LANE_SURGE' ? this.z + 8.5 : this.z + TWO_LANE_ROPE_Z + 1.5;
+    const { minZOffset, maxZOffset } = RATH_MOTION[this.mode];
     return {
-      minZ,
-      maxZ,
+      minZ: this.z + minZOffset,
+      maxZ: this.z + maxZOffset,
       blockedLanes: [...this.occupiedLanes],
       openLane: this.openLane,
       mode: this.mode,
@@ -522,7 +525,7 @@ export class RunwayRathManager {
     if (!this.active) return;
 
     // Both 1-Lane and 2-Lane Sacred Raths advance purposefully toward Tuku (+Z) just like oncoming traffic
-    const linearSpeed = this.mode === 'ONE_LANE_SURGE' ? 3.4 : 2.4;
+    const linearSpeed = RATH_MOTION[this.mode].speed;
     this.z += linearSpeed * dt;
     this.containerRoot.setPosition(0, 0, this.z);
 
