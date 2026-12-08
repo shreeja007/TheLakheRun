@@ -1,6 +1,6 @@
 # DECISIONS
 > Final unless I change them. AIs: never go against these silently.
-> The full official log is `docs/10_DECISIONS.md` (D-001..D-027). This is the short version.
+> The full official log is `docs/10_DECISIONS.md` (D-001..D-028). This is the short version.
 
 | Date | Decision | Why |
 |------|----------|-----|
@@ -21,3 +21,4 @@
 | 2026-12-07 | Faster Lakhey recovery after edge bump; Pulu earlier/more often (street, from 100 m); update the 2 tests (D-025) | Owner answer; Pulu was rarely seen |
 | 2026-12-07 | Owner accepts T073 after staging playtest; two-lane rath open-side clarity added as T075 item 1 (D-026) | Owner playtest: "all good" except two-lane rath open lane |
 | 2026-12-08 | Rolling pot hit = pot bursts + Lakhey 2.2 m closer (like prayer flags), still catches in Lakhey's Domain; new T075 item 4 (D-027) | Owner: players confused pots with power-ups/harmless flags |
+| 2026-12-09 | Friend Race 3-heart stumble recovery + survivor continues to 1,120 m + Live Spectator Cam on `feat/t076-friend-race-hearts-spectator` (D-028) | Owner wanted single catch not to end friend's race (T076 accepted after playtest) |

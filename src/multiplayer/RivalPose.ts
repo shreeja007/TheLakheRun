@@ -15,4 +15,5 @@ export interface RivalSnapshot {
   pose: number[];
   hasRig: boolean;
   boosted?: boolean;
+  hearts?: number;
 }

@@ -724,6 +724,11 @@ export class GuardianController {
     this.rightArmEntity.setEulerAngles(-60, 0, 0);
   }
 
+  public hideForSpectate(): void {
+    this.entity.setPosition(0, -500, this.currentZ);
+    this.shadowEntity.setPosition(0, -500, this.currentZ);
+  }
+
   public reset(playerZ = 0): void {
     this.currentX = 0;
     this.currentY = 0.9;

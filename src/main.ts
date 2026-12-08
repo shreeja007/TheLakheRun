@@ -921,12 +921,13 @@ let lastFpsTime = performance.now();
 app.on('update', (dt: number) => {
   const clampedDt = Math.min(dt, 0.1);
   game.update(clampedDt);
-  friendRace.updateGhost();
+  friendRace.updateGhost(clampedDt);
 
   // Smooth Atmospheric Biome & Cycle Interpolation (0 = Golden Dusk, 1 = Indra Jatra Night, 2+ = Lamp Procession)
   const currentBiome = game.getCurrentBiome();
   const targetConfig = BIOME_CONFIGS[currentBiome.type];
-  const cycle = Math.floor(game.getRunDistance() / 420);
+  const activeDist = game.isSpectating() ? game.getSpectateDistance() : game.getRunDistance();
+  const cycle = Math.floor(activeDist / 420);
   const nightScale = cycle >= 2 ? 0.56 : cycle === 1 ? 0.68 : 1.0;
   const domainActive = game.isLakheyDomainActive();
   const lerpFactor = Math.min(1.0, clampedDt * (domainActive ? 4.0 : 2.2));

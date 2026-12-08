@@ -109,6 +109,7 @@ export type SkillCalloutType =
   | 'FLAG_BRUSH'
   | 'POT_SMASHED'
   | 'EDGE_BUMP'
+  | 'RACE_HEART_LOST'
   | 'BLESSING_COLLECTED'
   | 'BLESSING_SAVED'
   | 'SAMAY_BAJI_OFFERING'

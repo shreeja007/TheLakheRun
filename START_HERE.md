@@ -25,10 +25,13 @@ Polish and owner review. Dec 6-7 scope is decided (D-020..D-025), T073 is accept
   - Item 4 (D-027): unshielded rolling pot hit outside Domain = pot burst + 2.2 m stumble.
   - Item 7: two-lane haul rope lowered to 0.42 m matching collider while keeping vault ease (`playerY >= 0.92`).
   - Verification after item 7: build OK (`6,269,665` B), 24/25 suites passed in batch + `test-hazard-clarity` passed solo (`108 <= 136.53`), Pulu crossings 4.2%.
-- Not tested on a phone: T075 items 1-4 and 7, anime look real-GPU frame rate (D-020), Domain harshness (D-024), iPhone/Safari.
+- 2026-12-08..09: **T076** **DONE & ACCEPTED (D-028)** on branch **feat/t076-friend-race-hearts-spectator** (from `feat/t075-item7-rope-height` `fccdab2`, committed & pushed):
+  - Friend Race 3-heart stumble recovery (`1.5 s` slowdown + `1.6 s` grace on hits 1–2; Sel Roti shield saves a heart; hit 3 eliminates runner), survivor continues to `1,120 m`, and Live Spectator Cam watches the surviving friend while keeping caught distance locked.
+  - Verification: `tsc --noEmit && npm run build` (`6,276,156` B offline), **`25/25` suites passed headless** (`Pulu crossings 4.2%`, `test-race-server` `22/22`, `test-friend-race` `13/13`), report + evidence at `reports/T076_RESULT.md` & `reports/evidence/T076/`, D-028 recorded in `docs/10_DECISIONS.md` & `DECISIONS.md`.
+- Not tested on a phone: T076, T075 items 1-4 and 7, anime look real-GPU frame rate (D-020), Domain harshness (D-024), iPhone/Safari.
 
 ## Next step (only ONE)
-- Playtest T075 (items 1-4, item 7 lowered haul ropes, Domain harshness) on PC/phone, review T074, then authorize T075 items 5-6 (friend-race barricades, slow-load rath hitch) before master + deploy.
+- Decide when to merge `feat/t076-friend-race-hearts-spectator` and `feat/t075-item7-rope-height` into `staging`, playtest on physical phones, or resume T075 items 5-6 (friend-race barricades, slow-load rath hitch).
 
 ## Open questions
 - Lakhey's Domain: too harsh? Decide in the phone playtest (D-024).
@@ -44,4 +47,4 @@ Polish and owner review. Dec 6-7 scope is decided (D-020..D-025), T073 is accept
 - `docs/00_PROJECT_STATUS.md` - stale after 2026-11-18
 
 ---
-Last synced: 2026-12-08 by antigravity (after T075 item 7)
+Last synced: 2026-12-09 by antigravity (after T076 accepted D-028, committed & pushed on feat/t076-friend-race-hearts-spectator)

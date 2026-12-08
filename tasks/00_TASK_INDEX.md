@@ -70,6 +70,7 @@
 | [T073](T073_MERGE_AUDIT_FIXES.md) | Merge-audit fixes: 11 bugs, rath stutter + size (≤ 6.5 MB), drop "Sacred" on invented places, nonviolent wording, 2 test updates (D-020..D-025) | Fix ticket after 2026-12-07 merge into `staging` | ACCEPTED 2026-12-07 (D-026); 25/25 suites headless, offline 6.27 MB |
 | [T074](T074_PLACES_RESEARCH_SWAYAMBHU_SAGARMATHA.md) | Cited research for Swayambhu and Sagarmatha; keep/change list for their in-game depiction (D-017, D-023) | Research, in parallel with T073 playtest | REVIEW; 11 sources, keep all, no game change; director review pending |
 | [T075](T075_REVIEW_FOLLOWUPS_RACE_LOADING_CALLOUTS.md) | One at a time: two-lane rath clarity (names the open side + arrow sign), then T073 review edge cases: same-frame warnings, rolling pots vs rath, pot burst + stumble (D-027), friend-race barricades, slow-load rath hitch, rope height | Owner playtest + Codex review of T073 | IN PROGRESS (items 1-4, 7 done 2026-12-08) |
+| [T076](T076_FRIEND_RACE_HEARTS_SPECTATOR.md) | Friend race 3-heart stumble recovery, survivor continues to 1,120 m finish, and live spectator cam (branch `feat/t076-friend-race-hearts-spectator`) | Owner direction 2026-12-08 (mix of options 1, 2, 3) | DONE (D-028 accepted 2026-12-09; 25/25 suites headless; pushed branch feat/t076-friend-race-hearts-spectator) |
 
 ## Archived UI and art tickets
 
