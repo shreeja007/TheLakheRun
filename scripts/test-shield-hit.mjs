@@ -233,15 +233,22 @@ try {
         } else m.activateStandardObstacle(type, 0, p.getZ() - 0.3);
         g.update(1 / 60);
         return { type, hidden, restored, graceAtContact, guardianBefore, guardianAfter,
-          unshieldedReuseState: g.getState(), cause: g.pendingGameOverData?.obstacleType };
+          unshieldedReuseState: g.getState(), cause: g.pendingGameOverData?.obstacleType,
+          unshieldedReuseCallout: g.getActiveSkillCallout()?.type };
       }, type);
       lifecycle.push(result);
-      check(`${type}: hidden until recycle, pool restored and unshielded reuse catches`, () => {
+      const isRollingPot = type === 'ROLLING_MATKA';
+      check(`${type}: hidden until recycle, pool restored and unshielded reuse ${isRollingPot ? 'bursts' : 'catches'}`, () => {
         assert.ok(result.hidden.every(o => !o.enabled || o.y < -100 || !o.active));
         assert.equal(result.restored.same, true); assert.equal(result.restored.enabled, true);
         assert.equal(result.restored.y, 0); assert.equal(result.restored.cleared, false);
         assert.equal(result.restored.contact, false); assert.equal(result.restored.skill, false);
-        assert.equal(result.unshieldedReuseState, 'CAUGHT'); assert.equal(result.cause, type);
+        if (isRollingPot) {
+          assert.equal(result.unshieldedReuseState, 'RUNNING');
+          assert.equal(result.unshieldedReuseCallout, 'POT_SMASHED');
+        } else {
+          assert.equal(result.unshieldedReuseState, 'CAUGHT'); assert.equal(result.cause, type);
+        }
         assert.equal(result.graceAtContact, 1.2);
         assert.equal(result.guardianAfter, Math.min(4.8, result.guardianBefore + 1.4));
       });

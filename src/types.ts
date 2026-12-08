@@ -107,6 +107,7 @@ export type SkillCalloutType =
   | 'PULU_KISI_EVADED'
   | 'PULU_KISI_CHARGE'
   | 'FLAG_BRUSH'
+  | 'POT_SMASHED'
   | 'EDGE_BUMP'
   | 'BLESSING_COLLECTED'
   | 'BLESSING_SAVED'

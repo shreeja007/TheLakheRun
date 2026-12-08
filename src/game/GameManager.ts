@@ -24,6 +24,7 @@ const SAFETY_CALLOUT_TYPES = new Set<SkillCalloutType>([
   'SINGLE_BRIDGE_ENTER',
   'EDGE_BUMP',
   'FLAG_BRUSH',
+  'POT_SMASHED',
   'PULU_KISI_CHARGE',
   'BLESSING_SAVED',
 ]);
@@ -1185,9 +1186,12 @@ export class GameManager {
 
       // 3D AABB Collision query (subdivided when a slow frame moves Tuku further than an obstacle is deep)
       let hit = this.checkSweptCollisions(previousPlayerZ, currentDist);
-      // A broken strand cannot end a run, even when Lakhey is already close. Keep querying so
-      // soft contact cannot mask a solid obstacle at the same position or in the same slow frame.
-      while (hit?.obstacleType === 'PRAYER_FLAG_GALE') {
+      // Recheck after each soft contact so it cannot mask a solid obstacle in the same frame.
+      while (
+        hit?.obstacleType === 'PRAYER_FLAG_GALE' ||
+        (hit?.obstacleType === 'ROLLING_MATKA' && !this.inLakheyDomain &&
+          this.shieldGraceTimer <= 0 && !this.prasadShieldActive)
+      ) {
         if (this.inLakheyDomain && this.shieldGraceTimer <= 0) {
           if (this.prasadShieldActive) {
             this.sound.playWindGaleSound();
@@ -1203,12 +1207,21 @@ export class GameManager {
         }
         this.collisionCount++;
         this.guardian.surgeCloser(GameManager.EDGE_BUMP_SURGE_DISTANCE);
-        this.sound.playWindGaleSound();
+        const smashedPot = hit.obstacleType === 'ROLLING_MATKA';
+        if (smashedPot) {
+          this.obstacleManager.clearShieldHit(hit.obstacle, hit.obstacleType);
+          this.playPotShatterFeedback();
+          this.player.triggerLookBack();
+          this.player.triggerCameraShake(0.12, 0.22);
+        } else {
+          this.sound.playWindGaleSound();
+        }
         this.haptics.bump();
         this.setSkillCallout({
-          type: 'FLAG_BRUSH',
-          title: "Flags brushed — Lakhey's closer",
-          subtitle: 'Keep running; duck under loose flags to keep Lakhey back',
+          type: smashedPot ? 'POT_SMASHED' : 'FLAG_BRUSH',
+          title: smashedPot ? "🏺 Pot smashed — Lakhey's closer" : "Flags brushed — Lakhey's closer",
+          subtitle: smashedPot ? 'Jump or dodge rolling pots to keep Lakhey back'
+            : 'Keep running; duck under loose flags to keep Lakhey back',
           points: 0,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
@@ -1232,8 +1245,7 @@ export class GameManager {
           this.obstacleManager.clearShieldHit(hit.obstacle, hit.obstacleType, hit.specialCollision);
 
           if (hit.obstacleType === 'ROLLING_MATKA') {
-            this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
-            this.sound.playPotSmash();
+            this.playPotShatterFeedback();
           } else if (hit.obstacleType === 'GHAT_STEPS' || hit.obstacleType === 'RIVER_GAP') {
             this.fx.emitWaterSplash(this.player.getX(), 0.1, this.player.getZ());
             this.sound.playWaterSplash();
@@ -1256,8 +1268,7 @@ export class GameManager {
           this.player.flashCollision();
 
           if (hit.obstacleType === 'ROLLING_MATKA') {
-            this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
-            this.sound.playPotSmash();
+            this.playPotShatterFeedback();
           } else if (hit.obstacleType === 'GHAT_STEPS' || hit.obstacleType === 'RIVER_GAP') {
             this.fx.emitWaterSplash(this.player.getX(), 0.1, this.player.getZ());
             this.sound.playWaterSplash();
@@ -1277,6 +1288,11 @@ export class GameManager {
     }
 
     this.notifyTelemetry();
+  }
+
+  private playPotShatterFeedback(): void {
+    this.fx.emitPotShatter(this.player.getX(), this.player.getY(), this.player.getZ());
+    this.sound.playPotSmash();
   }
 
   private checkSweptCollisions(previousZ: number, distance: number): ObstacleCollisionInfo | null {
@@ -1737,7 +1753,8 @@ export class GameManager {
     if (pendingType) {
       if (!isSafetyCallout) return;
       if ((pendingType === 'BLESSING_SAVED' || pendingType === 'LAKHEY_DOMAIN_ENTER') &&
-          (callout.type === 'EDGE_BUMP' || callout.type === 'FLAG_BRUSH')) return;
+          (callout.type === 'EDGE_BUMP' || callout.type === 'FLAG_BRUSH' || callout.type === 'POT_SMASHED')) return;
+      if (pendingType === 'POT_SMASHED' && callout.type === 'FLAG_BRUSH') return;
     }
 
     this.activeSkillCallout = callout;

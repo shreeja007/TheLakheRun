@@ -29,7 +29,7 @@
   - Tuku stumbles and Lakhey surges 2.2 m closer;
   - the message reads "Pot smashed — Lakhey's closer";
   - inside Lakhey's Domain a pot hit still catches;
-  - the shield still breaks pots for free;
+  - the shield still breaks pots ~~for free~~ (correction 2026-12-08: a shielded pot hit uses up the shield, as today; owner chose to keep that);
   - "Pot smashed" counts as a safety warning (item 2's rule).
   - Tests that expect "pot = caught" need updating. No new art.
 - **Cost:** small to medium. GameManager plus about 2–4 test suites. About 1 Codex run (high) plus a full 25-suite run, roughly 1–1.5 h.

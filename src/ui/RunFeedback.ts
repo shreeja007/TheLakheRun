@@ -103,7 +103,8 @@ export class RunFeedback {
       this.show(callout.title, 6, 2200, 'warning');
       return true;
     }
-    if (callout.type === 'EDGE_BUMP' || callout.type === 'FLAG_BRUSH' || callout.type === 'PULU_KISI_CHARGE') {
+    if (callout.type === 'EDGE_BUMP' || callout.type === 'FLAG_BRUSH' ||
+        callout.type === 'POT_SMASHED' || callout.type === 'PULU_KISI_CHARGE') {
       // A warning outranks dare, pickup, record, location, and routine skill callouts.
       this.show(callout.title, 6, 1300, 'warning');
       return true;

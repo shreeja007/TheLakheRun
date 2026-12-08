@@ -74,6 +74,71 @@ try {
   assert.equal(results.flagAndWall.state, 'CAUGHT');
   assert.equal(results.flagAndWall.cause, 'TALL_BLOCK');
 
+  results.rollingPot = await page.evaluate(() => {
+    const preparePotTest = () => {
+      const { g, p, m } = window.prepareObstacleTest();
+      const blessings = g.getBlessingManager();
+      blessings.reset();
+      blessings.nextSpawnZ = -1e6;
+      return { g, p, m };
+    };
+    const { g, p, m } = preparePotTest();
+    const guardian = g.getGuardian();
+    const before = { collisions: g.collisionCount, distance: guardian.getFollowDistance(),
+      target: guardian.getTargetFollowDistance(), inDomain: g.isLakheyDomainActive(),
+      shield: g.isPrasadShieldActive(), grace: g.getShieldGraceTimer() };
+    m.activateStandardObstacle('ROLLING_MATKA', 0, p.getZ() - 0.3);
+    const pot = m.getActiveObstacles().at(-1);
+    g.update(1 / 60);
+    const contact = { state: g.getState(), collisions: g.collisionCount, removed: !pot.entity.enabled,
+      target: guardian.getTargetFollowDistance(), callout: g.getActiveSkillCallout()?.type };
+    for (let i = 0; i < 12; i++) g.update(1 / 60);
+    const after = { state: g.getState(), collisions: g.collisionCount, removed: !pot.entity.enabled,
+      distance: guardian.getFollowDistance() };
+
+    preparePotTest();
+    p.teleportZ(-360);
+    g.update(1 / 60);
+    const inDomain = g.isLakheyDomainActive();
+    m.activateStandardObstacle('ROLLING_MATKA', 0, p.getZ() - 0.3);
+    g.update(1 / 60);
+    const domain = { entered: inDomain, state: g.getState(), cause: g.pendingGameOverData?.obstacleType };
+
+    const overlaps = [];
+    for (const types of [
+      ['ROLLING_MATKA', 'PRAYER_FLAG_GALE'],
+      ['PRAYER_FLAG_GALE', 'ROLLING_MATKA'],
+      ['ROLLING_MATKA', 'PRAYER_FLAG_GALE', 'TALL_BLOCK'],
+    ]) {
+      preparePotTest();
+      for (const type of types) m.activateStandardObstacle(type, 0, p.getZ() - 0.3);
+      const [first, second] = m.getActiveObstacles();
+      const [rollingPot, flag] = first.type === 'ROLLING_MATKA' ? [first, second] : [second, first];
+      g.update(1 / 60);
+      overlaps.push({ state: g.getState(), collisions: g.collisionCount, removed: !rollingPot.entity.enabled,
+        flagBroken: flag.flagBreakTime !== undefined, callout: g.getActiveSkillCallout()?.type,
+        cause: g.pendingGameOverData?.obstacleType });
+    }
+    return { before, contact, after, domain, overlaps };
+  });
+  const { before, contact, after, domain, overlaps } = results.rollingPot;
+  assert.equal(before.inDomain, false); assert.equal(before.shield, false); assert.ok(before.grace <= 0);
+  assert.equal(contact.state, 'RUNNING'); assert.equal(contact.removed, true);
+  assert.equal(contact.collisions, before.collisions + 1); assert.equal(contact.callout, 'POT_SMASHED');
+  assert.equal(contact.target, 2.2); assert.ok(contact.target < before.target);
+  assert.equal(after.state, 'RUNNING'); assert.equal(after.removed, true);
+  assert.equal(after.collisions, contact.collisions); assert.ok(after.distance < before.distance);
+  assert.deepEqual(domain, { entered: true, state: 'CAUGHT', cause: 'ROLLING_MATKA' });
+  for (const overlap of overlaps) {
+    assert.equal(overlap.removed, true); assert.equal(overlap.flagBroken, true);
+  }
+  for (const overlap of overlaps.slice(0, 2)) {
+    assert.equal(overlap.state, 'RUNNING'); assert.equal(overlap.collisions, 2);
+    assert.equal(overlap.callout, 'POT_SMASHED');
+  }
+  assert.equal(overlaps[2].state, 'CAUGHT'); assert.equal(overlaps[2].cause, 'TALL_BLOCK');
+  assert.equal(overlaps[2].collisions, 3);
+
   results.actions = await page.evaluate(() => {
     const out = {};
     for (const [type, action] of [['LOW_BARRIER', 'jump'], ['ROLLING_MATKA', 'jump'],
@@ -187,7 +252,7 @@ try {
   for (const [type, label] of [
     ['LOW_BARRIER', 'Roadwork barricade — JUMP / DODGE'],
     ['TALL_BLOCK', 'Shipping crates — DODGE'],
-    ['ROLLING_MATKA', 'Rolling clay pot — HAZARD, JUMP / DODGE'],
+    ['ROLLING_MATKA', 'Rolling clay pot — jump or dodge. Contact bursts the pot and brings Lakhey closer'],
     ['OVERHEAD_BEAM', 'Solid upper panel — SLIDE / DODGE'],
     ['GHAT_STEPS', 'Existing GHAT STEPS: two-tier river timber hurdle (unchanged)'],
     ['PRAYER_FLAG_GALE', 'Loose flags — duck; contact releases cord and brings Lakhey closer'],
@@ -235,7 +300,7 @@ try {
   });
   await page.screenshot({ path: resolve(directory, 'mobile-pot-hazard.png') });
   assert.deepEqual(errors, []);
-  console.log('PASS: flag contacts/reuse, solid collision after flags, jump/slide rules, 24 crossing cases, gate stops, review captures.');
+  console.log('PASS: flag and pot contacts, solid collision after soft hits, jump/slide rules, 24 crossing cases, gate stops, review captures.');
 } finally {
   writeFileSync(resolve(directory, 'obstacle-verification.json'), JSON.stringify({ browser: browser.version(), results, errors }, null, 2));
   await browser.close();
