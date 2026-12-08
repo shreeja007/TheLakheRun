@@ -485,6 +485,31 @@ try {
     quality: 70,
   });
 
+  // CASE H: Two-lane rath warning and sign agree for both open lanes
+  console.log('--- Testing Case H: Two-Lane Rath Open Lane ---');
+  const caseHResults = [];
+  for (const lane of [-1, 1]) {
+    const side = lane === -1 ? 'LEFT' : 'RIGHT';
+    const result = await page.evaluate(lane => {
+      const { g, p, m, app } = window.prepareHazardTest();
+      m.spawnRunwayRath(p.getZ() - 40, 'TWO_LANE_ESCAPE', 'BHAIRAB', lane, 1);
+      const title = g.getActiveSkillCallout()?.title;
+      const sign = m.getRunwayRathManager().getOpenLaneSignDebug();
+      g.update(1 / 60);
+      app.render();
+      return { title, sign };
+    }, lane);
+    assert.ok(result.title?.includes(`GO ${side}`), `Rath warning must say GO ${side}`);
+    assert.ok(!result.title.includes('->'), 'Rath warning must omit the text arrow');
+    assert.equal(result.sign?.lane, lane, `Rath sign must match the ${side} lane`);
+    assert.equal(result.sign.enabled, true, `Rath sign must be enabled for ${side}`);
+    assert.equal(Math.sign(result.sign.x), lane, `Rath sign must be positioned on the ${side} side`);
+    await page.screenshot({ path: resolve(directory, `rath-open-${side.toLowerCase()}.png`) });
+    caseHResults.push(result);
+  }
+  record('CASE_H_TWO_LANE_RATH_OPEN_LANE', caseHResults);
+  results.caseH = caseHResults;
+
   writeFileSync(resolve(directory, 'results.json'), JSON.stringify({ checks, results, errors }, null, 2));
   console.log('ALL HAZARD CLARITY TESTS PASSED.');
   await context.close();

@@ -76,6 +76,7 @@ export class RunwayRathManager {
 
   private rigs: Record<RathVariant, VariantRig>;
   private signMaterials = new Map<string, StandardMaterial>();
+  private openLaneSigns = new Map<LaneIndex, Entity>();
 
   private active = false;
   private withinCameraRange = false;
@@ -224,8 +225,16 @@ export class RunwayRathManager {
       this.box(frontRopes, `Ribbon_${side}`, [0.32, 0.13, 0.13], [side * 0.65, 0.56, TWO_LANE_ROPE_Z], bandMat);
     }
 
-    const cueMat = this.getSignMaterial('VAULT -> DODGE', '#a72b20', '#fff5df');
+    const cueMat = this.getSignMaterial('JUMP + DODGE', '#a72b20', '#fff5df');
     this.box(frontRopes, 'Cue_RATH_ROPE', [1.55, 0.54, 0.04], [0, 1.32, TWO_LANE_ROPE_Z], cueMat);
+
+    for (const lane of [-1, 1] as const) {
+      const signMat = this.getSignMaterial('OPEN', '#1d7a3c', '#fff5df', lane);
+      const name = lane === -1 ? 'Cue_RATH_OPEN_LEFT' : 'Cue_RATH_OPEN_RIGHT';
+      const sign = this.box(root, name, [1.55, 0.54, 0.04], [LANE_X[lane], 1.32, TWO_LANE_ROPE_Z], signMat);
+      sign.enabled = false;
+      this.openLaneSigns.set(lane, sign);
+    }
 
     // Subtle glowing gold lantern bollards framing the adjacent open escape lane
     const escapeStrip = new Entity('EscapeLanternStrip');
@@ -250,8 +259,9 @@ export class RunwayRathManager {
     return m;
   }
 
-  private getSignMaterial(label: string, bg: string, fg: string): StandardMaterial {
-    const existing = this.signMaterials.get(label);
+  private getSignMaterial(label: string, bg: string, fg: string, arrow?: -1 | 1): StandardMaterial {
+    const key = arrow === undefined ? label : `${label}_${arrow}`;
+    const existing = this.signMaterials.get(key);
     if (existing) return existing;
 
     const canvas = document.createElement('canvas');
@@ -267,18 +277,32 @@ export class RunwayRathManager {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '900 58px sans-serif';
-    ctx.fillText(label, 256, 98);
+    ctx.fillText(label, 256 - (arrow ?? 0) * 48, 98);
+    if (arrow !== undefined) {
+      ctx.translate(256 + arrow * 125, 96);
+      ctx.scale(arrow, 1);
+      ctx.beginPath();
+      ctx.moveTo(34, 0);
+      ctx.lineTo(0, -30);
+      ctx.lineTo(0, -12);
+      ctx.lineTo(-34, -12);
+      ctx.lineTo(-34, 12);
+      ctx.lineTo(0, 12);
+      ctx.lineTo(0, 30);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     const texture = new Texture(this.app.graphicsDevice, { mipmaps: true });
     texture.setSource(canvas);
     const mat = new StandardMaterial();
-    mat.name = `RathCue_${label}`;
+    mat.name = `RathCue_${key}`;
     mat.diffuse = new Color(1, 1, 1);
     mat.diffuseMap = texture;
     mat.emissiveMap = texture;
     mat.emissive = new Color(0.32, 0.32, 0.32);
     mat.update();
-    this.signMaterials.set(label, mat);
+    this.signMaterials.set(key, mat);
     return mat;
   }
 
@@ -407,6 +431,12 @@ export class RunwayRathManager {
     };
   }
 
+  public getOpenLaneSignDebug(): { lane: LaneIndex; enabled: boolean; x: number } | null {
+    if (!this.active || this.mode !== 'TWO_LANE_ESCAPE') return null;
+    const sign = this.openLaneSigns.get(this.openLane);
+    return sign ? { lane: this.openLane, enabled: sign.enabled, x: sign.getLocalPosition().x } : null;
+  }
+
   public spawn(
     z: number,
     mode: RathMode,
@@ -470,6 +500,10 @@ export class RunwayRathManager {
 
       this.oneLaneRigRoot.enabled = false;
       this.twoLaneRigRoot.enabled = true;
+      for (const [lane, sign] of this.openLaneSigns) {
+        sign.enabled = lane === this.openLane;
+        if (sign.enabled) sign.setLocalPosition(LANE_X[this.openLane], 1.32, TWO_LANE_ROPE_Z);
+      }
       const frontRopes = this.twoLaneRigRoot.findByName('FrontHaulRopes');
       if (frontRopes) frontRopes.setLocalPosition(this.centerX, 0, 0);
       const escapeStrip = this.twoLaneRigRoot.findByName('EscapeLanternStrip');

@@ -16,6 +16,8 @@ import { GameSettings } from './Settings';
 import { BestMarker } from '../world/BestMarker';
 import { ProgressionManager } from './ProgressionManager';
 
+const LANE_NAMES: Record<LaneIndex, string> = { [-1]: 'LEFT', 0: 'CENTER', 1: 'RIGHT' };
+
 export interface GameTelemetryPayload {
   runId: number;
   player: PlayerTelemetry;
@@ -258,10 +260,11 @@ export class GameManager {
       const guideCount = fp.mode === 'TWO_LANE_ESCAPE' ? 6 : 5;
       this.collectibleManager.spawnRathGuideTrail(fp.openLane, guideStartZ, guideCount);
       if (this.state === 'RUNNING') {
+        const laneName = LANE_NAMES[fp.openLane];
         this.activeSkillCallout = {
           type: 'RATH_APPROACH',
-          title: '⚠️ RATH PROCESSION AHEAD',
-          subtitle: fp.mode === 'ONE_LANE_SURGE' ? 'Take the gold Surge strip!' : 'Take the coin Escape Lane — or vault ropes, then dodge!',
+          title: fp.mode === 'ONE_LANE_SURGE' ? '⚠️ RATH PROCESSION AHEAD' : `⚠️ RATH AHEAD · GO ${laneName}!`,
+          subtitle: fp.mode === 'ONE_LANE_SURGE' ? 'Take the gold Surge strip!' : `Open lane ${laneName} — or jump the ropes, then dodge`,
           points: 0,
           multiplier: this.scoreManager.getMultiplier(),
           timestamp: performance.now(),
@@ -286,7 +289,7 @@ export class GameManager {
 
     this.obstacleManager.onBridgeApproach((lane) => {
       if (this.state === 'RUNNING') {
-        const laneName = lane === -1 ? 'LEFT' : lane === 1 ? 'RIGHT' : 'CENTER';
+        const laneName = LANE_NAMES[lane];
         this.activeSkillCallout = {
           type: 'SINGLE_BRIDGE_ENTER',
           title: `🌉 SINGLE-LANE BRIDGE · GO ${laneName}!`,

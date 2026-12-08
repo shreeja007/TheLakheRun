@@ -1,6 +1,6 @@
 # T075 — T073 follow-ups: two-lane rath clarity, same-frame warnings, rolling pots, friend-race barricades, slow-load rath hitch, rope height
 
-**Status:** PLANNED (owner must authorize; after T073 acceptance)
+**Status:** IN PROGRESS (authorized 2026-12-07; item 1 done 2026-12-08, 25/25 suites; items 2-6 to do)
 **Milestone:** Polish and owner review
 **Branch:** `staging`
 **Dependencies:** T073 (parts 1+2 kept), Codex review 2026-12-07, owner playtest 2026-12-07, D-019, D-022, D-025
