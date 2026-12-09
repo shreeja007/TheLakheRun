@@ -4,6 +4,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 export const PROTOCOL = 1;
 export const COURSE = 'friend-race-v1';
 export const RACE_DISTANCE = 1120;
+export const RACE_MAX_HEARTS = 3;
 export const TIE_TOLERANCE_MS = 50;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -42,7 +43,7 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
     serverNow: Date.now(), winner: room.winner, reason: room.reason,
     players: room.players.map(p => ({ id: p.id, ready: p.ready, distance: p.distance,
       finished: p.finished, started: p.started, crossedFinish: p.crossedFinish === true,
-      finishTime: p.finishTime })) });
+      finishTime: p.finishTime, hearts: p.hearts ?? RACE_MAX_HEARTS })) });
   const broadcast = room => {
     const state = snapshot(room);
     for (const player of room.players) send(player, state);
@@ -108,10 +109,7 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
         if (room.phase === 'RUNNING') finish(room);
       }, 250);
       room.finishTimer.unref();
-      return;
     }
-    if ((a.finished && Math.round(b.distance * 10) > Math.round(a.distance * 10)) ||
-      (b.finished && Math.round(a.distance * 10) > Math.round(b.distance * 10))) finish(room);
   };
   const newCode = () => {
     let code;
@@ -181,7 +179,8 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
           if (room.players.length >= 2) return error(client, 'That room already has two players.');
           if (room.phase !== 'LOBBY') return error(client, 'That race has already started.');
         }
-        Object.assign(client, { room, ready: false, distance: 0, finished: false, started: false, prepared: false });
+        Object.assign(client, { room, ready: false, distance: 0, finished: false, started: false, prepared: false,
+          crossedFinish: false, finishTime: undefined, hearts: RACE_MAX_HEARTS });
         room.players.push(client); room.updatedAt = now;
         broadcast(room); return;
       }
@@ -198,7 +197,8 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
         if (room.players.length === 2 && room.players.every(p => p.ready)) {
           room.phase = 'PREPARING'; room.seed = randomInt(1, 0x7fffffff); room.round++;
           room.winner = null; room.reason = ''; room.startAt = 0;
-          room.players.forEach(p => Object.assign(p, { distance: 0, finished: false, started: false, prepared: false, lastProgress: now }));
+          room.players.forEach(p => Object.assign(p, { distance: 0, finished: false, started: false, prepared: false,
+            crossedFinish: false, finishTime: undefined, hearts: RACE_MAX_HEARTS, lastProgress: now }));
         }
         broadcast(room); return;
       }
@@ -239,6 +239,12 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
           (msg.hasRig !== undefined && typeof msg.hasRig !== 'boolean'))) {
           return cancel(room, 'A run sent an invalid visual pose. No winner was awarded.');
         }
+        if (msg.hearts !== undefined) {
+          if (typeof msg.hearts !== 'number' || !Number.isInteger(msg.hearts) || msg.hearts < 0 || msg.hearts > RACE_MAX_HEARTS) {
+            return cancel(room, 'A run sent invalid progress. No winner was awarded.');
+          }
+          client.hearts = msg.hearts;
+        }
         client.distance = distance; client.finished = msg.finished; client.lastProgress = now;
         // A finish only counts at the finish distance; the claim flag alone is not trusted.
         if (distance >= raceDistance && !client.crossedFinish) { // clients report exactly the course length
@@ -259,7 +265,7 @@ export function attachRaceServer(httpServer, { buildId, countdownMs = 4000,
         if (msg.pose !== undefined) for (const peer of room.players) if (peer !== client) {
           send(peer, { type: 'rival', round: room.round, playerId: client.id, distance,
             finished: client.finished, sampleTime: now, pose: msg.pose, hasRig: msg.hasRig === true,
-            boosted: msg.boosted === true });
+            boosted: msg.boosted === true, hearts: client.hearts });
         }
         if (client.finished) broadcast(room);
         maybeFinish(room); return;

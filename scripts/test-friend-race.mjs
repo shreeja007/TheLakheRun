@@ -74,25 +74,76 @@ try {
   await a.page.waitForFunction(() => !document.getElementById('race-countdown').hidden);
   await shot(b.page, 'mobile-countdown');
   await Promise.all([running(a.page), running(b.page)]);
+  await Promise.all([a.page, b.page].map(page => page.evaluate(() => {
+    const blessings = window.__game.getBlessingManager();
+    blessings.reset();
+    blessings.nextSpawnZ = -1000;
+  })));
   await a.page.waitForFunction(() => window.__game.getPlayer().getTelemetry().distance > 7);
   await shot(a.page, 'desktop-racing'); await shot(b.page, 'mobile-racing');
   assert.equal(await a.page.locator('#race-hud').isVisible(), true);
+  assert.equal(await a.page.locator('#race-hearts-you').textContent(), '♥♥♥');
   const seeds = await Promise.all([a.page, b.page].map(page => page.evaluate(() => window.__game.getObstacleManager().getSeed())));
   assert.equal(seeds[0], seeds[1]);
+
+  // Sel Roti shield must absorb a crash without costing a heart in Friend Race.
+  await a.page.evaluate(() => {
+    const g = window.__game, p = g.getPlayer();
+    g.activatePrasadShield();
+    g.getObstacleManager().activateStandardObstacle('TALL_BLOCK', p.getTelemetry().lane, p.getZ() - 0.3);
+  });
+  await a.page.waitForFunction(() => !window.__game.isPrasadShieldActive() && window.__game.getShieldGraceTimer() > 0);
+  assert.equal(await a.page.evaluate(() => window.__game.getRaceHearts()), 3);
+
+  // Hits 1 and 2 stumble + slow down briefly instead of ending the race; hit 3 eliminates a.
+  for (const expectedHearts of [2, 1]) {
+    await a.page.waitForFunction(() => window.__game.getShieldGraceTimer() <= 0);
+    await a.page.evaluate(() => {
+      const g = window.__game, p = g.getPlayer();
+      g.getObstacleManager().activateStandardObstacle('TALL_BLOCK', p.getTelemetry().lane, p.getZ() - 0.3);
+    });
+    await a.page.waitForFunction(h =>
+      window.__game.getRaceHearts() === h &&
+      document.getElementById('race-hearts-you').textContent === ('♥'.repeat(h) + '♡'.repeat(3 - h)),
+    expectedHearts);
+    assert.equal(await a.page.evaluate(() => window.__game.getState()), 'RUNNING');
+    assert.equal(await a.page.locator('#race-hearts-you').textContent(), '♥'.repeat(expectedHearts) + '♡'.repeat(3 - expectedHearts));
+  }
+
+  await a.page.waitForFunction(() => window.__game.getShieldGraceTimer() <= 0);
   await a.page.evaluate(() => {
     const g = window.__game, p = g.getPlayer();
     g.getObstacleManager().activateStandardObstacle('TALL_BLOCK', p.getTelemetry().lane, p.getZ() - 0.3);
   });
-  await a.page.waitForFunction(() => document.getElementById('race-dialog').open && /takes this one/.test(document.getElementById('race-title').textContent));
-  await b.page.waitForFunction(() => /took the lead/.test(document.getElementById('race-title').textContent));
+  // After 3rd hit and catch sequence, a enters Live Spectator Cam while b keeps running!
+  await a.page.waitForFunction(() => window.__game.isSpectating() && document.body.dataset.raceSpectating === 'true');
+  assert.equal(await b.page.evaluate(() => window.__game.getState()), 'RUNNING');
+  assert.equal(await b.page.locator('#race-dialog').evaluate(el => el.open), false);
   const caughtDistance = await a.page.evaluate(() => ({
     contact: window.__game.pendingGameOverData.finalDistance, reported: window.__game.getRunDistance(),
   }));
   assert.equal(caughtDistance.reported, caughtDistance.contact);
+  await a.page.waitForFunction(() => /Out of hearts|watching friend/.test(document.getElementById('race-live-status').textContent));
+  await b.page.waitForFunction(() => /Friend out/.test(document.getElementById('race-live-status').textContent));
+  await a.page.waitForTimeout(250);
+  assert.equal(await a.page.evaluate(() => window.__game.getRunDistance()), caughtDistance.contact);
+  await shot(a.page, 'desktop-spectating');
+
+  // Eliminate survivor b (3 hits) so both finish and settle normally by distance.
+  for (const expectedHearts of [2, 1, 0]) {
+    await b.page.waitForFunction(() => window.__game.getShieldGraceTimer() <= 0);
+    await b.page.evaluate(() => {
+      const g = window.__game, p = g.getPlayer();
+      g.getObstacleManager().activateStandardObstacle('TALL_BLOCK', p.getTelemetry().lane, p.getZ() - 0.3);
+    });
+    await b.page.waitForFunction(h => window.__game.getRaceHearts() === h, expectedHearts);
+  }
+  await a.page.waitForFunction(() => document.getElementById('race-dialog').open && /takes this one/.test(document.getElementById('race-title').textContent));
+  await b.page.waitForFunction(() => document.getElementById('race-dialog').open && /took the lead/.test(document.getElementById('race-title').textContent));
   const settled = packets.findLast(p => p.phase === 'RESULT');
   assert.ok(settled.players.some(p => p.finished && Math.abs(p.distance - caughtDistance.contact) < 1e-7));
   await shot(a.page, 'desktop-result'); await shot(b.page, 'mobile-result');
-  record('shared seed, synchronized start, live progress and engine collision decide a winner; catch animation cannot inflate distance', { code, seed: seeds[0], caughtDistance });
+  record('3-heart stumble, shield saves heart, survivor continues, live spectator cam, and locked caught distance decide winner', { code, seed: seeds[0], caughtDistance });
   await Promise.all([a.page, b.page].map(page => page.evaluate(() => {
     window.__game.getObstacleManager().initialSpawnZ = window.__raceTestInitialSpawn;
   })));
@@ -104,6 +155,8 @@ try {
   await Promise.all([running(a.page), running(b.page)]);
   const rematchSeed = await a.page.evaluate(() => window.__game.getObstacleManager().getSeed());
   assert.notEqual(rematchSeed, seeds[0]);
+  assert.equal(await a.page.evaluate(() => window.__game.getRaceHearts()), 3);
+  assert.equal(await a.page.evaluate(() => window.__game.isSpectating()), false);
   await a.page.keyboard.press('KeyR');
   assert.equal(await a.page.evaluate(() => window.__game.getState()), 'RUNNING');
   await b.context.close();
@@ -213,14 +266,17 @@ try {
       g.update(1 / 60);
     }
     results.push({ seed: 42, fps: 'skills', rows, coins, distance: g.getPlayer().getTelemetry().distance });
-    // Exercise the moving catch animation without any network timing assumptions.
+    // Exercise the moving catch animation on the 3rd heart without any network timing assumptions.
     rows = []; coins = []; // Keep this separate scenario out of the saved course sample.
     g.prepareRace(42); g.startPreparedRace();
     for (let i = 0; i < 240; i++) g.update(1 / 120);
     m.reset(); m.nextSpawnZ = -1e6; m.checkCollisions = originalCollision;
     g.getPlayer().setDistance(2000); // A late-run catch must also produce a valid visual packet.
-    m.activateStandardObstacle('TALL_BLOCK', 0, g.getPlayer().getZ() - 0.3);
-    g.update(1 / 120);
+    for (let hit = 0; hit < 3; hit++) {
+      m.activateStandardObstacle('TALL_BLOCK', 0, g.getPlayer().getZ() - 0.3);
+      g.update(1 / 120);
+      if (hit < 2) for (let i = 0; i < 210; i++) g.update(1 / 120);
+    }
     const contact = g.getRunDistance();
     for (let i = 0; i < 120; i++) g.update(1 / 120);
     const caughtAnimation = { contact, frozen: g.getRunDistance(), animated: g.getPlayer().getTelemetry().distance,

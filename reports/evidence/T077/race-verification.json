@@ -1,0 +1,412 @@
+{
+  "browser": "158.0.8127.108",
+  "checks": [
+    {
+      "name": "invalid room has an actionable error",
+      "details": "passed"
+    },
+    {
+      "name": "private room, mobile join, invite copy and lobby input guard",
+      "details": "passed"
+    },
+    {
+      "name": "3-heart stumble, shield saves heart, survivor continues, live spectator cam, and locked caught distance decide winner",
+      "details": {
+        "code": "92X3WV",
+        "seed": 1822396290,
+        "caughtDistance": {
+          "contact": 59.18640382494545,
+          "reported": 59.18640382494545
+        }
+      }
+    },
+    {
+      "name": "mutual rematch resets course, blocks solo reset, disconnect cancels without winner",
+      "details": "passed"
+    },
+    {
+      "name": "backgrounding interrupts both clients without awarding a win",
+      "details": "passed"
+    },
+    {
+      "name": "page-cache restoration clears a departed room and restores usable controls (synthetic lifecycle events)",
+      "details": "passed"
+    },
+    {
+      "name": "solo play remains usable after leaving a race",
+      "details": "passed"
+    },
+    {
+      "name": "invite link preselects room and requires deliberate join",
+      "details": "passed"
+    },
+    {
+      "name": "320px portrait and short landscape dialog bounds",
+      "details": [
+        {
+          "viewport": {
+            "width": 320,
+            "height": 568
+          },
+          "layout": {
+            "left": 19,
+            "top": 12,
+            "right": 301,
+            "bottom": 556,
+            "width": 320,
+            "height": 568,
+            "overflow": false
+          }
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "layout": {
+            "left": 19,
+            "top": 47.296875,
+            "right": 371,
+            "bottom": 796.703125,
+            "width": 390,
+            "height": 844,
+            "overflow": false
+          }
+        },
+        {
+          "viewport": {
+            "width": 667,
+            "height": 375
+          },
+          "layout": {
+            "left": 103.5,
+            "top": 8,
+            "right": 563.5,
+            "bottom": 367,
+            "width": 667,
+            "height": 375,
+            "overflow": false
+          }
+        },
+        {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "layout": {
+            "left": 192,
+            "top": 8,
+            "right": 652,
+            "bottom": 382,
+            "width": 844,
+            "height": 390,
+            "overflow": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "unavailable race service explains failure and preserves solo",
+      "details": "passed"
+    },
+    {
+      "name": "caught animation moves the character while race distance and HUD stay fixed",
+      "details": {
+        "contact": 1120,
+        "frozen": 1120,
+        "animated": 2070.7333892918564,
+        "hudDistance": 1120,
+        "state": "CAUGHT",
+        "pose": [
+          0,
+          1.493,
+          0,
+          0,
+          0.924,
+          0,
+          0.383,
+          0,
+          -0.5,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0.089,
+          0.72,
+          0,
+          0.083,
+          0.003,
+          0.035,
+          0.996,
+          -0.089,
+          0.72,
+          0,
+          0.297,
+          -0.01,
+          -0.033,
+          0.954,
+          0.196,
+          1.335,
+          0,
+          -0.421,
+          0.121,
+          -0.248,
+          0.864,
+          -0.196,
+          1.335,
+          0,
+          -0.421,
+          -0.121,
+          0.248,
+          0.864,
+          -0.185,
+          0.94,
+          0.125,
+          0.121,
+          -0.087,
+          0.011,
+          0.989,
+          0,
+          1.43,
+          0,
+          -0.156,
+          0,
+          0,
+          0.988,
+          0,
+          0.86,
+          0,
+          -0.07,
+          0,
+          0,
+          0.998,
+          0.024,
+          -0.22,
+          0,
+          0.462,
+          0,
+          0,
+          0.887,
+          -0.024,
+          -0.22,
+          0,
+          0.462,
+          0,
+          0,
+          0.887,
+          0,
+          -0.26,
+          0,
+          -0.504,
+          0,
+          0,
+          0.864,
+          0,
+          -0.26,
+          0,
+          -0.504,
+          0,
+          0,
+          0.864,
+          0.07,
+          -0.02,
+          0.08,
+          0.161,
+          0,
+          0,
+          0.987
+        ]
+      }
+    },
+    {
+      "name": "two seeds produce identical hazards, coins and dynamic positions at 12/24/30/60/120fps; skills preserve movement",
+      "details": [
+        {
+          "seed": 42,
+          "fps": 12,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 42,
+          "fps": 24,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 42,
+          "fps": 30,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 42,
+          "fps": 60,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 42,
+          "fps": 120,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 198761,
+          "fps": 12,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 198761,
+          "fps": 24,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 198761,
+          "fps": 30,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 198761,
+          "fps": 60,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 198761,
+          "fps": 120,
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        },
+        {
+          "seed": 42,
+          "fps": "skills",
+          "rows": 29,
+          "coinPatterns": 21,
+          "distance": 529.5947855478207
+        }
+      ]
+    },
+    {
+      "name": "zero unexpected page errors",
+      "details": "passed"
+    }
+  ],
+  "errors": [],
+  "rounds": [
+    {
+      "round": 1,
+      "seed": 1822396290,
+      "winner": "ae5b5342cd4f8c08",
+      "players": [
+        {
+          "id": "5e5409177016a733",
+          "ready": false,
+          "distance": 59.18640382494545,
+          "finished": true,
+          "started": true,
+          "crossedFinish": false,
+          "hearts": 0
+        },
+        {
+          "id": "ae5b5342cd4f8c08",
+          "ready": false,
+          "distance": 137.39285829535535,
+          "finished": true,
+          "started": true,
+          "crossedFinish": false,
+          "hearts": 0
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "seed": 1822396290,
+      "winner": "ae5b5342cd4f8c08",
+      "players": [
+        {
+          "id": "5e5409177016a733",
+          "ready": false,
+          "distance": 59.18640382494545,
+          "finished": true,
+          "started": true,
+          "crossedFinish": false,
+          "hearts": 0
+        },
+        {
+          "id": "ae5b5342cd4f8c08",
+          "ready": false,
+          "distance": 137.39285829535535,
+          "finished": true,
+          "started": true,
+          "crossedFinish": false,
+          "hearts": 0
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "seed": 1822396290,
+      "winner": "ae5b5342cd4f8c08",
+      "players": [
+        {
+          "id": "5e5409177016a733",
+          "ready": true,
+          "distance": 59.18640382494545,
+          "finished": true,
+          "started": true,
+          "crossedFinish": false,
+          "hearts": 0
+        },
+        {
+          "id": "ae5b5342cd4f8c08",
+          "ready": false,
+          "distance": 137.39285829535535,
+          "finished": true,
+          "started": true,
+          "crossedFinish": false,
+          "hearts": 0
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "seed": 1822396290,
+      "winner": "ae5b5342cd4f8c08",
+      "players": [
+        {
+          "id": "5e5409177016a733",
+          "ready": true,
+          "distance": 59.18640382494545,
+          "finished": true,
+          "started": true,
+          "crossedFinish": false,
+          "hearts": 0
+        },
+        {
+          "id": "ae5b5342cd4f8c08",
+          "ready": false,
+          "distance": 137.39285829535535,
+          "finished": true,
+          "started": true,
+          "crossedFinish": false,
+          "hearts": 0
+        }
+      ]
+    }
+  ]
+}

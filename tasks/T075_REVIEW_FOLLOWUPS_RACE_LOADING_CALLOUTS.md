@@ -1,6 +1,6 @@
 # T075 — T073 follow-ups: two-lane rath clarity, same-frame warnings, rolling pots, pot burst + stumble, friend-race barricades, slow-load rath hitch, rope height
 
-**Status:** IN PROGRESS (authorized 2026-12-07; items 1-4 done 2026-12-08, 25/25 suites each; items 5-7 to do; item 4 added by owner 2026-12-08, D-027)
+**Status:** IN PROGRESS (authorized 2026-12-07; items 1-4 and 7 done 2026-12-08, 25/25 suites each; items 5-6 to do; item 4 added by owner 2026-12-08, D-027)
 **Milestone:** Polish and owner review
 **Branch:** `staging`
 **Dependencies:** T073 (parts 1+2 kept), Codex review 2026-12-07, owner playtest 2026-12-07, D-019, D-022, D-025, D-027
@@ -26,6 +26,7 @@ Make the two-lane rath readable (owner playtest), then fix the five edge cases C
 5. **Friend-race barricades (A10 rest):** both racers must get the same barricades and smashes. Decide smash targets when the charge spawns (seed, row, lane; static obstacles only) and ignore rolling pots in the race-mode barricade space check. Solo mode unchanged.
 6. **Slow-load rath hitch (A6 rest):** if a rath GLB finishes loading after Play, it is batched mid-run (one stutter). Defer it to a non-running moment, including instant retry from the catch scene. The home screen and street must stay within draw-call limits (`test:environment` ≤ 170) even when art loads late.
 7. **Rope height (A7 rest):** the visible haul rope (top ~0.615 m) is higher than its collider (0.42 m). Lower the visual to the collider; keep the vault as easy as now.
+   - **Done 2026-12-08:** `RunwayRathManager.ts`: lowered `FrontHaulRopes` in `buildTwoLaneEscapeRig()` (`HaulRopeTop` center `0.56 -> 0.365` so top = `0.42 m`, `HaulRopeLow` `0.36 -> 0.21`, `HaulDiag_*` `0.52 -> 0.365`, `RopePost_*` height `0.85 -> 0.64` at `y = 0.32`, `RopeCap_*` `0.90 -> 0.69`, `Ribbon_*` `0.56 -> 0.365`); `0.42 m` collider (`bounds.minY < 0.42`) and `playerY >= 0.92` `RATH_ROPE_VAULT` check unchanged. Test: `test-hazard-clarity` Case K (`HaulRopeTop` node and merged `RathFrontRope_Hemp` mesh top `0.42 m`, `0.41 m` collides / `0.42 m` vaults, live standing catch ahead of chariot & live vault run); screenshot `reports/evidence/T075/rath-rope-height.png`. Build + 24/25 suites in batch (`test-hazard-clarity` hit transient `137 <= 136.53` Case G draw-call timing variance, then passed `108 <= 136.53` on solo re-run).
 
 ## Out of scope
 

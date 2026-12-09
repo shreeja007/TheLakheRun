@@ -56,6 +56,7 @@ export class PlayerController {
   private modelRoot?: Entity;
   private racePoseNodes?: (Entity | null)[];
   private raceView = false;
+  private spectateCamX = 0;
   private leftLegNode?: Entity;
   private rightLegNode?: Entity;
   private leftArmNode?: Entity;
@@ -636,6 +637,24 @@ export class PlayerController {
   public cloneRaceModel(): Entity | undefined { return this.modelRoot?.clone(); }
   public hasRaceRig(): boolean { return Boolean(this.modelRoot); }
   public setRaceView(enabled: boolean): void { this.raceView = enabled; }
+
+  public hideForSpectate(): void {
+    this.spectateCamX = this.currentX;
+    this.entity.setPosition(0, -500, this.currentZ);
+    this.shadowEntity.setPosition(0, -500, this.currentZ);
+  }
+
+  public setSpectateCamera(targetX: number, _targetY: number, targetZ: number, dt: number): void {
+    if (!this.cameraEntity) return;
+    const blend = 1.0 - Math.exp(-10.0 * Math.min(dt, 0.1));
+    this.spectateCamX += (targetX - this.spectateCamX) * blend;
+    this.cameraEntity.setPosition(this.spectateCamX * 0.15, 4.8, targetZ + 9.8);
+    this.lookTarget.set(this.spectateCamX * 0.2, 0.8, targetZ - 4.5);
+    this.cameraEntity.lookAt(this.lookTarget);
+    if (this.cameraEntity.camera) {
+      this.cameraEntity.camera.fov = 62.0;
+    }
+  }
 
   public getRacePose(): number[] {
     const position = this.entity.getPosition(), rotation = this.entity.getRotation();
@@ -2242,6 +2261,7 @@ export class PlayerController {
     this.slamPitch = 0;
     this.slamYaw = 0;
     this.slideCamOffset = 0;
+    this.spectateCamX = 0;
     this.chaseProximity = 0;
     this.edgeBumpTimer = 0;
     this.lookBackTimer = 0;

@@ -4,6 +4,7 @@ import { InputManager } from '../input/InputManager';
 import { PlayerController } from '../runner/PlayerController';
 import { RoadView } from '../world/RoadView';
 import { ObstacleManager, ObstacleCollisionInfo } from '../world/ObstacleManager';
+import type { SpecialCrossingCollision } from '../world/SpecialCrossingsManager';
 import { CollectibleManager } from '../world/CollectibleManager';
 import { BlessingManager } from '../world/BlessingManager';
 import { ScoreManager } from './ScoreManager';
@@ -27,6 +28,7 @@ const SAFETY_CALLOUT_TYPES = new Set<SkillCalloutType>([
   'POT_SMASHED',
   'PULU_KISI_CHARGE',
   'BLESSING_SAVED',
+  'RACE_HEART_LOST',
 ]);
 
 export interface GameTelemetryPayload {
@@ -51,6 +53,8 @@ export interface GameTelemetryPayload {
   bonusScore: number;
   totalScore: number;
   isShieldActive?: boolean;
+  raceHearts?: number;
+  isSpectating?: boolean;
   activeCallout?: SkillCalloutEvent;
   isNewRecordInRun?: boolean;
   currentBiome: BiomeType;
@@ -125,6 +129,13 @@ export class GameManager {
   /** Fixed race course length: 1,120 m (~75-85s normal play; exactly 8 Torana biome cycles). */
   public static readonly RACE_DISTANCE = RACE_TOTAL_DISTANCE;
   public static readonly FINAL_STRETCH_DISTANCE = FINAL_STRETCH_DISTANCE;
+  public static readonly RACE_MAX_HEARTS = 3;
+  public static readonly RACE_STUMBLE_DURATION = 1.5;
+
+  private raceHearts = GameManager.RACE_MAX_HEARTS;
+  private raceStumbleTimer = 0;
+  private raceSpectating = false;
+  private spectateDistance = 0;
 
   private teaseChallengeState: 'IDLE' | 'CHALLENGE_ACTIVE' | 'BURST_ACTIVE' | 'COOLDOWN' = 'IDLE';
   private teaseTimer = 0;
@@ -353,7 +364,11 @@ export class GameManager {
 
     if (this.state === 'READY') {
       if (['START', 'LEFT', 'RIGHT', 'JUMP', 'SLIDE'].includes(action)) {
-        this.inLakheyDomain = false;
+        if (this.raceMode) {
+      this.raceHearts = 0;
+      this.raceStumbleTimer = 0;
+    }
+    this.inLakheyDomain = false;
         this.guardian.setDomainFury(false);
         if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
         this.sound.unlock();
@@ -546,6 +561,11 @@ export class GameManager {
     }
 
     if (!isRunning) this.road.attachStreetArt();
+    if (this.raceSpectating) {
+      this.fx.update(effectiveDt);
+      this.notifyTelemetry();
+      return;
+    }
 
     // Player & road progression
     const guardianDist = this.guardian.getFollowDistance();
@@ -613,6 +633,9 @@ export class GameManager {
       if (this.shieldGraceTimer > 0) {
         this.shieldGraceTimer -= effectiveDt;
       }
+      if (this.raceStumbleTimer > 0) {
+        this.raceStumbleTimer = Math.max(0, this.raceStumbleTimer - effectiveDt);
+      }
 
       if (this.offeringDistractionTimer > 0) {
         this.offeringDistractionTimer -= effectiveDt;
@@ -642,7 +665,10 @@ export class GameManager {
       this.sound.setMusicContext(biomeIdx, isBoosted || this.rathSurgeTimer > 0 || inDomainNow);
       const rathSurgeBoost = this.rathSurgeTimer > 0 && !isBoosted ? 2.6 : 0;
       const domainBoost = inDomainNow && !isBoosted ? 0.9 : 0;
-      const dynamicSpeed = baseSpeed + (isBoosted ? GameManager.TEASE_BOOST_SPEED : 0) + rathSurgeBoost + domainBoost;
+      const stumbleFactor = this.raceStumbleTimer > 0
+        ? 0.56 + 0.44 * (1 - this.raceStumbleTimer / GameManager.RACE_STUMBLE_DURATION)
+        : 1.0;
+      const dynamicSpeed = (baseSpeed + (isBoosted ? GameManager.TEASE_BOOST_SPEED : 0) + rathSurgeBoost + domainBoost) * stumbleFactor;
       this.player.setSpeed(dynamicSpeed);
       this.obstacleManager.spawnSpacing = rowSpacingAt(currentDist, dynamicSpeed);
       if (!this.raceMode) {
@@ -1039,7 +1065,11 @@ export class GameManager {
           timestamp: performance.now(),
         });
       } else if (!inDomainNow && this.inLakheyDomain) {
-        this.inLakheyDomain = false;
+        if (this.raceMode) {
+      this.raceHearts = 0;
+      this.raceStumbleTimer = 0;
+    }
+    this.inLakheyDomain = false;
         this.guardian.setDomainFury(false);
         if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
         if (currentDist >= GameManager.DOMAIN_END_M) {
@@ -1198,6 +1228,12 @@ export class GameManager {
             this.useShield();
             break;
           }
+          if (this.raceMode && this.raceHearts > 1) {
+            this.collisionCount++;
+            this.sound.playWindGaleSound();
+            this.consumeRaceHeart('PRAYER_FLAG_GALE', hit.obstacle);
+            break;
+          }
           this.collisionCount++;
           this.player.flashCollision();
           this.sound.playWindGaleSound();
@@ -1263,6 +1299,9 @@ export class GameManager {
             this.sound.playGhantiBellChime();
           }
           this.useShield();
+        } else if (this.raceMode && this.raceHearts > 1) {
+          this.collisionCount++;
+          this.consumeRaceHeart(hit.obstacleType, hit.obstacle, hit.specialCollision);
         } else {
           this.collisionCount++;
           this.player.flashCollision();
@@ -1317,6 +1356,58 @@ export class GameManager {
       bounds.maxZ = maxZ;
     }
     return this.obstacleManager.checkCollisions(bounds, distance);
+  }
+
+  /** Friend Race hits 1 and 2 stumble with a brief slowdown instead of ending the race. */
+  private consumeRaceHeart(
+    cause: GameOverData['obstacleType'],
+    obstacle?: ObstacleCollisionInfo['obstacle'],
+    specialCollision?: SpecialCrossingCollision,
+  ): void {
+    this.raceHearts = Math.max(1, this.raceHearts - 1);
+    this.shieldGraceTimer = 1.6;
+    this.raceStumbleTimer = GameManager.RACE_STUMBLE_DURATION;
+    this.edgeBumpStrike = false;
+    if (this.teaseChallengeState === 'CHALLENGE_ACTIVE' || this.teaseChallengeState === 'BURST_ACTIVE') {
+      this.teaseChallengeState = 'COOLDOWN';
+      this.teaseTimer = GameManager.TEASE_COOLDOWN;
+    }
+    if (cause && cause !== 'EDGE_BUMP') {
+      this.obstacleManager.clearShieldHit(obstacle, cause, specialCollision);
+    }
+    if (cause === 'ROLLING_MATKA') {
+      this.playPotShatterFeedback();
+    } else if (cause === 'GHAT_STEPS' || cause === 'RIVER_GAP') {
+      this.fx.emitWaterSplash(this.player.getX(), 0.1, this.player.getZ());
+      this.sound.playWaterSplash();
+      if (specialCollision?.fromBridgeEdge) {
+        const st = this.obstacleManager.getBridgeStatus(this.player.getZ());
+        if (st.active) {
+          this.player.snapToLane(st.bridgeLane);
+          this.player.setAllowedLaneLock(st.bridgeLane);
+        }
+      }
+    } else if (cause === 'BRIDGE_ROPE') {
+      this.sound.playBridgeRopeSound();
+    } else if (cause === 'RATH_PROCESSION') {
+      this.fx.emitRathProcessionPetals(this.player.getX(), this.player.getY() + 0.5, this.player.getZ(), false);
+      this.sound.playGhantiBellChime();
+    } else if (cause === 'PULU_KISI_CROSSING') {
+      this.sound.playPuluKisiBell(0);
+    }
+    this.sound.playLandingSound();
+    this.haptics.bump();
+    this.player.flashCollision();
+    this.player.triggerLookBack();
+    this.guardian.pushBack(1.8, 4.8);
+    this.setSkillCallout({
+      type: 'RACE_HEART_LOST',
+      title: this.raceHearts === 1 ? '💔 STUMBLE! 1 HEART LEFT' : `💔 STUMBLE! ${this.raceHearts} HEARTS LEFT`,
+      subtitle: 'Brief slowdown · 3rd hit knocks you out',
+      points: 0,
+      multiplier: this.scoreManager.getMultiplier(),
+      timestamp: performance.now(),
+    });
   }
 
   /** The Sel Roti shield takes a hit that would have ended the run (obstacle or repeated edge bump). */
@@ -1391,6 +1482,10 @@ export class GameManager {
     lane?: LaneIndex,
     meta?: { rathVariant?: RathVariant; rathSubCause?: 'BODY' | 'HAUL_ROPE'; puluMode?: 'CROSS' | 'CHARGE' }
   ): void {
+    if (this.raceMode) {
+      this.raceHearts = 0;
+      this.raceStumbleTimer = 0;
+    }
     this.inLakheyDomain = false;
     this.player.setAllowedLaneLock(null);
     if (typeof document !== 'undefined') delete document.body.dataset.lakheyDomain;
@@ -1524,6 +1619,11 @@ export class GameManager {
         this.useShield();
         return;
       }
+      if (this.raceMode && this.raceHearts > 1) {
+        this.collisionCount++;
+        this.consumeRaceHeart('EDGE_BUMP');
+        return;
+      }
       this.collisionCount++;
       this.player.flashCollision();
       this.sound.playLandingSound();
@@ -1590,6 +1690,11 @@ export class GameManager {
     this.teaseTimer = 0;
     this.pendingTeaseTimer = 0;
     this.rathSurgeTimer = 0;
+    this.raceHearts = GameManager.RACE_MAX_HEARTS;
+    this.raceStumbleTimer = 0;
+    this.raceSpectating = false;
+    this.spectateDistance = 0;
+    if (typeof document !== 'undefined') delete document.body.dataset.raceSpectating;
     this.isRaceFinishedState = false;
     this.hasCrossedFinish = false;
     this.finishCrossingTime = 0;
@@ -1641,6 +1746,11 @@ export class GameManager {
     this.teaseTimer = 0;
     this.pendingTeaseTimer = 0;
     this.rathSurgeTimer = 0;
+    this.raceHearts = GameManager.RACE_MAX_HEARTS;
+    this.raceStumbleTimer = 0;
+    this.raceSpectating = false;
+    this.spectateDistance = 0;
+    if (typeof document !== 'undefined') delete document.body.dataset.raceSpectating;
     this.isRaceFinishedState = false;
     this.hasCrossedFinish = false;
     this.finishCrossingTime = 0;
@@ -1679,6 +1789,9 @@ export class GameManager {
     this.sound.stopMusic();
     this.teaseChallengeState = 'IDLE';
     this.teaseTimer = 0;
+    this.raceStumbleTimer = 0;
+    this.raceSpectating = false;
+    if (typeof document !== 'undefined') delete document.body.dataset.raceSpectating;
     this.setState('PAUSED');
   }
 
@@ -1687,9 +1800,44 @@ export class GameManager {
     this.raceMode = false;
     this.player.setRaceView(false);
     this.raceAccumulator = 0;
+    this.raceSpectating = false;
+    this.spectateDistance = 0;
+    if (typeof document !== 'undefined') delete document.body.dataset.raceSpectating;
     this.obstacleManager.setRaceCourse(false);
     this.road.raceMode = false;
     this.reset(this.soloSeed);
+  }
+
+  public getRaceHearts(): number {
+    return this.raceHearts;
+  }
+
+  public isSpectating(): boolean {
+    return this.raceSpectating;
+  }
+
+  public getSpectateDistance(): number {
+    return this.spectateDistance;
+  }
+
+  public startSpectating(): void {
+    if (!this.raceMode || this.raceSpectating || this.state !== 'GAME_OVER') return;
+    this.raceSpectating = true;
+    this.spectateDistance = this.pendingGameOverData?.finalDistance ?? this.player.getTelemetry().distance;
+    this.player.hideForSpectate();
+    this.guardian.hideForSpectate();
+    this.obstacleManager.reset();
+    this.collectibleManager.reset();
+    this.blessingManager.reset();
+    this.bestMarker.update(0, 0, false);
+    if (typeof document !== 'undefined') document.body.dataset.raceSpectating = 'true';
+  }
+
+  public updateSpectating(targetX: number, targetY: number, distance: number, dt: number): void {
+    if (!this.raceSpectating) return;
+    this.spectateDistance = distance;
+    this.road.update(-distance, dt);
+    this.player.setSpectateCamera(targetX, targetY, -distance, dt);
   }
 
   public setSeed(newSeed: number): void {
@@ -1888,6 +2036,8 @@ export class GameManager {
           bonusScore,
           totalScore,
           isShieldActive: this.prasadShieldActive,
+          raceHearts: this.raceMode ? this.raceHearts : undefined,
+          isSpectating: this.raceSpectating,
           activeCallout: this.activeSkillCallout,
           isNewRecordInRun: this.isRecordBrokenInRun,
           currentBiome: biomeInfo.type,
@@ -1919,6 +2069,8 @@ export class GameManager {
         p.bonusScore = bonusScore;
         p.totalScore = totalScore;
         p.isShieldActive = this.prasadShieldActive;
+        p.raceHearts = this.raceMode ? this.raceHearts : undefined;
+        p.isSpectating = this.raceSpectating;
         p.activeCallout = this.activeSkillCallout;
         p.isNewRecordInRun = this.isRecordBrokenInRun;
         p.currentBiome = biomeInfo.type;
@@ -1934,7 +2086,8 @@ export class GameManager {
   }
 
   public getCurrentBiome() {
-    return this.road.getCurrentBiome(this.player.getTelemetry().distance);
+    const dist = this.raceSpectating ? this.spectateDistance : this.player.getTelemetry().distance;
+    return this.road.getCurrentBiome(dist);
   }
 
   public triggerAction(action: InputAction, source: string): void {

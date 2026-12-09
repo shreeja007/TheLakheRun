@@ -13,7 +13,7 @@
 
 ### operations   (trigger: "as operations")
 - Owns: hosting (Vercel now; owner server T014 blocked), releases, player feedback
-- Current priority: decide which branch is the release line before any deploy
+- Current priority: merge staging -> master only after T074 review, T075 items 5-6, and phone playtest
 - Done means: release checklist (`docs/RELEASE_CHECKLIST.md`) ticked; deploy only with owner approval
 
 ### finance   (trigger: "as finance")
@@ -33,6 +33,6 @@
 - Done means: build + all suites pass; diff reviewed
 
 ### qa   (trigger: "as qa")
-- Owns: test suites (24), QA reviews, checking AI claims against real runs
-- Current priority: real-phone checks for T035–T068; iPhone/Safari never tested
+- Owns: test suites (25), QA reviews, checking AI claims against real runs
+- Current priority: real-phone checks for T035–T075 (anime look FPS, Domain harshness); iPhone/Safari never tested
 - Done means: observed on a device, not only headless Chrome

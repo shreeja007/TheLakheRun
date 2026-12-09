@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import WebSocket from 'ws';
-import { attachRaceServer, COURSE, PROTOCOL, RIVAL_POSE_SIZE, validRivalPose, RACE_DISTANCE, TIE_TOLERANCE_MS } from '../server/race-server.mjs';
+import { attachRaceServer, COURSE, PROTOCOL, RIVAL_POSE_SIZE, validRivalPose, RACE_DISTANCE, RACE_MAX_HEARTS, TIE_TOLERANCE_MS } from '../server/race-server.mjs';
 
 async function fixture(t, options = {}) {
   const server = createServer((_, res) => res.end('race test'));
@@ -70,12 +70,19 @@ test('private room, capacity, invalid code and build mismatch', async t => {
   assert.match((await mismatch.wait(m => m.type === 'error')).message, /versions differ/);
 });
 
-test('ready/prepared/start/progress, early winner and mutual rematch isolate rounds', async t => {
+test('ready/prepared/start/progress, survivor continues after early catch, and mutual rematch isolate rounds', async t => {
   const f = await fixture(t);
   const { a, b } = await f.pair();
   const round = await f.start(a, b);
-  a.send({ type: 'progress', round, distance: 0.5, finished: true });
-  b.send({ type: 'progress', round, distance: 0.7, finished: false });
+  a.send({ type: 'progress', round, distance: 0.5, finished: true, hearts: 0 });
+  b.send({ type: 'progress', round, distance: 0.7, finished: false, hearts: 2 });
+  // Survivor b must keep running after a is caught; no premature RESULT packet.
+  await new Promise(resolve => setTimeout(resolve, 120));
+  assert.equal(a.inbox.some(m => m.type === 'room' && m.phase === 'RESULT'), false);
+  const running = await a.wait(m => m.type === 'room' && m.phase === 'RUNNING' && m.players[0].finished && m.players[1].hearts === 2);
+  assert.equal(running.players[0].hearts, 0);
+  assert.equal(running.players[1].hearts, 2);
+  b.send({ type: 'progress', round, distance: 0.9, finished: true, hearts: 0 });
   const result = await a.wait(m => m.type === 'room' && m.phase === 'RESULT');
   assert.equal(result.winner, b.id);
   assert.equal(result.players[0].distance, 0.5);
@@ -84,6 +91,9 @@ test('ready/prepared/start/progress, early winner and mutual rematch isolate rou
   assert.equal(waiting.round, round); assert.equal(waiting.players[1].ready, false);
   const nextRound = await f.start(a, b, round);
   assert.equal(nextRound, round + 1);
+  const resetRoom = await a.wait(m => m.type === 'room' && m.phase === 'RUNNING' && m.round === nextRound);
+  assert.equal(resetRoom.players[0].hearts, RACE_MAX_HEARTS);
+  assert.equal(resetRoom.players[1].hearts, RACE_MAX_HEARTS);
   a.send({ type: 'progress', round, distance: 999999, finished: true });
   a.send({ type: 'progress', round: nextRound, distance: 0.55, finished: true });
   b.send({ type: 'progress', round: nextRound, distance: 0.59, finished: true });
@@ -164,7 +174,7 @@ test('separate private rooms do not receive another race’s result', async t =>
   const one = await f.pair(), two = await f.pair();
   const round = await f.start(one.a, one.b);
   one.a.send({ type: 'progress', round, distance: 0.1, finished: true });
-  one.b.send({ type: 'progress', round, distance: 0.2, finished: false });
+  one.b.send({ type: 'progress', round, distance: 0.2, finished: true });
   await one.a.wait(m => m.type === 'room' && m.phase === 'RESULT');
   assert.equal(f.race.rooms.get(two.code).phase, 'LOBBY');
   assert.equal(two.a.inbox.some(m => m.phase === 'RESULT'), false);
@@ -195,9 +205,37 @@ test('live pose forwards only to the room peer, preserves distance and fits the 
   assert.equal(other.a.inbox.some(m => m.type === 'rival'), false);
   assert.ok(Buffer.byteLength(JSON.stringify({ type: 'progress', round, distance: 123456.789, finished: false,
     pose: pose.map((value, index) => index % 7 < 3 ? -3.999 : -0.999) })) < 1024);
-  a.send({ type: 'progress', round, distance: 0.3, finished: true, pose });
-  b.send({ type: 'progress', round, distance: 0.5, finished: false, pose: validPose() });
+  a.send({ type: 'progress', round, distance: 0.3, finished: true, hearts: 0, pose });
+  b.send({ type: 'progress', round, distance: 0.5, finished: false, hearts: 2, pose: validPose() });
+  const forwarded = await b.wait(m => m.type === 'rival' && m.finished);
+  assert.equal(forwarded.hearts, 0);
+  b.send({ type: 'progress', round, distance: 0.7, finished: true, hearts: 0, pose: validPose() });
   assert.equal((await a.wait(m => m.type === 'room' && m.phase === 'RESULT')).winner, b.id);
+});
+
+test('survivor keeps running after early catch until crossing finish line', async t => {
+  const f = await fixture(t, { raceDistance: 1.2 });
+  const { a, b } = await f.pair();
+  const round = await f.start(a, b);
+  a.send({ type: 'progress', round, distance: 0.4, finished: true, crossedFinish: false, hearts: 0 });
+  b.send({ type: 'progress', round, distance: 0.8, finished: false, hearts: 1 });
+  await new Promise(resolve => setTimeout(resolve, 100));
+  assert.equal(b.inbox.some(m => m.type === 'room' && m.phase === 'RESULT'), false);
+  await new Promise(resolve => setTimeout(resolve, 60));
+  b.send({ type: 'progress', round, distance: 1.2, finished: true, crossedFinish: true, hearts: 1 });
+  const result = await a.wait(m => m.type === 'room' && m.phase === 'RESULT');
+  assert.equal(result.winner, b.id);
+  assert.match(result.reason, /First to the finish line/);
+});
+
+test('invalid hearts values cancel race without a winner', async t => {
+  for (const hearts of [-1, 4, 1.5, '3']) {
+    const f = await fixture(t);
+    const { a, b } = await f.pair();
+    const round = await f.start(a, b);
+    a.send({ type: 'progress', round, distance: 0.2, finished: false, hearts });
+    assert.match((await b.wait(m => m.type === 'cancelled')).reason, /invalid progress/);
+  }
 });
 
 test('invalid pose shapes, values, transforms and quaternions are rejected without a winner', async t => {

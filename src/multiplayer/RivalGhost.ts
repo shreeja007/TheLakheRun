@@ -144,7 +144,11 @@ export class RivalGhost {
 
   private text(value: string): void { if (this.label.textContent !== value) this.label.textContent = value; }
 
-  public update(serverNow: number, localDistance: number): void {
+  public update(
+    serverNow: number,
+    localDistance: number,
+    spectateCamera?: (x: number, y: number, distance: number) => void,
+  ): void {
     if (!this.active || !this.root || !this.camera.camera) return;
     const latest = this.samples.at(-1);
     if (!latest) { this.placeEdge('Friend · syncing…'); return; }
@@ -166,7 +170,8 @@ export class RivalGhost {
     const prediction = latest.finished || stale ? 0 : Math.max(0, Math.min(0.12, (time - latest.sampleTime) / 1000));
     const distance = a.distance + (b.distance - a.distance) * mix + prediction * speed;
     const blend = (index: number) => a.pose[index] + (b.pose[index] - a.pose[index]) * mix;
-    this.avatar!.setPosition(blend(0), blend(1), -distance + blend(2));
+    const rx = blend(0), ry = blend(1);
+    this.avatar!.setPosition(rx, ry, -distance + blend(2));
     this.applyRotation(this.avatar!, a.pose, b.pose, 3, mix, false);
     if (this.usesModel && latest.hasRig && a.hasRig && b.hasRig) for (let i = 0; i < this.nodes.length; i++) {
       const node = this.nodes[i]; if (!node) continue;
@@ -174,18 +179,25 @@ export class RivalGhost {
       node.setLocalPosition(blend(base), blend(base + 1), blend(base + 2));
       this.applyRotation(node, a.pose, b.pose, base + 3, mix, true);
     }
-    this.halo!.setPosition(blend(0), 0.025, -distance);
+    this.halo!.setPosition(rx, 0.025, -distance);
+    if (spectateCamera) spectateCamera(rx, ry, distance);
     const gap = latest.distance - localDistance;
-    const overlap = Math.abs(gap) < 2 && Math.abs(blend(0) - this.player.getTelemetry().x) < 0.8;
-    const fade = stale ? Math.max(0, 1 - (age - 600) / 400) : latest.finished ? 0.18 : overlap ? 0.28 : 0.46;
+    const overlap = !spectateCamera && Math.abs(gap) < 2 && Math.abs(rx - this.player.getTelemetry().x) < 0.8;
+    const fade = stale ? Math.max(0, 1 - (age - 600) / 400) : spectateCamera ? 0.92 : latest.finished ? 0.18 : overlap ? 0.28 : 0.46;
     this.setOpacity(fade);
     const relative = Math.abs(gap) < 2 ? 'alongside' : `${Math.round(Math.abs(gap))} m ${gap > 0 ? 'ahead ↑' : 'behind ↓'}`;
-    const text = stale ? 'Friend · syncing…' : latest.finished ? (latest.distance >= 1120 ? `Friend finished · ${relative}` : `Friend caught · ${relative}`) : latest.boosted ? `FRIEND BOOSTING ⚡ · ${relative}` : `LIVE FRIEND · ${relative}`;
-    if (stale || Math.abs(gap) > 55) { this.placeEdge(text); return; }
+    const text = stale
+      ? 'Friend · syncing…'
+      : spectateCamera
+      ? (latest.boosted ? `SPECTATING ⚡ · ${Math.round(distance)} m` : `SPECTATING FRIEND · ${Math.round(distance)} m`)
+      : latest.finished
+      ? (latest.distance >= 1120 ? `Friend finished · ${relative}` : `Friend caught · ${relative}`)
+      : latest.boosted ? `FRIEND BOOSTING ⚡ · ${relative}` : `LIVE FRIEND · ${relative}`;
+    if (stale || (!spectateCamera && Math.abs(gap) > 55)) { this.placeEdge(text); return; }
     // Anchor high above the rival head so LIVE FRIEND stays clear of the local runner and lane hazards.
     const headNode = this.nodes[6];
     if (headNode && this.usesModel) { this.head.copy(headNode.getPosition()); this.head.y += 0.68; }
-    else this.head.set(blend(0), blend(1) + 2.05, -distance);
+    else this.head.set(rx, ry + 2.05, -distance);
     const cameraPosition = this.camera.getPosition(), forward = this.camera.forward;
     const inFront = (this.head.x - cameraPosition.x) * forward.x + (this.head.y - cameraPosition.y) * forward.y +
       (this.head.z - cameraPosition.z) * forward.z > 0;
@@ -193,8 +205,8 @@ export class RivalGhost {
     if (!inFront || this.screen.x < 0 || this.screen.x > innerWidth || this.screen.y < 65 || this.screen.y > innerHeight - 145) {
       this.placeEdge(text); return;
     }
-    this.label.dataset.edge = 'false'; this.label.dataset.state = latest.finished ? 'caught' : 'live';
-    this.label.style.opacity = Math.abs(gap) < 6 ? '0.72' : '0.96';
+    this.label.dataset.edge = 'false'; this.label.dataset.state = spectateCamera ? 'spectate' : latest.finished ? 'caught' : 'live';
+    this.label.style.opacity = spectateCamera ? '0.96' : Math.abs(gap) < 6 ? '0.72' : '0.96';
     this.text(text); this.label.hidden = false;
     const labelX = Math.max(110, Math.min(innerWidth - 110, this.screen.x));
     this.label.style.transform = `translate(${Math.round(labelX)}px, ${Math.round(this.screen.y)}px) translate(-50%, -145%)`;

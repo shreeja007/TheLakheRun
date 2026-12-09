@@ -59,6 +59,9 @@ async function joinAndStart(a, b) {
     const m = window.__game.getObstacleManager();
     m.__ghostOriginalCollision = m.checkCollisions.bind(m);
     m.checkCollisions = () => null;
+    const blessings = window.__game.getBlessingManager();
+    blessings.reset();
+    blessings.nextSpawnZ = -1000;
   })));
 }
 const ghostState = page => page.evaluate(() => {
@@ -128,23 +131,46 @@ try {
   record('fresh snapshots restore the same ghost without a new batch group', await ghostState(a.page));
 
   // A finished peer legitimately stops sending poses. Keep its caught marker,
-  // not a syncing warning, while the trailing player is still completing the race.
+  // not a syncing warning, while the surviving player is still completing the race.
   const heldDistance = await a.page.evaluate(() => {
     const g = window.__game; g.__ghostOriginalUpdate = g.update; g.update = () => {};
     return g.getRunDistance();
   });
   await b.page.waitForFunction(distance => window.__game.getRunDistance() > distance + 6, heldDistance);
   await b.page.evaluate(() => {
-    const g = window.__game, m = g.getObstacleManager(), p = g.getPlayer();
+    const g = window.__game, m = g.getObstacleManager();
     m.checkCollisions = m.__ghostOriginalCollision;
-    m.activateStandardObstacle('TALL_BLOCK', p.getTelemetry().lane, p.getZ() - 0.3);
   });
+  for (const expectedHearts of [2, 1, 0]) {
+    await b.page.waitForFunction(() => window.__game.getShieldGraceTimer() <= 0);
+    await b.page.evaluate(() => {
+      const g = window.__game, m = g.getObstacleManager(), p = g.getPlayer();
+      m.activateStandardObstacle('TALL_BLOCK', p.getTelemetry().lane, p.getZ() - 0.3);
+    });
+    await b.page.waitForFunction(h => window.__game.getRaceHearts() === h, expectedHearts);
+  }
   await a.page.waitForFunction(() => /Friend caught/.test(document.getElementById('rival-ghost-label').textContent));
   await a.page.waitForTimeout(1200);
   assert.match((await ghostState(a.page)).label, /Friend caught/);
   await shot(a.page, 'finished-rival-marker');
   record('a caught peer stays marked as finished when its pose stream ends', await ghostState(a.page));
   await a.page.evaluate(() => { window.__game.update = window.__game.__ghostOriginalUpdate; });
+  // Wait for b to enter Live Spectator Cam watching a, then finish a cleanly so RESULT opens.
+  await b.page.waitForFunction(() => window.__game.isSpectating() && /SPECTATING/.test(document.getElementById('rival-ghost-label').textContent));
+  await shot(b.page, 'spectator-live-rival');
+  record('caught runner enters live spectator camera with crisp rival model', await ghostState(b.page));
+  await a.page.evaluate(() => {
+    const g = window.__game, m = g.getObstacleManager();
+    m.checkCollisions = m.__ghostOriginalCollision;
+  });
+  for (const expectedHearts of [2, 1, 0]) {
+    await a.page.waitForFunction(() => window.__game.getShieldGraceTimer() <= 0);
+    await a.page.evaluate(() => {
+      const g = window.__game, m = g.getObstacleManager(), p = g.getPlayer();
+      m.activateStandardObstacle('TALL_BLOCK', p.getTelemetry().lane, p.getZ() - 0.3);
+    });
+    await a.page.waitForFunction(h => window.__game.getRaceHearts() === h, expectedHearts);
+  }
   await a.page.waitForFunction(() => document.getElementById('race-dialog').open && /took the lead/.test(document.getElementById('race-title').textContent));
   assert.equal((await ghostState(a.page)).enabled, false);
   await a.page.click('#race-ready'); await b.page.click('#race-ready');

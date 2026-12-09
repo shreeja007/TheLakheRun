@@ -7,8 +7,12 @@ import { RACE_TOTAL_DISTANCE } from '../game/Difficulty';
 import './race.css';
 
 const metres = (distance: number): string => `${(Math.round(distance * 10) / 10).toFixed(1)} m`;
+const heartsText = (hearts: number): string => {
+  const n = Math.max(0, Math.min(3, Math.round(hearts)));
+  return '♥'.repeat(n) + '♡'.repeat(3 - n);
+};
 const finishLabel = `${RACE_TOTAL_DISTANCE.toLocaleString('en-US')} m`;
-const raceRules = `First to the ${finishLabel} finish line wins. Caught early? Your run stops; a friend already ahead, or who passes your distance, wins. If neither reaches the finish, distance decides, with ties to 0.1 m.`;
+const raceRules = `First to the ${finishLabel} finish line wins! You have 3 hearts: hits 1–2 stumble with a brief slowdown; caught on your 3rd hit and you watch your friend sprint to the finish. If both get caught, the greater distance wins (ties to 0.1 m).`;
 
 /** Two independent guardian challenges, coordinated as one private distance race. */
 export class FriendRace {
@@ -59,7 +63,7 @@ export class FriendRace {
     this.hud = document.createElement('section');
     this.hud.id = 'race-hud'; this.hud.hidden = true;
     this.hud.setAttribute('aria-label', 'Friend race progress');
-    this.hud.innerHTML = `<div class="race-hud-top"><span id="race-live-label">FRIEND RACE · ${RACE_TOTAL_DISTANCE}m</span><button id="race-leave" type="button">Leave race</button></div><div class="race-progress-row"><span>You</span><b id="race-live-you">0 m</b><span>Friend</span><b id="race-live-friend">0 m</b></div><div class="race-track" aria-hidden="true"><i id="race-dot-you"></i><i id="race-dot-friend"></i><span class="race-track-flag">🏁</span></div><p id="race-live-status" role="status"></p>`;
+    this.hud.innerHTML = `<div class="race-hud-top"><span id="race-live-label">FRIEND RACE · ${RACE_TOTAL_DISTANCE}m</span><button id="race-leave" type="button">Leave race</button></div><div class="race-progress-row"><div class="race-stat"><span>You</span><b id="race-live-you">0 m</b><span id="race-hearts-you" class="race-hearts" aria-label="Your hearts">♥♥♥</span></div><div class="race-stat"><span>Friend</span><b id="race-live-friend">0 m</b><span id="race-hearts-friend" class="race-hearts" aria-label="Friend hearts">♥♥♥</span></div></div><div class="race-track" aria-hidden="true"><i id="race-dot-you"></i><i id="race-dot-friend"></i><span class="race-track-flag">🏁</span></div><p id="race-live-status" role="status"></p>`;
     document.body.append(this.hud);
     const raceButton = document.getElementById('btn-friend-race');
     const raceStaticNote = document.getElementById('race-static-note');
@@ -131,7 +135,23 @@ export class FriendRace {
   private get friend() { return this.room?.players.find(p => p.id !== this.client.id); }
   public isOpen(): boolean { return this.dialog.open; }
   public isActive(): boolean { return Boolean(this.room); }
-  public updateGhost(): void { this.ghost.update(this.client.serverTime(), this.game.getRunDistance()); }
+  public updateGhost(dt = 1 / 60): void {
+    const room = this.room;
+    const canSpectate = Boolean(
+      room && room.phase === 'RUNNING' && this.startedRound === room.round &&
+      this.game.getState() === 'GAME_OVER' && !this.friend?.finished
+    );
+    if (canSpectate && !this.game.isSpectating()) {
+      this.game.startSpectating();
+    }
+    const spectateCb = this.game.isSpectating()
+      ? (x: number, y: number, distance: number) => this.game.updateSpectating(x, y, distance, dt)
+      : undefined;
+    this.ghost.update(this.client.serverTime(), this.game.getRunDistance(), spectateCb);
+    if (room && this.startedRound === room.round && ['COUNTDOWN', 'RUNNING'].includes(room.phase)) {
+      this.renderProgress();
+    }
+  }
 
   public allowAction(action: InputAction): boolean {
     if (!this.room) return !this.dialog.open;
@@ -215,6 +235,7 @@ export class FriendRace {
         const finishTime = this.game.getFinishCrossingTime();
         this.client.send({ type: 'progress', round: room.round, distance, finished,
           crossedFinish, finishTime, boosted: this.game.isTeaseBoostActive(),
+          hearts: this.game.getRaceHearts(),
           pose: this.game.getPlayer().getRacePose(), hasRig: this.game.getPlayer().hasRaceRig() });
         this.lastProgress = performance.now();
         if (finished) this.finishedRound = room.round;
@@ -318,6 +339,14 @@ export class FriendRace {
     const friendDist = friend?.distance ?? 0;
     this.el('race-live-you').textContent = `${distance.toFixed(0)} m`;
     this.el('race-live-friend').textContent = `${friendDist.toFixed(0)} m`;
+    const myHearts = this.game.getRaceHearts();
+    const friendHearts = friend?.hearts ?? 3;
+    const myHeartsEl = this.el('race-hearts-you');
+    const friendHeartsEl = this.el('race-hearts-friend');
+    myHeartsEl.textContent = heartsText(myHearts);
+    myHeartsEl.dataset.hearts = String(myHearts);
+    friendHeartsEl.textContent = heartsText(friendHearts);
+    friendHeartsEl.dataset.hearts = String(friendHearts);
     const scale = 1120; // Fixed 1,120m course
     this.el('race-dot-you').style.left = `${Math.min(96, (distance / scale) * 96)}%`;
     this.el('race-dot-friend').style.left = `${Math.min(96, (friendDist / scale) * 96)}%`;
@@ -325,11 +354,13 @@ export class FriendRace {
     this.el('race-live-status').textContent = this.game.hasCrossedFinishLine()
       ? '🏆 You crossed the finish line! Victory!'
       : this.finishedRound === this.room.round
-      ? 'You were caught. Waiting for your friend’s result…'
+      ? (friend?.finished ? 'Waiting for race results…' : 'Out of hearts · watching friend sprint to 1,120m!')
       : (friend?.crossedFinish || friendDist >= scale)
       ? '🏁 Your friend crossed the finish line! Keep sprinting!'
       : friend?.finished
-      ? `Your friend was caught at ${metres(friendDist)}. Pass that distance to win.`
+      ? (distance > friendDist
+        ? `Friend out at ${metres(friendDist)} · you lead! Sprint to 1,120m!`
+        : `Friend out at ${metres(friendDist)}. Pass them or reach 1,120m!`)
       : this.game.isTeaseBoostActive()
       ? '⚡ SPEED BURST ACTIVE! Surging ahead!'
       : distance >= 1000

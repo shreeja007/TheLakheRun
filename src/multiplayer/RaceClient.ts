@@ -9,6 +9,7 @@ export interface RacePlayer {
   started: boolean;
   crossedFinish?: boolean;
   finishTime?: number;
+  hearts?: number;
 }
 export interface RaceRoom {
   type: 'room';

@@ -1,6 +1,6 @@
 # DECISIONS
 > Final unless I change them. AIs: never go against these silently.
-> The full official log is `docs/10_DECISIONS.md` (D-001..D-025). This is the short version.
+> The full official log is `docs/10_DECISIONS.md` (D-001..D-029). This is the short version.
 
 | Date | Decision | Why |
 |------|----------|-----|
@@ -19,5 +19,9 @@
 | 2026-12-07 | Swayambhu + Sagarmatha get cited research; invented places drop "Sacred" (D-023) | D-017 rule |
 | 2026-12-07 | Keep Lakhey's Domain + new Pulu endings for now; judge harshness on phone; tone down combat words (D-024) | Owner answer; nonviolent framing |
 | 2026-12-07 | Faster Lakhey recovery after edge bump; Pulu earlier/more often (street, from 100 m); update the 2 tests (D-025) | Owner answer; Pulu was rarely seen |
+| 2026-12-07 | Owner accepts T073 after staging playtest; two-lane rath open-side clarity added as T075 item 1 (D-026) | Owner playtest: "all good" except two-lane rath open lane |
 | 2026-12-08 | Rolling pot hit = pot bursts + Lakhey 2.2 m closer (like prayer flags), still catches in Lakhey's Domain; new T075 item 4 (D-027) | Owner: players confused pots with power-ups/harmless flags |
+
+
 | 2026-12-09 | Go live now: master = staging (T041-T075 items 1-4), live site updated before the phone playtest; overrides the 2026-12-07 phone-test-before-master rule for this release (D-028, ticket T076) | Owner: "Go live now" (Claude had recommended a phone test first) |
+| 2026-12-09 | Friend Race 3-heart stumble recovery + survivor continues to 1,120 m + Live Spectator Cam (D-029, T077; merged into staging 2026-12-09) | Owner wanted single catch not to end friend's race (T077 accepted after playtest) |

@@ -407,6 +407,7 @@ try {
     }
 
     const calcMean = arr => arr.reduce((s, v) => s + v, 0) / arr.length;
+    delete m.checkCollisions;
     return {
       durbarMean: +calcMean(biomes.durbar.samples).toFixed(2),
       riverMean: +calcMean(biomes.river.samples).toFixed(2),
@@ -669,6 +670,116 @@ try {
   }
   record('CASE_J_ROLLING_POTS_AT_RATH_CORRIDOR', caseJResults);
   results.caseJ = caseJResults;
+
+  // CASE K: Two-lane haul rope visual top matches 0.42 m collider and vault ease stays unchanged
+  console.log('--- Testing Case K: Two-Lane Haul Rope Height & Vault ---');
+  const caseKResults = await page.evaluate(() => {
+    const { g, p, m, app } = window.prepareHazardTest();
+    const rath = m.getRunwayRathManager();
+    m.spawnRunwayRath(p.getZ() - 26, 'TWO_LANE_ESCAPE', 'BHAIRAB', 1, 1);
+
+    const frontRopes = app.root.findByName('FrontHaulRopes');
+    const topNode = frontRopes?.findByName('HaulRopeTop');
+    const lowNode = frontRopes?.findByName('HaulRopeLow');
+    const postNode = frontRopes?.findByName('RopePost_-1');
+    const ropeTopNodeY = topNode ? +(topNode.getLocalPosition().y + topNode.getLocalScale().y * 0.5).toFixed(4) : null;
+    const ropeLowNodeY = lowNode ? +(lowNode.getLocalPosition().y + lowNode.getLocalScale().y * 0.5).toFixed(4) : null;
+    const postBottomY = postNode ? +(postNode.getLocalPosition().y - postNode.getLocalScale().y * 0.5).toFixed(4) : null;
+
+    let hempMeshTopY = -Infinity;
+    const hempInstance = frontRopes?.render?.meshInstances?.find(mi => mi.material?.name === 'RathFrontRope_Hemp');
+    if (hempInstance?.mesh) {
+      const positions = [];
+      hempInstance.mesh.getPositions(positions);
+      for (let i = 0; i < positions.length; i += 3) {
+        if (positions[i + 2] >= 14.3) hempMeshTopY = Math.max(hempMeshTopY, positions[i + 1]);
+      }
+      hempMeshTopY = +hempMeshTopY.toFixed(4);
+    }
+
+    // Threshold check at rope Z (standing minY < 0.42 collides; minY === 0.42 / y === 0.92 vaults cleanly)
+    const ropeWorldZ = rath.getFootprint().maxZ - 1.5;
+    const lowHit = rath.checkCollision({ minX: -0.35, maxX: 0.35, minY: 0.41, maxY: 1.41, minZ: ropeWorldZ - 0.3, maxZ: ropeWorldZ + 0.3 }, 0);
+    // Reset collision flag before testing exact clearance height
+    m.spawnRunwayRath(p.getZ() - 26, 'TWO_LANE_ESCAPE', 'BHAIRAB', 1, 1);
+    const clearRopeZ = rath.getFootprint().maxZ - 1.5;
+    const clearHit = rath.checkCollision({ minX: -0.35, maxX: 0.35, minY: 0.42, maxY: 1.42, minZ: clearRopeZ - 0.3, maxZ: clearRopeZ + 0.3 }, 0);
+    const vaultSkill = rath.checkSkill(0, 0.92, clearRopeZ, true);
+
+    // Live run 1: fresh rath so previous checkSkill call does not pre-set ropeVaultTriggered
+    const { g: g1, p: p1, m: m1 } = window.prepareHazardTest();
+    const rath1 = m1.getRunwayRathManager();
+    m1.spawnRunwayRath(p1.getZ() - 26, 'TWO_LANE_ESCAPE', 'BHAIRAB', 1, 1);
+    let standingCaught = false;
+    let standingPlayerZ = p1.getZ();
+    for (let f = 0; f < 180; f++) {
+      g1.update(1 / 60);
+      if (g1.getState() !== 'RUNNING') {
+        standingCaught = true;
+        standingPlayerZ = p1.getZ();
+        break;
+      }
+    }
+    const standingRathZ = rath1.getFootprint().minZ + 3.0;
+
+    // Live run 2: jumping across the haul ropes triggers RATH_ROPE_VAULT and stays RUNNING
+    const { g: g2, p: p2, m: m2 } = window.prepareHazardTest();
+    const rath2 = m2.getRunwayRathManager();
+    m2.spawnRunwayRath(p2.getZ() - 24, 'TWO_LANE_ESCAPE', 'BHAIRAB', 1, 1);
+    let jumped = false;
+    let vaultCallout = null;
+    for (let f = 0; f < 180; f++) {
+      const fp = rath2.getFootprint();
+      const rz = fp ? fp.maxZ - 1.5 : -1e6;
+      if (!jumped && p2.getZ() - rz <= 2.9) {
+        jumped = p2.jump(0);
+      }
+      g2.update(1 / 60);
+      const callout = g2.getActiveSkillCallout();
+      if (callout?.type === 'RATH_ROPE_VAULT') vaultCallout = callout.type;
+      if (fp && p2.getZ() < rz - 1.2) break;
+    }
+
+    return {
+      ropeTopNodeY,
+      ropeLowNodeY,
+      postBottomY,
+      hempMeshTopY,
+      lowHitSubCause: lowHit?.rathSubCause ?? null,
+      clearHit,
+      vaultSkillType: vaultSkill?.type ?? null,
+      standingCaught,
+      standingAheadOfChariot: standingPlayerZ > standingRathZ + 10,
+      jumped,
+      vaultCallout,
+      vaultRunState: g2.getState(),
+    };
+  });
+
+  assert.ok(Math.abs((caseKResults.ropeTopNodeY ?? 0) - 0.42) < 1e-4, `HaulRopeTop top ${caseKResults.ropeTopNodeY} must equal 0.42 m`);
+  assert.ok(Math.abs((caseKResults.hempMeshTopY ?? 0) - 0.42) < 1e-4, `Merged hemp rope mesh top ${caseKResults.hempMeshTopY} must equal 0.42 m`);
+  assert.ok((caseKResults.ropeLowNodeY ?? 1) < (caseKResults.ropeTopNodeY ?? 0), 'HaulRopeLow must sit below HaulRopeTop');
+  assert.ok(Math.abs(caseKResults.postBottomY ?? 1) < 1e-4, `RopePost bottom ${caseKResults.postBottomY} must sit at ground 0.0 m`);
+  assert.equal(caseKResults.lowHitSubCause, 'HAUL_ROPE', 'minY < 0.42 must collide with HAUL_ROPE');
+  assert.equal(caseKResults.clearHit, null, 'minY === 0.42 must clear the haul rope collider');
+  assert.equal(caseKResults.vaultSkillType, 'RATH_ROPE_VAULT', 'playerY === 0.92 jump must still trigger RATH_ROPE_VAULT');
+  assert.equal(caseKResults.standingCaught, true, 'Running unjumped into the haul ropes must trigger catch');
+  assert.equal(caseKResults.standingAheadOfChariot, true, 'Catch must occur at the front haul ropes ahead of the chariot body');
+  assert.equal(caseKResults.jumped, true, 'Runner must jump before the haul ropes');
+  assert.equal(caseKResults.vaultCallout, 'RATH_ROPE_VAULT', 'Jumping the ropes must award RATH_ROPE_VAULT');
+  assert.equal(caseKResults.vaultRunState, 'RUNNING', 'Vaulting the ropes must keep the run alive');
+
+  await page.waitForTimeout(150);
+  await page.evaluate(() => {
+    const { g, p, m, app } = window.prepareHazardTest();
+    m.spawnRunwayRath(p.getZ() - 21, 'TWO_LANE_ESCAPE', 'BHAIRAB', 1, 1);
+    g.update(1 / 60);
+    app.render();
+  });
+  await page.screenshot({ path: resolve(directory, 'rath-rope-height.png') });
+
+  record('CASE_K_RATH_ROPE_HEIGHT', caseKResults);
+  results.caseK = caseKResults;
 
   writeFileSync(resolve(directory, 'results.json'), JSON.stringify({ checks, results, errors }, null, 2));
   console.log('ALL HAZARD CLARITY TESTS PASSED.');
