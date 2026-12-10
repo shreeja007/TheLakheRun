@@ -42,3 +42,10 @@ So the simplest fit is **one host that serves both the game files and the race s
 - Fly.io pricing: https://fly.io/docs/pricing/
 - Railway plans: https://docs.railway.com/reference/pricing/plans
 - Vercel WebSockets: https://vercel.com/docs/functions/websockets , https://vercel.com/kb/guide/do-vercel-serverless-functions-support-websocket-connections
+
+## Update 2026-12-10 (same day): the owner has a VPS
+
+- **New verdict:** use the owner's VPS instead of Render: no extra cost, already paid for, and it meets every requirement above (one always-on Node process, game and race server on the same site and build).
+- **Reuse:** this is ticket T014 ("Stage the game on the owner's server", BLOCKED since 2026-11 waiting for server details). Widen it to: game + race server on the VPS over HTTPS (Caddy or Nginx with WebSocket pass-through, a systemd service that restarts the server, an update script: git pull, npm ci, npm run build, restart).
+- **Needed from the owner (no passwords or keys in chat):** VPS operating system; whether other sites or a web server already run on it; a domain or subdomain that can point to it; how the owner logs in (SSH from this laptop?).
+- Render stays the fallback if the VPS can't be used.
