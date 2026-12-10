@@ -266,6 +266,65 @@ try {
       g.update(1 / 60);
     }
     results.push({ seed: 42, fps: 'skills', rows, coins, distance: g.getPlayer().getTelemetry().distance });
+
+    const puluSeed = 42;
+    const originalCharge = m.activatePuluCharge;
+    const originalUpdateCharge = m.updatePuluCharge;
+    const originalSmash = m.smashObstacleByPulu;
+    const chargeRecords = new Map();
+    let charges = [], rollingProbes = 0;
+    m.activatePuluCharge = function(z, lane) {
+      // Put a live pot in the barricade's space check while preserving the seeded draws.
+      const prngState = this.currentPrngState;
+      const before = this.getActiveObstacles().length;
+      this.activateStandardObstacle('ROLLING_MATKA', -1, z + 8.5);
+      this.currentPrngState = prngState;
+      rollingProbes += this.getActiveObstacles().length - before;
+
+      originalCharge.call(this, z, lane);
+      const charge = this.getActiveObstacles().at(-1);
+      const entry = { rowZ: z, lane: null, barricade: null, smashed: [] };
+      chargeRecords.set(charge, entry);
+      charges.push(entry);
+    };
+    m.updatePuluCharge = function(charge, ...args) {
+      const entry = chargeRecords.get(charge);
+      if (entry.barricade === null) {
+        const barricadeZ = entry.rowZ + 8.5;
+        entry.barricade = [-1, 0, 1].every(lane => this.getActiveObstacles().some(o =>
+          o.z === barricadeZ && o.lane === lane && o.type === (lane === 0 ? 'OVERHEAD_BEAM' : 'LOW_BARRIER')));
+      }
+      originalUpdateCharge.call(this, charge, ...args);
+      if (charge.puluChargeState !== 'SEARCH') entry.lane = charge.lane;
+    };
+    m.smashObstacleByPulu = function(charge, target, playerZ) {
+      chargeRecords.get(charge).smashed.push({ type: target.type, lane: target.lane, z: target.z });
+      originalSmash.call(this, charge, target, playerZ);
+    };
+
+    const chargeCases = [];
+    const runner = g.getPlayer();
+    for (const [fps, variant] of [[30, 'center'], [120, 'center'], [30, 'lane changes'], [30, 'stumble']]) {
+      g.prepareRace(puluSeed); g.startPreparedRace(); rows = []; coins = [];
+      charges = []; rollingProbes = 0; chargeRecords.clear();
+      let stumbled = false;
+      for (let i = 0; i < 48 * fps; i++) {
+        if (variant === 'lane changes' && i > 0 && i % (2 * fps) === 0) {
+          runner.snapToLane([0, -1, 0, 1][(i / (2 * fps)) % 4]);
+        }
+        if (variant === 'stumble' && !stumbled && m.getActiveObstacles().some(o =>
+          o.puluMode === 'CHARGE' && o.puluChargeState === 'WINDUP')) {
+          g.consumeRaceHeart('EDGE_BUMP');
+          stumbled = true;
+        }
+        g.update(1 / fps);
+      }
+      chargeCases.push({ fps, variant, charges, rollingProbes, stumbled, distance: runner.getTelemetry().distance });
+    }
+    m.activatePuluCharge = originalCharge;
+    m.updatePuluCharge = originalUpdateCharge;
+    m.smashObstacleByPulu = originalSmash;
+
     // Exercise the moving catch animation on the 3rd heart without any network timing assumptions.
     rows = []; coins = []; // Keep this separate scenario out of the saved course sample.
     g.prepareRace(42); g.startPreparedRace();
@@ -282,9 +341,9 @@ try {
     const caughtAnimation = { contact, frozen: g.getRunDistance(), animated: g.getPlayer().getTelemetry().distance,
       hudDistance: g.cachedPayload.currentScore, state: g.getState(), pose: g.getPlayer().getRacePose() };
     g.leaveRace();
-    return { courses: results, caughtAnimation };
+    return { courses: results, caughtAnimation, puluSeed, chargeCases };
   });
-  const { courses: courseCases, caughtAnimation } = courses;
+  const { courses: courseCases, caughtAnimation, puluSeed, chargeCases } = courses;
   assert.equal(caughtAnimation.state, 'CAUGHT');
   assert.equal(caughtAnimation.frozen, caughtAnimation.contact);
   assert.equal(caughtAnimation.hudDistance, caughtAnimation.contact);
@@ -303,6 +362,20 @@ try {
   }
   writeFileSync(resolve(directory, 'course-verification.json'), JSON.stringify(courses, null, 2));
   record('two seeds produce identical hazards, coins and dynamic positions at 12/24/30/60/120fps; skills preserve movement', courseCases.map(c => ({ seed: c.seed, fps: c.fps, rows: c.rows.length, coinPatterns: c.coins.length, distance: c.distance })));
+  const chargeBaseline = chargeCases[0];
+  assert.ok(chargeBaseline.charges.length > 0, 'Pulu comparison must include a charge');
+  assert.ok(chargeBaseline.charges.every(charge => [-1, 0, 1].includes(charge.lane)), 'every charge must lock a lane');
+  assert.ok(chargeBaseline.rollingProbes > 0, 'a rolling pot must occupy the barricade space check');
+  assert.ok(chargeBaseline.charges.some(charge => charge.barricade && charge.smashed.some(target =>
+    target.z === charge.rowZ + 8.5 && target.lane === charge.lane)), 'Pulu must smash a barricade in the locked lane');
+  const smashedTargets = chargeBaseline.charges.flatMap(charge => charge.smashed);
+  assert.ok(smashedTargets.every(target => !['ROLLING_MATKA', 'SLIDING_GATE', 'PULU_KISI_CROSSING'].includes(target.type)));
+  for (const candidate of chargeCases.slice(1)) {
+    assert.deepEqual(candidate.charges, chargeBaseline.charges, `${puluSeed}/${candidate.fps}/${candidate.variant}: Pulu charges`);
+  }
+  const stumbleCase = chargeCases.find(candidate => candidate.variant === 'stumble');
+  assert.ok(stumbleCase.stumbled && stumbleCase.distance < chargeBaseline.distance - 1, 'stumble must slow the runner');
+  record('Pulu barricades and static smashes match across frame rates, lane changes and a race stumble', { seed: puluSeed, charges: chargeBaseline.charges });
   assert.deepEqual(errors, []);
   record('zero unexpected page errors');
   writeFileSync(resolve(directory, 'race-verification.json'), JSON.stringify({ browser: browser.version(), checks, errors,

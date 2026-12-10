@@ -8,7 +8,7 @@ import {
 } from 'playcanvas';
 import { BoundingBox3D, CollisionInfo, LaneIndex, ObstacleType, RathMode, RathVariant, SkillCalloutType } from '../types';
 import { RoadView } from './RoadView';
-import { BASE_RUN_SPEED, rowPatternWeightsAt, rowSpacingAt, runSpeedAt } from '../game/Difficulty';
+import { BASE_RUN_SPEED, MAX_RUN_SPEED, rowPatternWeightsAt, rowSpacingAt, runSpeedAt } from '../game/Difficulty';
 import { batchArticulatedModel } from '../game/Batching';
 import { PULU_RIG_JOINTS } from '../runner/RigSchema';
 import { ObstacleArt } from './ObstacleArt';
@@ -64,6 +64,7 @@ export interface ActiveObstacle {
   puluStateTime?: number;
   puluStartX?: number;
   puluTargetX?: number;
+  puluRacePlan?: { lane: LaneIndex; targets: Map<ActiveObstacle, number> };
   puluSmashedCount?: number;
   puluSmashKickTimer?: number;
   puluJoints?: {
@@ -118,6 +119,10 @@ export class ObstacleManager {
   public static readonly CHARGE_WINDUP_TIME = 0.40;
   public static readonly CHARGE_MIN_DISTANCE = 100; // m before the first charge (reachable inside Cycle 0 Durbar)
   public static readonly CHARGE_ROW_CHANCE = 0.28; // per street row; at most one charge per 420 m cycle
+  private static readonly CHARGE_SMASH_REACH = 2.25;
+  private static readonly STATIC_SMASH_TYPES = new Set<ObstacleType>([
+    'LOW_BARRIER', 'TALL_BLOCK', 'OVERHEAD_BEAM', 'GHAT_STEPS', 'BRIDGE_ROPE', 'PRAYER_FLAG_GALE',
+  ]);
   private lastChargeCycle = -1;
   private onPuluKisiChargeCb?: (lane: LaneIndex) => void;
   private onPuluWindupStompCb?: (x: number, z: number) => void;
@@ -1301,8 +1306,10 @@ export class ObstacleManager {
   }
 
   private deactivateEntity(obs: ActiveObstacle): void {
-    if (obs.type === 'PULU_KISI_CROSSING') obs.entity.setPosition(0, ObstacleManager.PULU_PARK_Y, obs.z);
-    else obs.entity.enabled = false;
+    if (obs.type === 'PULU_KISI_CROSSING') {
+      obs.puluRacePlan = undefined;
+      obs.entity.setPosition(0, ObstacleManager.PULU_PARK_Y, obs.z);
+    } else obs.entity.enabled = false;
   }
 
   /** Hide the batch of every parked Pulu Kisi (re-applied each update, so it survives a rebuild). */
@@ -1577,11 +1584,13 @@ export class ObstacleManager {
           const spaceFree =
             !this.runwayRath.overlapsZ(barricadeZ, 12.0) &&
             !this.specialCrossings.overlapsZ(barricadeZ, 12.0) &&
-            !this.activeObstacles.some((o) => o !== latest && Math.abs(o.z - barricadeZ) < 6.0);
+            !this.activeObstacles.some((o) => o !== latest &&
+              !(this.raceCourse && o.type === 'ROLLING_MATKA') && Math.abs(o.z - barricadeZ) < 6.0);
           if (spaceFree && this.lowBarrierPool.length >= 2 && this.overheadBeamPool.length >= 1) {
             this.activateStandardObstacle('LOW_BARRIER', -1, barricadeZ);
             this.activateStandardObstacle('OVERHEAD_BEAM', 0, barricadeZ);
             this.activateStandardObstacle('LOW_BARRIER', 1, barricadeZ);
+            if (this.raceCourse) this.planRacePuluSmashTargets(latest);
           }
         }
       }
@@ -2059,6 +2068,35 @@ export class ObstacleManager {
     obs.dustTimer = 0;
     this.setChargeBounds(obs);
     this.activeObstacles.push(obs);
+    if (this.raceCourse) this.planRacePuluSmashTargets(obs);
+  }
+
+  private planRacePuluSmashTargets(pulu: ActiveObstacle): void {
+    const rowDistance = Math.max(0, -pulu.z);
+    const hash = Math.imul(this.seed ^ Math.round(-pulu.z * 10), 2654435761) >>> 0;
+    const lane = ([-1, 0, 1] as const)[hash % 3];
+
+    // GameManager allows +3.5 m/s from Tease or +2.6 surge and +0.9 Domain together.
+    // MAX_RUN_SPEED also bounds the base speed if the runner keeps moving past the finish.
+    const maxRunnerSpeed = MAX_RUN_SPEED + 3.5;
+    const raceStep = 1 / 120; // GameManager's fixed race timestep.
+    const chargeSpeed = ObstacleManager.CHARGE_SPEED;
+    const warningGap = ObstacleManager.CHARGE_REACT_TIME * (runSpeedAt(rowDistance) + chargeSpeed);
+    // Allow one tick each for warning and windup rounding. Reserve the smash reach,
+    // the widest target's 0.8 m depth and the runner's 0.55 m sliding reach.
+    const launchGap = warningGap - maxRunnerSpeed * (ObstacleManager.CHARGE_WINDUP_TIME + 2 * raceStep);
+    const contactGap = ObstacleManager.CHARGE_SMASH_REACH + 0.8 + 0.55;
+    const chargeTime = Math.max(0, (launchGap - contactGap) / (maxRunnerSpeed + chargeSpeed) - raceStep);
+    const maxSmashZ = pulu.z + chargeSpeed * chargeTime + ObstacleManager.CHARGE_SMASH_REACH;
+
+    const targets = new Map<ActiveObstacle, number>();
+    for (const target of this.activeObstacles) {
+      if (ObstacleManager.STATIC_SMASH_TYPES.has(target.type) &&
+        target.lane === lane && target.z > pulu.z && target.bounds.minZ <= maxSmashZ) {
+        targets.set(target, target.z);
+      }
+    }
+    pulu.puluRacePlan = { lane, targets };
   }
 
   private setChargeBounds(obs: ActiveObstacle): void {
@@ -2081,9 +2119,7 @@ export class ObstacleManager {
     if (obs.puluChargeState === 'SEARCH' && distToPlayer / closing <= ObstacleManager.CHARGE_REACT_TIME) {
       let lane: LaneIndex = 0;
       if (this.raceCourse) {
-        // Derive target lane deterministically from shared race seed + obstacle Z so both players see identical barricades cleared.
-        const h = Math.imul(this.seed ^ Math.round(-obs.z * 10), 2654435761) >>> 0;
-        lane = ([-1, 0, 1] as const)[h % 3];
+        lane = obs.puluRacePlan!.lane;
       } else {
         // Solo: lock onto the lane Tuku is in right now
         if (playerX < -1.0) lane = -1; else if (playerX > 1.0) lane = 1;
@@ -2149,16 +2185,30 @@ export class ObstacleManager {
         obs.puluSmashKickTimer = Math.max(0, obs.puluSmashKickTimer - dt);
       }
       if (state === 'CHARGE') {
-        const smashMinX = obs.slideX - 0.9;
-        const smashMaxX = obs.slideX + 0.9;
-        const smashMinZ = obs.z - 1.25;
-        const smashMaxZ = obs.z + 2.25;
-        for (const other of this.activeObstacles) {
-          if (other === obs || other.clearedByShield || other.hasTriggeredCollision) continue;
-          if (other.type === 'PULU_KISI_CROSSING') continue;
-          const ob = other.bounds;
-          if (ob.maxX >= smashMinX && ob.minX <= smashMaxX && ob.maxZ >= smashMinZ && ob.minZ <= smashMaxZ) {
-            this.smashObstacleByPulu(obs, other, playerZ);
+        const smashMaxZ = obs.z + ObstacleManager.CHARGE_SMASH_REACH;
+        if (this.raceCourse) {
+          const { targets } = obs.puluRacePlan!;
+          for (const [target, plannedZ] of targets) {
+            // A pooled obstacle may have passed out of play or been reused since planning.
+            if (target.clearedByShield || target.hasTriggeredCollision || target.z !== plannedZ ||
+              !this.activeObstacles.includes(target)) {
+              targets.delete(target);
+            } else if (target.bounds.minZ <= smashMaxZ) {
+              targets.delete(target);
+              this.smashObstacleByPulu(obs, target, playerZ);
+            }
+          }
+        } else {
+          const smashMinX = obs.slideX - 0.9;
+          const smashMaxX = obs.slideX + 0.9;
+          const smashMinZ = obs.z - 1.25;
+          for (const other of this.activeObstacles) {
+            if (other === obs || other.clearedByShield || other.hasTriggeredCollision) continue;
+            if (other.type === 'PULU_KISI_CROSSING') continue;
+            const ob = other.bounds;
+            if (ob.maxX >= smashMinX && ob.minX <= smashMaxX && ob.maxZ >= smashMinZ && ob.minZ <= smashMaxZ) {
+              this.smashObstacleByPulu(obs, other, playerZ);
+            }
           }
         }
       }
