@@ -74,7 +74,7 @@
 | [T077](T077_FRIEND_RACE_HEARTS_SPECTATOR.md) | Friend race 3-heart stumble recovery, survivor continues to 1,120 m finish, and live spectator cam | Owner direction 2026-12-08 (mix of options 1, 2, 3) | DONE (D-029 accepted 2026-12-09; 25/25 suites headless; merged into staging 2026-12-09; was T076 on the other laptop) |
 | [T078](T078_GO_LIVE_ITEM5_RELEASE.md) | Release: fast-forward master to staging f14795d (T075 items 5 + 7, T077 hidden) and verify the live site | Owner "push this much in the live" 2026-12-10 (D-030) | DONE 2026-12-10: live = master 0cf1ece, checked in a browser; phone check pending |
 | [T079](T079_MENU_UI_CLEANUP.md) | Menu cleanup outside play: clear minimal wording, max 2 theme fonts, clear button order (Home, How to play, Settings, Bazaar, Pause, Game Over); proposal + mockup first | Owner 2026-12-10 (D-031) | ACCEPTED by owner 2026-12-11 (D-035), released by T080 |
-| [T080](T080_GO_LIVE_MENU_RELEASE.md) | Release: fast-forward master to staging with the T079 menu redesign and verify the live site | Owner "lets push to live" 2026-12-11 (D-035) | IN PROGRESS |
+| [T080](T080_GO_LIVE_MENU_RELEASE.md) | Release: fast-forward master to staging with the T079 menu redesign and verify the live site | Owner "lets push to live" 2026-12-11 (D-035) | DONE: live = af56556, verified; phone check pending |
 
 ## Archived UI and art tickets
 

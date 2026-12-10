@@ -1,6 +1,6 @@
 # T080 — Go live: release the T079 menu redesign
 
-**Status:** IN PROGRESS 2026-12-11
+**Status:** DONE 2026-12-11: live site = master af56556, verified (see `reports/T080_RESULT.md`); owner phone check pending
 **Milestone:** Release
 **Branch:** `master` (fast-forward from `staging`; no new code beyond T079)
 **Dependencies:** D-035; T079 built on staging, which passed `npx tsc --noEmit`, `npm run build` and 25/25 suites headless on 2026-12-11 (`reports/T079_RESULT.md`)

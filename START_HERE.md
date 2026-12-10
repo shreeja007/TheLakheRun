@@ -16,6 +16,7 @@ Polish and owner review. Dec 6-7 scope is decided (D-020..D-025), T073 is accept
 - Accepted by owner: T001-T034 (D-016) and T073 (D-026). Live site https://thelakherun.vercel.app/ = master.
 - 2026-12-09: owner chose "Go live now" (D-028, T076): master = staging 35596da (T041-T075 items 1-4), before the phone playtest.
 - 2026-12-10: second release (D-030, T078): master = staging f14795d (adds T075 items 5 + 7 and T077). Friend Race stays hidden on the live site (no race server). Phone check still pending; T075 item 6 still open.
+- 2026-12-11: third release (D-035, T080): **live = master af56556** = the T079 menu redesign (design system `docs/14_UI_DESIGN_SYSTEM.md`, Rozha One + Baloo 2, all screens outside play; D-031..D-034). Owner accepted it after playing the local preview. Built by Codex in 3 rounds, 25/25 suites. Rollback tag `live-before-t080` = 0cf1ece.
 - 2026-12-07: all work merged into **staging** (old staging_v2 / feat/* branches deleted, nothing lost).
   Fallback tag `t072-tested` = last commit with tickets + full 25/25 suite pass.
 - Built with tickets, not accepted: T035-T072 (T069-T072 passed 25/25 suites headless 2026-12-04), plus T074 & T075.
@@ -33,15 +34,15 @@ Polish and owner review. Dec 6-7 scope is decided (D-020..D-025), T073 is accept
 - Not tested on a phone: T077, T075 items 1-4 and 7, anime look real-GPU frame rate (D-020), Domain harshness (D-024), iPhone/Safari.
 
 ## Next step (only ONE)
-- **T079 menu cleanup (D-031, switched 2026-12-10):** wording, max 2 theme fonts and a clear button order on the screens outside play (Home, How to play, Settings, Bazaar, Pause, Game Over). Proposal + mockup first; owner approves before any build. After T079: T075 item 6 (slow-load rath stutter). The owner's phone check of the live site can happen any time.
+- **T075 item 6 (slow-load rath stutter)**: needs the owner's OK to start. The owner's phone check of the live site (now with the new menus) can happen any time.
 
 ## Open questions
 - Lakhey's Domain: too harsh? Decide in the phone playtest (D-024).
 - Older: QA-09 Lakhey fade, QA-06/QA-07; `docs/13_OPEN_QUESTIONS.md` Q01-Q16.
 
 ## Important files
-- `docs/10_DECISIONS.md` - official decision log (D-001..D-029)
-- `tasks/00_TASK_INDEX.md` - ticket table (up to T077; T075 items 1-4 and 7 done, 5-6 pending)
+- `docs/10_DECISIONS.md` - official decision log (D-001..D-035)
+- `tasks/00_TASK_INDEX.md` - ticket table (up to T080; T075 item 6 pending)
 - `reports/T073_RESULT.md` - accepted merge-audit fix report; `reports/T074_RESULT.md` - places research
 - `reports/OVERNIGHT_POLISH_2026-12-04.md` - T069-T072 summary + 25-suite results
 - `10_USER_SIMULATION_AND_PROBLEMS.md` - simulated 10-user playtest (headless, not real users)
