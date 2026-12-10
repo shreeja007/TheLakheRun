@@ -14,7 +14,8 @@ Polish and owner review. Dec 6-7 scope is decided (D-020..D-025), T073 is accept
 
 ## Where we are now (synced 2026-12-08)
 - Accepted by owner: T001-T034 (D-016) and T073 (D-026). Live site https://thelakherun.vercel.app/ = master.
-- 2026-12-09: owner chose "Go live now" (D-028, T076): master = staging 35596da (T041-T075 items 1-4), before the phone playtest. Friend Race is hidden on the live site (no race server). T075 item 7 and T077 are NOT live yet.
+- 2026-12-09: owner chose "Go live now" (D-028, T076): master = staging 35596da (T041-T075 items 1-4), before the phone playtest.
+- 2026-12-10: second release (D-030, T078): master = staging f14795d (adds T075 items 5 + 7 and T077). Friend Race stays hidden on the live site (no race server). Phone check still pending; T075 item 6 still open.
 - 2026-12-07: all work merged into **staging** (old staging_v2 / feat/* branches deleted, nothing lost).
   Fallback tag `t072-tested` = last commit with tickets + full 25/25 suite pass.
 - Built with tickets, not accepted: T035-T072 (T069-T072 passed 25/25 suites headless 2026-12-04), plus T074 & T075.

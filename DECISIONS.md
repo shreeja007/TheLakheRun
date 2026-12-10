@@ -1,6 +1,6 @@
 # DECISIONS
 > Final unless I change them. AIs: never go against these silently.
-> The full official log is `docs/10_DECISIONS.md` (D-001..D-029). This is the short version.
+> The full official log is `docs/10_DECISIONS.md` (D-001..D-030). This is the short version.
 
 | Date | Decision | Why |
 |------|----------|-----|
@@ -25,3 +25,4 @@
 
 | 2026-12-09 | Go live now: master = staging (T041-T075 items 1-4), live site updated before the phone playtest; overrides the 2026-12-07 phone-test-before-master rule for this release (D-028, ticket T076) | Owner: "Go live now" (Claude had recommended a phone test first) |
 | 2026-12-09 | Friend Race 3-heart stumble recovery + survivor continues to 1,120 m + Live Spectator Cam (D-029, T077; merged into staging 2026-12-09) | Owner wanted single catch not to end friend's race (T077 accepted after playtest) |
+| 2026-12-10 | Release staging f14795d to the live site (T078): rope height fix live; Friend Race work ships hidden (no race server); before the phone check and T075 item 6 (D-030) | Owner: "push this much in the live" (Claude had recommended phone check + item 6 first) |
