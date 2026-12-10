@@ -72,7 +72,7 @@
 | [T075](T075_REVIEW_FOLLOWUPS_RACE_LOADING_CALLOUTS.md) | One at a time: two-lane rath clarity (names the open side + arrow sign), then T073 review edge cases: same-frame warnings, rolling pots vs rath, pot burst + stumble (D-027), friend-race barricades, slow-load rath hitch, rope height | Owner playtest + Codex review of T073 | IN PROGRESS (items 1-4, 7 done 2026-12-08; item 5 done 2026-12-10; item 6 left) |
 | [T076](T076_GO_LIVE_STAGING_TO_MASTER.md) | Release: fast-forward master to staging (T041-T075 items 1-4) so Vercel publishes it, then verify the live site | Owner "Go live now" 2026-12-09 (D-028) | DONE 2026-12-09: live = master 35596da, live site checked in a browser; phone check pending |
 | [T077](T077_FRIEND_RACE_HEARTS_SPECTATOR.md) | Friend race 3-heart stumble recovery, survivor continues to 1,120 m finish, and live spectator cam | Owner direction 2026-12-08 (mix of options 1, 2, 3) | DONE (D-029 accepted 2026-12-09; 25/25 suites headless; merged into staging 2026-12-09; was T076 on the other laptop) |
-| [T078](T078_GO_LIVE_ITEM5_RELEASE.md) | Release: fast-forward master to staging f14795d (T075 items 5 + 7, T077 hidden) and verify the live site | Owner "push this much in the live" 2026-12-10 (D-030) | IN PROGRESS |
+| [T078](T078_GO_LIVE_ITEM5_RELEASE.md) | Release: fast-forward master to staging f14795d (T075 items 5 + 7, T077 hidden) and verify the live site | Owner "push this much in the live" 2026-12-10 (D-030) | DONE 2026-12-10: live = master 0cf1ece, checked in a browser; phone check pending |
 
 ## Archived UI and art tickets
 

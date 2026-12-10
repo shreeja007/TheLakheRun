@@ -1,6 +1,6 @@
 # T078 — Go live: release staging (T075 items 5 + 7, T077) and verify the live site
 
-**Status:** IN PROGRESS 2026-12-10
+**Status:** DONE 2026-12-10: live site = master 0cf1ece, verified (see `reports/T078_RESULT.md`); owner phone check pending
 **Milestone:** Release
 **Branch:** `master` (fast-forward from `staging`; no new code)
 **Dependencies:** D-030; staging f14795d (25/25 suites headless 2026-12-10, delivery + environment timing on solo re-run)
