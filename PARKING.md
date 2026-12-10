@@ -8,3 +8,4 @@
 | 2026-10-09 | Accounts, online leaderboard, extra mini-games | AGENTS.md: only if a later ticket approves |
 | 2026-11-18 | T063 proposals C-08 / C-09 (character polish) | Proposed, not authorized; after owner review of T063 |
 | 2026-12-07 | Minor visuals from the merge-audit screenshots: hazard banner overlaps the zone label; Lakhey's mane covers Tuku up close; a confetti cube shows behind the Tease button | Small; after T073, or during the phone playtest if they bother you |
+| 2026-12-10 | Friend Race live: run the game + race server on the owner's VPS over HTTPS (revives T014; Render ~$7/month as fallback). Verdict: DO THIS INSTEAD of Render, see `inbox/2026-12-10_claude_idea-race-server-hosting.md` | Owner chose to park it; fits after T075 item 6 and the phone check, or whenever multiplayer should reach players. Needs: VPS OS, other sites on it, a (sub)domain, SSH access (no passwords in chat) |
