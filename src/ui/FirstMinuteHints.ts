@@ -3,7 +3,7 @@ import { readStoredValue, writeStoredValue } from '../game/Settings';
 import type { GameTelemetryPayload } from '../game/GameManager';
 
 const TEASE_SEEN_KEY = 'lakhey-run.tease-hint.v1';
-export const TEASE_RULE = `Lakhey comes closer — clear the next hazard within ${GameManager.TEASE_CHALLENGE_WINDOW} s for a speed burst`;
+export const TEASE_RULE = `Lakhey comes closer. Clear the next obstacle within ${GameManager.TEASE_CHALLENGE_WINDOW} seconds for a speed boost.`;
 const MULTIPLIER_RULE = '2x skill bonuses · Clear hazards, collect food or chain coins before the meter runs out';
 export const FLAG_RULE = 'Flags bring Lakhey closer instead of ending your run · Slide to clear';
 

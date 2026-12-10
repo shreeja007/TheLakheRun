@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Words, fonts and buttons</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Rozha+One&amp;display=swap">
+<style>
+body{margin:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;border:1px solid rgba(253,243,225,0.18)}
+.t th,.t td{padding:8px 12px;border-bottom:1px solid rgba(253,243,225,0.12);text-align:left;vertical-align:top;font-size:15px;line-height:21px}
+.t thead th{background:rgba(246,166,35,0.14);color:#f6a623;font-weight:700;font-size:14px}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="box-sizing: border-box; width: 100%; min-height: 100%; background: #1a110e; color: #fdf3e1; font-family: 'Baloo 2', system-ui, sans-serif; padding: 48px 24px 64px">
+<div style="max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700; color: #f6a623">T079 proposal · for owner approval before any build · rules recorded in docs/14_UI_DESIGN_SYSTEM.md (D-032)</p>
+<h1 style="margin: 0; font-family: 'Rozha One', Georgia, serif; font-weight: 400; font-size: 48px; line-height: 56px">Words, fonts and buttons</h1>
+<p style="margin: 0; max-width: 760px; font-size: 18px; line-height: 27px; color: #e9dcc6">One name for each thing. Short, plain sentences. One main button per screen. No ALL CAPS, no emoji on buttons, no lane numbers or developer words. Only the screens outside play change; the game itself stays the same.</p>
+</header>
+
+<section style="display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800">1 · One name per thing</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width: 26%">Thing</th><th scope="col" style="width: 30%">Say</th><th scope="col" style="width: 44%">Stop saying</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600">One attempt</th><td>run</td><td style="color: #c9b598">challenge, dare</td></tr>
+<tr><th scope="row" style="font-weight: 600">Buttons</th><td>Play · Resume · Run again</td><td style="color: #c9b598">CHALLENGE AGAIN, Resume run, ▶ Resume</td></tr>
+<tr><th scope="row" style="font-weight: 600">The chaser</th><td>Lakhey</td><td style="color: #c9b598">the guardian (Lakhey Dai stays in Tuku’s line)</td></tr>
+<tr><th scope="row" style="font-weight: 600">The player</th><td>you / Tuku</td><td style="color: #c9b598">the runner</td></tr>
+<tr><th scope="row" style="font-weight: 600">Money</th><td>coins</td><td style="color: #c9b598">Brass Coins</td></tr>
+<tr><th scope="row" style="font-weight: 600">Shop</th><td>Bazaar</td><td style="color: #c9b598">Festival Bazaar, Bazaar &amp; Missions</td></tr>
+<tr><th scope="row" style="font-weight: 600">Bought head start</th><td>Sel Roti charm (gives a start shield)</td><td style="color: #c9b598">Sel Roti Head-Start Charm, Head-Start</td></tr>
+<tr><th scope="row" style="font-weight: 600">Moves</th><td>move left/right · jump over · slide under</td><td style="color: #c9b598">dodge lane, steer, vault</td></tr>
+<tr><th scope="row" style="font-weight: 600">Tease reward</th><td>speed boost</td><td style="color: #c9b598">speed burst, BOOST!, Tease · Dare</td></tr>
+<tr><th scope="row" style="font-weight: 600">Record</th><td>Best (distance)</td><td style="color: #c9b598">NEW PERSONAL BEST!, Best score + Best distance</td></tr>
+<tr><th scope="row" style="font-weight: 600">Install</th><td>Add to home screen</td><td style="color: #c9b598">Keep a shortcut, Install app</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800">2 · Fonts and colours</h2>
+<div style="padding: 18px; border-radius: 14px; border: 1px solid rgba(253,243,225,0.18); display: flex; flex-direction: column; gap: 14px">
+<div><div style="font-family: 'Rozha One', Georgia, serif; font-size: 34px; line-height: 40px">Lakhey Run</div><div style="font-size: 15px; line-height: 21px; color: #d6c3a5">Titles only: Rozha One. Its Latin letters are inspired by Devanagari. Other title fonts can be tried on any screen in Tweaks: Gajraj One, Baloo 2.</div></div>
+<div><div style="font-size: 20px; line-height: 26px; font-weight: 700">Everything else: Baloo 2 · 0123456789</div><div style="font-size: 15px; line-height: 21px; color: #d6c3a5">Buttons, text and numbers. Rounded, friendly, easy to read (your choice, D-032). Replaces today’s mix of Georgia, the system font and a computer-code font.</div></div>
+<div style="font-size: 15px; line-height: 21px; color: #d6c3a5">Both are free Google Fonts (SIL Open Font License, checked again before the build). They’ll be stored with the game so they also work offline: about +60–90 KB.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 22px; height: 22px; border-radius: 6px; background: #1c120f; border: 1px solid #6b5848"></span>Carved-wood panel</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 22px; height: 22px; border-radius: 6px; background: #f6a623"></span>Marigold: main button</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 22px; height: 22px; border-radius: 6px; background: #fdf3e1"></span>Cream text</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 22px; height: 22px; border-radius: 6px; background: #ffcf4a"></span>Gold: coins, records</span>
+</div>
+</div>
+<h2 style="margin: 8px 0 0; font-size: 24px; line-height: 30px; font-weight: 800">3 · Buttons and layout</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 24px; color: #e9dcc6; display: flex; flex-direction: column; gap: 4px">
+<li>Home: only Sound and Settings stay top right, as icons. How to play and Bazaar move into the Play card. Add to home screen becomes a small link, on phones only.</li>
+<li>The distance and Lakhey bars show only while running, not on Home.</li>
+<li>Pause and Game Over hide the top-right menu buttons, so each screen has one clear main button.</li>
+<li>The street guide moves from the Bazaar to How to play (last step), and gets a rolling-pot line (D-027).</li>
+<li>Emoji on buttons become simple drawn icons. Touch targets at least 44 px.</li>
+</ul>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800">4 · Before and after, by screen</h2>
+<p style="margin: 0; font-size: 15px; line-height: 21px; color: #d6c3a5">Main lines only. The full list of all ~240 texts (with file and line) is in inbox/2026-12-10_codex_t079-menu-text-inventory.md.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: #f6a623">Home</h3>
+<table class="t">
+<thead><tr><th scope="col" style="width: 50%">Now</th><th scope="col" style="width: 50%">Proposed</th></tr></thead>
+<tbody>
+<tr><td style="color: #c9b598">THE GUARDIAN’S CHALLENGE</td><td>(removed)</td></tr>
+<tr><td style="color: #c9b598">Stay ahead of Lakhey. Find your path.</td><td>Run the festival street. Stay ahead of Lakhey!</td></tr>
+<tr><td style="color: #c9b598">🔊 Sound on (button with words)</td><td>Speaker icon (read aloud: “Sound is on. Tap to mute”)</td></tr>
+<tr><td style="color: #c9b598">Swipe to dodge, jump and slide</td><td>Swipe to move, jump and slide</td></tr>
+<tr><td style="color: #c9b598">(nothing)</td><td>Best run: 51 m</td></tr>
+<tr><td style="color: #c9b598">Opening the alley…</td><td>Loading the festival street…</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: #f6a623">How to play</h3>
+<table class="t">
+<thead><tr><th scope="col" style="width: 50%">Now</th><th scope="col" style="width: 50%">Proposed</th></tr></thead>
+<tbody>
+<tr><td style="color: #c9b598">Controls · 1 / 4 · Find your lane</td><td>How to play · 1 of 6 · Move left</td></tr>
+<tr><td style="color: #c9b598">Make room to run · Over the hurdle · Under the beam</td><td>Move right · Jump · Slide</td></tr>
+<tr><td style="color: #c9b598">Tease: take a dare</td><td>Tease Lakhey (risky)</td></tr>
+<tr><td style="color: #c9b598">SWIPE HERE · Practise here. Your run hasn’t started.</td><td>Swipe here to try it · The game waits until you press Play.</td></tr>
+<tr><td style="color: #c9b598">Skip tutorial</td><td>Skip</td></tr>
+<tr><td style="color: #c9b598">(field guide was in the Bazaar)</td><td>Step 6 · On the street: Sel Roti, Samay Baji, prayer flags, rolling pots, Pulu Kisi</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: #f6a623">Settings</h3>
+<table class="t">
+<thead><tr><th scope="col" style="width: 50%">Now</th><th scope="col" style="width: 50%">Proposed</th></tr></thead>
+<tbody>
+<tr><td style="color: #c9b598">YOUR GAME, YOUR WAY</td><td>(removed)</td></tr>
+<tr><td style="color: #c9b598">Show on-screen buttons</td><td>On-screen buttons · Show arrow and jump buttons</td></tr>
+<tr><td style="color: #c9b598">Tap left/right screen edges to steer</td><td>Tap screen edges to steer</td></tr>
+<tr><td style="color: #c9b598">Reduce screen shake</td><td>Less screen shake (under “Comfort”)</td></tr>
+<tr><td style="color: #c9b598">2-player Friend Race unlocks automatically when hosted with a race server (local Wi-Fi or LAN).</td><td>(removed while Friend Race is hidden)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: #f6a623">Bazaar</h3>
+<table class="t">
+<thead><tr><th scope="col" style="width: 50%">Now</th><th scope="col" style="width: 50%">Proposed</th></tr></thead>
+<tbody>
+<tr><td style="color: #c9b598">INDRA JATRA REWARDS · Festival Bazaar</td><td>Bazaar · Earn coins in runs. Spend them here.</td></tr>
+<tr><td style="color: #c9b598">Vault 3 hurdles · Collect 20 Brass Coins in one run · Slide under 3 overhead hazards</td><td>Jump over 3 hurdles · Collect 20 coins in one run · Slide under 3 low bars</td></tr>
+<tr><td style="color: #c9b598">Win 1 Tease Dare speed burst · Gather 2 Festival Blessings · Sprint 350m in a single run</td><td>Win 1 tease speed boost · Collect 2 blessings · Run 350 m in one run</td></tr>
+<tr><td style="color: #c9b598">Tuku Runner Outfits (+ a tagline each) · Equipped</td><td>Tuku’s outfit (names only) · Wearing</td></tr>
+<tr><td style="color: #c9b598">🛡️ Sel Roti Head-Start Charm · Carried: 0 / 3 · Buy Charm · 🪙 20</td><td>Sel Roti charm · Start each run with a Sel Roti shield. It blocks one bump. · You have 0 of 3 · Buy, 20 coins</td></tr>
+<tr><td style="color: #c9b598">Earn Brass Coins from runs &amp; missions. Pure skill &amp; festival style!</td><td>(removed)</td></tr>
+<tr><td style="color: #c9b598">Valley Loop Runner (420m+)</td><td>Rank: Alley Challenger · next rank at 420 m</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: #f6a623">Pause</h3>
+<table class="t">
+<thead><tr><th scope="col" style="width: 50%">Now</th><th scope="col" style="width: 50%">Proposed</th></tr></thead>
+<tbody>
+<tr><td style="color: #c9b598">TAKE A BREATHER · Run paused</td><td>Paused</td></tr>
+<tr><td style="color: #c9b598">Your run is waiting right here.</td><td>Your run is waiting.</td></tr>
+<tr><td style="color: #c9b598">Resume run + a second ▶ Resume button</td><td>Resume (one button)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: #f6a623">Game over</h3>
+<table class="t">
+<thead><tr><th scope="col" style="width: 50%">Now</th><th scope="col" style="width: 50%">Proposed</th></tr></thead>
+<tbody>
+<tr><td style="color: #c9b598">CHALLENGE CONCLUDED · GUARDIAN CAUGHT UP</td><td>Lakhey caught you!</td></tr>
+<tr><td style="color: #c9b598">Caught on Sliding Temple Gate in CENTER (0). Lakhey scooped up the runner with friendly guardian pride!</td><td>You ran into a sliding gate. · Tip: the sign shows the open lane. Go there early.</td></tr>
+<tr><td style="color: #c9b598">DAZED BY PULU KISI · CAUGHT! (and 5 more all-caps titles)</td><td>Pulu Kisi bumped you! · Swept away by the river! · Stopped by the chariot!</td></tr>
+<tr><td style="color: #c9b598">🏆 NEW PERSONAL BEST!</td><td>New best!</td></tr>
+<tr><td style="color: #c9b598">Distance · Score · Coins · Best Distance · Best score</td><td>Distance (big) · Score · Coins · Best</td></tr>
+<tr><td style="color: #c9b598">🔄 CHALLENGE AGAIN · 🛍️ Bazaar &amp; Missions</td><td>Run again · Bazaar</td></tr>
+<tr><td style="color: #c9b598">Press Space, Enter, or tap to retry</td><td>Keyboard only: Space to run again</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: #f6a623">Add to home screen</h3>
+<table class="t">
+<thead><tr><th scope="col" style="width: 50%">Now</th><th scope="col" style="width: 50%">Proposed</th></tr></thead>
+<tbody>
+<tr><td style="color: #c9b598">READY WHEN YOU ARE · Keep a shortcut</td><td>Add to home screen</td></tr>
+<tr><td style="color: #c9b598">Game saved for offline play on this browser. Browser storage can be cleared or evicted; reconnect if a later launch fails.</td><td>Saved for offline play.</td></tr>
+<tr><td style="color: #c9b598">Online play is available. Home-screen installation and offline saving need HTTPS or localhost in a supporting browser.</td><td>This browser can’t save the game offline. You can still play here.</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

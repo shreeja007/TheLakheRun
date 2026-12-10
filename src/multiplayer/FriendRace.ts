@@ -66,9 +66,8 @@ export class FriendRace {
     this.hud.innerHTML = `<div class="race-hud-top"><span id="race-live-label">FRIEND RACE · ${RACE_TOTAL_DISTANCE}m</span><button id="race-leave" type="button">Leave race</button></div><div class="race-progress-row"><div class="race-stat"><span>You</span><b id="race-live-you">0 m</b><span id="race-hearts-you" class="race-hearts" aria-label="Your hearts">♥♥♥</span></div><div class="race-stat"><span>Friend</span><b id="race-live-friend">0 m</b><span id="race-hearts-friend" class="race-hearts" aria-label="Friend hearts">♥♥♥</span></div></div><div class="race-track" aria-hidden="true"><i id="race-dot-you"></i><i id="race-dot-friend"></i><span class="race-track-flag">🏁</span></div><p id="race-live-status" role="status"></p>`;
     document.body.append(this.hud);
     const raceButton = document.getElementById('btn-friend-race');
-    const raceStaticNote = document.getElementById('race-static-note');
     raceButton?.addEventListener('click', () => this.open());
-    // Static hosting has no race server: keep the home button hidden and explain availability in Settings.
+    // Static hosting has no race server, so the home button starts hidden.
     const healthUrl = typeof document !== 'undefined'
       ? new URL('/race/health', location.href).href
       : '/race/health';
@@ -77,12 +76,9 @@ export class FriendRace {
       .then(health => {
         if (raceButton && health?.ok === true) {
           raceButton.hidden = false;
-          if (raceStaticNote) raceStaticNote.hidden = true;
-        } else if (raceStaticNote) {
-          raceStaticNote.hidden = false;
         }
       })
-      .catch(() => { if (raceStaticNote) raceStaticNote.hidden = false; });
+      .catch(() => { /* Keep Friend Race hidden when the server is unavailable. */ });
     this.codeInput.style.textTransform = 'uppercase';
     this.codeInput.addEventListener('input', () => {
       const start = this.codeInput.selectionStart;

@@ -35,6 +35,10 @@ export function gamePwaPlugin() {
         }
       }
       for (const file of [...gameAssets]) addImports(file);
+      // Menu fonts are emitted as CSS dependencies, so the HTML scan does not see them.
+      for (const entry of readdirSync(resolve(output, 'assets'), { withFileTypes: true })) {
+        if (entry.isFile() && entry.name.endsWith('.woff2')) gameAssets.add(`assets/${entry.name}`);
+      }
       files.push(...gameAssets);
       for (const directory of ['icons', 'models/textures']) addDirectory(directory);
       files.sort();

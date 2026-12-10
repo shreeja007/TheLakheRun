@@ -3,6 +3,9 @@ interface InstallPrompt extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+const OFFLINE_SAVING = 'Saving the game for offline play… Keep this tab open.';
+const OFFLINE_UPDATE = 'An update is ready. Close all game tabs and open the game again.';
+
 /** Progressive enhancement: browser play works even without install/cache APIs. */
 export class HomeScreen {
   private dialog = document.getElementById('home-screen-dialog') as HTMLDialogElement;
@@ -33,13 +36,13 @@ export class HomeScreen {
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     document.getElementById('install-instructions')!.textContent = ios
-      ? 'Open this game in Safari. Tap Share, then Add to Home Screen. If shown, enable Open as Web App.'
-      : 'Use Install when it’s available, or look for Install app / Add to Home screen in your browser menu. You can always play in this tab.';
+      ? 'In Safari, tap Share, then Add to Home Screen.'
+      : 'Tap Install, or use your browser menu to add the game to your home screen. You can also keep playing here.';
 
     if (!import.meta.env.PROD) {
       this.status.textContent = 'Development preview: offline saving is disabled.';
     } else if ('serviceWorker' in navigator && window.isSecureContext) {
-      this.status.textContent = 'Saving the game for offline play… Keep this tab open until saving finishes.';
+      this.status.textContent = OFFLINE_SAVING;
       const onReady = () => {
         if ('requestIdleCallback' in window) {
           (window as any).requestIdleCallback(() => void this.registerWorker(), { timeout: 1000 });
@@ -53,7 +56,7 @@ export class HomeScreen {
         window.addEventListener('lakhey-ready', onReady, { once: true });
       }
     } else {
-      this.status.textContent = 'Online play is available. Home-screen installation and offline saving need HTTPS or localhost in a supporting browser.';
+      this.status.textContent = "This browser can't save the game offline. You can still play here.";
     }
   }
 
@@ -72,10 +75,10 @@ export class HomeScreen {
       await prompt.prompt();
       const result = await prompt.userChoice;
       if (result.outcome === 'dismissed') {
-        document.getElementById('install-instructions')!.textContent = 'Installation dismissed. You can keep playing here, or use your browser’s install menu later.';
+        document.getElementById('install-instructions')!.textContent = 'No problem. You can add it later from your browser menu.';
       }
     } catch {
-      document.getElementById('install-instructions')!.textContent = 'The install prompt wasn’t available. Use your browser menu to add the game to your home screen, or keep playing here.';
+      document.getElementById('install-instructions')!.textContent = "Your browser didn't offer it. Use its menu to add the game to your home screen.";
     }
   }
 
@@ -91,19 +94,19 @@ export class HomeScreen {
       let savingFailed = false;
       const updateStatus = () => {
         this.status.textContent = savingFailed && !registration.active
-          ? 'Offline saving failed. You can still play online; reconnect and reload to try again.'
+          ? "Couldn't save for offline play. You can still play online."
           : registration.waiting
-          ? 'An update is saved. Close all game tabs and reopen to use it. Your current run won’t be interrupted.'
+          ? OFFLINE_UPDATE
           : registration.active
-            ? 'Game saved for offline play on this browser. Browser storage can be cleared or evicted; reconnect if a later launch fails.'
-            : 'Saving the game for offline play… Keep this tab open until saving finishes.';
+            ? 'Saved for offline play.'
+            : OFFLINE_SAVING;
       };
       this.refreshOfflineStatus = updateStatus;
       const watch = (worker: ServiceWorker | null) => {
         worker?.addEventListener('statechange', () => {
           if (worker.state === 'installed' && registration.active) {
             // waiting may be assigned after this event; identify the saved update explicitly.
-            this.status.textContent = 'An update is saved. Close all game tabs and reopen to use it. Your current run won’t be interrupted.';
+            this.status.textContent = OFFLINE_UPDATE;
           } else if (worker.state === 'redundant' && !registration.active) {
             savingFailed = true;
             updateStatus();
@@ -115,7 +118,7 @@ export class HomeScreen {
       updateStatus();
     } catch (error) {
       console.warn('Home-screen offline saving unavailable:', error);
-      this.status.textContent = 'Offline saving is unavailable. You can still play online.';
+      this.status.textContent = "Offline play isn't available here. You can still play online.";
     }
   }
 }

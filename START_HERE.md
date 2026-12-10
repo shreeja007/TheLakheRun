@@ -10,7 +10,7 @@ Indra Jatra-inspired Kathmandu street. Tuku runs; Lakhey chases (nonviolent). Do
 build released on the web (currently Vercel), with owner acceptance, rights/provenance cleared.
 
 ## Current phase
-Polish and owner review. Dec 6-7 scope is decided (D-020..D-025), T073 is accepted (D-026), and T075 is in progress (items 1-4 and 7 done; items 5-6 remaining).
+Polish and owner review. Dec 6-7 scope is decided (D-020..D-025), T073 is accepted (D-026), T075 is in progress (item 6 left), and T079 menu cleanup is the next step (D-031).
 
 ## Where we are now (synced 2026-12-08)
 - Accepted by owner: T001-T034 (D-016) and T073 (D-026). Live site https://thelakherun.vercel.app/ = master.
@@ -33,7 +33,7 @@ Polish and owner review. Dec 6-7 scope is decided (D-020..D-025), T073 is accept
 - Not tested on a phone: T077, T075 items 1-4 and 7, anime look real-GPU frame rate (D-020), Domain harshness (D-024), iPhone/Safari.
 
 ## Next step (only ONE)
-- Owner plays the live site on a phone (go-live check, D-028). Then T075 items 5-6 (friend-race barricades, slow-load rath hitch) after owner OK; T077 + item 7 reach the live site only with a new release decision.
+- **T079 menu cleanup (D-031, switched 2026-12-10):** wording, max 2 theme fonts and a clear button order on the screens outside play (Home, How to play, Settings, Bazaar, Pause, Game Over). Proposal + mockup first; owner approves before any build. After T079: T075 item 6 (slow-load rath stutter). The owner's phone check of the live site can happen any time.
 
 ## Open questions
 - Lakhey's Domain: too harsh? Decide in the phone playtest (D-024).

@@ -160,8 +160,10 @@ const tutorial = new ControlsTutorial(game);
 const homeScreen = new HomeScreen();
 const runFeedback = new RunFeedback();
 const firstMinuteHints = new FirstMinuteHints();
-document.getElementById('home-controls-hint')!.textContent = isTouchDevice()
-  ? 'Swipe to dodge, jump and slide' : 'Arrow keys or WASD · Space to jump';
+const touchMenu = isTouchDevice() || matchMedia('(any-pointer: coarse)').matches;
+document.body.classList.toggle('menu-touch', touchMenu);
+document.getElementById('home-controls-hint')!.textContent = touchMenu
+  ? 'Swipe to move, jump and slide' : 'Arrow keys or WASD · Space to jump';
 const settingsPanel = new SettingsPanel((settings) => {
   game.applySettings(settings);
   document.body.classList.toggle('show-movement-buttons', settings.showOnScreenButtons);
@@ -196,23 +198,37 @@ game.setActionGuard((action) => friendRace.allowAction(action) && !homeScreen.is
 const pausePanel = document.getElementById('pause-panel');
 const helpButton = document.getElementById('btn-help');
 const homeScreenButton = document.getElementById('btn-home-screen');
-const bazaarButton = document.getElementById('btn-bazaar');
 const settingsButton = document.getElementById('btn-settings');
 const renderMissionStrip = (el: HTMLElement | null) => {
   if (!el) return;
   el.replaceChildren();
   for (const m of game.getProgression().getActiveMissions()) {
-    const pill = document.createElement('span');
-    pill.className = `mission-pill${m.completedThisRun ? ' is-done' : ''}`;
-    const v = m.def.metric === 'distance_350' ? Math.floor(m.progress) : m.progress;
-    pill.textContent = m.completedThisRun
-      ? `✓ ${m.def.label} (+${m.def.rewardCoins}🪙)`
-      : `${m.def.label}: ${v}/${m.def.target}`;
-    el.appendChild(pill);
+    const row = document.createElement('span');
+    row.className = 'mission';
+    const label = document.createElement('span');
+    label.textContent = m.def.label;
+    const status = document.createElement('span');
+    status.className = 'mission-status';
+    if (m.completedThisRun) {
+      row.classList.add('is-done');
+      status.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+      status.append(`+${m.def.rewardCoins} coins`);
+    } else {
+      const progress = m.def.metric === 'distance_350' ? Math.floor(m.progress) : m.progress;
+      status.textContent = `${progress} / ${m.def.target}`;
+    }
+    row.append(label, status);
+    el.append(row);
   }
 };
-helpButton?.addEventListener('click', () => tutorial.open());
-homeScreenButton?.addEventListener('click', () => homeScreen.open());
+helpButton?.addEventListener('click', () => {
+  helpButton.focus();
+  tutorial.open();
+});
+homeScreenButton?.addEventListener('click', () => {
+  homeScreenButton.focus();
+  homeScreen.open();
+});
 document.getElementById('btn-resume')?.addEventListener('click', () => game.triggerAction('START', 'Resume button'));
 document.getElementById('btn-play')?.addEventListener('click', () => game.triggerAction('START', 'Play button'));
 
@@ -237,6 +253,14 @@ const diagBestCoinsEl = document.getElementById('diag-best-coins-val');
 const diagBiomeEl = document.getElementById('diag-biome-val');
 const lastInputLogEl = document.getElementById('last-input-log');
 const readyBanner = document.getElementById('ready-banner');
+const homeBest = readyBanner?.querySelector<HTMLElement>('.home-best');
+const formatFinalDistance = (distance: number) => `${distance.toFixed(1)}m`;
+const updateHomeBest = () => {
+  const best = game.getScoreManager().getBest();
+  if (!homeBest) return;
+  homeBest.hidden = best <= 0;
+  homeBest.querySelector('strong')!.textContent = formatFinalDistance(best);
+};
 
 // Polish HUD Elements: Multiplier, Celebration Banner, Callout Toasts
 const hudMultiplierPill = document.getElementById('hud-multiplier-pill');
@@ -343,14 +367,12 @@ const launchFestivalConfetti = () => {
 // Audio Toggle Elements
 const btnAudioToggle = document.getElementById('btn-audio-toggle');
 const audioIcon = document.getElementById('audio-icon');
-const audioLabel = document.getElementById('audio-label');
 
 let displayedAudioMuted: boolean | undefined;
 const updateAudioUi = (isMuted: boolean) => {
   if (isMuted === displayedAudioMuted) return;
   displayedAudioMuted = isMuted;
   if (audioIcon) audioIcon.textContent = isMuted ? '🔇' : '🔊';
-  if (audioLabel) audioLabel.textContent = isMuted ? 'Sound off' : 'Sound on';
   if (btnAudioToggle) {
     btnAudioToggle.setAttribute('aria-label', isMuted ? 'Unmute sound' : 'Mute sound');
     btnAudioToggle.setAttribute('aria-pressed', String(isMuted));
@@ -416,10 +438,6 @@ btnToggleRun?.addEventListener('click', (e) => {
   e.stopPropagation();
   if (game.getState() === 'RUNNING') {
     game.triggerAction('PAUSE', 'UI Button [Pause]');
-  } else if (game.getState() === 'READY' || game.getState() === 'PAUSED') {
-    game.triggerAction('START', 'UI Button [Start]');
-  } else if (game.getState() === 'GAME_OVER') {
-    game.triggerAction('RETRY', 'UI Button [Retry]');
   }
 });
 
@@ -526,7 +544,9 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
 
   // Live Score Display
   if (hudScoreEl) {
-    const scoreStr = `${state === 'CAUGHT' || state === 'GAME_OVER' ? currentScore.toFixed(1) : Math.floor(currentScore)}m`;
+    const scoreStr = state === 'CAUGHT' || state === 'GAME_OVER'
+      ? formatFinalDistance(currentScore)
+      : `${Math.floor(currentScore)}m`;
     if (scoreStr !== prevScoreStr) {
       hudScoreEl.textContent = scoreStr;
       prevScoreStr = scoreStr;
@@ -744,144 +764,100 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
   }
 });
 
-// Game Over Event — Triggered after Lakhey friendly catch & hoist animation concludes
-game.onGameOver((data: GameOverData) => {
-  if (gameOverModal) {
-    gameOverModal.classList.remove('hidden');
-    btnModalRetry?.focus();
-  }
+const obstacleResults = {
+  LOW_BARRIER: ['You hit a wooden barricade.', 'Jump over it or change lanes.'],
+  ROLLING_MATKA: ['You hit a rolling pot.', 'Jump over pots or move aside.'],
+  SLIDING_GATE: ['You ran into a sliding gate.', 'The sign shows the open lane. Go there early.'],
+  OVERHEAD_BEAM: ['You hit a low beam.', 'Slide under beams.'],
+  GHAT_STEPS: ['You tripped on the river steps.', 'Jump over the steps or change lanes.'],
+  BRIDGE_ROPE: ['You hit a bridge rope.', 'Slide under the rope.'],
+  PRAYER_FLAG_GALE: ['The prayer flags caught you.', 'Slide under the flags.'],
+  TALL_BLOCK: ['You hit some crates.', 'Change lanes.'],
+  EDGE_BUMP: ['You bumped the road edge with Lakhey close.', 'Stay off the edges when Lakhey is near.'],
+};
 
-  if (modalDistanceEl) {
-    modalDistanceEl.textContent = `${data.finalDistance.toFixed(1)}m`;
-  }
+const rathNames = { KUMARI: 'Kumari Rath', BHAIRAB: 'Bhairab Rath', GANESH: 'Ganesh Rath' };
 
-  if (modalTotalScoreEl) {
-    modalTotalScoreEl.textContent = `${data.totalScore}`;
-  }
-
-  if (modalBonusSubEl) {
-    if (data.bonusScore > 0) {
-      modalBonusSubEl.textContent = `+${data.bonusScore} skill`;
-      modalBonusSubEl.classList.remove('hidden');
-    } else {
-      modalBonusSubEl.classList.add('hidden');
+function getGameOverCopy(data: GameOverData): { title: string; cause: string; tip: string } {
+  switch (data.obstacleType) {
+    case 'PULU_KISI_CROSSING':
+      return {
+        title: 'Pulu Kisi bumped you!',
+        cause: data.puluClashStyle === 'FLY_SIDE'
+          ? 'Pulu Kisi bumped you off the road.'
+          : 'Pulu Kisi bumped you into Lakhey.',
+        tip: 'When Pulu Kisi charges, change lanes.',
+      };
+    case 'RIVER_GAP':
+      return {
+        title: 'Swept away by the river!',
+        cause: 'You fell into the river.',
+        tip: 'Jump across, or use the bridge lane.',
+      };
+    case 'RATH_PROCESSION': {
+      const rathName = data.rathVariant ? rathNames[data.rathVariant] : 'chariot';
+      const hitRopes = data.rathSubCause === 'HAUL_ROPE';
+      return {
+        title: 'Stopped by the chariot!',
+        cause: hitRopes ? 'You stopped at the chariot ropes.' : `You ran into the ${rathName}.`,
+        tip: hitRopes
+          ? 'Take the coin lane, or jump the ropes and move aside.'
+          : 'Watch for the open side and go there early.',
+      };
+    }
+    default: {
+      const [cause, tip] = data.obstacleType
+        ? obstacleResults[data.obstacleType]
+        : ['Lakhey caught up with you.', 'Clear obstacles to stay ahead.'];
+      return { title: 'Lakhey caught you!', cause, tip };
     }
   }
+}
 
-  if (modalBestEl) {
-    modalBestEl.textContent = `${data.bestDistance.toFixed(1)}m`;
+// Game Over Event — Triggered when the catch animation concludes
+game.onGameOver((data: GameOverData) => {
+  const scoreOnlyRecord = data.isNewTotalScoreRecord && !data.isNewRecord;
+  if (modalDistanceEl) modalDistanceEl.textContent = formatFinalDistance(data.finalDistance);
+  if (modalTotalScoreEl) modalTotalScoreEl.textContent = String(data.totalScore);
+  if (modalCoinsEl) modalCoinsEl.textContent = `+${data.coins}`;
+  if (modalBestEl) modalBestEl.textContent = formatFinalDistance(data.bestDistance);
+
+  if (modalBonusSubEl) {
+    modalBonusSubEl.textContent = `+${data.bonusScore} skill`;
+    modalBonusSubEl.classList.toggle('hidden', data.bonusScore <= 0);
   }
-
   if (modalBestScoreSubEl) {
-    modalBestScoreSubEl.textContent = data.isNewTotalScoreRecord && !data.isNewRecord
-      ? `New best score: ${data.bestTotalScore}`
-      : `Best score: ${data.bestTotalScore}`;
-  }
-
-  if (modalCoinsEl) {
-    modalCoinsEl.textContent = `${data.coins}`;
+    modalBestScoreSubEl.textContent = `Best score: ${data.bestTotalScore}`;
+    modalBestScoreSubEl.classList.toggle('hidden', !scoreOnlyRecord);
   }
 
   if (newRecordBadge) {
-    if (data.isNewRecord || data.isNewTotalScoreRecord) {
-      newRecordBadge.textContent = data.isNewRecord
-        ? '🏆 NEW PERSONAL BEST!'
-        : `🏆 NEW BEST SCORE: ${data.totalScore}!`;
-      newRecordBadge.classList.remove('hidden');
-    } else {
-      newRecordBadge.classList.add('hidden');
-    }
+    newRecordBadge.querySelector('span')!.textContent = scoreOnlyRecord ? 'New best score!' : 'New best!';
+    newRecordBadge.classList.toggle('hidden', !data.isNewRecord && !scoreOnlyRecord);
   }
 
-  if (gameOverCauseEl) {
-    const rathName =
-      data.rathVariant === 'KUMARI'
-        ? 'Kumari Rath'
-        : data.rathVariant === 'BHAIRAB'
-        ? 'Bhairab Rath'
-        : 'Ganesh Rath';
-    const obsLabel =
-      data.obstacleType === 'PULU_KISI_CROSSING'
-        ? 'Pulu Kisi crossing'
-        : data.obstacleType === 'RATH_PROCESSION'
-        ? `${rathName} procession`
-        : data.obstacleType === 'LOW_BARRIER'
-        ? 'Festival Timber Barricade (jump or dodge)'
-        : data.obstacleType === 'ROLLING_MATKA'
-        ? 'Rolling Earthenware Matka (jump or dodge)'
-        : data.obstacleType === 'SLIDING_GATE'
-        ? 'Sliding Temple Gate'
-        : data.obstacleType === 'OVERHEAD_BEAM'
-        ? 'Low Timber Passage (slide or dodge)'
-        : data.obstacleType === 'GHAT_STEPS'
-        ? 'Two-tier River Timber Hurdle'
-        : data.obstacleType === 'BRIDGE_ROPE'
-        ? 'Suspension Bridge Cable'
-        : data.obstacleType === 'RIVER_GAP'
-        ? 'Rushing Himalayan River Channel (jump across)'
-        : data.obstacleType === 'PRAYER_FLAG_GALE'
-        ? 'Himalayan Prayer Flag Gale'
-        : 'Bazaar Supply Crates (dodge)';
-    const laneName = data.lane !== undefined ? laneLabels[data.lane] : '';
-    const titleEl = document.querySelector('#gameover-modal .gameover-title');
-    if (titleEl) {
-      titleEl.textContent =
-        data.obstacleType === 'PULU_KISI_CROSSING'
-          ? data.puluClashStyle === 'STAND_STUN_CATCH'
-            ? 'DAZED BY PULU KISI · CAUGHT!'
-            : data.puluClashStyle === 'LAUNCH_UP_CATCH'
-            ? 'TOSSED ALOFT INTO LAKHEY!'
-            : data.puluClashStyle === 'BARREL_ROLL_CATCH'
-            ? 'BOWLED INTO LAKHEY’S ARMS!'
-            : 'PULU KISI BUMPED YOU'
-          : data.obstacleType === 'RIVER_GAP'
-          ? 'SWEPT BY THE HIMALAYAN RIVER!'
-          : data.obstacleType === 'RATH_PROCESSION'
-          ? 'RATH PROCESSION PAUSE'
-          : 'GUARDIAN CAUGHT UP';
-    }
-    const puluText =
-      data.puluClashStyle === 'STAND_STUN_CATCH'
-        ? `Pulu Kisi bumped Tuku dizzy in ${laneName}, and Lakhey rushed up behind to scoop the stunned runner joyfully!`
-        : data.puluClashStyle === 'LAUNCH_UP_CATCH'
-        ? `Pulu Kisi playfully flipped Tuku skyward in ${laneName}, landing straight into Lakhey's catching arms!`
-        : data.puluClashStyle === 'BARREL_ROLL_CATCH'
-        ? `Pulu Kisi sent Tuku barrel-rolling down the stones in ${laneName}, right into Lakhey's festive scoop!`
-        : `Pulu Kisi, searching for its master, bumped the runner clear in ${laneName}. A soft landing, and a lesson: give the white elephant room!`;
-    gameOverCauseEl.textContent = data.obstacleType === 'EDGE_BUMP'
-      ? `Bumped the road edge again in ${laneName} while Lakhey was close. He scooped up the runner with friendly guardian pride!`
-      : data.obstacleType === 'PULU_KISI_CROSSING'
-      ? puluText
-      : data.obstacleType === 'RIVER_GAP'
-      ? `The turquoise Himalayan current swept Tuku downstream in ${laneName}! Watch for the glowing river lip and JUMP cleanly across (or land on the single-lane bridge)!`
-      : data.obstacleType === 'RATH_PROCESSION'
-      ? data.rathSubCause === 'HAUL_ROPE'
-        ? `Paused in reverence at the ${rathName} haul ropes in ${laneName}. Vault the ropes or take the coin-lined escape lane!`
-        : `Paused in reverence before the sacred ${rathName} in ${laneName}. Lakhey scooped up the runner joyfully along the parade route!`
-      : `Caught on ${obsLabel} in ${laneName}. Lakhey scooped up the runner with friendly guardian pride!`;
-  }
+  const { title, cause, tip } = getGameOverCopy(data);
+  gameOverModal?.querySelector('.gameover-title')?.replaceChildren(title);
+  gameOverCauseEl?.querySelector('p')?.replaceChildren(cause);
+  gameOverCauseEl?.querySelector('.gameover-tip span')?.replaceChildren(tip);
   renderMissionStrip(document.getElementById('modal-missions-row'));
   bazaarPanel.render();
+  gameOverModal?.classList.remove('hidden');
+  btnModalRetry?.focus({ preventScroll: true });
 });
 
 game.onStateChange((state: GameState) => {
   document.body.dataset.gameState = state;
   pausePanel?.classList.toggle('hidden', state !== 'PAUSED');
   if (state === 'PAUSED') renderMissionStrip(document.getElementById('pause-missions-row'));
-  helpButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
-  homeScreenButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
-  bazaarButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
   settingsButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');
+  btnAudioToggle?.classList.toggle('audio-btn', state === 'RUNNING');
+  btnAudioToggle?.classList.toggle('btn-icon', state !== 'RUNNING');
   document.querySelector('.dpad-bar')?.classList.toggle('hidden', state === 'GAME_OVER' || state === 'CAUGHT');
   btnTease?.classList.toggle('hidden', state === 'GAME_OVER' || state === 'CAUGHT');
-  btnToggleRun?.classList.toggle('hidden', state === 'GAME_OVER');
-  if (readyBanner) {
-    if (state === 'READY') {
-      readyBanner.classList.remove('hidden');
-    } else {
-      readyBanner.classList.add('hidden');
-    }
-  }
+  btnToggleRun?.classList.toggle('hidden', state === 'PAUSED' || state === 'GAME_OVER');
+  readyBanner?.classList.toggle('hidden', state !== 'READY');
+  if (state === 'READY') updateHomeBest();
 
   if (gameOverModal && state !== 'GAME_OVER') {
     gameOverModal.classList.add('hidden');
@@ -901,13 +877,14 @@ game.onStateChange((state: GameState) => {
   }
 
   if (btnToggleRun) {
-    btnToggleRun.textContent = state === 'RUNNING' ? '⏸ Pause' : state === 'PAUSED' ? '▶ Resume' : state === 'CAUGHT' ? 'Finishing…' : state === 'GAME_OVER' ? '↻ Retry' : '▶ Play';
+    btnToggleRun.textContent = state === 'CAUGHT' ? 'Finishing…' : '⏸ Pause';
     (btnToggleRun as HTMLButtonElement).disabled = state === 'CAUGHT';
     if (state === 'RUNNING') canvas.focus();
   }
 });
 
 document.body.dataset.gameState = game.getState();
+updateHomeBest();
 updateAudioUi(game.isAudioMuted());
 
 window.addEventListener('resize', () => {

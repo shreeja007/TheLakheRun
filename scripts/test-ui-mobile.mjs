@@ -60,7 +60,8 @@ try {
   assert.equal(await page.locator('.hud-panel').isVisible(), false);
   assert.equal(await page.locator('#btn-reset').isVisible(), false);
   assert.equal(await page.locator('#btn-cycle-seed').isVisible(), false);
-  await insideViewport(page, ['.score-board', '#btn-audio-toggle', '#btn-play']);
+  assert.equal(await page.locator('.score-board').isVisible(), false);
+  await insideViewport(page, ['#btn-audio-toggle', '#btn-play']);
   assert.equal(await page.locator('.controls-overlay').isVisible(), false);
   await screenshot(page, 'desktop-ready');
   await page.click('#btn-play');
@@ -68,10 +69,10 @@ try {
   assert.equal(await state(page), 'READY');
   await page.keyboard.press('KeyT');
   assert.equal(await page.evaluate(() => Boolean(window.__game.getPlayer().getTelemetry().isTeasing)), false);
-  assert.match(await page.locator('#tutorial-progress').textContent(), /1 \/ 4/);
+  assert.equal(await page.locator('#tutorial-progress').textContent(), 'How to play · 1 of 4');
   await page.keyboard.press('ArrowRight');
   assert.match(await page.locator('#tutorial-feedback').textContent(), /Try/);
-  assert.match(await page.locator('#tutorial-progress').textContent(), /1 \/ 4/);
+  assert.equal(await page.locator('#tutorial-progress').textContent(), 'How to play · 1 of 4');
   await screenshot(page, 'desktop-tutorial');
   for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp']) await page.keyboard.press(key);
   assert.equal(await state(page), 'READY');
@@ -80,7 +81,6 @@ try {
   assert.equal(await state(page), 'RUNNING');
   await page.click('#btn-toggle-run');
   assert.equal(await state(page), 'PAUSED');
-  await page.focus('#btn-toggle-run');
   await page.click('#btn-resume');
   assert.equal(await state(page), 'RUNNING');
   await page.waitForFunction(() => !window.__game.getPlayer().isIntroActive());
@@ -124,14 +124,27 @@ try {
   record('Focused mute button preserves T/E/P/Escape shortcuts and native Space/Enter activation');
   await page.click('#btn-toggle-run');
   record('Friend tease button still works; lane movement cancels tease; dedicated Resume works');
-  await page.focus('#btn-toggle-run');
+  await page.focus('#btn-resume');
   await page.keyboard.press('Enter');
   assert.equal(await state(page), 'RUNNING');
   await page.click('#btn-toggle-run');
-  await page.click('#btn-help');
+  assert.equal(await page.locator('#btn-help').isVisible(), false);
+  assert.equal(await page.locator('#btn-toggle-run').isVisible(), false);
+  await insideViewport(page, ['#btn-settings', '#btn-audio-toggle']);
+  assert.equal(await page.locator('#btn-settings').isVisible(), true);
+  assert.equal(await page.locator('#btn-audio-toggle').isVisible(), true);
+  await page.click('#btn-settings');
+  assert.equal(await page.locator('#settings-dialog').isVisible(), true);
   assert.equal(await state(page), 'PAUSED');
   await page.keyboard.press('Escape');
+  await page.locator('#settings-dialog').waitFor({ state: 'hidden' });
   assert.equal(await state(page), 'PAUSED');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-settings');
+  await page.click('#btn-settings');
+  await page.click('#settings-done');
+  assert.equal(await page.locator('#settings-dialog').isVisible(), false);
+  assert.equal(await state(page), 'PAUSED');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-settings');
   await page.click('#btn-audio-toggle');
   assert.equal(await page.locator('#btn-audio-toggle').getAttribute('aria-pressed'), 'true');
   await page.click('#btn-audio-toggle');
@@ -155,6 +168,8 @@ try {
   assert.equal(collisionRun.state, 'GAME_OVER', JSON.stringify(collisionRun));
   await page.waitForSelector('#gameover-modal:not(.hidden)');
   assert.equal(await state(page), 'GAME_OVER');
+  assert.equal(await page.locator('#btn-settings').isVisible(), false);
+  assert.equal(await page.locator('#btn-audio-toggle').isVisible(), false);
   await screenshot(page, 'desktop-results');
   await page.click('#btn-modal-retry');
   assert.equal(await state(page), 'RUNNING');
@@ -181,7 +196,7 @@ try {
   await mobile.click('#btn-play');
   await screenshot(mobile, 'mobile-tutorial');
   await swipe(mobile, '#tutorial-pad', -60, 0);
-  assert.match(await mobile.locator('#tutorial-progress').textContent(), /2 \/ 4/);
+  assert.equal(await mobile.locator('#tutorial-progress').textContent(), 'How to play · 2 of 4');
   await swipe(mobile, '#tutorial-pad', 60, 0);
   await swipe(mobile, '#tutorial-pad', 0, -50);
   assert.equal(await state(mobile), 'READY');
@@ -232,7 +247,8 @@ try {
     await mobile.setViewportSize(viewport);
     await mobile.evaluate(() => window.__game.triggerAction('RESET', 'Test layout'));
     assert.equal(await mobile.locator('#run-feedback').isVisible(), false);
-    await insideViewport(mobile, ['.score-board', '#btn-audio-toggle', '#btn-settings', '#btn-help', '#btn-home-screen', '#btn-play']);
+    assert.equal(await mobile.locator('.score-board').isVisible(), false);
+    await insideViewport(mobile, ['#btn-audio-toggle', '#btn-settings', '#btn-help', '#btn-home-screen', '#btn-play']);
     assert.equal(await mobile.locator('.controls-overlay').isVisible(), false);
     await mobile.click('#btn-help');
     await insideViewport(mobile, ['#controls-tutorial', '#tutorial-next', '#tutorial-skip']);
@@ -246,7 +262,7 @@ try {
 
   await mobile.setViewportSize({ width: 360, height: 780 });
   await mobile.click('#btn-home-screen');
-  await mobile.waitForFunction(() => /Game saved/.test(document.getElementById('offline-status').textContent), { timeout: 20000 });
+  await mobile.waitForFunction(() => document.getElementById('offline-status').textContent === 'Saved for offline play.', { timeout: 20000 });
   await screenshot(mobile, 'mobile-home-screen');
   await mobile.click('#home-screen-close');
   await mobile.reload();
@@ -285,7 +301,7 @@ try {
   for (const url of snapshot.files) assert.equal((await context.request.get(origin + url)).status(), 200, url);
   record('Manifest, icon dimensions, all precache URLs', `${snapshot.files.length} files, ${snapshot.bytes} bytes`);
 
-  const deniedContext = await browser.newContext();
+  const deniedContext = await browser.newContext({ hasTouch: true });
   await deniedContext.addInitScript(() => {
     Storage.prototype.getItem = () => { throw new DOMException('Storage blocked', 'SecurityError'); };
     Storage.prototype.setItem = () => { throw new DOMException('Storage blocked', 'SecurityError'); };
@@ -303,6 +319,7 @@ try {
   await denied.click('#btn-toggle-run');
   record('Blocked storage: tutorial skip and session fallback');
 
+  await denied.evaluate(() => window.__game.triggerAction('RESET', 'Test Home install link'));
   await denied.evaluate(() => {
     const event = new Event('beforeinstallprompt', { cancelable: true });
     event.prompt = async () => { window.testInstallCalls = (window.testInstallCalls || 0) + 1; };
@@ -311,15 +328,15 @@ try {
   });
   await denied.click('#btn-home-screen');
   await denied.keyboard.press('Enter'); // Focus begins on Back; keyboard must not start gameplay.
-  assert.equal(await state(denied), 'PAUSED');
+  assert.equal(await state(denied), 'READY');
   await denied.click('#btn-home-screen');
   assert.equal(await denied.locator('#btn-install').isVisible(), true);
   await denied.click('#btn-install');
   await denied.waitForFunction(() => window.testInstallCalls === 1);
   assert.equal(await denied.locator('#btn-install').isVisible(), false);
-  assert.match(await denied.locator('#install-instructions').textContent(), /dismissed/);
+  assert.equal(await denied.locator('#install-instructions').textContent(), 'No problem. You can add it later from your browser menu.');
   await denied.keyboard.press('Escape');
-  assert.equal(await state(denied), 'PAUSED');
+  assert.equal(await state(denied), 'READY');
   record('Synthetic install event: one-use prompt, dismissal, modal input isolation');
   await deniedContext.close();
 
@@ -332,7 +349,7 @@ try {
   record('iPhone UA emulation: manual installation guidance (not Safari verification)');
   await iosContext.close();
 
-  const standaloneContext = await browser.newContext();
+  const standaloneContext = await browser.newContext({ hasTouch: true });
   await standaloneContext.addInitScript(() => {
     const original = window.matchMedia;
     window.matchMedia = query => query === '(display-mode: standalone)' ? { matches: true } : original.call(window, query);
@@ -343,7 +360,7 @@ try {
   record('Emulated standalone mode hides redundant installation menu');
   await standaloneContext.close();
 
-  const failedContext = await browser.newContext();
+  const failedContext = await browser.newContext({ hasTouch: true });
   await failedContext.addInitScript(() => {
     navigator.serviceWorker.register = async () => { throw new Error('Test: cache/worker unavailable'); };
   });
@@ -351,7 +368,7 @@ try {
   failed.on('pageerror', error => errors.push(error.message));
   await ready(failed);
   await failed.click('#btn-home-screen');
-  assert.match(await failed.locator('#offline-status').textContent(), /unavailable.*online/);
+  assert.equal(await failed.locator('#offline-status').textContent(), "Offline play isn't available here. You can still play online.");
   await failed.click('#home-screen-close');
   await failed.click('#btn-play');
   await failed.click('#tutorial-skip');
@@ -370,7 +387,7 @@ try {
   const noWebgl = await noWebglContext.newPage();
   await noWebgl.goto(origin);
   await noWebgl.waitForSelector('#startup-retry:not([hidden])');
-  assert.match(await noWebgl.locator('#startup-status').textContent(), /WebGL.*another browser/);
+  assert.equal(await noWebgl.locator('#startup-status').textContent(), "Couldn't open the game. Check your connection and reload. If it still fails, try another browser or device.");
   await screenshot(noWebgl, 'webgl-unavailable');
   record('Unavailable WebGL displays an actionable startup failure (intentional boot error)');
   await noWebglContext.close();
@@ -408,7 +425,6 @@ try {
     await lifecycle.waitForFunction(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting));
     assert.equal(await state(lifecycle), 'PAUSED');
     assert.equal(await lifecycle.evaluate(() => window.testSessionMarker), 'original run');
-    await lifecycle.click('#btn-home-screen');
     await lifecycle.waitForFunction(() => /update.*Close all game tabs/.test(document.getElementById('offline-status').textContent));
     assert.match(await lifecycle.locator('#offline-status').textContent(), /update.*Close all game tabs/);
     await screenshot(lifecycle, 'update-waiting');

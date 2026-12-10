@@ -30,7 +30,11 @@ export class SettingsPanel {
     this.buttons.addEventListener('change', () => this.update({ showOnScreenButtons: this.buttons.checked }));
     this.tapSteer?.addEventListener('change', () => this.update({ tapHalfSteer: this.tapSteer.checked }));
     document.getElementById('settings-done')!.addEventListener('click', () => this.dialog.close());
-    document.getElementById('btn-settings')?.addEventListener('click', () => this.open());
+    const opener = document.getElementById('btn-settings');
+    opener?.addEventListener('click', () => {
+      opener.focus();
+      this.open();
+    });
   }
 
   public isOpen(): boolean { return this.dialog.open; }

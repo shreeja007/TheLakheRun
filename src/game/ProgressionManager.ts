@@ -67,12 +67,12 @@ export interface MissionDef {
 }
 
 export const MISSION_CATALOG: readonly MissionDef[] = [
-  { id: 'vault_3', label: 'Vault 3 hurdles', metric: 'vaults', target: 3, rewardCoins: 25 },
-  { id: 'coins_20', label: 'Collect 20 Brass Coins in one run', metric: 'coins', target: 20, rewardCoins: 25 },
-  { id: 'slide_3', label: 'Slide under 3 overhead hazards', metric: 'slides', target: 3, rewardCoins: 25 },
-  { id: 'tease_1', label: 'Win 1 Tease Dare speed burst', metric: 'tease_burst', target: 1, rewardCoins: 35 },
-  { id: 'blessing_2', label: 'Gather 2 Festival Blessings', metric: 'blessings', target: 2, rewardCoins: 30 },
-  { id: 'run_350', label: 'Sprint 350m in a single run', metric: 'distance_350', target: 350, rewardCoins: 30 },
+  { id: 'vault_3', label: 'Jump over 3 hurdles', metric: 'vaults', target: 3, rewardCoins: 25 },
+  { id: 'coins_20', label: 'Collect 20 coins in one run', metric: 'coins', target: 20, rewardCoins: 25 },
+  { id: 'slide_3', label: 'Slide under 3 low bars', metric: 'slides', target: 3, rewardCoins: 25 },
+  { id: 'tease_1', label: 'Win 1 tease speed boost', metric: 'tease_burst', target: 1, rewardCoins: 35 },
+  { id: 'blessing_2', label: 'Collect 2 blessings', metric: 'blessings', target: 2, rewardCoins: 30 },
+  { id: 'run_350', label: 'Run 350 m in one run', metric: 'distance_350', target: 350, rewardCoins: 30 },
 ] as const;
 
 export interface ActiveMissionState {
@@ -82,6 +82,14 @@ export interface ActiveMissionState {
 }
 
 export const STARTER_CHARM_COST = 20;
+
+const SOLO_RANKS = [
+  { meters: 2000, name: 'Guardian Legend' },
+  { meters: 1120, name: 'Festival Torana Master' },
+  { meters: 420, name: 'Valley Loop Runner' },
+  { meters: 0, name: 'Alley Challenger' },
+];
+const rankDistance = new Intl.NumberFormat('en-US');
 
 const STORAGE_KEY = 'lakhey-run.progression.v1';
 
@@ -218,10 +226,20 @@ export class ProgressionManager {
   }
 
   public getSoloRankTitle(distanceMeters = this.state.bestRankMeters): string {
-    if (distanceMeters >= 2000) return 'Guardian Legend (2,000m+)';
-    if (distanceMeters >= 1120) return 'Festival Torana Master (1,120m+)';
-    if (distanceMeters >= 420) return 'Valley Loop Runner (420m+)';
-    return 'Alley Challenger';
+    const rank = SOLO_RANKS[this.getSoloRankIndex(distanceMeters)];
+    return rank.meters > 0 ? `${rank.name} (${rankDistance.format(rank.meters)}m+)` : rank.name;
+  }
+
+  public getBazaarRankText(): string {
+    const index = this.getSoloRankIndex(this.state.bestRankMeters);
+    const rank = SOLO_RANKS[index];
+    const next = SOLO_RANKS[index - 1];
+    return `Rank: ${rank.name}${next ? ` · next rank at ${rankDistance.format(next.meters)} m` : ''}`;
+  }
+
+  private getSoloRankIndex(distanceMeters: number): number {
+    const index = SOLO_RANKS.findIndex(rank => distanceMeters >= rank.meters);
+    return index < 0 ? SOLO_RANKS.length - 1 : index;
   }
 
   public getBestRankMeters(): number {
@@ -291,7 +309,7 @@ export class ProgressionManager {
 
   public buyStarterShield(): { ok: boolean; reason?: string } {
     if (this.state.starterShields >= 3) {
-      return { ok: false, reason: 'Max 3 charms carried' };
+      return { ok: false, reason: 'You can carry 3 at most.' };
     }
     if (this.state.walletCoins < STARTER_CHARM_COST) {
       return { ok: false, reason: `Need ${STARTER_CHARM_COST - this.state.walletCoins} more coins` };

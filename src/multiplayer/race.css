@@ -1,7 +1,7 @@
 /* Existing twilight street, brass accents and cool-blue player identity. */
 .start-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; margin-top: 16px; }
 .start-actions #btn-play { margin-top: 0; }
-#btn-friend-race { display: block; width: 100%; color: #fde68a; background: #182633; border: 1px solid #a77d36; border-radius: 10px; font-size: 12px; font-weight: 750; }
+#btn-friend-race { white-space: nowrap; }
 #race-dialog { margin: auto; width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 26px; overflow: auto; color: #e8edf3; background: #101c28; border: 1px solid #847048; border-radius: 18px; box-shadow: 0 24px 100px #000b; }
 #race-dialog::backdrop { background: #020912b8; backdrop-filter: blur(5px); }
 #race-dialog * { box-sizing: border-box; }

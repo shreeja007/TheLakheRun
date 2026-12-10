@@ -17,6 +17,8 @@
 
 ## Minimal UI screens
 
+> Menu design rules (words, colours, fonts, components, screen layouts) now live in `14_UI_DESIGN_SYSTEM.md` (D-032). Follow that file for any menu change.
+
 1. **Start / Ready:** game title, large Play button, controls hint, mute option.
 2. **Playing:** distance score, discreet best score, optional pause/mute, simple feedback; keep lanes visually clear.
 3. **Game Over:** distance, personal best, **Retry** primary action and simple exit/back option.

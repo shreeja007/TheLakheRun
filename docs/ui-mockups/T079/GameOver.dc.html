@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game over</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Rozha+One&amp;family=Gajraj+One&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #2a1a14; font-family: 'Baloo 2', system-ui, sans-serif; color: #fdf3e1">
+<img src="/_blob/5e9d7fddbdc2b78cb13647cea5f24290" alt="Game scene: Lakhey has caught up with Tuku at a gate" style="position: absolute; inset: 0; width: 390px; height: 844px; object-fit: cover">
+<div style="position: absolute; inset: 0; background: rgba(20,12,10,0.55)"></div>
+
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center">
+<section aria-label="Run results" style="width: 100%; box-sizing: border-box; padding: 20px 20px 18px; border-radius: 22px; background: rgba(28,18,15,0.95); border: 1px solid rgba(246,166,35,0.35); box-shadow: 0 12px 32px rgba(0,0,0,0.4); display: flex; flex-direction: column; align-items: stretch; text-align: center">
+<div style="align-self: center; display: flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: rgba(255,207,74,0.16); color: #ffcf4a; font-size: 14px; font-weight: 700; line-height: 20px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 6H5a3 3 0 0 0 3 4"></path><path d="M16 6h3a3 3 0 0 1-3 4"></path><path d="M12 13v4"></path><path d="M8.5 20h7"></path></svg>
+New best!
+</div>
+<h1 style="margin: 8px 0 2px; font-family: {{titleFamily}}; font-weight: {{titleWeight}}; font-size: 32px; line-height: 40px">Lakhey caught you!</h1>
+<p style="margin: 0; font-size: 17px; line-height: 24px; color: #e9dcc6">You ran into a sliding gate.</p>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 21px; color: #d6c3a5"><strong style="color: #f6a623; font-weight: 700">Tip:</strong> the sign shows the open lane. Go there early.</p>
+
+<div style="margin-top: 16px; padding: 14px 8px 12px; border-radius: 16px; background: rgba(253,243,225,0.06)">
+<div style="font-size: 60px; line-height: 60px; font-weight: 800; font-variant-numeric: tabular-nums">51.5 m</div>
+<div style="font-size: 14px; line-height: 18px; color: #d6c3a5">Distance</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px">
+<div><div style="font-size: 20px; line-height: 26px; font-weight: 700">51</div><div style="font-size: 13px; line-height: 18px; color: #d6c3a5">Score</div></div>
+<div><div style="font-size: 20px; line-height: 26px; font-weight: 700; color: #ffcf4a">+3</div><div style="font-size: 13px; line-height: 18px; color: #d6c3a5">Coins</div></div>
+<div><div style="font-size: 20px; line-height: 26px; font-weight: 700">51.5 m</div><div style="font-size: 13px; line-height: 18px; color: #d6c3a5">Best</div></div>
+</div>
+</div>
+
+<div style="margin-top: 14px; text-align: left; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700; color: #fdf3e1">Missions</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; font-size: 15px; line-height: 20px; color: #e9dcc6">
+<span>Jump over 3 hurdles</span><span style="color: #d6c3a5; font-variant-numeric: tabular-nums">0 / 3</span>
+<span>Collect 20 coins in one run</span><span style="color: #d6c3a5; font-variant-numeric: tabular-nums">3 / 20</span>
+<span>Slide under 3 low bars</span><span style="color: #d6c3a5; font-variant-numeric: tabular-nums">0 / 3</span>
+</div>
+</div>
+
+<button type="button" style="margin-top: 18px; height: 58px; border: 0; border-radius: 16px; background: #f6a623; color: #2a1605; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 0 #b9730d">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"></path><path d="M20 4v5h-5"></path></svg>
+Run again
+</button>
+<button type="button" style="margin-top: 10px; height: 48px; border-radius: 14px; border: 1.5px solid rgba(253,243,225,0.35); background: rgba(253,243,225,0.06); color: #fdf3e1; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg>
+Bazaar
+</button>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"titleFont":{"editor":"enum","options":["Rozha One","Gajraj One","Baloo 2"],"default":"Rozha One","section":"Fonts"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const f = this.props.titleFont ?? 'Rozha One';
+    const fam = f === 'Gajraj One' ? "'Gajraj One', Georgia, serif" : f === 'Baloo 2' ? "'Baloo 2', system-ui, sans-serif" : "'Rozha One', Georgia, serif";
+    return { titleFamily: fam, titleWeight: f === 'Baloo 2' ? 800 : 400 };
+  }
+}
+</script>
+</body>
+</html>

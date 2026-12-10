@@ -14,14 +14,10 @@ button:disabled { opacity: .55; cursor: default; }
 .top-right-bar { margin-left: auto; }
 .audio-btn { min-height: 44px; padding: 8px 12px; }
 .top-right-row { display: flex; gap: 6px; justify-content: flex-end; }
-.icon-btn { min-width: 44px; justify-content: center; font-size: 18px; line-height: 1; }
-.menu-tools { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-.menu-tools .audio-btn { justify-content: center; }
 .controls-overlay { max-width: 400px; }
 /* Start controls belong to the home card; movement buttons are an explicit preference. */
 body:not([data-game-state="RUNNING"]):not([data-game-state="PAUSED"]) .controls-overlay { display: none; }
 body:not(.show-movement-buttons) .dpad-bar { display: none; }
-#home-controls-hint { margin: 12px 0 0; }
 #first-minute-hint {
   margin: 0; padding: 8px 12px; border: 1px solid #42768a; border-radius: 10px;
   background: rgba(11, 20, 31, .95); color: #e2e8f0; font-size: 12px; line-height: 1.5;
@@ -34,25 +30,8 @@ body[data-game-state="PAUSED"] #first-minute-hint { display: none; }
 .ctrl-btn { min-width: 0; min-height: 48px; padding: 8px 4px; font-size: 12px; }
 .ctrl-btn small { display: none; }
 .action-row { justify-content: center; }
-#btn-toggle-run { flex: 0 1 180px; font-size: 13px; font-weight: 700; background: rgba(15, 23, 42, .94); }
-.menu-card, #ready-banner, #gameover-modal {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: min(380px, calc(100% - 32px)); max-height: calc(100dvh - 180px);
-  overflow-y: auto; margin: 0; padding: 20px; pointer-events: auto;
-  background: rgba(11, 20, 31, .95); border: 1px solid rgba(56, 189, 248, .35);
-  border-radius: 18px; text-align: center; box-shadow: 0 12px 45px #0008;
-}
-#ready-banner { cursor: default; }
-#ready-banner:hover { transform: translate(-50%, -50%); }
-#ready-banner h1 { font-family: Georgia, serif; font-size: clamp(28px, 5vw, 40px); color: #f8fafc; margin: 5px 0 8px; }
-#ready-banner p:not(.menu-eyebrow), .menu-card p { font-size: 13px; color: #cbd5e1; line-height: 1.5; }
-#btn-play, #btn-resume { margin-top: 16px; }
-.menu-eyebrow { font-size: 10px !important; font-weight: 800; letter-spacing: 1.8px; color: #fbbf24 !important; text-transform: uppercase; }
-.tease-bubble { max-width: 100%; padding: 6px 10px; border-radius: 12px; }
-.tease-text { font-size: 11px; }
-.controls-hint-row { flex-wrap: wrap; }
-.hint-pill { font-size: 9px; }
-.touch-hint { display: none; }
+#btn-toggle-run { flex: 0 1 180px; }
+#btn-toggle-run:not(.btn) { font-size: 13px; font-weight: 700; background: rgba(15, 23, 42, .94); }
 
 /* Keep transient feedback with the score, above the oncoming road. */
 .feedback-slot { width: 100%; min-height: 24px; }
@@ -122,46 +101,16 @@ body[data-game-state="RUNNING"] .controls-overlay { gap: 5px; }
 body[data-game-state="RUNNING"] .ctrl-btn { min-height: 44px; }
 body[data-game-state="RUNNING"] .top-right-bar { gap: 0; }
 body[data-game-state="RUNNING"] #btn-audio-toggle { width: 44px; padding: 6px; justify-content: center; }
-body[data-game-state="RUNNING"] #audio-label { display: none; }
 body[data-game-state="RUNNING"] .action-row { gap: 6px; }
 
 @media (pointer: coarse), (max-width: 640px), (max-height: 500px) {
   .keyboard-hint { display: none; }
-  .touch-hint { display: inline; }
 }
-#gameover-modal { animation: none; border-color: rgba(245, 158, 11, .45); }
-.gameover-subtitle { line-height: 1.5; }
-.gameover-hint { color: #b4c2d3; }
-.mobile-dialog {
-  margin: auto; width: min(410px, calc(100vw - 32px)); max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  overflow-y: auto; padding: 24px; color: #e5e7eb; background: #0d1c29;
-  border: 1px solid #2e5265; border-radius: 20px; box-shadow: 0 24px 80px #000a;
-}
-.mobile-dialog::backdrop { background: rgba(5, 10, 17, .78); }
-.mobile-dialog h2 { font-family: Georgia, serif; font-size: 28px; margin: 8px 0 10px; color: #f8fafc; }
-.mobile-dialog p { line-height: 1.55; font-size: 14px; }
-.mobile-dialog .support-text { color: #b4c2d3; font-size: 12px; margin-top: 12px; }
-#tutorial-pad {
-  margin: 18px 0; min-height: 138px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  border: 1px dashed #42768a; border-radius: 14px; background: #102d3c; touch-action: none;
-  font-size: 10px; letter-spacing: 2px; color: #a8d3e0;
-}
-#tutorial-symbol { font-size: 64px; color: #fbbf24; line-height: 1.2; font-family: Georgia, serif; }
-.dialog-actions { display: flex; gap: 12px; margin-top: 22px; }
-.dialog-actions > button { flex: 1; width: auto; font-size: 13px; }
-.setting-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; margin: 14px 0; }
-.setting-row label { font-size: 14px; color: #e5e7eb; }
-.setting-row output { font-variant-numeric: tabular-nums; color: #fbbf24; font-size: 13px; }
-.setting-row input[type="range"] { grid-column: 1 / -1; width: 100%; min-height: 44px; accent-color: #fbbf24; }
-.setting-toggle { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; color: #e5e7eb; cursor: pointer; }
-.setting-toggle input { width: 22px; height: 22px; accent-color: #fbbf24; }
-.setting-toggle:has(input:disabled) { color: #8b97a6; cursor: default; }
 .best-marker-label {
   position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; white-space: nowrap;
   padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .3px;
   color: #1f1300; background: #fbbf24; box-shadow: 0 2px 10px #0008;
 }
-.startup-message { position: fixed; inset: 0; padding: 25px; background: #0b0e14; color: #e5e7eb; z-index: 100; }
 @media (max-width: 380px) {
   .score-number { font-size: 20px; }
   .guardian-bar { max-width: 135px; padding: 4px 6px; gap: 4px; font-size: 9px; }
@@ -178,7 +127,6 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   body[data-game-state="RUNNING"] .run-feedback { height: 20px; font-size: 10px; padding: 2px 6px; }
   .score-sub-row { gap: 5px; }
   .audio-btn { padding: 7px 8px; }
-  .mobile-dialog { padding: 16px; }
 }
 @media (max-height: 500px) and (min-width: 500px) {
   body[data-game-state="RUNNING"] .controls-overlay {
@@ -193,70 +141,24 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   body[data-game-state="RUNNING"] .action-row > button { flex: 1 1 auto; min-width: 44px; padding: 6px 10px; white-space: nowrap; font-size: 12px; }
   body[data-game-state="RUNNING"] #btn-toggle-run { flex: 1 1 auto; }
   body[data-game-state="RUNNING"] .score-container { width: 220px; }
-  .menu-card, #ready-banner, #gameover-modal {
-    width: min(350px, calc(100% - 290px)); max-height: calc(100dvh - 28px);
-    overflow-y: auto; top: 12px; transform: translateX(-50%); padding: 12px 16px;
-  }
-  #ready-banner:hover { transform: translateX(-50%); }
-  .tease-bubble, .controls-hint-row { display: none; }
-  #ready-banner h1 { font-size: 26px; }
-  #btn-play, #btn-resume { margin-top: 8px; }
-  .gameover-title { font-size: 17px; }
-  .gameover-subtitle { font-size: 10px; }
-  .score-summary-card { margin: 8px 0; padding: 8px 10px; gap: 6px 10px; }
-  .summary-val { font-size: 17px; }
   .controls-overlay { align-self: flex-end; max-width: 310px; }
   .score-board { padding: 5px 10px; }
   .score-number { font-size: 20px; }
-  .mobile-dialog { width: min(540px, calc(100vw - 32px)); padding: 14px 20px; }
   .guardian-bar { max-width: 135px; padding: 4px 6px; gap: 4px; }
   .guardian-bar .proximity-track { width: 26px; flex-shrink: 0; }
-  .mobile-dialog h2 { font-size: 22px; margin: 3px 0; }
-  #tutorial-pad { min-height: 72px; margin: 8px 0; }
-  #tutorial-symbol { font-size: 40px; }
-  .dialog-actions { margin-top: 10px; }
-  /* Keep exits in view with an opaque sticky footer so toggles never overlap Done without widening scrollWidth. */
-  #settings-dialog, #race-dialog, #bazaar-dialog { scroll-padding-bottom: 72px; }
-  #settings-dialog .dialog-actions, #race-dialog #race-back, #bazaar-dialog .dialog-actions {
+  #race-dialog { scroll-padding-bottom: 72px; }
+  #race-dialog #race-back {
     position: sticky; bottom: 0; z-index: 2;
     margin: 12px 0 0; padding: 10px 0;
-    background: #0d1c29; border-top: 1px solid rgba(46, 82, 101, 0.55);
-    box-shadow: 0 -10px 16px #0d1c29;
-  }
-  #race-dialog #race-back {
+    border-top: 1px solid rgba(46, 82, 101, 0.55);
     width: 100%;
     background: #101c28;
     box-shadow: 0 -10px 16px #101c28;
   }
-  .gameover-actions { flex-direction: row; }
-  .missions-strip { margin: 6px 0; gap: 4px; }
-  .mission-pill { font-size: 9px; padding: 2px 6px; }
 }
 #first-minute-hint { margin-bottom: 6px; }
-.gameover-actions { display: flex; flex-direction: column; gap: 8px; }
-.missions-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
-.mission-pill { font-size: 10px; padding: 3px 8px; border-radius: 999px; background: #142636; border: 1px solid #2e5265; color: #cbd5e1; }
-.mission-pill.is-done { border-color: #facc15; color: #fef08a; background: rgba(250, 204, 21, 0.14); }
-.bazaar-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.bazaar-wallet-pill { text-align: right; background: #102d3c; border: 1px solid #2e5265; border-radius: 10px; padding: 6px 10px; }
-.bazaar-wallet-pill span { display: block; font-weight: 800; font-size: 16px; color: #fbbf24; }
-.bazaar-wallet-pill small { display: block; font-size: 10px; color: #a8d3e0; }
-.bazaar-section { margin: 12px 0; }
-.bazaar-section h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; margin-bottom: 6px; }
-.missions-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
-.mission-chip { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 8px; background: #102230; border: 1px solid #234152; font-size: 12px; }
-.mission-chip.is-done { border-color: #facc15; color: #fef08a; }
-.bazaar-skins-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.bazaar-skin-btn { display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px; border-radius: 10px; background: #102230; border: 1px solid #2e5265; color: #e2e8f0; cursor: pointer; }
-.bazaar-skin-btn.is-equipped { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
-.bazaar-skin-btn:disabled { opacity: 0.52; cursor: not-allowed; }
-.bazaar-swatch { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; border: 2px solid #f8fafc; }
-.bazaar-skin-meta strong { display: block; font-size: 12px; }
-.bazaar-skin-meta small { display: block; font-size: 10px; color: #94a3b8; line-height: 1.25; }
-.bazaar-charm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 10px; background: #102230; border: 1px solid #2e5265; }
-.guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11px; color: #cbd5e1; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) {
-  #overlay *, .mobile-dialog * { animation: none !important; transition: none !important; }
+  #overlay *, .menu-dialog * { animation: none !important; transition: none !important; }
   #skill-flash, #confetti-container { display: none; }
 }
 
@@ -280,29 +182,4 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
 @keyframes teasePulse {
   0% { transform: scale(1); box-shadow: 0 0 2px rgba(245, 158, 11, 0.3); }
   100% { transform: scale(1.03); box-shadow: 0 0 10px rgba(245, 158, 11, 0.8); }
-}
-
-/* T057: a quiet home card leaves the street standoff as the main attraction. */
-#ready-banner, #ready-banner:hover {
-  left: 18px; top: 50%; bottom: auto; transform: translateY(-50%);
-  width: min(300px, 34vw); max-height: calc(100dvh - 150px);
-  margin: 0; padding: 18px; transition: none;
-}
-#ready-banner .tease-bubble { animation: none; }
-@media (orientation: portrait) {
-  #ready-banner, #ready-banner:hover {
-    left: 50%; top: auto; bottom: max(18px, env(safe-area-inset-bottom));
-    transform: translateX(-50%); width: min(380px, calc(100% - 32px));
-    max-height: 38dvh; padding: 14px 18px;
-  }
-  #ready-banner h1 { font-size: 30px; margin: 4px 0; }
-  #ready-banner .tease-bubble { margin-bottom: 8px; }
-  #ready-banner #btn-play { margin-top: 10px; }
-  #ready-banner #home-controls-hint { margin-top: 8px; }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  #ready-banner, #ready-banner:hover {
-    top: auto; bottom: 14px; transform: none; max-height: calc(100dvh - 100px);
-    padding: 12px 16px;
-  }
 }

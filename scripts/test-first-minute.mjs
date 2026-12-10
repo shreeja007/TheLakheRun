@@ -91,12 +91,12 @@ try {
   } else {
     for (const [width, height] of [[390, 844], [844, 390], [1280, 800]]) {
       const { context, page } = await open(width, height);
-      assert.equal(await page.getByRole('button', { name: /^(?:▶ )?Play$/ }).count(), 1);
+      assert.equal(await page.getByRole('button', { name: 'Play', exact: true }).count(), 1);
       assert.equal(await page.locator('.controls-overlay').isVisible(), false);
       for (const id of ['btn-settings', 'btn-audio-toggle', 'btn-help']) assert.equal(await page.locator(`#${id}`).isVisible(), true);
       const hint = await page.locator('#home-controls-hint').innerText();
-      assert.equal(hint, width === 1280 ? 'Arrow keys or WASD · Space to jump' : 'Swipe to dodge, jump and slide');
-      assert.equal(await page.getByRole('button', { name: 'Add to home screen', exact: true }).isVisible(), true);
+      assert.equal(hint, width === 1280 ? 'Arrow keys or WASD · Space to jump' : 'Swipe to move, jump and slide');
+      assert.equal(await page.getByRole('button', { name: 'Add to home screen', exact: true }).isVisible(), width !== 1280);
       assert.equal(await page.getByRole('button', { name: 'Home screen', exact: true }).count(), 0);
       if (width === 390) await shot(page, 'home');
       record(`A/H home ${width}`, hint);
@@ -115,7 +115,7 @@ try {
         assert.deepEqual(retry.distances, first.distances, 'Camera shortening preserves every distance sample');
         record('I camera timing / unchanged start movement', { first: first.normalAt, retry: retry.normalAt });
         await tease(page);
-        assert.match(await page.locator('#first-minute-hint').innerText(), /Lakhey comes closer.*4\.5.*speed burst/);
+        assert.match(await page.locator('#first-minute-hint').innerText(), /Lakhey comes closer.*4\.5 seconds.*speed boost/);
         await page.evaluate(() => {
           const g = window.__game;
           const obstacles = g.getObstacleManager();
@@ -159,6 +159,10 @@ try {
         for (let i = 0; i < 4; i++) await page.click('#tutorial-next');
         assert.match(await page.locator('#tutorial-title').innerText(), /Tease/);
         assert.match(await page.locator('#tutorial-hint').innerText(), /4\.5/);
+        await page.click('#tutorial-next');
+        assert.equal(await page.locator('#tutorial-progress').innerText(), 'How to play · 6 of 6');
+        assert.equal(await page.locator('#tutorial-title').innerText(), 'On the street');
+        assert.equal(await page.locator('#tutorial-pad').isVisible(), false);
         await page.click('#tutorial-next');
         assert.equal(await page.locator('#controls-tutorial').evaluate(el => el.open), false);
         record('How to play includes Tease');

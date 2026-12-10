@@ -1,6 +1,6 @@
 # DECISIONS
 > Final unless I change them. AIs: never go against these silently.
-> The full official log is `docs/10_DECISIONS.md` (D-001..D-030). This is the short version.
+> The full official log is `docs/10_DECISIONS.md` (D-001..D-035). This is the short version.
 
 | Date | Decision | Why |
 |------|----------|-----|
@@ -26,3 +26,8 @@
 | 2026-12-09 | Go live now: master = staging (T041-T075 items 1-4), live site updated before the phone playtest; overrides the 2026-12-07 phone-test-before-master rule for this release (D-028, ticket T076) | Owner: "Go live now" (Claude had recommended a phone test first) |
 | 2026-12-09 | Friend Race 3-heart stumble recovery + survivor continues to 1,120 m + Live Spectator Cam (D-029, T077; merged into staging 2026-12-09) | Owner wanted single catch not to end friend's race (T077 accepted after playtest) |
 | 2026-12-10 | Release staging f14795d to the live site (T078): rope height fix live; Friend Race work ships hidden (no race server); before the phone check and T075 item 6 (D-030) | Owner: "push this much in the live" (Claude had recommended phone check + item 6 first) |
+| 2026-12-10 | Path switch: menu cleanup (T079: wording, max 2 theme fonts, clear buttons on Home/How to play/Settings/Bazaar/Pause/Game Over) is the next step, before T075 item 6; proposal + mockup approved by owner before any build (D-031) | Owner: "clean minimal UI ... matches the theme", chose B after the idea check |
+| 2026-12-10 | UI design system kept small: 2-page guide `docs/14_UI_DESIGN_SYSTEM.md` + one shared `src/ui/menu.css` built in T079; no UI framework; fonts Rozha One (titles) + Baloo 2 (everything else) (D-032) | Owner choice after Claude research + Codex opinion; record of how we design |
+| 2026-12-10 | Owner approves the T079 menu proposal + design system guide v1.0; build authorized on staging (D-033) | Owner: "Yes, start the build" |
+| 2026-12-10 | Sound + Settings icons stay on Pause (Game Over still clean), so Settings is reachable after the first run (D-034) | Owner chose "Show on Pause" |
+| 2026-12-11 | Release the new menus (T079) to the live site now (D-035, T080) | Owner played the local preview: "this is sooo good , lets push to live" |

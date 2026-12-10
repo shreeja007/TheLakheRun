@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How to play, step 1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Rozha+One&amp;family=Gajraj+One&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #2a1a14; font-family: 'Baloo 2', system-ui, sans-serif; color: #fdf3e1">
+<img src="/_blob/695aec4aa21feb790652e93d360fd8c6" alt="" style="position: absolute; left: 0; top: -90px; width: 390px; height: 844px; object-fit: cover">
+<div style="position: absolute; inset: 0; background: rgba(20,12,10,0.6)"></div>
+
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center">
+<section aria-labelledby="tut-title" style="width: 100%; box-sizing: border-box; padding: 20px 20px 18px; border-radius: 22px; background: rgba(28,18,15,0.96); border: 1px solid rgba(246,166,35,0.35); box-shadow: 0 12px 32px rgba(0,0,0,0.4); display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 14px; line-height: 20px; font-weight: 700; color: #f6a623">How to play · 1 of 6</span>
+<span aria-hidden="true" style="display: flex; gap: 5px"><span style="width: 18px; height: 6px; border-radius: 3px; background: #f6a623"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #6b5848"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #6b5848"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #6b5848"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #6b5848"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #6b5848"></span></span>
+</div>
+<h1 id="tut-title" style="margin: 4px 0 0; font-family: {{titleFamily}}; font-weight: {{titleWeight}}; font-size: 32px; line-height: 40px">Move left</h1>
+<p style="margin: 0; font-size: 17px; line-height: 24px; color: #e9dcc6">Swipe left to change lanes.</p>
+
+<div role="img" aria-label="Practice area: three lanes, swipe left" style="margin-top: 12px; height: 200px; border-radius: 16px; border: 2px dashed rgba(253,243,225,0.3); background: rgba(253,243,225,0.04); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 210px; height: 110px">
+<div style="border-radius: 10px; background: rgba(246,166,35,0.18); border: 2px solid #f6a623"></div>
+<div style="border-radius: 10px; background: rgba(253,243,225,0.08); display: flex; align-items: center; justify-content: center">
+<span style="width: 28px; height: 28px; border-radius: 14px; background: #1f8a84; border: 3px solid #fdf3e1"></span>
+</div>
+<div style="border-radius: 10px; background: rgba(253,243,225,0.08)"></div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; color: #d6c3a5">
+<svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="#f6a623" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 9H3"></path><path d="M9 2 2 9l7 7"></path></svg>
+Swipe here to try it
+</div>
+</div>
+<p role="status" style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #d6c3a5; text-align: center">The game waits until you press Play.</p>
+
+<div style="display: flex; gap: 10px; margin-top: 10px">
+<button type="button" style="flex: 1; height: 54px; border-radius: 14px; border: 1.5px solid rgba(253,243,225,0.35); background: rgba(253,243,225,0.06); color: #fdf3e1; font-size: 17px; font-weight: 600">Skip</button>
+<button type="button" style="flex: 2; height: 54px; border: 0; border-radius: 14px; background: #f6a623; color: #2a1605; font-size: 20px; font-weight: 800; box-shadow: 0 4px 0 #b9730d">Next</button>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"titleFont":{"editor":"enum","options":["Rozha One","Gajraj One","Baloo 2"],"default":"Rozha One","section":"Fonts"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const f = this.props.titleFont ?? 'Rozha One';
+    const fam = f === 'Gajraj One' ? "'Gajraj One', Georgia, serif" : f === 'Baloo 2' ? "'Baloo 2', system-ui, sans-serif" : "'Rozha One', Georgia, serif";
+    return { titleFamily: fam, titleWeight: f === 'Baloo 2' ? 800 : 400 };
+  }
+}
+</script>
+</body>
+</html>

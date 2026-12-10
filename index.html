@@ -11,7 +11,9 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/app-icon.svg" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/ui/menu.css" />
   <title>Lakhey Run</title>
+  <noscript><style>#startup-panel { display: none; }</style></noscript>
   <style>
     * {
       box-sizing: border-box;
@@ -482,192 +484,9 @@
       }
     }
 
-    /* Tuku's Playful Tease Bubble (Subway Surfers-style dare) */
-    .tease-bubble {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: linear-gradient(135deg, rgba(234, 88, 12, 0.25), rgba(245, 158, 11, 0.2));
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      border-radius: 9999px;
-      padding: 6px 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
-      animation: teaseBounce 2.2s ease-in-out infinite;
-    }
-    @keyframes teaseBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-    .tease-avatar {
-      font-size: 16px;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
-    }
-    .tease-text {
-      font-size: 13px;
-      letter-spacing: 0.2px;
-    }
-    .tease-speaker {
-      color: #38bdf8;
-      font-weight: 800;
-      margin-right: 4px;
-    }
-    .tease-quote {
-      color: #fef08a;
-      font-weight: 700;
-      font-style: italic;
-    }
-
-    /* Center Ready Banner */
-    #ready-banner {
-      align-self: center;
-      margin-top: auto;
-      margin-bottom: 14px;
-      max-width: 440px;
-      width: 92%;
-      pointer-events: auto;
-      cursor: pointer;
-      background: rgba(15, 23, 42, 0.90);
-      border: 1px solid rgba(14, 165, 233, 0.4);
-      box-shadow: 0 0 30px rgba(14, 165, 233, 0.25);
-      border-radius: 14px;
-      padding: 12px 20px;
-      text-align: center;
-      transition: transform 0.15s;
-    }
-    #ready-banner:hover {
-      transform: scale(1.02);
-    }
-    #ready-banner h2 {
-      font-size: 16px;
-      font-weight: 800;
-      color: #f8fafc;
-      margin-bottom: 3px;
-    }
-    #ready-banner p {
-      font-size: 11px;
-      color: #94a3b8;
-    }
-
-    /* Game Over Modal (Friendly Lakhey Guardian Challenge) */
-    #gameover-modal {
-      align-self: center;
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      box-shadow: 0 0 40px rgba(245, 158, 11, 0.3);
-      border-radius: 16px;
-      padding: 24px 28px;
-      text-align: center;
-      max-width: 370px;
-      width: 90%;
-      animation: modalPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    @keyframes modalPop {
-      0% { opacity: 0; transform: scale(0.9); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    .gameover-badge {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: #f59e0b;
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      padding: 3px 10px;
-      border-radius: 20px;
-      display: inline-block;
-      margin-bottom: 8px;
-    }
-    .gameover-title {
-      font-size: 21px;
-      font-weight: 800;
-      color: #f8fafc;
-      margin-bottom: 4px;
-    }
-    .gameover-subtitle {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 14px;
-      line-height: 1.4;
-    }
-    .score-summary-card {
-      background: rgba(30, 41, 59, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px 14px;
-    }
-    .summary-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 0;
-    }
-    .summary-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 20px;
-      font-weight: 800;
-      color: #38bdf8;
-    }
-    .summary-lbl {
-      font-size: 10px;
-      font-weight: 700;
-      color: #94a3b8;
-      text-transform: uppercase;
-    }
-    .summary-sub {
-      font-size: 10px;
-      font-weight: 600;
-      color: #fde68a;
-      margin-top: 1px;
-    }
-    .new-record-pill {
-      font-size: 11px;
-      font-weight: 800;
-      color: #facc15;
-      background: rgba(250, 204, 21, 0.15);
-      border: 1px solid rgba(250, 204, 21, 0.3);
-      padding: 3px 10px;
-      border-radius: 20px;
-      display: inline-block;
-      margin-bottom: 12px;
-    }
-    .retry-btn {
-      width: 100%;
-      padding: 14px 18px;
-      font-size: 15px;
-      font-weight: 700;
-      background: #0284c7;
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
-      transition: background 0.15s, transform 0.05s;
-    }
-    .retry-btn:hover {
-      background: #0369a1;
-    }
-    .retry-btn:active {
-      transform: scale(0.97);
-    }
-    .gameover-hint {
-      font-size: 10px;
-      color: #64748b;
-      margin-top: 8px;
-    }
-
     .hidden {
       display: none !important;
     }
-    #startup-panel { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: 16px; padding: 28px; text-align: center; background: #0b0e14; color: #e5e7eb; }
-    #startup-panel[hidden] { display: none; }
-    #startup-retry { padding: 14px 24px; min-height: 44px; background: #0284c7; color: white; border: 0; border-radius: 10px; cursor: pointer; }
 
     /* Bottom Touch Controls Bar */
     .controls-overlay {
@@ -767,24 +586,6 @@
       z-index: 5;
     }
 
-    /* Controls Hint Pills */
-    .controls-hint-row {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .hint-pill {
-      font-size: 10px;
-      font-weight: 700;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-family: ui-monospace, SFMono-Regular, monospace;
-    }
-
     /* Responsive Mobile Layout (Unobstructed View on Phones) */
     @media (max-width: 640px) {
       .hud-panel {
@@ -814,12 +615,16 @@
 </head>
 <body>
   <canvas id="application-canvas" tabindex="-1" aria-label="Lakhey Run game. Use arrow keys to change lanes, jump and slide."></canvas>
-  <div id="startup-panel" role="status">
-    <h2>Lakhey Run</h2>
-    <p id="startup-status">Opening the alley…</p>
-    <button id="startup-retry" type="button" hidden>Reload game</button>
+  <div id="startup-panel" class="startup-screen" role="status">
+    <div class="panel">
+      <h2 class="title">Lakhey Run</h2>
+      <p id="startup-status">Loading the festival street…</p>
+      <button id="startup-retry" class="btn btn--main" type="button" hidden>Reload game</button>
+    </div>
   </div>
-  <noscript><p class="startup-message">Lakhey Run needs JavaScript and WebGL. Enable JavaScript, then reload.</p></noscript>
+  <noscript>
+    <div class="startup-screen"><p class="panel startup-message">Lakhey Run needs JavaScript and 3D graphics (WebGL). Turn JavaScript on, then reload.</p></div>
+  </noscript>
   <div id="danger-vignette"></div>
   <div id="skill-flash"></div>
   <div id="confetti-container"></div>
@@ -892,87 +697,110 @@
         </div>
       </div>
 
-      <!-- Top Right Audio Controls -->
       <div class="top-right-bar">
         <div class="top-right-row">
-          <button id="btn-settings" class="audio-btn icon-btn" type="button" aria-label="Settings" title="Settings">
-            <span aria-hidden="true">⚙</span>
+          <button id="btn-audio-toggle" class="btn-icon" type="button" aria-label="Mute sound" aria-pressed="false">
+            <span id="audio-icon" aria-hidden="true">🔊</span>
+            <span id="audio-label" hidden></span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="speaker-on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="speaker-off" d="m17 10 4 4m0-4-4 4"/></svg>
           </button>
-          <button id="btn-audio-toggle" class="audio-btn" type="button" aria-label="Mute sound" aria-pressed="false">
-            <span id="audio-icon">🔊</span>
-            <span id="audio-label">Sound on</span>
+          <button id="btn-settings" class="btn-icon" type="button" aria-label="Settings" title="Settings">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
           </button>
-        </div>
-        <div class="menu-tools">
-          <button id="btn-bazaar" class="audio-btn" type="button">🛍️ Bazaar</button>
-          <button id="btn-help" class="audio-btn" type="button">How to play</button>
-          <button id="btn-home-screen" class="audio-btn" type="button">Add to home screen</button>
         </div>
       </div>
     </div>
 
-    <!-- Center Ready Banner with Subway Surfers-style playful tease dialog -->
-    <div id="ready-banner">
-      <div class="tease-bubble">
-        <span class="tease-avatar">🏃</span>
-        <div class="tease-text">
-          <strong class="tease-speaker">Tuku:</strong>
-          <span class="tease-quote">"Catch me if you can, Lakhey Dai! 👹"</span>
-        </div>
+    <div id="ready-banner" class="panel">
+      <p class="tease-bubble">Tuku: “Catch me if you can, Lakhey Dai!”</p>
+      <h1 class="title">Lakhey Run</h1>
+      <p class="home-description">Run the festival street. Stay ahead of Lakhey!</p>
+      <button id="btn-play" class="btn btn--main" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4.5 13 7.5-13 7.5z"/></svg>
+        Play
+      </button>
+      <div class="home-secondary">
+        <button id="btn-help" class="btn btn--quiet" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 2.5m0 3.6h.01"/></svg>
+          How to play
+        </button>
+        <button id="btn-bazaar" class="btn btn--quiet" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+          Bazaar
+        </button>
+        <button id="btn-friend-race" class="btn btn--quiet" type="button" hidden>Race a friend</button>
       </div>
-      <p class="menu-eyebrow">THE GUARDIAN'S CHALLENGE</p>
-      <h1>Lakhey Run</h1>
-      <p>Stay ahead of Lakhey. Find your path.</p>
-      <div class="start-actions">
-        <button id="btn-play" class="retry-btn" type="button">Play</button>
-        <button id="btn-friend-race" type="button" hidden>Race a friend ↗</button>
+      <div class="home-footer">
+        <p id="home-controls-hint">Arrow keys or WASD · Space to jump</p>
+        <span class="home-best" hidden>Best run: <strong></strong></span>
+        <button id="btn-home-screen" class="btn btn--link" type="button">Add to home screen</button>
       </div>
-      <p id="home-controls-hint">Arrow keys or WASD · Space to jump</p>
     </div>
 
-    <section id="pause-panel" class="menu-card hidden" aria-labelledby="pause-title">
-      <p class="menu-eyebrow">TAKE A BREATHER</p>
-      <h2 id="pause-title">Run paused</h2>
-      <p>Your run is waiting right here.</p>
-      <div id="pause-missions-row" class="missions-strip"></div>
-      <button id="btn-resume" class="retry-btn" type="button">Resume run</button>
+    <section id="pause-panel" class="panel hidden" aria-labelledby="pause-title">
+      <h2 id="pause-title" class="title">Paused</h2>
+      <p>Your run is waiting.</p>
+      <div class="pause-missions">
+        <h3 class="label">Missions</h3>
+        <div id="pause-missions-row" class="missions-strip"></div>
+      </div>
+      <button id="btn-resume" class="btn btn--main" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4.5 13 7.5-13 7.5z"/></svg>
+        Resume
+      </button>
     </section>
 
-    <!-- Game Over Modal (Friendly Guardian Catch) -->
-    <div id="gameover-modal" class="hidden" role="region" aria-label="Run results">
-      <div class="gameover-badge">CHALLENGE CONCLUDED</div>
-      <div class="gameover-title">GUARDIAN CAUGHT UP</div>
-      <div id="gameover-cause" class="gameover-subtitle">A spirited festival dare! Lakhey respectfully ended the run.</div>
-      
-      <div id="new-record-badge" class="new-record-pill hidden">🏆 NEW PERSONAL BEST!</div>
-
-      <div class="score-summary-card">
-        <div class="summary-col">
-          <span id="modal-distance-val" class="summary-val">0.0m</span>
-          <span class="summary-lbl">Distance</span>
+    <div id="gameover-modal" class="panel hidden" role="region" aria-label="Run results">
+      <div class="gameover-heading">
+        <div id="new-record-badge" class="chip hidden">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4m8-4h3a3 3 0 0 1-3 4m-4 3v4m-3.5 3h7"/></svg>
+          <span>New best!</span>
         </div>
-        <div class="summary-col">
-          <span id="modal-total-score-val" class="summary-val">0</span>
-          <span class="summary-lbl">Score</span>
-          <span id="modal-bonus-sub" class="summary-sub hidden"></span>
-        </div>
-        <div class="summary-col">
-          <span id="modal-coins-val" class="summary-val">0</span>
-          <span class="summary-lbl">🪙 Coins</span>
-        </div>
-        <div class="summary-col">
-          <span id="modal-best-val" class="summary-val">0.0m</span>
-          <span class="summary-lbl">Best Distance</span>
-          <span id="modal-best-score-sub" class="summary-sub">Best score: 0</span>
+        <div class="title gameover-title">Lakhey caught you!</div>
+        <div id="gameover-cause">
+          <p></p>
+          <p class="gameover-tip"><strong>Tip:</strong> <span></span></p>
         </div>
       </div>
 
-      <div id="modal-missions-row" class="missions-strip"></div>
+      <div class="gameover-summary">
+        <div class="stat gameover-distance">
+          <span id="modal-distance-val" class="stat-number">0.0m</span>
+          <span class="stat-caption">Distance</span>
+        </div>
+        <div class="gameover-stats">
+          <div class="stat">
+            <span id="modal-total-score-val" class="stat-number">0</span>
+            <span class="stat-caption">Score</span>
+            <span id="modal-bonus-sub" class="stat-note hidden"></span>
+          </div>
+          <div class="stat">
+            <span id="modal-coins-val" class="stat-number">+0</span>
+            <span class="stat-caption">Coins</span>
+          </div>
+          <div class="stat">
+            <span id="modal-best-val" class="stat-number">0.0m</span>
+            <span class="stat-caption">Best</span>
+          </div>
+        </div>
+        <div id="modal-best-score-sub" class="stat-note hidden"></div>
+      </div>
+
+      <div class="gameover-missions">
+        <h2>Missions</h2>
+        <div id="modal-missions-row" class="missions-strip"></div>
+      </div>
       <div class="gameover-actions">
-        <button id="btn-modal-retry" class="retry-btn" type="button">🔄 CHALLENGE AGAIN</button>
-        <button id="btn-gameover-bazaar" class="sub-btn" type="button">🛍️ Bazaar &amp; Missions</button>
+        <button id="btn-modal-retry" class="btn btn--main" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+          Run again
+        </button>
+        <button id="btn-gameover-bazaar" class="btn btn--quiet" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+          Bazaar
+        </button>
+        <div class="gameover-hint">Press Space to run again</div>
       </div>
-      <div class="gameover-hint">Press Space, Enter, or tap to retry</div>
     </div>
 
     <!-- Bottom Touch / Click Control Pad -->
@@ -1004,100 +832,145 @@
       </div>
     </div>
   </div>
-  <dialog id="controls-tutorial" class="mobile-dialog" aria-labelledby="tutorial-title" aria-describedby="tutorial-hint">
-    <p id="tutorial-progress" class="menu-eyebrow">Controls · 1 / 4</p>
-    <h2 id="tutorial-title" aria-live="polite" aria-atomic="true">Find your lane</h2>
+  <dialog id="controls-tutorial" class="panel menu-dialog" aria-labelledby="tutorial-title" aria-describedby="tutorial-hint">
+    <div class="tutorial-progress-row">
+      <p id="tutorial-progress" class="label">How to play · 1 of 6</p>
+      <ol class="steps" aria-hidden="true"></ol>
+    </div>
+    <h2 id="tutorial-title" class="title" aria-live="polite" aria-atomic="true">Move left</h2>
     <p id="tutorial-hint">Swipe left to change lanes.</p>
     <div id="tutorial-pad" aria-label="Swipe practice area">
-      <span id="tutorial-symbol" aria-hidden="true">←</span>
-      <span id="tutorial-pad-label">SWIPE HERE</span>
+      <div class="tutorial-lanes" aria-hidden="true"><span></span><span><i></i></span><span></span></div>
+      <p class="tutorial-pad-caption">
+        <svg id="tutorial-symbol" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
+        <span id="tutorial-pad-label">Swipe here to try it</span>
+      </p>
     </div>
-    <p id="tutorial-keyboard" class="support-text"></p>
-    <p id="tutorial-feedback" class="support-text" role="status" aria-live="polite">Practise here. Your run hasn’t started.</p>
-    <div class="dialog-actions">
-      <button id="tutorial-skip" class="sub-btn" type="button">Skip tutorial</button>
-      <button id="tutorial-next" class="retry-btn" type="button">Next</button>
+    <p id="tutorial-keyboard" class="support-text" hidden></p>
+    <div class="tutorial-street menu-scroll" hidden>
+      <ul class="street-guide">
+        <li>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>
+          <div><strong>Sel Roti</strong><p>Blocks one crash. Extra ones give +5 coins.</p></div>
+        </li>
+        <li>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM9 7c0-1.5 1-1.5 1-3m4 3c0-1.5 1-1.5 1-3"/></svg>
+          <div><strong>Samay Baji</strong><p>Distracts Lakhey for about 3 seconds and gives you a bigger lead.</p></div>
+        </li>
+        <li class="street-hazard">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6c6 3 14 3 20 0M5 7.5v6l2.5-1.5 2.5 1.5V8m4 0v5.5l2.5-1.5 2.5 1.5v-6"/></svg>
+          <div><strong>Prayer flags</strong><p>Slide under. Touching them brings Lakhey closer.</p></div>
+        </li>
+        <li class="street-hazard">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v3c-3 1.5-5 4-5 7.5A7 7 0 0 0 12 21a7 7 0 0 0 7-7.5c0-3.5-2-6-5-7.5V3"/></svg>
+          <div><strong>Rolling pots</strong><p>Jump or move aside. A hit brings Lakhey closer.</p></div>
+        </li>
+        <li class="street-hazard">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18v-6a6 5 0 0 1 12 0v6m0-7c3 0 4 2 4 4s-1 3-2 3M7 18v-3m6 3v-3"/></svg>
+          <div><strong>Pulu Kisi</strong><p>The white elephant charges down a lane or crosses the street. Move out of its way.</p></div>
+        </li>
+      </ul>
+      <p class="support-text street-note">In Lakhey’s Domain, flags and pots can end your run.</p>
+    </div>
+    <p id="tutorial-feedback" class="support-text" role="status" aria-live="polite">The game waits until you press Play.</p>
+    <div class="menu-actions">
+      <button id="tutorial-skip" class="btn btn--quiet" type="button">Skip</button>
+      <button id="tutorial-next" class="btn btn--main" type="button">Next</button>
     </div>
   </dialog>
-  <dialog id="settings-dialog" class="mobile-dialog" aria-labelledby="settings-title">
-    <p class="menu-eyebrow">YOUR GAME, YOUR WAY</p>
-    <h2 id="settings-title">Settings</h2>
-    <div class="setting-row">
-      <label for="setting-music">Music volume</label>
-      <output id="setting-music-value" for="setting-music">100%</output>
-      <input id="setting-music" type="range" min="0" max="100" step="5" value="100">
+  <dialog id="settings-dialog" class="panel menu-dialog" aria-labelledby="settings-title">
+    <h2 id="settings-title" class="title">Settings</h2>
+    <div class="menu-scroll settings-groups">
+      <section class="settings-sound">
+        <h3 class="label">Sound</h3>
+        <div class="row">
+          <label for="setting-music">Music</label>
+          <output id="setting-music-value" for="setting-music">100%</output>
+          <input id="setting-music" type="range" min="0" max="100" step="5" value="100">
+        </div>
+        <div class="row">
+          <label for="setting-effects">Sound effects</label>
+          <output id="setting-effects-value" for="setting-effects">100%</output>
+          <input id="setting-effects" type="range" min="0" max="100" step="5" value="100">
+        </div>
+      </section>
+      <section class="settings-controls">
+        <h3 class="label">Controls</h3>
+        <div class="row">
+          <div><label for="setting-buttons">On-screen buttons</label><small id="setting-buttons-hint">Show arrow and jump buttons</small></div>
+          <input id="setting-buttons" class="switch" type="checkbox" role="switch" aria-describedby="setting-buttons-hint">
+        </div>
+        <div class="row">
+          <div><label for="setting-tap-steer">Tap screen edges to steer</label><small id="setting-tap-steer-hint">Tap left or right side to change lanes</small></div>
+          <input id="setting-tap-steer" class="switch" type="checkbox" role="switch" aria-describedby="setting-tap-steer-hint">
+        </div>
+        <label class="row">Vibration <input id="setting-vibration" class="switch" type="checkbox" role="switch"></label>
+        <p id="setting-vibration-note" class="support-text" hidden>This browser can’t vibrate. Sound and screen feedback still work.</p>
+      </section>
+      <section class="settings-comfort">
+        <h3 class="label">Comfort</h3>
+        <label class="row">Less screen shake <input id="setting-shake" class="switch" type="checkbox" role="switch"></label>
+      </section>
+      <p id="race-static-note" class="support-text" hidden>2-player Friend Race unlocks automatically when hosted with a race server (local Wi-Fi or LAN).</p>
     </div>
-    <div class="setting-row">
-      <label for="setting-effects">Sound effects volume</label>
-      <output id="setting-effects-value" for="setting-effects">100%</output>
-      <input id="setting-effects" type="range" min="0" max="100" step="5" value="100">
-    </div>
-    <label class="setting-toggle"><input id="setting-shake" type="checkbox"> Reduce screen shake</label>
-    <label class="setting-toggle"><input id="setting-buttons" type="checkbox"> Show on-screen buttons</label>
-    <label class="setting-toggle"><input id="setting-tap-steer" type="checkbox"> Tap left/right screen edges to steer</label>
-    <label class="setting-toggle"><input id="setting-vibration" type="checkbox"> Vibration</label>
-    <p id="setting-vibration-note" class="support-text" hidden>This browser can’t vibrate (iPhone and iPad browsers don’t support it). Sound and screen feedback still work.</p>
     <p id="settings-status" class="support-text" role="status" aria-live="polite">Saved on this device.</p>
-    <p id="race-static-note" class="support-text" hidden>2-player Friend Race unlocks automatically when hosted with a race server (local Wi-Fi or LAN).</p>
-    <div class="dialog-actions">
-      <button id="settings-done" class="retry-btn" type="button">Done</button>
+    <div class="menu-actions">
+      <button id="settings-done" class="btn btn--main" type="button">Done</button>
     </div>
   </dialog>
-  <dialog id="bazaar-dialog" class="mobile-dialog" aria-labelledby="bazaar-title">
+  <dialog id="bazaar-dialog" class="panel menu-dialog" aria-labelledby="bazaar-title">
     <div class="bazaar-header">
       <div>
-        <p class="menu-eyebrow">INDRA JATRA REWARDS</p>
-        <h2 id="bazaar-title">Festival Bazaar</h2>
+        <h2 id="bazaar-title" class="title">Bazaar</h2>
+        <p>Earn coins in runs. Spend them here.</p>
       </div>
-      <div class="bazaar-wallet-pill">
-        <span id="bazaar-wallet-val">🪙 0</span>
-        <small id="bazaar-rank-val">Alley Challenger</small>
+      <div class="bazaar-wallet">
+        <span class="chip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><rect x="9.5" y="9.5" width="5" height="5"/></svg>
+          <span id="bazaar-wallet-val" aria-label="0 coins">0</span>
+        </span>
+        <p id="bazaar-rank-val">Rank: Alley Challenger · next rank at 420 m</p>
       </div>
     </div>
-    <section class="bazaar-section">
-      <h3>Active Run Missions</h3>
-      <ul id="bazaar-missions-list" class="missions-list"></ul>
-    </section>
-    <section class="bazaar-section">
-      <h3>Tuku Runner Outfits</h3>
-      <div id="bazaar-skins-grid" class="bazaar-skins-grid"></div>
-    </section>
-    <section class="bazaar-section bazaar-charm-row">
-      <div>
-        <strong>🛡️ Sel Roti Head-Start Charm</strong>
-        <p class="support-text" id="bazaar-charm-owned">Carried: 0 / 3</p>
-      </div>
-      <button id="btn-buy-charm" class="sub-btn" type="button">Buy Charm · 🪙 20</button>
-    </section>
-    <section class="bazaar-section">
-      <h3>Festival Field Guide</h3>
-      <div class="guide-grid">
-        <div><strong>🥨 Sel Roti</strong> · Absorbs 1 crash (extra grants +5🪙).</div>
-        <div><strong>🍲 Samay Baji</strong> · Lakhey pauses 2.8s to feast.</div>
-        <div><strong>🎏 Lung-ta Flags</strong> · Soft graze only — slide underneath!</div>
-        <div><strong>🐘 Pulu Kisi</strong> · Sacred charging elephant — dodge lane!</div>
-      </div>
-    </section>
+    <div class="menu-scroll bazaar-groups">
+      <section>
+        <h3 id="bazaar-missions-title" class="label">Missions · +25 coins each</h3>
+        <ul id="bazaar-missions-list" class="missions-strip"></ul>
+      </section>
+      <section>
+        <h3 class="label">Tuku's outfit</h3>
+        <div id="bazaar-skins-grid" class="bazaar-skins-grid"></div>
+      </section>
+      <section>
+        <h3 class="label">Sel Roti charm</h3>
+        <div class="bazaar-charm-row">
+          <div>
+            <p>Start each run with a Sel Roti shield. It blocks one crash.</p>
+            <p class="support-text" id="bazaar-charm-owned">You have 0 of 3</p>
+          </div>
+          <button id="btn-buy-charm" class="btn btn--main" type="button">Buy · 20 coins</button>
+        </div>
+      </section>
+    </div>
     <p id="bazaar-status" class="support-text" role="status" aria-live="polite"></p>
-    <div class="dialog-actions">
-      <button id="bazaar-close" class="retry-btn" type="button">Close</button>
+    <div class="menu-actions">
+      <button id="bazaar-close" class="btn btn--quiet" type="button">Close</button>
     </div>
   </dialog>
-  <dialog id="home-screen-dialog" class="mobile-dialog" aria-labelledby="home-screen-title">
-    <p class="menu-eyebrow">READY WHEN YOU ARE</p>
-    <h2 id="home-screen-title">Keep a shortcut</h2>
+  <dialog id="home-screen-dialog" class="panel menu-dialog" aria-labelledby="home-screen-title">
+    <h2 id="home-screen-title" class="title">Add to home screen</h2>
     <p id="install-instructions"></p>
     <p id="offline-status" class="support-text" role="status" aria-live="polite">Online play is available.</p>
-    <div class="dialog-actions">
-      <button id="home-screen-close" class="sub-btn" type="button">Back to game</button>
-      <button id="btn-install" class="retry-btn" type="button" hidden>Install</button>
+    <div class="menu-actions">
+      <button id="home-screen-close" class="btn btn--quiet" type="button">Back to game</button>
+      <button id="btn-install" class="btn btn--main" type="button" hidden>Install</button>
     </div>
   </dialog>
   <script>
     // Remains usable when game modules cannot load or WebGL is unavailable.
     const startupPanel = document.getElementById('startup-panel');
     const startupError = () => {
-      document.getElementById('startup-status').textContent = 'Couldn’t open the game. Reconnect and reload. If WebGL is unavailable, try another browser or device.';
+      document.getElementById('startup-status').textContent = "Couldn't open the game. Check your connection and reload. If it still fails, try another browser or device.";
       document.getElementById('startup-retry').hidden = false;
     };
     window.addEventListener('error', startupError, true);
