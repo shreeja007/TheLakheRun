@@ -31,3 +31,5 @@
 | 2026-12-10 | Owner approves the T079 menu proposal + design system guide v1.0; build authorized on staging (D-033) | Owner: "Yes, start the build" |
 | 2026-12-10 | Sound + Settings icons stay on Pause (Game Over still clean), so Settings is reachable after the first run (D-034) | Owner chose "Show on Pause" |
 | 2026-12-11 | Release the new menus (T079) to the live site now (D-035, T080) | Owner played the local preview: "this is sooo good , lets push to live" |
+| 2026-12-11 | Release T075 item 6 (slow-load rath stutter fix) to the live site (D-036, T081) | Owner after the phone check: "Yes, release it" |
+| 2026-12-11 | Lakhey's Domain stays as it is; D-024 no longer provisional (D-037) | Owner phone check: "no its perfect" |

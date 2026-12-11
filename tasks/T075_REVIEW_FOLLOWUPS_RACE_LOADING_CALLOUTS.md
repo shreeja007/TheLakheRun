@@ -1,6 +1,6 @@
 # T075 — T073 follow-ups: two-lane rath clarity, same-frame warnings, rolling pots, pot burst + stumble, friend-race barricades, slow-load rath hitch, rope height
 
-**Status:** IN PROGRESS (authorized 2026-12-07. Items 1-4 and 7 done 2026-12-08 and item 5 done 2026-12-10, with 25/25 suites reported for each round. Item 6 done 2026-12-11 (25/25 suites, Claude-verified); all 7 items built, owner review + phone check pending. Item 4 added by owner 2026-12-08, D-027.)
+**Status:** DONE 2026-12-11, released by T081 (D-036) (authorized 2026-12-07. Items 1-4 and 7 done 2026-12-08 and item 5 done 2026-12-10, with 25/25 suites reported for each round. Item 6 done 2026-12-11 (25/25 suites, Claude-verified); all 7 items built, owner review + phone check pending. Item 4 added by owner 2026-12-08, D-027.)
 **Milestone:** Polish and owner review
 **Branch:** `staging`
 **Dependencies:** T073 (parts 1+2 kept), Codex review 2026-12-07, owner playtest 2026-12-07, D-019, D-022, D-025, D-027
