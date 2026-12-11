@@ -75,7 +75,7 @@
 | [T078](T078_GO_LIVE_ITEM5_RELEASE.md) | Release: fast-forward master to staging f14795d (T075 items 5 + 7, T077 hidden) and verify the live site | Owner "push this much in the live" 2026-12-10 (D-030) | DONE 2026-12-10: live = master 0cf1ece, checked in a browser; phone check pending |
 | [T079](T079_MENU_UI_CLEANUP.md) | Menu cleanup outside play: clear minimal wording, max 2 theme fonts, clear button order (Home, How to play, Settings, Bazaar, Pause, Game Over); proposal + mockup first | Owner 2026-12-10 (D-031) | ACCEPTED by owner 2026-12-11 (D-035), released by T080 |
 | [T080](T080_GO_LIVE_MENU_RELEASE.md) | Release: fast-forward master to staging with the T079 menu redesign and verify the live site | Owner "lets push to live" 2026-12-11 (D-035) | DONE: live = af56556, verified; owner phone check 2026-12-11 (Android): good |
-| [T081](T081_GO_LIVE_ITEM6_RELEASE.md) | Release: fast-forward master to staging with T075 item 6 (slow-load rath stutter fix) and verify the live site | Owner "Yes, release it" 2026-12-11 (D-036) | IN PROGRESS |
+| [T081](T081_GO_LIVE_ITEM6_RELEASE.md) | Release: fast-forward master to staging with T075 item 6 (slow-load rath stutter fix) and verify the live site | Owner "Yes, release it" 2026-12-11 (D-036) | DONE: live = d61816b, verified |
 
 ## Archived UI and art tickets
 

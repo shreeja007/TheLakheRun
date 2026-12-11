@@ -1,6 +1,6 @@
 # T081 — Go live: release T075 item 6 (slow-load rath stutter fix)
 
-**Status:** IN PROGRESS 2026-12-11 (see `reports/T081_RESULT.md` when done)
+**Status:** DONE 2026-12-11: live site = master d61816b, verified (see `reports/T081_RESULT.md`)
 **Milestone:** Release
 **Branch:** `master` (fast-forward from `staging`; no new code beyond T075 item 6, commit 3222647)
 **Dependencies:** D-036; T075 item 6 on staging passed `npx tsc --noEmit`, `npm run build` and 25/25 suites headless on 2026-12-11 (`reports/T075_RESULT.md`); owner phone check of the live site 2026-12-11 (LOG.md)
