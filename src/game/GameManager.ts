@@ -1770,6 +1770,8 @@ export class GameManager {
     this.obstacleManager.setRaceCourse(true);
     this.road.raceMode = true;
     this.reset(seed);
+    // Friend Race stays READY throughout the countdown. Hold late rath art through the start.
+    this.obstacleManager.getRunwayRathManager().setModelAttachmentDeferred(true);
   }
 
   public unlockRaceAudio(): void { this.sound.unlock(); }
@@ -1853,12 +1855,10 @@ export class GameManager {
   }
 
   public setState(newState: GameState): void {
-    if (this.state !== newState) {
-      this.state = newState;
-      if (this.onStateChangeCb) {
-        this.onStateChangeCb(this.state);
-      }
-    }
+    const changed = this.state !== newState;
+    this.state = newState;
+    this.obstacleManager.getRunwayRathManager().setModelAttachmentDeferred(newState === 'RUNNING');
+    if (changed) this.onStateChangeCb?.(newState);
   }
 
   public getState(): GameState {

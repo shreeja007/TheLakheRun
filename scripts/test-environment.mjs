@@ -6,6 +6,7 @@
 // Case C: SkyDome entity exists, is enabled, and its material ignores fog
 // Case D: Every regenerated texture in public/models/textures/ is > 4 KB and <= 45 KB
 // Case E: No page errors; saves JPEG (quality 70) screenshots for all 3 biomes at 390x844 and 1280x800
+// Case G: Runway rath models received during a run keep their fallback until a safe state (T075 item 6)
 
 import { chromium, devices } from 'playwright';
 import assert from 'node:assert/strict';
@@ -130,7 +131,112 @@ async function captureShot(page, name) {
   await page.screenshot({ path: resolve(evidenceDir, `${name}.jpg`), type: 'jpeg', quality: 70 });
 }
 
+async function checkLateRathModels() {
+  const context = await browser.newContext({ ...devices['Pixel 5'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  const responses = {};
+  for (const variant of ['GANESH', 'BHAIRAB', 'KUMARI']) {
+    const url = `**/models/${variant.toLowerCase()}_rath.glb`;
+    await context.route(url, (route) => { responses[variant] = route; });
+  }
+
+  const releaseModel = async (variant) => {
+    assert.ok(responses[variant], `${variant} GLB request must be held`);
+    await responses[variant].continue();
+    await page.waitForFunction((variant) => window.__pcApp.assets.list().some((asset) =>
+      asset.file?.url.endsWith(`${variant.toLowerCase()}_rath.glb`) && asset.resource), variant);
+  };
+
+  const readRath = (variant) => page.evaluate((variant) => {
+    const app = window.__pcApp;
+    const group = app.batcher.getGroupByName(`RunwayRathBatch_${variant}`);
+    return {
+      groupCreated: Boolean(group),
+      batches: group ? app.batcher.getBatches(group.id).length : 0,
+      modelAttached: Boolean(app.root.findByName(`Runway_${variant}_GLB`)),
+      fallbackEnabled: app.root.findByName(`RunwayRathFallback_${variant}`).enabled,
+    };
+  }, variant);
+
+  const checkDrawCalls = async (scene) => {
+    const calls = await page.evaluate(() => new Promise((resolve) => {
+      const app = window.__pcApp;
+      // PlayCanvas publishes the prior render's draw calls at the beginning of each frame.
+      app.once('frameupdate', () => app.once('frameupdate', () => resolve(app.stats.drawCalls.total)));
+    }));
+    console.log(`  [Late rath, 390x844] ${scene}: ${calls} draw calls`);
+    assert.ok(calls > 0 && calls <= 170, `${scene}: ${calls} draw calls must be within 1–170`);
+  };
+
+  try {
+    await setupPage(page);
+    await checkDrawCalls('home with GLBs held');
+    await startFreshRun(page);
+    await advanceToDistance(page, 20);
+    const runState = await page.evaluate(() => {
+      const g = window.__game;
+      g.getObstacleManager().spawnRunwayRath(g.getPlayer().getZ() - 22, 'ONE_LANE_SURGE', 'GANESH', 0);
+      return g.getState();
+    });
+    assert.equal(runState, 'RUNNING');
+    const fallback = { groupCreated: false, batches: 0, modelAttached: false, fallbackEnabled: true };
+    const hiddenFallback = { ...fallback, fallbackEnabled: false };
+    assert.deepEqual(await readRath('GANESH'), fallback, 'The active rath starts with its painted fallback');
+
+    await releaseModel('GANESH');
+    assert.deepEqual(await readRath('GANESH'), fallback, 'Loaded Ganesh must keep its fallback and create no batch group during RUNNING');
+    await releaseModel('BHAIRAB');
+    assert.deepEqual(await readRath('BHAIRAB'), hiddenFallback, 'An inactive variant must also wait during RUNNING');
+    await checkDrawCalls('street with active fallback after GLB load');
+
+    const states = await page.evaluate(() => {
+      const g = window.__game;
+      g.catchRunner(g.getRunDistance(), 'RATH_PROCESSION', 0);
+      const caught = g.getState();
+      const batcher = window.__pcApp.batcher;
+      const batches = ['GANESH', 'BHAIRAB'].map((variant) => {
+        const group = batcher.getGroupByName(`RunwayRathBatch_${variant}`);
+        return group ? batcher.getBatches(group.id).length : 0;
+      });
+      g.triggerAction('RESET', 'test');
+      g.getObstacleManager().nextSpawnZ = -1e6; // Match the isolated street fixture before retry.
+      return { caught, batches, retried: g.getState() };
+    });
+    assert.equal(states.caught, 'CAUGHT');
+    assert.equal(states.retried, 'RUNNING');
+    assert.ok(states.batches.every((count) => count > 0), 'Both models must be batched before the instant retry, even without rendering a catch frame');
+    for (const variant of ['GANESH', 'BHAIRAB']) {
+      const rath = await readRath(variant);
+      assert.ok(rath.modelAttached && !rath.fallbackEnabled && rath.batches > 0, `${variant} must be batched after retry`);
+    }
+    await advanceToDistance(page, 20);
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.getObstacleManager().spawnRunwayRath(g.getPlayer().getZ() - 22, 'ONE_LANE_SURGE', 'GANESH', 0);
+    });
+    await checkDrawCalls('street with active GLB after instant retry');
+
+    await page.evaluate(() => window.__game.prepareRace(42));
+    assert.equal(await page.evaluate(() => window.__game.getState()), 'READY');
+    await releaseModel('KUMARI');
+    assert.deepEqual(await readRath('KUMARI'), hiddenFallback, 'Friend Race countdown must defer attachment while the game state is READY');
+    await page.evaluate(() => window.__game.startPreparedRace());
+    assert.equal(await page.evaluate(() => window.__game.getState()), 'RUNNING');
+    assert.deepEqual(await readRath('KUMARI'), hiddenFallback, 'Friend Race start must keep deferring attachment');
+    await page.evaluate(() => window.__game.leaveRace());
+    assert.equal(await page.evaluate(() => window.__game.getState()), 'READY');
+    const kumari = await readRath('KUMARI');
+    assert.ok(kumari.modelAttached && !kumari.fallbackEnabled && kumari.batches > 0, 'Kumari must be batched on return home');
+    await checkDrawCalls('home after late rath batches');
+    record('Case G: late runway raths keep their fallback through play and batch at catch or home');
+  } finally {
+    await context.close();
+  }
+}
+
 try {
+  await checkLateRathModels();
+
   // Setup Mobile Context (390x844)
   const phoneContext = await browser.newContext({
     ...devices['Pixel 5'],

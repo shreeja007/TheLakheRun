@@ -1,4 +1,4 @@
-import { Application, Color, Entity, StandardMaterial, Texture } from 'playcanvas';
+import { Application, Color, Entity, StandardMaterial, Texture, type ContainerResource } from 'playcanvas';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyAnimeLookToEntity, applyToon } from '../fx/AnimeLook';
 import { batchArticulatedModel } from '../game/Batching';
@@ -28,8 +28,11 @@ interface VariantRig {
   wheels: Entity[];
   loaded: boolean;
   loading: boolean;
+  pendingModel?: ContainerResource;
   batchGroupId?: number;
 }
+
+const RATH_VARIANTS: RathVariant[] = ['GANESH', 'BHAIRAB', 'KUMARI'];
 
 const LANE_X: Record<LaneIndex, number> = {
   [-1]: -2.0,
@@ -80,6 +83,7 @@ export class RunwayRathManager {
   private twoLaneRigRoot: Entity;
 
   private rigs: Record<RathVariant, VariantRig>;
+  private modelAttachmentDeferred = false;
   private signMaterials = new Map<string, StandardMaterial>();
   private openLaneSigns = new Map<LaneIndex, Entity>();
 
@@ -133,10 +137,18 @@ export class RunwayRathManager {
     }
   }
 
-  /** Preload and batch every rath variant during load/READY so spawning mid-run triggers zero batch rebuilds. */
+  /** Preload every rath variant so its model can be batched outside the run. */
   public prepareAllVariants(): void {
-    for (const variant of ['GANESH', 'BHAIRAB', 'KUMARI'] as RathVariant[]) {
+    for (const variant of RATH_VARIANTS) {
       this.ensureVariantModel(variant);
+    }
+  }
+
+  public setModelAttachmentDeferred(deferred: boolean): void {
+    this.modelAttachmentDeferred = deferred;
+    if (deferred) return;
+    for (const variant of RATH_VARIANTS) {
+      this.attachPendingModel(this.rigs[variant]);
     }
   }
 
@@ -323,7 +335,7 @@ export class RunwayRathManager {
 
   private ensureVariantModel(variant: RathVariant): void {
     const rig = this.rigs[variant];
-    if (rig.loaded || rig.loading) return;
+    if (rig.loaded || rig.loading || rig.pendingModel) return;
     rig.loading = true;
 
     const fileMap: Record<RathVariant, string> = {
@@ -333,51 +345,46 @@ export class RunwayRathManager {
     };
     const url = assetUrl(fileMap[variant]);
 
-    const attachContainer = (asset: any) => {
-      if (!asset?.resource) return;
-      const modelEntity = asset.resource.instantiateRenderEntity() as Entity | undefined;
-      if (!modelEntity) return;
-      modelEntity.name = `Runway_${variant}_GLB`;
-      rig.root.addChild(modelEntity);
-      const fb = rig.root.findByName(`RunwayRathFallback_${variant}`);
-      if (fb) fb.enabled = false;
-
-      if (ANIME_LOOK) {
-        applyAnimeLookToEntity(modelEntity, true, 0.022, undefined, { rim: true });
-      }
-      rig.wheels = [];
-      const collectWheels = (node: any) => {
-        if (node.name && node.name.startsWith('Wheel_')) {
-          rig.wheels.push(node as Entity);
-        }
-        for (const child of node.children) collectWheels(child);
-      };
-      collectWheels(modelEntity);
-
-      rig.batchGroupId = batchArticulatedModel(this.app, `RunwayRathBatch_${variant}`, modelEntity);
-      rig.loaded = true;
+    // PlayCanvas reuses RoadView's asset for this URL, even if its request is still in flight.
+    this.app.assets.loadFromUrl(url, 'container', (err, asset) => {
       rig.loading = false;
-      this.syncBatchVisibility();
-    };
+      if (err || !asset?.resource) return;
+      rig.pendingModel = asset.resource as ContainerResource;
+      if (!this.modelAttachmentDeferred) this.attachPendingModel(rig);
+    });
+  }
 
-    // Reuse already-registered asset from RoadView first so duplicate HTTP transfers never happen.
-    const existing = this.app.assets.filter((a: any) => a.type === 'container' && typeof a.file?.url === 'string' && a.file.url.endsWith(fileMap[variant]))[0];
-    if (existing) {
-      if (existing.resource) {
-        attachContainer(existing);
-      } else {
-        existing.ready((loadedAsset) => attachContainer(loadedAsset));
-      }
-      return;
+  private attachPendingModel(rig: VariantRig): void {
+    const resource = rig.pendingModel;
+    if (!resource) return;
+    rig.pendingModel = undefined;
+
+    const modelEntity = resource.instantiateRenderEntity();
+    if (!modelEntity) return;
+    const variant = rig.variant;
+    modelEntity.name = `Runway_${variant}_GLB`;
+    rig.root.addChild(modelEntity);
+    const fallback = rig.root.findByName(`RunwayRathFallback_${variant}`);
+    if (fallback) fallback.enabled = false;
+
+    if (ANIME_LOOK) {
+      applyAnimeLookToEntity(modelEntity, true, 0.022, undefined, { rim: true });
+    }
+    modelEntity.forEach((node) => {
+      if (node.name.startsWith('Wheel_')) rig.wheels.push(node as Entity);
+    });
+    if (this.active && this.variant === variant) {
+      for (const wheel of rig.wheels) wheel.setLocalEulerAngles(this.wheelPitch, 0, 0);
     }
 
-    this.app.assets.loadFromUrl(url, 'container', (err, asset) => {
-      if (!err && asset) {
-        attachContainer(asset);
-      } else {
-        rig.loading = false;
-      }
-    });
+    rig.batchGroupId = batchArticulatedModel(this.app, `RunwayRathBatch_${variant}`, modelEntity);
+    if (rig.batchGroupId !== undefined) {
+      rig.root.enabled = true;
+      // Generate now so an instant retry cannot move the rebuild into its first running frame.
+      this.app.batcher?.generate([rig.batchGroupId]);
+    }
+    rig.loaded = true;
+    this.syncBatchVisibility();
   }
 
   private syncBatchVisibility(): void {
@@ -389,7 +396,7 @@ export class RunwayRathManager {
     const withinRange = this.active && this.withinCameraRange;
     this.oneLaneRigRoot.enabled = withinRange && this.mode === 'ONE_LANE_SURGE';
     this.twoLaneRigRoot.enabled = withinRange && this.mode === 'TWO_LANE_ESCAPE';
-    for (const variant of ['GANESH', 'BHAIRAB', 'KUMARI'] as RathVariant[]) {
+    for (const variant of RATH_VARIANTS) {
       const rig = this.rigs[variant];
       const showRig = withinRange && this.variant === variant;
       if (rig.batchGroupId !== undefined && batcher) {
