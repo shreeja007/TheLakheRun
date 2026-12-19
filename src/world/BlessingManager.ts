@@ -11,6 +11,7 @@ import { ActiveObstacle } from './ObstacleManager';
 import { isInChargeStampede, isLaneClearForSpan, isStationaryVaultHurdle, pickSafeLaneForSpan } from './PickupPlacement';
 import type { RunwayRathFootprint } from './RunwayRathManager';
 import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
+import { BLESSING_TUNING } from '../game/BlessingTuning';
 
 export interface ActiveBlessing {
   id: number;
@@ -51,8 +52,7 @@ export class BlessingManager {
 
   // Config & Spawning Parameters
   public static readonly COLLECTION_RADIUS = 0.65; // Contact collection distance in meters
-  private nextSpawnZ = -55.0;
-  private spawnSpacing = 95.0;
+  private nextSpawnZ = -BLESSING_TUNING.firstSlotDistance;
 
   // PRNG
   private currentPrngState = 108;
@@ -255,7 +255,7 @@ export class BlessingManager {
       item.shadowEntity.enabled = false;
     }
     this.activeBlessings = [];
-    this.nextSpawnZ = -55.0;
+    this.nextSpawnZ = -BLESSING_TUNING.firstSlotDistance;
   }
 
   public update(
@@ -350,7 +350,7 @@ export class BlessingManager {
     const spawnLookaheadDistance = 65.0;
     while (this.nextSpawnZ > playerZ - spawnLookaheadDistance) {
       this.spawnNextBlessing(this.nextSpawnZ, activeObstacles, rathFootprint, bridgeFootprint, riverZ);
-      this.nextSpawnZ -= this.spawnSpacing;
+      this.nextSpawnZ -= BLESSING_TUNING.slotSpacing;
     }
 
     return {
@@ -367,9 +367,15 @@ export class BlessingManager {
     bridgeFootprint: { startZ: number; endZ: number; bridgeLane: LaneIndex } | null = null,
     riverZ: number | null = null
   ): void {
-    const isSelRoti = this.random() > 0.45;
+    const roll = this.random();
+    const isSelRoti = roll > BLESSING_TUNING.offeringChance;
     const type: BlessingType = isSelRoti ? 'SEL_ROTI_SHIELD' : 'SAMAY_BAJI_OFFERING';
-    const groundY = type === 'SEL_ROTI_SHIELD' ? 0.75 : 0.65;
+    const groundY = isSelRoti ? 0.75 : 0.65;
+    const empty = roll >= BLESSING_TUNING.offeringChance + BLESSING_TUNING.shieldChance;
+    // Keep the placement rolls even for empty slots so seeded Samay Baji slots and lanes stay the same.
+    const placeBlessing = (lane: LaneIndex, targetZ: number, y: number): void => {
+      if (!empty) this.spawnBlessing(type, lane, targetZ, y);
+    };
 
     const isInBridgeCorridor = (targetZ: number): boolean =>
       bridgeFootprint !== null && targetZ <= bridgeFootprint.startZ + 6.0 && targetZ >= bridgeFootprint.endZ - 6.0;
@@ -388,14 +394,14 @@ export class BlessingManager {
           isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs, rathFootprint)
       );
       if (bridgeHurdle) {
-        this.spawnBlessing(type, bridgeHurdle.lane, bridgeHurdle.z, 1.65);
+        placeBlessing(bridgeHurdle.lane, bridgeHurdle.z, 1.65);
         return;
       }
       for (const offset of [0, -4.0, -8.0, 4.0]) {
         const targetZ = z + offset;
         if (targetZ > bridgeFootprint.startZ - 1.5 || targetZ < bridgeFootprint.endZ + 1.5) continue;
         if (isLaneClearForSpan(bridgeFootprint.bridgeLane, targetZ - 2.2, targetZ + 2.2, activeObstacles, undefined, rathFootprint)) {
-          this.spawnBlessing(type, bridgeFootprint.bridgeLane, targetZ, groundY);
+          placeBlessing(bridgeFootprint.bridgeLane, targetZ, groundY);
           return;
         }
       }
@@ -416,7 +422,7 @@ export class BlessingManager {
         isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs, rathFootprint)
     );
     if (preferredHurdle) {
-      this.spawnBlessing(type, preferredHurdle.lane, preferredHurdle.z, 1.65);
+      placeBlessing(preferredHurdle.lane, preferredHurdle.z, 1.65);
       return;
     }
 
@@ -425,7 +431,7 @@ export class BlessingManager {
       if (isInRiverGap(targetZ) || isInBridgeCorridor(targetZ)) continue;
       const safeLane = pickSafeLaneForSpan(targetZ - 2.2, targetZ + 2.2, activeObstacles, preferredLane, () => this.random(), rathFootprint);
       if (safeLane !== null) {
-        this.spawnBlessing(type, safeLane, targetZ, groundY);
+        placeBlessing(safeLane, targetZ, groundY);
         return;
       }
     }
@@ -439,7 +445,7 @@ export class BlessingManager {
         isLaneClearForSpan(obs.lane, obs.z - 2.6, obs.z + 2.6, activeObstacles, obs, rathFootprint)
     );
     if (fallbackHurdle) {
-      this.spawnBlessing(type, fallbackHurdle.lane, fallbackHurdle.z, 1.65);
+      placeBlessing(fallbackHurdle.lane, fallbackHurdle.z, 1.65);
     }
   }
 

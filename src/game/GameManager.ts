@@ -7,6 +7,7 @@ import { ObstacleManager, ObstacleCollisionInfo } from '../world/ObstacleManager
 import type { SpecialCrossingCollision } from '../world/SpecialCrossingsManager';
 import { CollectibleManager } from '../world/CollectibleManager';
 import { BlessingManager } from '../world/BlessingManager';
+import { BLESSING_TUNING } from './BlessingTuning';
 import { ScoreManager } from './ScoreManager';
 import { GuardianController } from '../runner/GuardianController';
 import { SoundManager } from '../audio/SoundManager';
@@ -52,7 +53,9 @@ export interface GameTelemetryPayload {
   multiplierProgress: number;
   bonusScore: number;
   totalScore: number;
-  isShieldActive?: boolean;
+  isShieldActive: boolean;
+  shieldTimeLeft: number;
+  shieldDuration: number;
   raceHearts?: number;
   isSpectating?: boolean;
   activeCallout?: SkillCalloutEvent;
@@ -75,7 +78,8 @@ export class GameManager {
   private obstacleManager: ObstacleManager;
   private collectibleManager: CollectibleManager;
   private blessingManager: BlessingManager;
-  private prasadShieldActive = false;
+  private shieldTimeLeft = 0;
+  private shieldDuration: number = BLESSING_TUNING.pickupShieldSeconds;
   private shieldGraceTimer = 0;
   private offeringDistractionTimer = 0;
   private scoreManager: ScoreManager;
@@ -255,8 +259,8 @@ export class GameManager {
       this.player.triggerCameraShake(0.09, 0.30);
       this.setSkillCallout({
         type: 'PULU_KISI_CHARGE',
-        title: '🐘 Pulu Kisi charges! Change lanes!',
-        subtitle: 'Tearing through the street — dodge its path!',
+        title: 'Dodge! Pulu Kisi charges',
+        subtitle: '',
         points: 0,
         multiplier: this.scoreManager.getMultiplier(),
         timestamp: performance.now(),
@@ -629,7 +633,12 @@ export class GameManager {
         }
       }
 
-      // Update blessing timers: shield invulnerability grace & Lakhey feast distraction
+      // Update blessing timers on the same clock as the run.
+      if (this.isPrasadShieldActive()) {
+        this.shieldTimeLeft -= effectiveDt;
+        if (this.shieldTimeLeft <= 1e-9) this.clearPrasadShield();
+        else this.player.updateShieldAura(BLESSING_TUNING.shieldWarningSeconds - this.shieldTimeLeft);
+      }
       if (this.shieldGraceTimer > 0) {
         this.shieldGraceTimer -= effectiveDt;
       }
@@ -1153,9 +1162,8 @@ export class GameManager {
 
       if (blessingResult.collectedShield) {
         this.progression.recordMetric('blessings', 1);
-        const hadShield = this.prasadShieldActive;
-        this.prasadShieldActive = true;
-        this.player.setShieldActive(true);
+        const hadShield = this.isPrasadShieldActive();
+        this.activatePrasadShield();
         this.sound.playBlessingPickup();
         this.haptics.blessingPickup();
         if (blessingResult.collectedPosition) {
@@ -1168,7 +1176,6 @@ export class GameManager {
         if (hadShield) {
           for (let c = 0; c < 5; c++) this.scoreManager.addCoin();
           const bonusAwarded = this.scoreManager.addSkillBonus(100);
-          this.shieldGraceTimer = Math.max(this.shieldGraceTimer, 1.5);
           this.setSkillCallout({
             type: 'BLESSING_COLLECTED',
             title: '🛡️ EXTRA SEL ROTI (+5 Coins!)',
@@ -1182,7 +1189,7 @@ export class GameManager {
           this.setSkillCallout({
             type: 'BLESSING_COLLECTED',
             title: '🛡️ SEL ROTI SHIELD!',
-            subtitle: `Blocks your next crash (+${bonusAwarded})`,
+            subtitle: `Blocks one crash for ${BLESSING_TUNING.pickupShieldSeconds}\u00a0s (+${bonusAwarded})`,
             points: bonusAwarded,
             multiplier: this.scoreManager.getMultiplier(),
             timestamp: performance.now(),
@@ -1220,10 +1227,10 @@ export class GameManager {
       while (
         hit?.obstacleType === 'PRAYER_FLAG_GALE' ||
         (hit?.obstacleType === 'ROLLING_MATKA' && !this.inLakheyDomain &&
-          this.shieldGraceTimer <= 0 && !this.prasadShieldActive)
+          this.shieldGraceTimer <= 0 && !this.isPrasadShieldActive())
       ) {
         if (this.inLakheyDomain && this.shieldGraceTimer <= 0) {
-          if (this.prasadShieldActive) {
+          if (this.isPrasadShieldActive()) {
             this.sound.playWindGaleSound();
             this.useShield();
             break;
@@ -1276,7 +1283,7 @@ export class GameManager {
               this.player.setAllowedLaneLock(st.bridgeLane);
             }
           }
-        } else if (this.prasadShieldActive) {
+        } else if (this.isPrasadShieldActive()) {
           // Shield feedback must preserve the run/action pose and normal movement clock.
           this.obstacleManager.clearShieldHit(hit.obstacle, hit.obstacleType, hit.specialCollision);
 
@@ -1412,8 +1419,7 @@ export class GameManager {
 
   /** The Sel Roti shield takes a hit that would have ended the run (obstacle or repeated edge bump). */
   private useShield(): void {
-    this.prasadShieldActive = false;
-    this.player.setShieldActive(false);
+    this.clearPrasadShield();
     this.shieldGraceTimer = 1.2; // 1.2s invulnerability grace window
     this.collisionCount++;
     // T056: no flashCollision() or hitstop here — they froze Tuku in the stumble pose and
@@ -1493,7 +1499,9 @@ export class GameManager {
     this.flungByPulu = cause === 'PULU_KISI_CROSSING';
     if (this.caughtByRiver) {
       const x = this.player.getX();
-      const dir: -1 | 1 = x >= 0 ? 1 : -1;
+      // The river always flows to screen right (+X), like its foam in SpecialCrossingsManager, so the current
+      // carries Tuku downstream from every lane.
+      const dir: -1 | 1 = 1;
       this.flungAtZ = this.player.getZ();
       this.flungSpeed = this.player.getSpeed();
       this.player.triggerRiverSweep(dir);
@@ -1613,7 +1621,7 @@ export class GameManager {
     const lethalEdgeBump = (this.inLakheyDomain || (this.edgeBumpStrike && !this.guardian.hasRecoveredFollowDistance())) && this.shieldGraceTimer <= 0;
     if (lethalEdgeBump) {
       this.edgeBumpStrike = false;
-      if (this.prasadShieldActive) {
+      if (this.isPrasadShieldActive()) {
         // T058 (owner decision): the Sel Roti shield also blocks the catching edge bump.
         this.sound.playLandingSound();
         this.useShield();
@@ -1665,10 +1673,9 @@ export class GameManager {
     this.collectibleManager.reset(this.lastResetSeed !== undefined ? this.lastResetSeed + 46 : undefined);
     this.blessingManager.reset(this.lastResetSeed !== undefined ? this.lastResetSeed + 82 : undefined);
     this.lastBiomeType = 'DURBAR_ALLEY'; // QA-04: no false Durbar entry chime on the first retry frame
-    this.prasadShieldActive = false;
+    this.clearPrasadShield();
     this.shieldGraceTimer = 0;
     this.offeringDistractionTimer = 0;
-    this.player.setShieldActive(false);
     this.scoreManager.resetRun();
     this.activeSkillCallout = undefined;
     this.pendingSafetyCallout = undefined;
@@ -1721,10 +1728,9 @@ export class GameManager {
     this.obstacleManager.reset(seed);
     this.collectibleManager.reset(seed !== undefined ? seed + 46 : undefined);
     this.blessingManager.reset(seed !== undefined ? seed + 82 : undefined);
-    this.prasadShieldActive = false;
+    this.clearPrasadShield();
     this.shieldGraceTimer = 0;
     this.offeringDistractionTimer = 0;
-    this.player.setShieldActive(false);
     this.scoreManager.resetRun();
     this.activeSkillCallout = undefined;
     this.pendingSafetyCallout = undefined;
@@ -1857,6 +1863,7 @@ export class GameManager {
   public setState(newState: GameState): void {
     const changed = this.state !== newState;
     this.state = newState;
+    if (changed && newState !== 'RUNNING') this.player.updateShieldAura(-1);
     this.obstacleManager.getRunwayRathManager().setModelAttachmentDeferred(newState === 'RUNNING');
     if (changed) this.onStateChangeCb?.(newState);
   }
@@ -1944,8 +1951,7 @@ export class GameManager {
     this.sound.setMusicContext(0, false);
     this.player.applyOutfitTheme(this.progression.getEquippedSkin());
     if (!this.raceMode && this.progression.consumeStarterShield()) {
-      this.prasadShieldActive = true;
-      this.player.setShieldActive(true);
+      this.activatePrasadShield(BLESSING_TUNING.starterShieldSeconds);
     }
   }
 
@@ -2035,7 +2041,9 @@ export class GameManager {
           multiplierProgress: multProg,
           bonusScore,
           totalScore,
-          isShieldActive: this.prasadShieldActive,
+          isShieldActive: this.isPrasadShieldActive(),
+          shieldTimeLeft: this.shieldTimeLeft,
+          shieldDuration: this.shieldDuration,
           raceHearts: this.raceMode ? this.raceHearts : undefined,
           isSpectating: this.raceSpectating,
           activeCallout: this.activeSkillCallout,
@@ -2068,7 +2076,9 @@ export class GameManager {
         p.multiplierProgress = multProg;
         p.bonusScore = bonusScore;
         p.totalScore = totalScore;
-        p.isShieldActive = this.prasadShieldActive;
+        p.isShieldActive = this.isPrasadShieldActive();
+        p.shieldTimeLeft = this.shieldTimeLeft;
+        p.shieldDuration = this.shieldDuration;
         p.raceHearts = this.raceMode ? this.raceHearts : undefined;
         p.isSpectating = this.raceSpectating;
         p.activeCallout = this.activeSkillCallout;
@@ -2104,12 +2114,19 @@ export class GameManager {
   }
 
   public isPrasadShieldActive(): boolean {
-    return this.prasadShieldActive;
+    return this.shieldTimeLeft > 0;
   }
 
-  public activatePrasadShield(): void {
-    this.prasadShieldActive = true;
+  public activatePrasadShield(duration: number = BLESSING_TUNING.pickupShieldSeconds): void {
+    if (this.shieldTimeLeft >= duration) return; // a longer start shield keeps its remaining time
+    this.shieldDuration = duration;
+    this.shieldTimeLeft = duration;
     this.player.setShieldActive(true);
+  }
+
+  private clearPrasadShield(): void {
+    this.shieldTimeLeft = 0;
+    this.player.setShieldActive(false);
   }
 
   public getShieldGraceTimer(): number {

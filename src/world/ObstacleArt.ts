@@ -112,8 +112,8 @@ export class ObstacleArt {
       this.box(parent, 'CrossingSidePost', [0.16, 2.8, 0.2], [x, 1.4, 0], this.wood);
       this.box(parent, 'SideEntryLintel', [2.0, 0.16, 0.22], [x + Math.sign(x) * 0.85, 2.75, 0], this.wood);
     }
-    this.sign(parent, 'CROSSING', 2.5, 1.65, 0.15);
-    // Put the sign beside the running corridor rather than across it like a finish banner.
-    parent.findByName('Cue_CROSSING')?.setLocalPosition(-3.6, 2.5, 0.15);
+    this.sign(parent, 'DODGE', 2.5, 1.65, 0.15);
+    // Keep the sign on the roadside post and clear of the street facades.
+    parent.findByName('Cue_DODGE')?.setLocalPosition(-3.15, 2.5, 0.15);
   }
 }

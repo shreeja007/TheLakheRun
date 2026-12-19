@@ -1,6 +1,6 @@
 # DECISIONS
 > Final unless I change them. AIs: never go against these silently.
-> The full official log is `docs/10_DECISIONS.md` (D-001..D-035). This is the short version.
+> The full official log is `docs/10_DECISIONS.md` (D-001..D-040). This is the short version.
 
 | Date | Decision | Why |
 |------|----------|-----|
@@ -33,3 +33,6 @@
 | 2026-12-11 | Release the new menus (T079) to the live site now (D-035, T080) | Owner played the local preview: "this is sooo good , lets push to live" |
 | 2026-12-11 | Release T075 item 6 (slow-load rath stutter fix) to the live site (D-036, T081) | Owner after the phone check: "Yes, release it" |
 | 2026-12-11 | Lakhey's Domain stays as it is; D-024 no longer provisional (D-037) | Owner phone check: "no its perfect" |
+| 2026-12-19 | Sel Roti shield: 8 s or one hit, about half as many shields (30% of blessing slots), start shield 15 s, "8 s" countdown under Sound (D-038, T082) | Fresh players: "I get the shield so often"; owner played it: "greaatttt" |
+| 2026-12-19 | Pulu Kisi 1.3x bigger, same colliders, "Dodge!" wording and DODGE sign (D-039, T083) | Fresh players all tried to jump it |
+| 2026-12-19 | River current always carries Tuku downstream to the right (D-040, T084) | Owner playtest: left-lane falls drifted against the flow |

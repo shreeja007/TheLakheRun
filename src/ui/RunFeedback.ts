@@ -1,4 +1,5 @@
 import { GameManager, type GameTelemetryPayload } from '../game/GameManager';
+import { BLESSING_TUNING } from '../game/BlessingTuning';
 import type { BiomeType, GameState, SkillCalloutEvent } from '../types';
 
 /** One short HUD message; scoring/audio/3D effects remain owned by the game. */
@@ -73,7 +74,7 @@ export class RunFeedback {
     } else if (activeCallout.type === 'RIVER_CLEARED' || activeCallout.type === 'SINGLE_BRIDGE_CLEARED') {
       this.show(activeCallout.title, 3, 1800, 'pickup', activeCallout.points);
     } else if (activeCallout.type === 'BLESSING_COLLECTED') {
-      this.show('Sel Roti shield · Blocks one crash', 3, 3200, 'pickup', activeCallout.points);
+      this.show(`Sel Roti · Blocks one crash for ${BLESSING_TUNING.pickupShieldSeconds}\u00a0s`, 3, 3200, 'pickup', activeCallout.points);
     } else if (activeCallout.type === 'SAMAY_BAJI_OFFERING') {
       this.show(`Samay Baji · Lakhey stops for ${GameManager.OFFERING_DISTRACTION_DURATION} s to eat, giving you a lead`, 3, 3200, 'pickup', activeCallout.points);
     } else if (activeCallout.type === 'PULU_KISI_EVADED' && activeCallout.puluWasCharge) {

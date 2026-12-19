@@ -28,6 +28,7 @@ const HAZARD_RECYCLE_DISTANCE = 12.0;
 const MAX_MATKA_ROLL_SPEED = 2.8;
 const MAX_RATH_ADVANCE_SPEED = RATH_MOTION.ONE_LANE_SURGE.speed;
 const MATKA_RATH_CLEARANCE = 0.5; // Includes the pot's 0.38 m half-depth.
+const PULU_VISUAL_SCALE = 1.3;
 
 export interface ActiveObstacle {
   id: number;
@@ -1063,6 +1064,8 @@ export class ObstacleManager {
 
     for (let i = 0; i < 4; i++) {
       const e = new Entity(`PuluKisi_${i}`);
+      // This ground-level pivot scales both visuals without changing the world-space collider.
+      e.setLocalScale(PULU_VISUAL_SCALE, PULU_VISUAL_SCALE, PULU_VISUAL_SCALE);
 
       // Stylized Procedural Fallback Elephant (Guarantees instant visibility while GLB parses)
       const fallback = new Entity('ProceduralFallback');

@@ -26,9 +26,9 @@ async function openGame() {
   await page.evaluate(() => window.__pcApp.off('update'));
   return { context, page };
 }
-const shot = async (page, name) => {
+const shot = async (page, name, scale = 'device') => {
   await page.evaluate(() => window.__pcApp.render());
-  await page.screenshot({ path: resolve(directory, `${name}.png`) });
+  await page.screenshot({ path: resolve(directory, `${name}.png`), scale });
 };
 /** New run, intro finished, random rows switched off so each check places its own hazards. */
 const freshRun = page => page.evaluate(() => {
@@ -100,7 +100,7 @@ try {
   assert.equal(dodge.lockedLane, 0, 'the charge locks onto Tuku\'s lane');
   assert.equal(dodge.calloutType, 'PULU_KISI_CHARGE', 'warning callout');
   assert.ok(dodge.lockDistance > 18, `lane locks with room to react (${dodge.lockDistance.toFixed(1)} m)`);
-  await shot(page, '01-charge-windup');
+  await shot(page, '01-charge-windup', 'css');
   const dodged = await page.evaluate(() => {
     const g = window.__game; const om = g.getObstacleManager();
     const charge = om.getActiveObstacles().find(o => o.puluMode === 'CHARGE');
@@ -257,6 +257,103 @@ try {
   assert.deepEqual(laneSmash.clearedLanes, [0]);
   assert.deepEqual(laneSmash.intactLanes, [-1, 1]);
   record('Centre-lane Pulu charge clears only its own lane and fires smash feedback once');
+
+  // T083: Measure the actual GLB meshes against their original size at the same pose.
+  for (const mode of ['CHARGE', 'CROSS']) {
+    await freshRun(page);
+    const geometry = await page.evaluate(mode => {
+      const g = window.__game; const p = g.getPlayer(); const om = g.getObstacleManager();
+      const z = p.getZ() - 24;
+      if (mode === 'CHARGE') om.activatePuluCharge(z, 0);
+      else om.activatePuluKisi(z, 1);
+      const pulu = om.getActiveObstacles()[0];
+      const { entity, bounds, puluJoints } = pulu;
+      const model = entity.findByName('PuluKisi_3D_Rig');
+      const meshInstances = model.findComponents('render').flatMap(render => render.meshInstances);
+      const measure = () => {
+        const min = [Infinity, Infinity, Infinity];
+        const max = [-Infinity, -Infinity, -Infinity];
+        for (const mesh of meshInstances) {
+          const lo = mesh.aabb.getMin(); const hi = mesh.aabb.getMax();
+          [lo.x, lo.y, lo.z].forEach((value, axis) => { min[axis] = Math.min(min[axis], value); });
+          [hi.x, hi.y, hi.z].forEach((value, axis) => { max[axis] = Math.max(max[axis], value); });
+        }
+        return { size: max.map((value, axis) => value - min[axis]), ground: min[1] };
+      };
+      const scaled = measure();
+      const scale = entity.getLocalScale().clone();
+      entity.setLocalScale(1, 1, 1);
+      const original = measure();
+      entity.setLocalScale(scale);
+      const collider = [bounds.maxX - bounds.minX, bounds.maxY - bounds.minY, bounds.maxZ - bounds.minZ];
+      const beforeStep = puluJoints.flLegNode.getLocalEulerAngles().x;
+      for (let i = 0; i < 180 && p.getZ() - pulu.z > 8; i++) g.update(1 / 60);
+      const afterStep = puluJoints.flLegNode.getLocalEulerAngles().x;
+      return { scaled, original, collider, beforeStep, afterStep, pivotY: entity.getPosition().y };
+    }, mode);
+    geometry.scaled.size.forEach((size, axis) => {
+      assert.ok(Math.abs(size / geometry.original.size[axis] - 1.3) < 0.001, `${mode} axis ${axis} scales by 1.3`);
+    });
+    const width = geometry.scaled.size[mode === 'CHARGE' ? 0 : 2];
+    assert.ok(width > 1.5 && width < 2, `${mode} body width fits the 2 m lane (${width.toFixed(2)} m)`);
+    assert.ok(geometry.scaled.size[1] > 2 && geometry.scaled.size[1] < 2.25, `${mode} stands about 2.1 m tall`);
+    assert.equal(geometry.pivotY, 0, `${mode} stays anchored to the road`);
+    assert.ok(Math.abs(geometry.scaled.ground) < 0.05, `${mode} feet meet road level (${geometry.scaled.ground} m)`);
+    assert.notEqual(geometry.beforeStep, geometry.afterStep, `${mode} leg animates`);
+    assert.deepEqual(geometry.collider.map(n => +n.toFixed(2)), mode === 'CHARGE' ? [1.8, 3.2, 2] : [2.1, 1.85, 1.3]);
+    record(`${mode} GLB scales uniformly, meets the road, animates and keeps its collider`, geometry);
+    await page.evaluate(mode => {
+      const g = window.__game; const p = g.getPlayer();
+      const [pulu] = g.getObstacleManager().getActiveObstacles();
+      const charge = mode === 'CHARGE';
+      g.triggerAction(charge ? 'LEFT' : 'RIGHT', 'frame encounter');
+      for (let i = 0; i < 90 && (charge ? p.getZ() - pulu.z > 2 : pulu.slideX < -0.4); i++) {
+        g.update(1 / 60);
+      }
+      if (!charge) {
+        // Pull back for this still so the roadside sign and both characters fit in portrait.
+        p.cameraEntity.setPosition(-0.65, 4.1, p.getZ() + 10);
+        p.cameraEntity.lookAt(-0.65, 1.1, pulu.z - 2);
+        p.cameraEntity.camera.fov = 77;
+      }
+    }, mode);
+    await shot(page, `T083-${mode === 'CHARGE' ? 'charge' : 'crossing'}-390x844`, 'css');
+
+    await freshRun(page);
+    const jump = await page.evaluate(mode => {
+      const g = window.__game; const p = g.getPlayer(); const om = g.getObstacleManager();
+      const charge = mode === 'CHARGE';
+      if (charge) om.activatePuluCharge(p.getZ() - 60, 0);
+      else om.activatePuluKisi(p.getZ() - 24, 1);
+      const [pulu] = om.getActiveObstacles();
+      for (let i = 0; i < 360; i++) {
+        const closingSpeed = p.currentSpeed + (charge ? om.constructor.CHARGE_SPEED : 0);
+        const contactDepth = charge ? 1.3 : 0.95;
+        if ((!charge || pulu.puluChargeState === 'CHARGE') &&
+            p.getZ() - pulu.z <= closingSpeed * (p.constructor.JUMP_DURATION / 2) + contactDepth) break;
+        g.update(1 / 60);
+      }
+      g.triggerAction('JUMP', 'test');
+      for (let i = 0; i < 60 && g.getState() === 'RUNNING'; i++) g.update(1 / 60);
+      return { feetY: p.getBounds().minY, state: g.getState(), puluHit: g.flungByPulu };
+    }, mode);
+    assert.ok(jump.feetY >= 1.55, `${mode} contact is near jump apex (${jump.feetY.toFixed(2)} m)`);
+    assert.equal(jump.state, 'CAUGHT');
+    assert.equal(jump.puluHit, true);
+    record(`${mode} still catches Tuku at jump apex`, jump);
+  }
+
+  await freshRun(page);
+  const crossingDodge = await page.evaluate(() => {
+    const g = window.__game; const p = g.getPlayer(); const om = g.getObstacleManager();
+    const z = p.getZ() - 24;
+    om.activatePuluKisi(z, 1);
+    g.triggerAction('RIGHT', 'crossing dodge');
+    for (let i = 0; i < 240 && g.getState() === 'RUNNING' && p.getZ() > z - 3; i++) g.update(1 / 60);
+    return { state: g.getState(), x: p.getX(), beyondCrossing: p.getZ() < z - 3 };
+  });
+  assert.deepEqual(crossingDodge, { state: 'RUNNING', x: 2, beyondCrossing: true });
+  record('Moving to the adjacent lane lets Tuku pass the crossing', crossingDodge);
 
   await context.close();
 } finally {

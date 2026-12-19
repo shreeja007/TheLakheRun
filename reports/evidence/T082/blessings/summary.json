@@ -1,0 +1,93 @@
+{
+  "timestamp": "2026-12-19T05:50:55.196Z",
+  "checks": [
+    {
+      "name": "Prasad Sel Roti blessing pickup and HUD activation",
+      "details": "passed"
+    },
+    {
+      "name": "Prasad shield absorbs lethal collision and grants grace period",
+      "details": "passed"
+    },
+    {
+      "name": "Grace period provides collision immunity",
+      "details": "passed"
+    },
+    {
+      "name": "Fatal collision after grace period expires triggers normal catch",
+      "details": "passed"
+    },
+    {
+      "name": "Samay Baji offering pacifies Lakhey and extends follow lead",
+      "details": "passed"
+    },
+    {
+      "name": "Reset cleans all blessing states, buffs, and entity pools",
+      "details": "passed"
+    },
+    {
+      "name": "Sel Roti shield blocks the catching edge bump",
+      "details": "passed"
+    },
+    {
+      "name": "Bought head-start charm activates on first Play and once per Retry",
+      "details": "passed"
+    },
+    {
+      "name": "Starter charm expires after 15 gameplay seconds",
+      "details": {
+        "initial": 15,
+        "beforeExpiry": 0.016666666666342752,
+        "expired": 0,
+        "grace": 0
+      }
+    },
+    {
+      "name": "Pickup refreshes for 8 s with rewards, pauses, and expires without grace",
+      "details": {
+        "beforeRefresh": 6.500000000000005,
+        "refreshed": {
+          "remaining": 8,
+          "coins": 5,
+          "points": 100,
+          "grace": 0
+        },
+        "beforePause": 6.000000000000007,
+        "paused": {
+          "state": "PAUSED",
+          "remaining": 6.000000000000007
+        },
+        "beforeExpiry": 0.016666666666690085,
+        "expired": {
+          "remaining": 0,
+          "active": false,
+          "aura": false,
+          "badge": false,
+          "grace": 0
+        }
+      }
+    },
+    {
+      "name": "Seeded spawn rates preserve legacy offering slots and lanes",
+      "details": {
+        "slots": 1024,
+        "shields": 279,
+        "offerings": 469,
+        "empty": 276
+      }
+    },
+    {
+      "name": "Friend Race pickup expires on the shared clock and leaves the solo charm stocked",
+      "details": {
+        "startedProtected": false,
+        "charms": 1,
+        "initial": 8,
+        "beforeExpiry": 0.008333333333146507,
+        "expired": 0,
+        "hearts": 3,
+        "grace": 0
+      }
+    }
+  ],
+  "errors": []
+}

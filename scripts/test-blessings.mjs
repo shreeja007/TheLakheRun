@@ -89,6 +89,7 @@ try {
       spawned: Boolean(blessing),
       initialShieldState,
       activeShield: g.isPrasadShieldActive(),
+      timeLeft: g.cachedPayload.shieldTimeLeft,
       playerProtected: p.isShieldProtected(),
       calloutType: callout?.type,
       calloutTitle: callout?.title,
@@ -99,6 +100,7 @@ try {
   assert.equal(pickupTest.spawned, true, 'Sel Roti blessing spawned successfully');
   assert.equal(pickupTest.initialShieldState, false, 'Shield was initially inactive');
   assert.equal(pickupTest.activeShield, true, 'Prasad shield is active after pickup');
+  assert.equal(pickupTest.timeLeft, 8, 'Pickup starts a full 8-second timer');
   assert.equal(pickupTest.playerProtected, true, 'PlayerController reflects active shield');
   assert.equal(pickupTest.calloutType, 'BLESSING_COLLECTED', 'Callout type is BLESSING_COLLECTED');
   assert.ok(pickupTest.calloutTitle?.includes('SEL ROTI SHIELD'), 'Callout title contains SEL ROTI SHIELD');
@@ -129,6 +131,7 @@ try {
       barrierSpawned: Boolean(barrier),
       gameState: g.getState(),
       shieldSpent: !g.isPrasadShieldActive(),
+      timeLeft: g.cachedPayload.shieldTimeLeft,
       playerProtected: p.isShieldProtected(),
       graceTimer: g.getShieldGraceTimer(),
       calloutType: callout?.type,
@@ -140,6 +143,7 @@ try {
 
   assert.equal(absorptionTest.gameState, 'RUNNING', 'Game state remains RUNNING after crash absorption');
   assert.equal(absorptionTest.shieldSpent, true, 'Prasad shield was consumed');
+  assert.equal(absorptionTest.timeLeft, 0, 'Collision clears the shield timer');
   assert.equal(absorptionTest.playerProtected, false, 'PlayerController shield disabled');
   assert.ok(absorptionTest.graceTimer > 0.5, 'Invulnerability grace timer started');
   assert.equal(absorptionTest.calloutType, 'BLESSING_SAVED', 'Callout type is BLESSING_SAVED');
@@ -356,6 +360,131 @@ try {
   assert.deepEqual(starterCharmTest.afterPlay, { state: 'RUNNING', shield: true, remaining: 1 }, 'Starter charm activates on Play and consumes one');
   assert.deepEqual(starterCharmTest.afterRetry, { state: 'RUNNING', shield: true, remaining: 0 }, 'Starter charm consumes only one on Retry');
   record('Bought head-start charm activates on first Play and once per Retry');
+
+  const charmTimer = await page.evaluate(() => {
+    const g = window.__game;
+    g.obstacleManager.nextSpawnZ = g.blessingManager.nextSpawnZ = -1e6;
+    // Skip the first biome celebration's hit-stop to measure 15 s of simulation directly.
+    g.lastMilestoneIndex = 1;
+    const initial = g.cachedPayload.shieldTimeLeft;
+    for (let i = 0; i < 899; i++) g.update(1 / 60);
+    const beforeExpiry = g.cachedPayload.shieldTimeLeft;
+    g.update(1 / 60);
+    return { initial, beforeExpiry, expired: g.cachedPayload.shieldTimeLeft, grace: g.getShieldGraceTimer() };
+  });
+  assert.equal(charmTimer.initial, 15);
+  assert.ok(charmTimer.beforeExpiry > 0 && charmTimer.beforeExpiry <= 1 / 60 + 1e-9, JSON.stringify(charmTimer));
+  assert.equal(charmTimer.expired, 0);
+  assert.equal(charmTimer.grace, 0);
+  record('Starter charm expires after 15 gameplay seconds', charmTimer);
+
+  const timedPickup = await page.evaluate(() => {
+    const g = window.__game, p = g.getPlayer(), score = g.getScoreManager();
+    g.retry();
+    g.obstacleManager.nextSpawnZ = g.blessingManager.nextSpawnZ = g.collectibleManager.nextSpawnZ = -1e6;
+    const collect = () => {
+      g.blessingManager.spawnBlessing('SEL_ROTI_SHIELD', 0, p.getZ());
+      g.update(1 / 60);
+    };
+    collect();
+    for (let i = 0; i < 90; i++) g.update(1 / 60);
+    const beforeRefresh = g.cachedPayload.shieldTimeLeft;
+    const coins = score.getCoins(), points = score.getBonusScore(), multiplier = score.getMultiplier();
+    collect();
+    const refreshed = {
+      remaining: g.cachedPayload.shieldTimeLeft,
+      coins: score.getCoins() - coins,
+      points: (score.getBonusScore() - points) / multiplier,
+      grace: g.getShieldGraceTimer(),
+    };
+    for (let i = 0; i < 120; i++) g.update(1 / 60);
+    const beforePause = g.cachedPayload.shieldTimeLeft;
+    g.triggerAction('PAUSE', 'blessings test');
+    for (let i = 0; i < 480; i++) g.update(1 / 60);
+    const paused = { state: g.getState(), remaining: g.cachedPayload.shieldTimeLeft };
+    g.triggerAction('PAUSE', 'blessings test');
+    for (let i = 0; i < 359; i++) g.update(1 / 60);
+    const beforeExpiry = g.cachedPayload.shieldTimeLeft;
+    g.update(1 / 60);
+    const expired = {
+      remaining: g.cachedPayload.shieldTimeLeft,
+      active: g.cachedPayload.isShieldActive,
+      aura: p.shieldRingEntity.enabled,
+      badge: !document.getElementById('hud-shield-badge').classList.contains('hidden'),
+      grace: g.getShieldGraceTimer(),
+    };
+    return { beforeRefresh, refreshed, beforePause, paused, beforeExpiry, expired };
+  });
+  assert.ok(timedPickup.beforeRefresh > 0 && timedPickup.beforeRefresh < 8);
+  assert.deepEqual(timedPickup.refreshed, { remaining: 8, coins: 5, points: 100, grace: 0 });
+  assert.ok(Math.abs(timedPickup.beforePause - 6) < 1e-9);
+  assert.deepEqual(timedPickup.paused, { state: 'PAUSED', remaining: timedPickup.beforePause });
+  assert.ok(timedPickup.beforeExpiry > 0 && timedPickup.beforeExpiry <= 1 / 60 + 1e-9);
+  assert.deepEqual(timedPickup.expired, { remaining: 0, active: false, aura: false, badge: false, grace: 0 });
+  record('Pickup refreshes for 8 s with rewards, pauses, and expires without grace', timedPickup);
+
+  const spawns = await page.evaluate(() => {
+    const manager = window.__game.getBlessingManager();
+    const seed = 108, slots = 1024;
+    const layout = () => {
+      manager.reset(seed);
+      return Array.from({ length: slots }, (_, i) => {
+        const z = -55 - i * 95;
+        manager.update(0, 0, 0, z + 64);
+        const item = manager.getActiveBlessings()[0];
+        return { z, type: item?.type ?? null, lane: item?.lane ?? null, actualZ: item?.z ?? null };
+      });
+    };
+    const first = layout(), repeat = layout();
+    manager.reset(seed);
+    // The legacy clear-road roll was followed by one lane roll on every slot.
+    const rolls = Array.from({ length: slots }, (_, i) => {
+      const roll = manager.random();
+      const lane = Math.floor(manager.random() * 3) - 1;
+      return { z: -55 - i * 95, lane, roll };
+    });
+    return { first, repeat, rolls };
+  });
+  assert.deepEqual(spawns.repeat, spawns.first, 'Same seed reproduces the entire layout');
+  const offerings = spawns.first.filter(item => item.type === 'SAMAY_BAJI_OFFERING');
+  assert.deepEqual(offerings.map(({ z, lane }) => ({ z, lane })),
+    spawns.rolls.filter(({ roll }) => roll <= 0.45).map(({ z, lane }) => ({ z, lane })));
+  assert.deepEqual(spawns.first.filter(item => item.type === 'SEL_ROTI_SHIELD').map(({ z, lane }) => ({ z, lane })),
+    spawns.rolls.filter(({ roll }) => roll > 0.45 && roll < 0.75).map(({ z, lane }) => ({ z, lane })));
+  assert.ok(spawns.first.every(item => item.type === null || item.z === item.actualZ), 'Spawns keep 55 m + 95 m slots');
+  const slots = spawns.first.length;
+  const shields = spawns.first.filter(item => item.type === 'SEL_ROTI_SHIELD').length;
+  const empty = spawns.first.filter(item => item.type === null).length;
+  assert.ok(Math.abs(shields / slots - 0.30) < 0.06, `Unexpected shield share: ${shields}/${slots}`);
+  assert.ok(Math.abs(offerings.length / slots - 0.45) < 0.06);
+  assert.ok(Math.abs(empty / slots - 0.25) < 0.06);
+  record('Seeded spawn rates preserve legacy offering slots and lanes', { slots, shields, offerings: offerings.length, empty });
+
+  const raceTimer = await page.evaluate(() => {
+    const g = window.__game, p = g.getPlayer(), progression = g.getProgression();
+    progression.awardCoins(20);
+    progression.buyStarterShield();
+    g.prepareRace(108);
+    g.startPreparedRace();
+    g.getObstacleManager().nextSpawnZ = g.getBlessingManager().nextSpawnZ = -1e6;
+    const startedProtected = g.isPrasadShieldActive();
+    g.getBlessingManager().spawnBlessing('SEL_ROTI_SHIELD', 0, p.getZ());
+    g.update(1 / 120);
+    const initial = g.cachedPayload.shieldTimeLeft;
+    for (let i = 0; i < 959; i++) g.update(1 / 120);
+    const beforeExpiry = g.cachedPayload.shieldTimeLeft;
+    g.update(1 / 120);
+    return { startedProtected, charms: progression.getStarterShieldCount(), initial, beforeExpiry,
+      expired: g.cachedPayload.shieldTimeLeft, hearts: g.getRaceHearts(), grace: g.getShieldGraceTimer() };
+  });
+  assert.equal(raceTimer.startedProtected, false);
+  assert.equal(raceTimer.charms, 1);
+  assert.equal(raceTimer.initial, 8);
+  assert.ok(raceTimer.beforeExpiry > 0 && raceTimer.beforeExpiry <= 1 / 120 + 1e-9, JSON.stringify(raceTimer));
+  assert.equal(raceTimer.expired, 0);
+  assert.equal(raceTimer.hearts, 3);
+  assert.equal(raceTimer.grace, 0);
+  record('Friend Race pickup expires on the shared clock and leaves the solo charm stocked', raceTimer);
 
   await context.close();
 } finally {

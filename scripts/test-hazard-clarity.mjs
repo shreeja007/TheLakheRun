@@ -71,7 +71,7 @@ try {
       { type: 'GHAT_STEPS', action: 'JUMP', expectedCue: 'Cue_JUMP' },
       { type: 'BRIDGE_ROPE', action: 'SLIDE', expectedCue: 'Cue_SLIDE' },
       { type: 'PRAYER_FLAG_GALE', action: 'SLIDE', expectedCue: 'Cue_SLIDE' },
-      { type: 'PULU_KISI_CROSSING', action: 'DODGE', expectedCue: 'Cue_CROSSING' },
+      { type: 'PULU_KISI_CROSSING', action: 'DODGE', expectedCue: 'Cue_DODGE' },
     ];
 
     const verified = [];
@@ -780,6 +780,16 @@ try {
 
   record('CASE_K_RATH_ROPE_HEIGHT', caseKResults);
   results.caseK = caseKResults;
+
+  const chargeWarning = await page.evaluate(() => {
+    const { g, p, m } = window.prepareHazardTest();
+    m.activatePuluCharge(p.getZ() - 60, 0);
+    const charge = m.getActiveObstacles().find(o => o.puluMode === 'CHARGE');
+    for (let i = 0; i < 400 && charge.puluChargeState === 'SEARCH'; i++) g.update(1 / 60);
+    return g.getActiveSkillCallout()?.title;
+  });
+  assert.equal(chargeWarning, 'Dodge! Pulu Kisi charges');
+  record('CASE_L_PULU_CHARGE_WARNING', chargeWarning);
 
   writeFileSync(resolve(directory, 'results.json'), JSON.stringify({ checks, results, errors }, null, 2));
   console.log('ALL HAZARD CLARITY TESTS PASSED.');

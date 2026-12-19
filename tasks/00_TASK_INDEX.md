@@ -76,6 +76,9 @@
 | [T079](T079_MENU_UI_CLEANUP.md) | Menu cleanup outside play: clear minimal wording, max 2 theme fonts, clear button order (Home, How to play, Settings, Bazaar, Pause, Game Over); proposal + mockup first | Owner 2026-12-10 (D-031) | ACCEPTED by owner 2026-12-11 (D-035), released by T080 |
 | [T080](T080_GO_LIVE_MENU_RELEASE.md) | Release: fast-forward master to staging with the T079 menu redesign and verify the live site | Owner "lets push to live" 2026-12-11 (D-035) | DONE: live = af56556, verified; owner phone check 2026-12-11 (Android): good |
 | [T081](T081_GO_LIVE_ITEM6_RELEASE.md) | Release: fast-forward master to staging with T075 item 6 (slow-load rath stutter fix) and verify the live site | Owner "Yes, release it" 2026-12-11 (D-036) | DONE: live = d61816b, verified |
+| [T082](T082_SHIELD_TIMER_AND_RATE.md) | Sel Roti pickup lasts 8 s, solo charm lasts 15 s, fewer shield spawns, HUD countdown | Owner "Yes, build T082" 2026-12-19 | ACCEPTED (owner 2026-12-19); [implementation and verification](../reports/T082_RESULT.md) |
+| [T083](T083_PULU_KISI_BIGGER.md) | Pulu Kisi model 1.3x bigger (colliders unchanged), "Dodge! Pulu Kisi charges", crossing sign DODGE | Owner "make pulukisi bigger" 2026-12-19 | ACCEPTED (owner 2026-12-19); [implementation and verification](../reports/T083_RESULT.md) |
+| [T084](T084_RIVER_CURRENT_DIRECTION.md) | River current always sweeps Tuku downstream (screen right), from every lane | Owner 2026-12-19 | ACCEPTED (owner 2026-12-19); [implementation and verification](../reports/T084_RESULT.md) |
 
 ## Archived UI and art tickets
 

@@ -2339,8 +2339,15 @@ export class PlayerController {
 
   public setShieldActive(active: boolean): void {
     this.isShieldActive = active;
+    this.updateShieldAura(-1);
+  }
+
+  public updateShieldAura(warningElapsed: number): void {
     if (this.shieldRingEntity) {
-      this.shieldRingEntity.enabled = active;
+      // Keep the aura visible for most of each 400 ms cycle.
+      const flickerOff = this.shakeScale > 0 && !this.idleMotion.matches &&
+        warningElapsed >= 0 && warningElapsed % 0.4 >= 0.28;
+      this.shieldRingEntity.enabled = this.isShieldActive && !flickerOff;
     }
   }
 

@@ -15,6 +15,7 @@ import {
   Vec3,
 } from 'playcanvas';
 import { GameManager, GameTelemetryPayload } from './game/GameManager';
+import { BLESSING_TUNING } from './game/BlessingTuning';
 import { GameOverData, GameState } from './types';
 import { BIOME_CONFIGS } from './world/RoadView';
 import { ControlsTutorial } from './ui/ControlsTutorial';
@@ -167,6 +168,7 @@ document.getElementById('home-controls-hint')!.textContent = touchMenu
 const settingsPanel = new SettingsPanel((settings) => {
   game.applySettings(settings);
   document.body.classList.toggle('show-movement-buttons', settings.showOnScreenButtons);
+  document.body.classList.toggle('reduce-shake', settings.reduceShake);
 }, game.isVibrationSupported());
 const bazaarPanel = new BazaarPanel(game, (skinId) => {
   game.getPlayer().applyOutfitTheme(skinId);
@@ -248,6 +250,9 @@ const hudCoinsEl = document.getElementById('hud-coins-val');
 const hudCoinBadgeEl = document.getElementById('hud-coin-badge');
 const hudComboBadgeEl = document.getElementById('hud-combo-badge');
 const hudShieldBadgeEl = document.getElementById('hud-shield-badge');
+const hudShieldSecondsEl = document.getElementById('hud-shield-seconds');
+document.getElementById('guide-shield-seconds')!.textContent = String(BLESSING_TUNING.pickupShieldSeconds);
+document.getElementById('charm-shield-seconds')!.textContent = String(BLESSING_TUNING.starterShieldSeconds);
 const diagCoinsEl = document.getElementById('diag-coins-val');
 const diagBestCoinsEl = document.getElementById('diag-best-coins-val');
 const diagBiomeEl = document.getElementById('diag-biome-val');
@@ -588,12 +593,18 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
     }
   }
 
-  // Sel Roti shield badge
-  if (hudShieldBadgeEl) {
-    if (payload.isShieldActive) {
-      hudShieldBadgeEl.classList.remove('hidden');
-    } else {
-      hudShieldBadgeEl.classList.add('hidden');
+  // Sel Roti countdown, beside Sound during active play.
+  if (hudShieldBadgeEl && hudShieldSecondsEl) {
+    const showShield = state === 'RUNNING' && payload.isShieldActive;
+    hudShieldBadgeEl.classList.toggle('hidden', !showShield);
+    hudShieldBadgeEl.classList.toggle('is-expiring',
+      showShield && payload.shieldTimeLeft <= BLESSING_TUNING.shieldWarningSeconds + 1e-9);
+    if (showShield) {
+      const seconds = Math.max(1, Math.ceil(payload.shieldTimeLeft - 1e-9));
+      const label = `${seconds} s`;
+      if (hudShieldSecondsEl.textContent !== label) hudShieldSecondsEl.textContent = label;
+      hudShieldBadgeEl.style.setProperty('--shield-offset', String(1 - payload.shieldTimeLeft / payload.shieldDuration));
+      hudShieldBadgeEl.style.setProperty('--shield-step-offset', String(1 - seconds / payload.shieldDuration));
     }
   }
 

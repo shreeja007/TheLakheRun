@@ -1,0 +1,120 @@
+{
+  "timestamp": "2026-12-19T15:50:13.745Z",
+  "checks": [
+    {
+      "name": "Tuku looks back on an edge bump and cheers, and both reactions end on their own",
+      "details": "passed"
+    },
+    {
+      "name": "Lakhey does three hops (three landing stomps) at the torana milestone",
+      "details": "passed"
+    },
+    {
+      "name": "Pulu Kisi charge locks onto Tuku's lane, warns, and a lane change dodges it for a bonus",
+      "details": "passed"
+    },
+    {
+      "name": "Staying in the charge lane flings Tuku clear in a cartoon arc; Lakhey does not scoop; the run ends",
+      "details": "passed"
+    },
+    {
+      "name": "Charges: 80 in 1672 rows over 8 seeds; crossings 4.2 % of street rows",
+      "details": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\"]"
+    },
+    {
+      "name": "Spectators turn to watch Tuku as he passes",
+      "details": "passed"
+    },
+    {
+      "name": "Tuku red hit flash decays during CAUGHT",
+      "details": "passed"
+    },
+    {
+      "name": "Centre-lane Pulu charge clears only its own lane and fires smash feedback once",
+      "details": "passed"
+    },
+    {
+      "name": "CHARGE GLB scales uniformly, meets the road, animates and keeps its collider",
+      "details": {
+        "scaled": {
+          "size": [
+            1.6582315173838116,
+            2.2063204662357627,
+            3.5383427503748024
+          ],
+          "ground": -0.01478784922400389
+        },
+        "original": {
+          "size": [
+            1.2755627758013817,
+            1.6971696169666635,
+            2.721803937649149
+          ],
+          "ground": -0.011375267595352234
+        },
+        "collider": [
+          1.8,
+          3.2,
+          2
+        ],
+        "beforeStep": -4.1561480053112465,
+        "afterStep": -8.15807884369943,
+        "pivotY": 0
+      }
+    },
+    {
+      "name": "CHARGE still catches Tuku at jump apex",
+      "details": {
+        "feetY": 1.5989877793959808,
+        "state": "CAUGHT",
+        "puluHit": true
+      }
+    },
+    {
+      "name": "CROSS GLB scales uniformly, meets the road, animates and keeps its collider",
+      "details": {
+        "scaled": {
+          "size": [
+            3.4883147036408992,
+            2.1644623453483507,
+            1.7506353173880456
+          ],
+          "ground": -0.0014642491893557263
+        },
+        "original": {
+          "size": [
+            2.683319234246751,
+            1.6649710716800437,
+            1.3466426111281038
+          ],
+          "ground": -0.0011263181029672609
+        },
+        "collider": [
+          2.1000000000000005,
+          1.85,
+          1.2999999999999972
+        ],
+        "beforeStep": -37.5064124845862,
+        "afterStep": 4.842711326977355,
+        "pivotY": 0
+      }
+    },
+    {
+      "name": "CROSS still catches Tuku at jump apex",
+      "details": {
+        "feetY": 1.5989877793959808,
+        "state": "CAUGHT",
+        "puluHit": true
+      }
+    },
+    {
+      "name": "Moving to the adjacent lane lets Tuku pass the crossing",
+      "details": {
+        "state": "RUNNING",
+        "x": 2,
+        "beyondCrossing": true
+      }
+    }
+  ],
+  "errors": []
+}

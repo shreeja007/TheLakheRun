@@ -150,7 +150,7 @@ try {
         await page.evaluate(() => window.__game.notifyTelemetry());
         await page.evaluate(() => window.__game.retry()); await settle(page);
         await pickup(page, 'SEL_ROTI_SHIELD');
-        assert.match(await text(page), /Sel Roti.*Blocks one crash/);
+        assert.match(await text(page), /Sel Roti.*Blocks one crash for 8\ss/);
         assert.equal(await page.locator('#first-minute-hint').isVisible(), false);
         await shot(page, 'shield');
         record('F real food pickups / G multiplier once across retries', offering);
@@ -162,6 +162,7 @@ try {
         await page.click('#tutorial-next');
         assert.equal(await page.locator('#tutorial-progress').innerText(), 'How to play · 6 of 6');
         assert.equal(await page.locator('#tutorial-title').innerText(), 'On the street');
+        assert.match(await page.locator('#guide-shield-seconds').locator('..').innerText(), /Blocks one crash for 8 seconds/);
         assert.equal(await page.locator('#tutorial-pad').isVisible(), false);
         await page.click('#tutorial-next');
         assert.equal(await page.locator('#controls-tutorial').evaluate(el => el.open), false);

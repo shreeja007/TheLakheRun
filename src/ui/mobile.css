@@ -80,7 +80,6 @@ body[data-game-state="RUNNING"] .coin-badge {
   grid-column: 2; grid-row: 1;
   background: rgba(245, 158, 11, 0.20); border-color: rgba(251, 191, 36, 0.65); color: #fde047;
 }
-body[data-game-state="RUNNING"] .shield-badge { grid-column: 1 / -1; width: fit-content; }
 body[data-game-state="RUNNING"] .guardian-bar {
   width: 100%; min-height: 22px; padding: 3px 6px; font-size: 10px; gap: 5px; box-shadow: none;
   background: rgba(13, 21, 38, 0.86); border: 1px solid rgba(248, 113, 113, 0.35);
@@ -99,7 +98,35 @@ body[data-game-state="RUNNING"] .multiplier-pill.multiplier-pop { transform: non
 body[data-game-state="RUNNING"] .multiplier-pill.tier-4 { animation: none; }
 body[data-game-state="RUNNING"] .controls-overlay { gap: 5px; }
 body[data-game-state="RUNNING"] .ctrl-btn { min-height: 44px; }
-body[data-game-state="RUNNING"] .top-right-bar { gap: 0; }
+.top-right-bar { position: relative; }
+.shield-timer {
+  position: absolute; top: calc(100% + var(--space-8)); right: 0;
+  display: flex; align-items: center; justify-content: center; gap: var(--space-4);
+  width: 80px; height: 30px; box-sizing: border-box;
+  color: var(--cream); background: var(--wood);
+  border: 1px solid var(--wood-line); border-radius: var(--round-radius);
+  font: 800 20px/26px var(--menu-font); font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.shield-timer-track { stroke: var(--wood-soft); }
+.shield-timer-ring {
+  stroke: var(--marigold);
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--shield-step-offset, 0);
+}
+.shield-timer.is-expiring { border-color: var(--cream); }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .shield-timer-ring {
+    stroke-dashoffset: var(--shield-offset, 0);
+  }
+  body:not(.reduce-shake) .shield-timer.is-expiring .shield-timer-ring {
+    animation: shield-expiring 0.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes shield-expiring {
+  from { opacity: 1; }
+  to { opacity: 0.4; }
+}
 body[data-game-state="RUNNING"] #btn-audio-toggle { width: 44px; padding: 6px; justify-content: center; }
 body[data-game-state="RUNNING"] .action-row { gap: 6px; }
 
@@ -118,7 +145,6 @@ body[data-game-state="RUNNING"] .action-row { gap: 6px; }
   body[data-game-state="RUNNING"] .score-container { width: min(204px, 64%); max-width: 64%; gap: 3px; }
   body[data-game-state="RUNNING"] .score-board { padding: 4px 8px; gap: 2px 6px; }
   body[data-game-state="RUNNING"] .score-number { font-size: 19px; min-width: 6ch; }
-  body[data-game-state="RUNNING"] .shield-badge { font-size: 9px; padding: 1px 5px; }
   body[data-game-state="RUNNING"] .guardian-bar { max-width: 100%; width: 100%; min-height: 19px; padding: 2px 6px; font-size: 9px; gap: 4px; }
   body[data-game-state="RUNNING"] .guardian-bar .proximity-track { width: auto; flex: 1; }
   body[data-game-state="RUNNING"] .multiplier-pill { left: calc(100% + 5px); padding: 3px 5px; }
