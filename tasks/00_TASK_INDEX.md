@@ -79,6 +79,7 @@
 | [T082](T082_SHIELD_TIMER_AND_RATE.md) | Sel Roti pickup lasts 8 s, solo charm lasts 15 s, fewer shield spawns, HUD countdown | Owner "Yes, build T082" 2026-12-19 | ACCEPTED (owner 2026-12-19); [implementation and verification](../reports/T082_RESULT.md) |
 | [T083](T083_PULU_KISI_BIGGER.md) | Pulu Kisi model 1.3x bigger (colliders unchanged), "Dodge! Pulu Kisi charges", crossing sign DODGE | Owner "make pulukisi bigger" 2026-12-19 | ACCEPTED (owner 2026-12-19); [implementation and verification](../reports/T083_RESULT.md) |
 | [T084](T084_RIVER_CURRENT_DIRECTION.md) | River current always sweeps Tuku downstream (screen right), from every lane | Owner 2026-12-19 | ACCEPTED (owner 2026-12-19); [implementation and verification](../reports/T084_RESULT.md) |
+| [T085](T085_GO_LIVE_T082_T084_RELEASE.md) | Release T082-T084 to the live site (master fast-forward) | Owner "push this to master" 2026-12-19 (D-041) | IN PROGRESS |
 
 ## Archived UI and art tickets
 
