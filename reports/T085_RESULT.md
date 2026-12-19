@@ -21,6 +21,7 @@ T082 (shield 8 s + fewer shields + countdown under Sound), T083 (bigger Pulu Kis
 - **Claude desktop app's built-in browser, live URL:** new JS loaded; How to play says "Blocks one crash for 8 seconds"; Play -> RUNNING, distance counting.
   Console: the expected `/race/health` 404 and "unknown error when fetching the script" = the known app-browser-only offline-copy failure (T081); live `sw.js` itself is fine.
 - Code checks for this build were done in T082-T084: tsc + build OK, 24/24 suites (hazard-clarity + escape pass alone).
+- Correction (after release): the usual set is 25 checks; `scripts/capture-anime-look.mjs` had been skipped. Run after release on the same build: PASS (44 records, 0 errors) = **25/25**.
 
 ## Not tested
 Real phone (Android/iPhone/Safari) on the live site; real players after release. Players with the old offline copy get the new version after a reload.
