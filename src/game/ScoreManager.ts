@@ -7,6 +7,8 @@ export class ScoreManager {
   private inMemoryBestTotalScore = 0;
   private currentCoins = 0;
   private storageSupported = false;
+  private storageProbePending: boolean;
+  private readonly isPractice: () => boolean;
 
   // Combo Multiplier & Skill Bonus System
   private multiplier = 1;
@@ -16,8 +18,10 @@ export class ScoreManager {
   private bonusScore = 0;
   private recordCelebratedInRun = false;
 
-  constructor() {
-    this.checkStorageSupport();
+  constructor(isPractice: () => boolean = () => false) {
+    this.isPractice = isPractice;
+    this.storageProbePending = isPractice();
+    if (!this.storageProbePending) this.checkStorageSupport();
     this.loadBest();
   }
 
@@ -34,7 +38,7 @@ export class ScoreManager {
   }
 
   private loadBest(): void {
-    if (this.storageSupported) {
+    if (this.storageSupported || this.storageProbePending) {
       try {
         const savedDist = window.localStorage.getItem(ScoreManager.STORAGE_KEY);
         if (savedDist !== null) {
@@ -137,6 +141,7 @@ export class ScoreManager {
   }
 
   public checkInRunRecord(distance: number): { isNewRecord: boolean; firstTimeThisRun: boolean } {
+    if (this.isPractice()) return { isNewRecord: false, firstTimeThisRun: false };
     if (distance > this.inMemoryBest && this.inMemoryBest >= 10.0) {
       if (!this.recordCelebratedInRun) {
         this.recordCelebratedInRun = true;
@@ -165,7 +170,12 @@ export class ScoreManager {
     bestTotalScore: number;
     bonusScore: number;
   } {
-    const isNewRecord = score > this.inMemoryBest;
+    const practice = this.isPractice();
+    if (!practice && this.storageProbePending) {
+      this.storageProbePending = false;
+      this.checkStorageSupport();
+    }
+    const isNewRecord = !practice && score > this.inMemoryBest;
     if (isNewRecord) {
       this.inMemoryBest = score;
       if (this.storageSupported) {
@@ -179,7 +189,7 @@ export class ScoreManager {
 
     const totalScore = this.getTotalScore(score);
     const bonusScore = this.bonusScore;
-    const isNewTotalScoreRecord = totalScore > this.inMemoryBestTotalScore;
+    const isNewTotalScoreRecord = !practice && totalScore > this.inMemoryBestTotalScore;
     if (isNewTotalScoreRecord) {
       this.inMemoryBestTotalScore = totalScore;
       if (this.storageSupported) {
@@ -191,7 +201,7 @@ export class ScoreManager {
       }
     }
 
-    const isNewCoinRecord = this.currentCoins > this.inMemoryBestCoins;
+    const isNewCoinRecord = !practice && this.currentCoins > this.inMemoryBestCoins;
     if (isNewCoinRecord) {
       this.inMemoryBestCoins = this.currentCoins;
       if (this.storageSupported) {
@@ -216,6 +226,7 @@ export class ScoreManager {
   }
 
   public clearBest(): void {
+    if (this.isPractice()) return;
     this.inMemoryBest = 0;
     this.inMemoryBestCoins = 0;
     this.inMemoryBestTotalScore = 0;

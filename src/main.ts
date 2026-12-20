@@ -15,6 +15,7 @@ import {
   Vec3,
 } from 'playcanvas';
 import { GameManager, GameTelemetryPayload } from './game/GameManager';
+import { lapAt, parsePracticeStart } from './game/Laps';
 import { BLESSING_TUNING } from './game/BlessingTuning';
 import { GameOverData, GameState } from './types';
 import { BIOME_CONFIGS } from './world/RoadView';
@@ -30,7 +31,9 @@ import { ANIME_LOOK, initAnimeLook } from './fx/AnimeLook';
 import { AnimeScreenFx } from './fx/AnimeScreenFx';
 import './ui/mobile.css';
 
-const debugHud = new URLSearchParams(location.search).get('debug') === '1';
+const searchParams = new URLSearchParams(location.search);
+const debugHud = searchParams.get('debug') === '1';
+const practiceStart = parsePracticeStart(searchParams.get('start'));
 document.documentElement.classList.toggle('debug-hud', debugHud);
 
 // Canvas
@@ -156,7 +159,7 @@ const targetSunColorScratch = new Color();
 const targetAmbientColorScratch = new Color();
 
 // Game Manager
-const game = new GameManager(app, camera, canvas);
+const game = new GameManager(app, camera, canvas, practiceStart);
 const tutorial = new ControlsTutorial(game);
 const homeScreen = new HomeScreen();
 const runFeedback = new RunFeedback();
@@ -169,7 +172,7 @@ const settingsPanel = new SettingsPanel((settings) => {
   game.applySettings(settings);
   document.body.classList.toggle('show-movement-buttons', settings.showOnScreenButtons);
   document.body.classList.toggle('reduce-shake', settings.reduceShake);
-}, game.isVibrationSupported());
+}, game.isVibrationSupported(), () => game.isPracticeRun());
 const bazaarPanel = new BazaarPanel(game, (skinId) => {
   game.getPlayer().applyOutfitTheme(skinId);
 });
@@ -245,6 +248,7 @@ const guardianStatusEl = document.getElementById('guardian-status-val');
 const proximityFillEl = document.getElementById('proximity-fill');
 const guardianMeterValEl = document.getElementById('guardian-meter-val');
 const hudScoreEl = document.getElementById('hud-score-val');
+const hudPracticeEl = document.getElementById('hud-practice');
 const hudBestEl = document.getElementById('hud-best-val');
 const hudCoinsEl = document.getElementById('hud-coins-val');
 const hudCoinBadgeEl = document.getElementById('hud-coin-badge');
@@ -393,6 +397,8 @@ btnAudioToggle?.addEventListener('click', (e) => {
 });
 
 const gameOverModal = document.getElementById('gameover-modal');
+const modalLapRankEl = document.getElementById('modal-lap-rank');
+const modalPracticeEl = document.getElementById('modal-practice');
 const gameOverCauseEl = document.getElementById('gameover-cause');
 const newRecordBadge = document.getElementById('new-record-badge');
 const modalDistanceEl = document.getElementById('modal-distance-val');
@@ -645,7 +651,7 @@ game.onTelemetry((payload: GameTelemetryPayload) => {
 
   const dare = game.getTeaseChallengeState().state === 'CHALLENGE_ACTIVE';
   runFeedback.update(payload, dare);
-  firstMinuteHints.update(payload, dare);
+  firstMinuteHints.update(payload, dare, game.isPracticeRun());
   if (payload.runId !== decorationRunId) {
     clearDecorations();
     lastSpeedTier = Math.floor(payload.currentSpeed / 2);
@@ -828,6 +834,12 @@ function getGameOverCopy(data: GameOverData): { title: string; cause: string; ti
 // Game Over Event — Triggered when the catch animation concludes
 game.onGameOver((data: GameOverData) => {
   const scoreOnlyRecord = data.isNewTotalScoreRecord && !data.isNewRecord;
+  const showLapRank = !friendRace.isActive() && lapAt(data.finalDistance) > 0;
+  if (modalLapRankEl) {
+    modalLapRankEl.textContent = showLapRank ? game.getProgression().getSoloRankTitle(data.finalDistance) : '';
+    modalLapRankEl.classList.toggle('hidden', !showLapRank);
+  }
+  modalPracticeEl?.classList.toggle('hidden', !game.isPracticeRun());
   if (modalDistanceEl) modalDistanceEl.textContent = formatFinalDistance(data.finalDistance);
   if (modalTotalScoreEl) modalTotalScoreEl.textContent = String(data.totalScore);
   if (modalCoinsEl) modalCoinsEl.textContent = `+${data.coins}`;
@@ -859,6 +871,7 @@ game.onGameOver((data: GameOverData) => {
 
 game.onStateChange((state: GameState) => {
   document.body.dataset.gameState = state;
+  hudPracticeEl?.classList.toggle('hidden', state !== 'RUNNING' || !game.isPracticeRun());
   pausePanel?.classList.toggle('hidden', state !== 'PAUSED');
   if (state === 'PAUSED') renderMissionStrip(document.getElementById('pause-missions-row'));
   settingsButton?.classList.toggle('hidden', state === 'RUNNING' || state === 'CAUGHT');

@@ -17,8 +17,14 @@ import { Haptics } from './Haptics';
 import { GameSettings } from './Settings';
 import { BestMarker } from '../world/BestMarker';
 import { ProgressionManager } from './ProgressionManager';
+import { LAP_BONUS_POINTS, lapAt } from './Laps';
 
 const LANE_NAMES: Record<LaneIndex, string> = { [-1]: 'LEFT', 0: 'CENTER', 1: 'RIGHT' };
+const SOLO_MILESTONES = [
+  [2000, 60, '👑 2,000m GUARDIAN LEGEND!'],
+  [1120, 35, '🏛️ 1,120m TORANA MASTER!'],
+  [420, 15, '🏮 420m VALLEY LOOP · NIGHTFALL!'],
+] as const;
 const SAFETY_CALLOUT_TYPES = new Set<SkillCalloutType>([
   'LAKHEY_DOMAIN_ENTER',
   'RATH_APPROACH',
@@ -87,10 +93,13 @@ export class GameManager {
   private input: InputManager;
   private sound: SoundManager;
   private fx: ParticleFxManager;
+  private tukuFootstep = false;
+  private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   private haptics = new Haptics();
   private bestMarker: BestMarker;
   private progression: ProgressionManager;
   private lastSoloMilestone = 0;
+  private lastLap = 0;
 
   private activeSkillCallout?: SkillCalloutEvent;
   private pendingSafetyCallout?: SkillCalloutEvent;
@@ -159,24 +168,27 @@ export class GameManager {
   private onGameOverCb?: (data: GameOverData) => void;
   private actionGuard?: (action: InputAction) => boolean;
 
-  constructor(app: Application, camera: Entity, canvas: HTMLElement) {
+  constructor(app: Application, camera: Entity, canvas: HTMLElement, private readonly practiceStart?: number) {
     this.road = new RoadView(app);
     this.obstacleManager = new ObstacleManager(app);
     this.collectibleManager = new CollectibleManager(app);
     this.blessingManager = new BlessingManager(app);
-    this.scoreManager = new ScoreManager();
+    this.scoreManager = new ScoreManager(() => this.isPracticeRun());
     this.guardian = new GuardianController(app);
     this.player = new PlayerController(app, camera);
     this.input = new InputManager(canvas);
     this.sound = new SoundManager();
     this.fx = new ParticleFxManager(app);
     this.bestMarker = new BestMarker(app, camera, document.getElementById('overlay'));
-    this.progression = new ProgressionManager();
+    this.progression = new ProgressionManager(() => this.isPracticeRun());
     this.player.applyOutfitTheme(this.progression.getEquippedSkin());
 
     // Hook athletic player footsteps, landings, jumps, slides, and dodge skids
     this.player.onFootstep(() => {
-      if (this.state === 'RUNNING') this.sound.playFootstep();
+      if (this.state === 'RUNNING') {
+        this.sound.playFootstep();
+        this.tukuFootstep = true;
+      }
     });
     this.player.onLanding((x: number, y: number, z: number) => {
       if (this.state === 'RUNNING') {
@@ -378,6 +390,7 @@ export class GameManager {
         this.sound.unlock();
         this.activateRunStartPerks();
         this.player.startIntroPan();
+        this.positionPracticeRunner();
         this.sound.playIntroFlourish();
         this.sound.startMusic();
         this.setState('RUNNING');
@@ -491,6 +504,7 @@ export class GameManager {
   }
 
   public update(dt: number): void {
+    if (this.state === 'RUNNING') this.fx.tukuStepRipples.sampleFrame(dt);
     if (!this.raceMode) { this.step(dt); return; }
     if (this.state === 'READY' || this.state === 'PAUSED') return;
     // Race physics and spawn timing use the same 120 Hz clock on every display.
@@ -574,6 +588,7 @@ export class GameManager {
     // Player & road progression
     const guardianDist = this.guardian.getFollowDistance();
     const previousPlayerZ = this.player.getZ();
+    this.tukuFootstep = false;
     this.player.update(effectiveDt, isRunning, guardianDist);
     this.road.update(this.player.getZ(), effectiveDt);
     this.bestMarker.update(this.scoreManager.getBest(), this.player.getTelemetry().distance,
@@ -658,14 +673,15 @@ export class GameManager {
       const curBiomeInfo = this.road.getCurrentBiome(currentDist);
       const biomeIdx = curBiomeInfo.type === 'DURBAR_ALLEY' ? 0 : curBiomeInfo.type === 'RIVER_CAUSEWAY' ? 1 : 2;
       const cycleIdx = Math.floor(currentDist / RoadView.TOTAL_CYCLE_LENGTH);
-      this.road.setAtmosphereCycle(cycleIdx);
+      const inDomainNow = GameManager.isLakheyDomainDistance(currentDist);
+      const lap = this.raceMode ? 0 : lapAt(currentDist);
+      this.road.setAtmosphereCycle(cycleIdx, inDomainNow ? 0 : lap);
       if (curBiomeInfo.type !== this.lastBiomeType) {
         this.lastBiomeType = curBiomeInfo.type;
         this.sound.playBiomeEntryFlourish(curBiomeInfo.type);
       }
 
       // 1–2. Difficulty curve: speed with strategic tease speed burst & Domain frenzy
-      const inDomainNow = GameManager.isLakheyDomainDistance(currentDist);
       const baseSpeed = runSpeedAt(currentDist);
       const isBoosted = this.teaseChallengeState === 'BURST_ACTIVE';
       if (this.rathSurgeTimer > 0) {
@@ -959,6 +975,7 @@ export class GameManager {
         if (currentDist >= GameManager.RACE_DISTANCE && !this.hasCrossedFinish) {
           this.hasCrossedFinish = true;
           this.isRaceFinishedState = true;
+          this.fx.tukuStepRipples.clear();
           this.finishCrossingTime = Math.round(this.raceClock * 1000); // ms since the race started
           this.fx.emitCaughtCelebration(this.player.getX(), 1.5, this.player.getZ());
           this.sound.playHighScoreCelebration();
@@ -992,6 +1009,7 @@ export class GameManager {
 
       // Phase 4: Torana Gateway Arch Milestone Celebrations (140m, 280m, 420m, etc.)
       const milestoneIndex = Math.floor(currentDist / RoadView.BIOME_LENGTH);
+      let lapCallout: SkillCalloutEvent | undefined;
       if (milestoneIndex > this.lastMilestoneIndex && milestoneIndex >= 1) {
         this.lastMilestoneIndex = milestoneIndex;
         const milestoneMeters = milestoneIndex * RoadView.BIOME_LENGTH;
@@ -1016,7 +1034,19 @@ export class GameManager {
         const currentMult = this.scoreManager.getMultiplier();
 
         // 6. Celebratory Torana Milestone Callout Event
-        if (!this.finalStretchTriggered) {
+        if (lap > this.lastLap) {
+          this.lastLap = lap;
+          const points = this.scoreManager.addSkillBonus(LAP_BONUS_POINTS);
+          lapCallout = {
+            type: 'MILESTONE_CLEARED',
+            title: `LAP ${lap}`,
+            subtitle: this.progression.getSoloRankTitle(currentDist),
+            points,
+            multiplier: this.scoreManager.getMultiplier(),
+            timestamp: performance.now(),
+            lap,
+          };
+        } else if (!this.finalStretchTriggered) {
           this.setSkillCallout({
             type: 'MILESTONE_CLEARED',
             title: `⛩️ ${milestoneMeters}m TORANA CLEARED!`,
@@ -1034,11 +1064,7 @@ export class GameManager {
 
       // Solo Stage Milestones & Ranks (420m Valley Loop, 1120m Torana Master, 2000m Guardian Legend)
       if (!this.raceMode) {
-        for (const [meters, bonusCoins, title] of [
-          [2000, 60, '👑 2,000m GUARDIAN LEGEND!'],
-          [1120, 35, '🏛️ 1,120m TORANA MASTER!'],
-          [420, 15, '🏮 420m VALLEY LOOP · NIGHTFALL!'],
-        ] as const) {
+        for (const [meters, bonusCoins, title] of SOLO_MILESTONES) {
           if (currentDist >= meters && this.lastSoloMilestone < meters) {
             this.lastSoloMilestone = meters;
             this.progression.awardCoins(bonusCoins);
@@ -1331,6 +1357,17 @@ export class GameManager {
           });
         }
       }
+      if (lapCallout && this.state === 'RUNNING') this.activeSkillCallout = lapCallout;
+
+      // Resolve the local footstep after crossing and collision checks for this frame.
+      if (this.tukuFootstep && this.state === 'RUNNING' && !this.hasCrossedFinish) {
+        const z = this.player.getZ();
+        const dodgeHop = this.player.isDodge() && this.player.getDodgeVariant() === 1;
+        const onRoad = !this.reducedMotion.matches && !dodgeHop && hit?.obstacleType !== 'RIVER_GAP' &&
+          !this.obstacleManager.isRiverOrBridgeSurface(z);
+        const place = inDomainNow ? 'LAKHEY_DOMAIN' : curBiomeInfo.type;
+        this.fx.tukuStepRipples.onFootstep(this.player.getX(), z, onRoad ? place : null);
+      }
     }
 
     this.notifyTelemetry();
@@ -1473,7 +1510,7 @@ export class GameManager {
     }
     if (puluMode === 'CHARGE') this.hasTriggeredChargeClash = true;
     try {
-      if (typeof localStorage !== 'undefined') {
+      if (!this.isPracticeRun() && typeof localStorage !== 'undefined') {
         localStorage.setItem('lakhey-run.puluClashIdx', String((idx + 1) % styles.length));
       }
     } catch {
@@ -1708,6 +1745,7 @@ export class GameManager {
     this.finalStretchTriggered = false;
     this.sound.unlock();
     this.activateRunStartPerks();
+    this.positionPracticeRunner();
     this.sound.playIntroFlourish();
     this.sound.startMusic();
     this.setState('RUNNING');
@@ -1722,6 +1760,7 @@ export class GameManager {
     this.road.setAtmosphereCycle(0);
     this.sound.setMusicContext(0, false);
     this.lastSoloMilestone = 0;
+    this.lastLap = 0;
     this.fx.reset();
     this.player.reset();
     this.road.reset();
@@ -1863,6 +1902,7 @@ export class GameManager {
   public setState(newState: GameState): void {
     const changed = this.state !== newState;
     this.state = newState;
+    if (changed && newState !== 'RUNNING') this.fx.tukuStepRipples.clear();
     if (changed && newState !== 'RUNNING') this.player.updateShieldAura(-1);
     this.obstacleManager.getRunwayRathManager().setModelAttachmentDeferred(newState === 'RUNNING');
     if (changed) this.onStateChangeCb?.(newState);
@@ -1870,6 +1910,10 @@ export class GameManager {
 
   public getState(): GameState {
     return this.state;
+  }
+
+  public isPracticeRun(): boolean {
+    return this.practiceStart !== undefined && !this.raceMode;
   }
 
   public getTeaseChallengeState(): { state: 'IDLE' | 'CHALLENGE_ACTIVE' | 'BURST_ACTIVE' | 'COOLDOWN'; timer: number } {
@@ -1947,12 +1991,34 @@ export class GameManager {
   private activateRunStartPerks(): void {
     this.progression.startRun();
     this.lastSoloMilestone = 0;
+    this.lastLap = 0;
     this.road.setAtmosphereCycle(0);
     this.sound.setMusicContext(0, false);
     this.player.applyOutfitTheme(this.progression.getEquippedSkin());
     if (!this.raceMode && this.progression.consumeStarterShield()) {
       this.activatePrasadShield(BLESSING_TUNING.starterShieldSeconds);
     }
+  }
+
+  private positionPracticeRunner(): void {
+    const distance = this.practiceStart;
+    if (this.raceMode || distance === undefined || distance === 0) return;
+    const z = -distance;
+    this.player.teleportZ(z);
+    this.guardian.reset(z);
+    this.road.reset(distance);
+    this.road.update(z, 0);
+    this.obstacleManager.reset(undefined, distance);
+    this.collectibleManager.reset(this.lastResetSeed !== undefined ? this.lastResetSeed + 46 : undefined, distance);
+    this.blessingManager.reset(this.lastResetSeed !== undefined ? this.lastResetSeed + 82 : undefined, distance);
+
+    const inDomain = GameManager.isLakheyDomainDistance(distance);
+    this.lastBiomeType = this.road.getCurrentBiome(distance).type;
+    this.lastMilestoneIndex = Math.floor(distance / RoadView.BIOME_LENGTH);
+    this.lastSoloMilestone = SOLO_MILESTONES.find(([meters]) => distance >= meters)?.[0] ?? 0;
+    this.lastLap = lapAt(distance);
+    this.road.setAtmosphereCycle(Math.floor(distance / RoadView.TOTAL_CYCLE_LENGTH), inDomain ? 0 : this.lastLap);
+    this.player.setSpeed(runSpeedAt(distance));
   }
 
   public getProgression(): ProgressionManager {
@@ -2092,6 +2158,10 @@ export class GameManager {
       const deliveredCallout = this.cachedPayload.activeCallout;
       this.onTelemetryCb(this.cachedPayload);
       if (this.pendingSafetyCallout === deliveredCallout) this.pendingSafetyCallout = undefined;
+      else if (deliveredCallout?.lap && this.pendingSafetyCallout) {
+        // A warning from the lap frame still gets the next HUD update.
+        this.activeSkillCallout = this.pendingSafetyCallout;
+      }
     }
   }
 

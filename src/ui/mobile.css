@@ -63,6 +63,7 @@ body[data-lakhey-domain="active"]::after {
 
 /* A compact, readable running HUD; full best-score details remain in menus/results. */
 body[data-game-state="RUNNING"] .best-badge { display: none; }
+body[data-game-state="RUNNING"] #hud-practice:not(.hidden) { display: block; grid-column: 1 / -1; }
 body[data-game-state="RUNNING"] .score-container { width: min(260px, 60%); max-width: 60%; gap: 4px; }
 body[data-game-state="RUNNING"] .score-board {
   display: grid; grid-template-columns: minmax(8ch, max-content) max-content;

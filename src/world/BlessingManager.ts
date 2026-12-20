@@ -246,7 +246,7 @@ export class BlessingManager {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
-  public reset(seed = 108): void {
+  public reset(seed = 108, startDistance = 0): void {
     this.currentPrngState = seed;
     for (const item of this.pool) {
       item.active = false;
@@ -255,7 +255,9 @@ export class BlessingManager {
       item.shadowEntity.enabled = false;
     }
     this.activeBlessings = [];
-    this.nextSpawnZ = -BLESSING_TUNING.firstSlotDistance;
+    const { firstSlotDistance, slotSpacing } = BLESSING_TUNING;
+    const skippedSlots = Math.max(0, Math.ceil((startDistance - firstSlotDistance) / slotSpacing));
+    this.nextSpawnZ = -(firstSlotDistance + skippedSlots * slotSpacing);
   }
 
   public update(

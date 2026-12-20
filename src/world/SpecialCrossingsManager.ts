@@ -47,6 +47,7 @@ export class SpecialCrossingsManager {
 
   // 1. Rare Rushing River Surge state
   private riverEntity!: Entity;
+  private static readonly RIVER_CHANNEL_LENGTH = 2.5;
   private riverFoamStrips: { entity: Entity; baseZ: number; speed: number; offset: number }[] = [];
   private riverActive = false;
   private riverZ = 0;
@@ -57,6 +58,7 @@ export class SpecialCrossingsManager {
 
   // 2. Single-Lane Suspension Bridge state
   public static readonly BRIDGE_LENGTH = 30.0;
+  private static readonly BRIDGE_DECK_OVERHANG = 0.3;
   private bridgeEntity!: Entity;
   private bridgeDeckGroup!: Entity;
   private bridgeFoamStrips: { entity: Entity; baseX: number; baseZ: number; speed: number; offset: number }[] = [];
@@ -136,7 +138,7 @@ export class SpecialCrossingsManager {
     // Wide roaring glacier-turquoise river sheet spilling across the entire 3-lane causeway
     const riverBody = new Entity('RiverChannel');
     riverBody.addComponent('render', { type: 'box' });
-    riverBody.setLocalScale(9.2, 0.08, 2.5);
+    riverBody.setLocalScale(9.2, 0.08, SpecialCrossingsManager.RIVER_CHANNEL_LENGTH);
     riverBody.setLocalPosition(0, 0.05, 0);
     if (riverBody.render) riverBody.render.material = this.waterMat;
     staticParts.addChild(riverBody);
@@ -224,7 +226,7 @@ export class SpecialCrossingsManager {
     // Main timber boardwalk planks over the single safe lane (width = 2.02m)
     const mainPlank = new Entity('BridgeMainDeck');
     mainPlank.addComponent('render', { type: 'box' });
-    mainPlank.setLocalScale(2.02, 0.14, L + 0.6);
+    mainPlank.setLocalScale(2.02, 0.14, L + 2 * SpecialCrossingsManager.BRIDGE_DECK_OVERHANG);
     mainPlank.setLocalPosition(0, 0.085, -L / 2);
     if (mainPlank.render) mainPlank.render.material = this.timberMat;
     deckStatic.addChild(mainPlank);
@@ -361,6 +363,12 @@ export class SpecialCrossingsManager {
 
   public getLastBridgeCycle(): number {
     return this.lastBridgeCycle;
+  }
+
+  public isRiverOrBridgeSurface(z: number): boolean {
+    const overhang = SpecialCrossingsManager.BRIDGE_DECK_OVERHANG;
+    return (this.riverActive && Math.abs(z - this.riverZ) <= SpecialCrossingsManager.RIVER_CHANNEL_LENGTH / 2) ||
+      (this.bridgeActive && z <= this.bridgeStartZ + overhang && z >= this.bridgeEndZ - overhang);
   }
 
   public overlapsZ(z: number, margin = 7.0): boolean {

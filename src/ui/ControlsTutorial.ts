@@ -91,7 +91,7 @@ export class ControlsTutorial {
       this.practice(action);
       return false;
     }
-    if (!this.seen && this.game.getState() === 'READY' &&
+    if (!this.seen && !this.game.isPracticeRun() && this.game.getState() === 'READY' &&
         ['START', 'LEFT', 'RIGHT', 'JUMP', 'SLIDE', 'RETRY'].includes(action)) {
       this.open(true);
       return false;
@@ -161,8 +161,10 @@ export class ControlsTutorial {
   }
 
   private finish(): void {
-    this.seen = true;
-    try { localStorage.setItem(STORAGE_KEY, 'seen'); } catch { /* Do not block play. */ }
+    if (!this.game.isPracticeRun()) {
+      this.seen = true;
+      try { localStorage.setItem(STORAGE_KEY, 'seen'); } catch { /* Do not block play. */ }
+    }
     this.dialog.close();
     if (this.startAfter) {
       this.game.triggerAction('START', 'Controls tutorial completed or skipped');

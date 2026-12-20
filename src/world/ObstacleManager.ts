@@ -220,6 +220,10 @@ export class ObstacleManager {
     return this.specialCrossings.getBridgeStatus(playerZ);
   }
 
+  public isRiverOrBridgeSurface(z: number): boolean {
+    return this.specialCrossings.isRiverOrBridgeSurface(z);
+  }
+
   public getActiveBridgeFootprint(): { startZ: number; endZ: number; bridgeLane: LaneIndex } | null {
     if (!this.specialCrossings.isBridgeActive()) return null;
     const st = this.specialCrossings.getBridgeStatus(-1e9);
@@ -1267,7 +1271,7 @@ export class ObstacleManager {
 
   public setRaceCourse(enabled: boolean): void { this.raceCourse = enabled; }
 
-  public reset(seed = this.seed): void {
+  public reset(seed = this.seed, startDistance = 0): void {
     this.seed = seed;
     this.currentPrngState = seed;
     this.animTime = 0;
@@ -1302,7 +1306,7 @@ export class ObstacleManager {
     }
     this.activeObstacles = [];
 
-    this.nextSpawnZ = this.initialSpawnZ;
+    this.nextSpawnZ = Math.min(this.initialSpawnZ, -startDistance - 18);
     this.runwayRath.reset();
     this.specialCrossings.reset();
     this.updatePuluBatchVisibility();

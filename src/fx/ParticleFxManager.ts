@@ -9,6 +9,7 @@ import {
   CULLFACE_NONE,
 } from 'playcanvas';
 import type { ObstacleType } from '../types';
+import { TukuStepRipple } from './TukuStepRipple';
 
 type ParticleCategory = 'DUST' | 'RING' | 'SPARKLE' | 'SHARD' | 'MOTE';
 
@@ -40,6 +41,7 @@ interface ActiveParticle {
 }
 
 export class ParticleFxManager {
+  public readonly tukuStepRipples: TukuStepRipple;
   private rootEntity: Entity;
   private pool: ActiveParticle[] = [];
 
@@ -132,6 +134,7 @@ export class ParticleFxManager {
     this.moteMat.update();
 
     this.initPool();
+    this.tukuStepRipples = new TukuStepRipple(this.rootEntity, ringTex);
   }
 
   private initPool(): void {
@@ -1122,6 +1125,7 @@ export class ParticleFxManager {
   }
 
   public update(dt: number): void {
+    this.tukuStepRipples.update(dt);
     for (const p of this.pool) {
       if (!p.active) continue;
 
@@ -1639,6 +1643,7 @@ export class ParticleFxManager {
   }
 
   public reset(): void {
+    this.tukuStepRipples.reset();
     for (const p of this.pool) {
       p.active = false;
       p.entity.enabled = false;

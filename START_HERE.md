@@ -21,8 +21,9 @@ Polish from real-player feedback is nearly done.
 - Owner accepted T082–T084 (D-038–D-040, 2026-12-19), T079 (D-035), T077 (D-029), T073 (D-026) and T001–T034 (D-016).
 
 ## Next step (only ONE)
-- Owner spends five minutes on a real phone checking the live shield timer, bigger Pulu Kisi and river fall.
-- After this check, the parked CrazyGames Basic Launch fits. Its T075 item 6 and phone-check conditions will be met (see `PARKING.md`, 2026-12-11).
+- Owner plays T087 (laps after 2,000 m: new look, banners, +500 score, practice start with `?start=2090` or `?start=2040`, saves nothing). It is built on staging by Codex and supervisor-verified (28/28 checks, `reports/T087_RESULT.md`) after the owner approved both designs on 2026-12-20 (D-045, "Harder + new look"). Not committed. T088 (`tasks/T088_GENTLE_SPEED_CLIMB_AFTER_2000M.md`: +1 m/s per 420 m, cap +3) is design-approved but builds only after T087 is accepted. T086 step ripple is built and accepted (D-044) but NOT committed yet; the owner decides commit/push. The pending real-phone check of the live shield timer, bigger Pulu Kisi and river fall is still open.
+- Order: T087 first (owner plays it), then T088 (needs T087 accepted). Players reach 2,000 m easily; the street look is locked from 840 m and difficulty stops at 1,842 m. Verdict: `inbox/2026-12-20_claude_idea-step-ripple-and-post-2000m.md`.
+- Then the parked CrazyGames Basic Launch fits (see `PARKING.md`, 2026-12-11).
 
 ## Open questions
 - For the 2026-12-11 white screen, was a reload needed? Was it Chrome or a chat-app link? Was it the first visit after a release?

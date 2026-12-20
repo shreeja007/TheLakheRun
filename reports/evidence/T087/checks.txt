@@ -1,0 +1,12 @@
+T087 local verification on staging, Node v24.11.1
+
+npx --no-install tsc --noEmit: exit 0
+npm run build: exit 0, 1300 modules transformed
+  Main JavaScript: 2551.10 kB minified, 656.40 kB gzip
+  Vite chunk-size warning: chunks over 500 kB after minification
+npm run test:laps: 3 passed, 0 failed
+npm run test:step-ripple: 1 passed, 0 failed
+node --check scripts/test-laps-browser.mjs: exit 0
+git diff --check -- index.html package.json src: exit 0
+
+Browser test execution, screenshots and physical phone playtest are pending.

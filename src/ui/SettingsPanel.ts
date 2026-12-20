@@ -14,13 +14,12 @@ export class SettingsPanel {
   private status = document.getElementById('settings-status')!;
   private settings: GameSettings = loadSettings();
 
-  constructor(private apply: (settings: GameSettings) => void, vibrationSupported: boolean) {
+  constructor(private apply: (settings: GameSettings) => void, vibrationSupported: boolean,
+    private readonly isPractice: () => boolean = () => false) {
     this.vibration.disabled = !vibrationSupported;
     document.getElementById('setting-vibration-note')!.hidden = vibrationSupported;
     this.render();
-    this.status.textContent = isSettingsStorageAvailable()
-      ? 'Saved on this device.'
-      : 'This browser is blocking storage, so these settings reset when the game closes.';
+    this.updateStorageStatus();
     this.apply(this.settings);
 
     this.music.addEventListener('input', () => this.update({ musicVolume: Number(this.music.value) / 100 }));
@@ -39,18 +38,25 @@ export class SettingsPanel {
 
   public isOpen(): boolean { return this.dialog.open; }
   public open(): void {
-    if (!this.dialog.open) this.dialog.showModal();
+    if (!this.dialog.open) {
+      this.updateStorageStatus();
+      this.dialog.showModal();
+    }
   }
 
   private update(change: Partial<GameSettings>): void {
     this.settings = { ...this.settings, ...change };
     this.render();
-    this.status.textContent = isSettingsStorageAvailable()
-      ? 'Saved on this device.'
-      : 'This browser is blocking storage, so these settings reset when the game closes.';
     this.apply(this.settings);
+    if (this.isPractice()) return;
     this.status.textContent = saveSettings(this.settings)
       ? 'Saved on this device.'
+      : 'This browser is blocking storage, so these settings reset when the game closes.';
+  }
+
+  private updateStorageStatus(): void {
+    this.status.textContent = this.isPractice() ? 'Settings apply for this practice session.'
+      : isSettingsStorageAvailable() ? 'Saved on this device.'
       : 'This browser is blocking storage, so these settings reset when the game closes.';
   }
 

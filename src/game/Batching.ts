@@ -1,4 +1,27 @@
-import { Application, Entity, GraphNode } from 'playcanvas';
+import { Application, Entity, GraphNode, StandardMaterial } from 'playcanvas';
+import type { MeshInstance } from 'playcanvas';
+
+/** Dynamic PlayCanvas batches render with clones of their original materials. */
+export function updateBatchedMaterials(
+  app: Application,
+  groupId: number | undefined,
+  sources: readonly StandardMaterial[],
+  update: (material: StandardMaterial, source: StandardMaterial) => void,
+): void {
+  const batcher = app.batcher as unknown as {
+    getBatches(id: number): { origMeshInstances: MeshInstance[]; meshInstance: MeshInstance }[];
+  } | undefined;
+  if (!batcher || groupId === undefined) return;
+  for (const batch of batcher.getBatches(groupId)) {
+    const original = batch.origMeshInstances[0]?.material;
+    const material = batch.meshInstance?.material;
+    const source = sources.find(candidate => candidate === original);
+    if (source && material instanceof StandardMaterial && material !== source) {
+      update(material, source);
+      material.update();
+    }
+  }
+}
 
 /**
  * Puts every render component under `root` into a batch group. PlayCanvas rebuilds a group whenever

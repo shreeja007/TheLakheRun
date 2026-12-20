@@ -19,14 +19,14 @@ export class FirstMinuteHints {
   private flagUntil = 0;
   private runId?: number;
 
-  public update(payload: GameTelemetryPayload, dare: boolean): void {
+  public update(payload: GameTelemetryPayload, dare: boolean, practice = false): void {
     const now = performance.now();
     if (this.runId !== payload.runId) {
       this.runId = payload.runId;
       this.teaseUntil = this.multiplierUntil = this.flagUntil = 0;
     }
     this.element.hidden = true;
-    if (payload.state !== 'RUNNING') return;
+    if (payload.state !== 'RUNNING' || practice) return;
     if (payload.multiplier > 1 && !this.multiplierSeen) this.multiplierPending = true;
     if (dare && !this.teaseSeen) {
       this.teaseSeen = true;

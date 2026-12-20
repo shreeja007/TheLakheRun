@@ -137,6 +137,7 @@ export interface SkillCalloutEvent {
   points: number;
   multiplier: number;
   timestamp: number;
+  lap?: number;
   lateralDir?: number;
   bonusCoins?: number;
   puluWasCharge?: boolean;

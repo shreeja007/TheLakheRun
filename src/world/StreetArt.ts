@@ -10,7 +10,8 @@ import {
   Texture,
   Vec2,
 } from 'playcanvas';
-import { assignBatchGroup } from '../game/Batching';
+import { assignBatchGroup, updateBatchedMaterials } from '../game/Batching';
+import type { LapPalette } from '../game/Laps';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon } from '../fx/AnimeLook';
 
@@ -22,6 +23,8 @@ export interface StreetTile {
 
 const KIT_URL = 'models/street_kit.glb';
 const TILE_LENGTH = 30;
+const WINDOW_DIFFUSE = new Color(0.08, 0.05, 0.03);
+const BULB_DIFFUSE = new Color(1, 0.86, 0.6);
 const ROAD_FRONT_X = -3.72; // street-side edge of the left building row, just past the curb
 const ALLEY_BACK_X = -8.3;
 
@@ -73,20 +76,38 @@ export class StreetArt {
   private alleyFloor = this.flat(new Color(0.24, 0.17, 0.14), 0.15);
   private timber = this.flat(new Color(0.2, 0.12, 0.07), 0.25);
   private stone = this.flat(new Color(0.36, 0.33, 0.29), 0.15);
-  private window = this.flat(new Color(0.08, 0.05, 0.03), 0.3);
+  private window = this.flat(WINDOW_DIFFUSE, 0.3);
   private palette = this.flat(new Color(0.6, 0.55, 0.5), 0.2);
   private cable = this.flat(new Color(0.05, 0.05, 0.06), 0.2);
-  private bulb = this.flat(new Color(1, 0.86, 0.6), 0.5);
+  private bulb = this.flat(BULB_DIFFUSE, 0.5);
+
+  public setLapPalette(palette?: LapPalette): void {
+    if (palette) {
+      // Keep the street kit's existing emissive peaks while matching the lap hues.
+      this.window.emissive.set(...palette.window).mulScalar(0.55 / 1.08);
+      this.bulb.emissive.set(...palette.lantern).mulScalar(1.0 / 1.35);
+      this.window.diffuse.copy(this.window.emissive).mulScalar(0.2);
+      this.bulb.diffuse.copy(this.bulb.emissive).mulScalar(0.2);
+    } else {
+      this.window.emissive.set(0.55, 0.32, 0.09);
+      this.bulb.emissive.set(1.0, 0.82, 0.5);
+      this.window.diffuse.copy(WINDOW_DIFFUSE);
+      this.bulb.diffuse.copy(BULB_DIFFUSE);
+    }
+    this.window.update();
+    this.bulb.update();
+    updateBatchedMaterials(this.app, this.groupId, [this.window, this.bulb], (material, source) => {
+      material.diffuse.copy(source.diffuse);
+      material.emissive.copy(source.emissive);
+    });
+  }
 
   constructor(app: Application, tiles: StreetTile[], promenadeFigures: Entity[]) {
     this.app = app;
     this.tiles = tiles;
     this.promenadeFigures = promenadeFigures;
 
-    this.window.emissive = new Color(0.55, 0.32, 0.09); // dusk: lamps on inside, matching the street's lanterns
-    this.window.update();
-    this.bulb.emissive = new Color(1.0, 0.82, 0.5);
-    this.bulb.update();
+    this.setLapPalette();
 
     if (ANIME_LOOK) {
       applyToon(this.brick);

@@ -34,7 +34,9 @@
     "test:audio": "node scripts/test-audio-headroom.mjs",
     "test:delivery": "node scripts/test-delivery.mjs",
     "test:environment": "node scripts/test-environment.mjs",
-    "test:qa-fixes": "node scripts/test-qa-fixes.mjs"
+    "test:qa-fixes": "node scripts/test-qa-fixes.mjs",
+    "test:step-ripple": "node --experimental-strip-types --test scripts/test-step-ripple.mjs",
+    "test:laps": "node --experimental-strip-types --test scripts/test-laps.mjs"
   },
   "dependencies": {
     "playcanvas": "^2.23.2",

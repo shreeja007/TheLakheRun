@@ -1,0 +1,45 @@
+T086 worker verification (Node v24.11.1, Windows)
+
+> npx --no-install tsc --noEmit
+Exit code: 0
+(no output)
+
+> npm run build
+Exit code: 0
+> lakhey-run@0.1.0 build
+> tsc && vite build
+
+vite v6.4.5 building for production...
+transforming...
+✓ 1299 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/race-build.json                                 0.06 kB │ gzip:   0.08 kB
+dist/assets/rozha-one-latin-Dg3_0_Ac.woff2          18.18 kB
+dist/assets/baloo2-latin-500-800-B_TVFhwJ.woff2     33.19 kB
+dist/index.html                                     39.29 kB │ gzip:   9.05 kB
+dist/assets/main-CsI0zHQi.css                       37.94 kB │ gzip:   8.57 kB
+dist/assets/main-Da0Jc47n.js                     2,546.54 kB │ gzip: 654.93 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.26s
+Offline game snapshot: 37 files, 6349556 bytes, version 780891dcde4f3965
+
+> npm run test:step-ripple
+Exit code: 0
+> lakhey-run@0.1.0 test:step-ripple
+> node --experimental-strip-types --test scripts/test-step-ripple.mjs
+
+✔ Tuku ripples follow stride count, fade, and reuse a six-ring pool (18.5185ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2540.6594
+

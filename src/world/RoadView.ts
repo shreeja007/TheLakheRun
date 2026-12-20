@@ -13,7 +13,8 @@ import {
   Texture,
   Vec2,
 } from 'playcanvas';
-import { batchArticulatedModel } from '../game/Batching';
+import { batchArticulatedModel, updateBatchedMaterials } from '../game/Batching';
+import { LAP_PALETTES } from '../game/Laps';
 import { StreetArt } from './StreetArt';
 import { mergeStaticRenderHierarchy } from './MeshMerge';
 import { BiomeType, BiomeConfig } from '../types';
@@ -97,6 +98,9 @@ export class RoadView {
   private streetArt!: StreetArt;
   private promenadeFigures: Entity[] = [];
   private atmosphereCycle = -1;
+  private lapPaletteIndex = -1;
+  private readonly cycleLightDiffuse = new Map<StandardMaterial, { texture: Texture | null; color: Color }>();
+  private readonly cycleBatchEmissives = new WeakMap<StandardMaterial, Color>();
   private rootEntity: Entity;
   private backdropRoot!: Entity;
   private app: Application;
@@ -438,6 +442,9 @@ export class RoadView {
       }
     }
 
+    for (const material of [this.lanternMat, this.windowMat, this.archLanternMat]) {
+      this.cycleLightDiffuse.set(material, { texture: null, color: material.diffuse.clone() });
+    }
     this.loadCartoonTextures();
   }
 
@@ -1955,11 +1962,24 @@ export class RoadView {
     }
   }
 
-  public setAtmosphereCycle(cycle: number): void {
+  public setAtmosphereCycle(cycle: number, lap = 0): void {
     const clamped = Math.max(0, Math.min(2, Math.floor(cycle)));
-    if (clamped === this.atmosphereCycle) return;
+    const paletteIndex = lap > 0 ? (lap - 1) % LAP_PALETTES.length : -1;
+    const paletteChanged = paletteIndex !== this.lapPaletteIndex;
+    if (clamped === this.atmosphereCycle && !paletteChanged) return;
     this.atmosphereCycle = clamped;
-    if (clamped === 0) {
+    this.lapPaletteIndex = paletteIndex;
+    const palette = LAP_PALETTES[paletteIndex];
+    // Use the amber texture's red channel as an intensity mask so it can glow blue or rose.
+    const channel = palette ? 'r' : 'rgb';
+    this.lanternMat.emissiveMapChannel = channel;
+    this.windowMat.emissiveMapChannel = channel;
+    this.archLanternMat.emissiveMapChannel = channel;
+    if (palette) {
+      this.lanternMat.emissive.set(...palette.lantern);
+      this.windowMat.emissive.set(...palette.window);
+      this.archLanternMat.emissive.set(...palette.arch);
+    } else if (clamped === 0) {
       this.lanternMat?.emissive.set(0.95, 0.60, 0.14);
       this.windowMat?.emissive.set(0.68, 0.34, 0.06);
       this.archLanternMat?.emissive.set(1.0, 0.64, 0.16);
@@ -1974,9 +1994,39 @@ export class RoadView {
       this.windowMat?.emissive.set(1.08, 0.54, 0.14);
       this.archLanternMat?.emissive.set(1.40, 0.90, 0.28);
     }
-    this.lanternMat?.update();
-    this.windowMat?.update();
-    this.archLanternMat?.update();
+    for (const [material, base] of this.cycleLightDiffuse) {
+      if (palette) {
+        material.diffuseMap = null;
+        material.diffuse.copy(material.emissive).mulScalar(0.2);
+      } else {
+        material.diffuseMap = base.texture;
+        material.diffuse.copy(base.color);
+      }
+      material.update();
+    }
+    if (paletteChanged) {
+      this.lampHaloMat.emissiveMapChannel = channel;
+      if (palette) this.lampHaloMat.emissive.set(...palette.lantern).mulScalar(1.0 / 1.35);
+      else this.lampHaloMat.emissive.set(1.0, 0.78, 0.36);
+      this.lampHaloMat.update();
+      const sources = [...this.cycleLightDiffuse.keys(), this.lampHaloMat];
+      updateBatchedMaterials(this.app, this.roadGroupId, sources, (material, source) => {
+        material.diffuseMap = source.diffuseMap;
+        material.diffuse.copy(source.diffuse);
+        if (palette) {
+          // Remember the rendered cycle look when this clone first receives a lap palette.
+          if (material.emissiveMapChannel === 'rgb') {
+            this.cycleBatchEmissives.set(material, material.emissive.clone());
+          }
+          material.emissive.copy(source.emissive);
+        } else {
+          material.emissive.copy(this.cycleBatchEmissives.get(material) ?? source.emissive);
+          this.cycleBatchEmissives.delete(material);
+        }
+        material.emissiveMapChannel = source.emissiveMapChannel;
+      });
+      this.streetArt.setLapPalette(palette);
+    }
   }
 
   public getCurrentBiome(playerDistance: number): {
@@ -2260,15 +2310,25 @@ export class RoadView {
       this.app.assets.loadFromUrl(assetUrl(t.url), 'texture', (err, asset) => {
         if (!err && asset && asset.resource) {
           const tex = asset.resource as Texture;
-          t.mat.diffuseMap = tex;
-          t.mat.diffuse = new Color(1, 1, 1);
+          const base = this.cycleLightDiffuse.get(t.mat);
+          if (base) {
+            base.texture = tex;
+            base.color.set(1, 1, 1);
+          }
+          const lapActive = base !== undefined && this.lapPaletteIndex >= 0;
+          if (!lapActive) {
+            t.mat.diffuseMap = tex;
+            t.mat.diffuse.set(1, 1, 1);
+          }
           if (t.repeat) {
             t.mat.diffuseMapTiling = t.repeat;
           }
           if (t.emissive) {
             t.mat.emissiveMap = tex;
             if (t.repeat) t.mat.emissiveMapTiling = t.repeat;
-            t.mat.emissive = t.emissiveColor || new Color(0.8, 0.5, 0.15);
+            if (!lapActive) {
+              t.mat.emissive = t.emissiveColor || new Color(0.8, 0.5, 0.15);
+            }
           }
           if (t.metalness !== undefined) {
             t.mat.useMetalness = true;
@@ -2278,6 +2338,12 @@ export class RoadView {
             t.mat.gloss = t.gloss;
           }
           t.mat.update();
+          if (lapActive) {
+            updateBatchedMaterials(this.app, this.roadGroupId, [t.mat], (material, source) => {
+              material.emissiveMap = source.emissiveMap;
+              material.emissiveMapTiling = source.emissiveMapTiling;
+            });
+          }
         }
         pending--;
         if (pending === 0) {
@@ -2534,19 +2600,21 @@ export class RoadView {
     }
   }
 
-  public reset(): void {
+  public reset(startDistance = 0): void {
     this.animTime = 0;
     this.bellSwingTime = 0;
     this.bellSwingAmplitude = 0;
-    this.processionZ = -35.0;
+    this.processionZ = -35.0 - startDistance;
     this.processionWheelPitch = 0;
     this.processionAudioTimer = 0;
     if (this.processionRoot) {
       this.processionRoot.setPosition(0, 0, this.processionZ);
     }
+    const cycleOffset = Math.floor(Math.max(0, startDistance - this.TILE_LENGTH * 2.2) /
+      RoadView.TOTAL_CYCLE_LENGTH) * RoadView.TOTAL_CYCLE_LENGTH;
     for (let i = 0; i < this.tiles.length; i++) {
       const tile = this.tiles[i];
-      const newZ = (2 - i) * this.TILE_LENGTH;
+      const newZ = (2 - i) * this.TILE_LENGTH - (i >= this.INTRO_TILE_COUNT ? cycleOffset : 0);
       tile.root.setPosition(0, 0, newZ);
       this.refreshTileScenery(tile, newZ);
     }

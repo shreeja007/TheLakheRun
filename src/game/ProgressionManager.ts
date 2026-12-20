@@ -1,4 +1,5 @@
 import { readStoredValue, writeStoredValue } from './Settings';
+import { lapAt } from './Laps';
 
 export type TukuSkinId = 'teal' | 'crimson' | 'indigo' | 'saffron';
 
@@ -108,8 +109,10 @@ export class ProgressionManager {
   private state: StoredProgression;
   private missions: ActiveMissionState[] = [];
   private runCoinsBanked = 0;
+  private readonly isPractice: () => boolean;
 
-  constructor() {
+  constructor(isPractice: () => boolean = () => false) {
+    this.isPractice = isPractice;
     this.state = this.load();
     this.syncMissionInstances();
   }
@@ -177,6 +180,7 @@ export class ProgressionManager {
   }
 
   public startRun(): void {
+    if (this.isPractice()) return;
     this.runCoinsBanked = 0;
     // Rotate out missions completed and paid in the previous run without reusing any ID active at rotation start
     const initialActiveIds = new Set(this.state.activeMissionIds);
@@ -227,10 +231,13 @@ export class ProgressionManager {
 
   public getSoloRankTitle(distanceMeters = this.state.bestRankMeters): string {
     const rank = SOLO_RANKS[this.getSoloRankIndex(distanceMeters)];
+    const lap = lapAt(distanceMeters);
+    if (lap > 0) return `${rank.name} · Lap ${lap}`;
     return rank.meters > 0 ? `${rank.name} (${rankDistance.format(rank.meters)}m+)` : rank.name;
   }
 
   public getBazaarRankText(): string {
+    if (lapAt(this.state.bestRankMeters) > 0) return `Rank: ${this.getSoloRankTitle()}`;
     const index = this.getSoloRankIndex(this.state.bestRankMeters);
     const rank = SOLO_RANKS[index];
     const next = SOLO_RANKS[index - 1];
@@ -247,13 +254,14 @@ export class ProgressionManager {
   }
 
   public awardCoins(amount: number): void {
-    if (amount <= 0) return;
+    if (this.isPractice() || amount <= 0) return;
     this.state.walletCoins += Math.floor(amount);
     this.save();
   }
 
   /** Syncs run-end coins and milestone rank safely (avoids double-crediting banked coins). */
   public finalizeRun(totalCoinsCollectedInRun: number, finalDistance: number): { earnedNewCoins: number } {
+    if (this.isPractice()) return { earnedNewCoins: 0 };
     const delta = Math.max(0, totalCoinsCollectedInRun - this.runCoinsBanked);
     this.runCoinsBanked = totalCoinsCollectedInRun;
     let changed = false;
@@ -270,6 +278,7 @@ export class ProgressionManager {
   }
 
   public recordMetric(metric: MissionMetric, amount = 1, absoluteMode = false): MissionDef[] {
+    if (this.isPractice()) return [];
     const completed: MissionDef[] = [];
     for (const m of this.missions) {
       if (m.completedThisRun || m.def.metric !== metric) continue;
@@ -290,6 +299,7 @@ export class ProgressionManager {
   }
 
   public selectOrBuySkin(skinId: TukuSkinId): { ok: boolean; reason?: string } {
+    if (this.isPractice()) return { ok: false, reason: 'Unavailable during practice.' };
     const def = TUKU_SKINS.find((s) => s.id === skinId);
     if (!def) return { ok: false, reason: 'Unknown skin' };
     if (this.state.unlockedSkins.includes(skinId)) {
@@ -308,6 +318,7 @@ export class ProgressionManager {
   }
 
   public buyStarterShield(): { ok: boolean; reason?: string } {
+    if (this.isPractice()) return { ok: false, reason: 'Unavailable during practice.' };
     if (this.state.starterShields >= 3) {
       return { ok: false, reason: 'You can carry 3 at most.' };
     }
@@ -321,7 +332,7 @@ export class ProgressionManager {
   }
 
   public consumeStarterShield(): boolean {
-    if (this.state.starterShields <= 0) return false;
+    if (this.isPractice() || this.state.starterShields <= 0) return false;
     this.state.starterShields -= 1;
     this.save();
     return true;

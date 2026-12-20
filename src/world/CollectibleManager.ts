@@ -273,7 +273,7 @@ export class CollectibleManager {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
-  public reset(seed = 88): void {
+  public reset(seed = 88, startDistance = 0): void {
     this.currentPrngState = seed;
     this.comboCount = 0;
     this.comboTimer = 0;
@@ -285,7 +285,7 @@ export class CollectibleManager {
       coin.shadowEntity.enabled = false;
     }
     this.activeCoins = [];
-    this.nextSpawnZ = -22.0;
+    this.nextSpawnZ = Math.min(-22.0, -startDistance - 22.0);
     this.syncInstances();
   }
 

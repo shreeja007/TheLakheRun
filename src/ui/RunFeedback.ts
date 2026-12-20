@@ -37,6 +37,13 @@ export class RunFeedback {
       return;
     }
 
+    if (activeCallout?.lap && activeCallout !== this.lastEvent) {
+      this.lastEvent = activeCallout;
+      this.biome = payload.currentBiome;
+      this.show(activeCallout.title, 6, 2000, 'pickup', activeCallout.points);
+      return;
+    }
+
     if (dare) {
       // Pinned for the entire dare, including biome/record events and pause/resume,
       // while safety warnings always take priority.
