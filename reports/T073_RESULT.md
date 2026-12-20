@@ -10,7 +10,7 @@
 
 - **Part 1:** bugs 1–6, renames, nonviolent wording, 2 test updates and regression checks.
 - **Part 2:** bugs 7–11 and the rath size script.
-- **Part 3:** fixes for Codex's first review. It broke 5 suites (Pulu crossings fell from ~5 % to 2.5 %, "SHIELD SAVED!" was hidden behind the edge-bump warning, and the dare banner vanished after the river warning). Two rounds of repair didn't settle it, so part 3 was **reverted** to the tested part 1+2 code. Only its mission-rotation fix was kept. The attempt is saved in `inbox/2026-12-07_claude_t073-part3-attempt.diff`, and the remaining edge cases are ticket T075.
+- **Part 3:** fixes for Codex's first review. It broke 5 suites (Pulu crossings fell from ~5 % to 2.5 %, "SHIELD SAVED!" was hidden behind the edge-bump warning, and the dare banner vanished after the river warning). Two rounds of repair didn't settle it, so part 3 was **reverted** to the tested part 1+2 code. Only its mission-rotation fix was kept. The attempt is saved in `inbox/done/2026-12-07_claude_t073-part3-attempt.diff`, and the remaining edge cases are ticket T075.
 
 | Item | Result |
 |---|---|

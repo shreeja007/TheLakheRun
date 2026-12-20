@@ -1,7 +1,7 @@
 # T083 — Pulu Kisi bigger, so players dodge instead of jump
 
 **Authorized by:** owner, 2026-12-19 ("I want the pulukisi bigger ... they should feel if they jump they die").
-**Why:** fresh-player test: every player tried to jump over Pulu Kisi. Plan: `inbox/2026-12-19_claude_idea-timer-place-and-pulu-size.md` part 2.
+**Why:** fresh-player test: every player tried to jump over Pulu Kisi. Plan: `inbox/done/2026-12-19_claude_idea-timer-place-and-pulu-size.md` part 2.
 **Branch:** `staging`, on top of uncommitted T082. No commit, push or release.
 
 ## Objective

@@ -3,7 +3,7 @@
 **Status:** ACCEPTED 2026-12-07 by the owner after a playtest (D-026). Built + verified 25/25 suites; edge cases and the two-lane rath clarity fix are in T075; see `reports/T073_RESULT.md`
 **Milestone:** Polish and owner review
 **Branch:** `staging` (only working branch; see root `DECISIONS.md` 2026-12-07)
-**Dependencies:** D-020..D-025 (owner answers 2026-12-07), audit `inbox/2026-12-07_claude_merge-audit.md`
+**Dependencies:** D-020..D-025 (owner answers 2026-12-07), audit `inbox/done/2026-12-07_claude_merge-audit.md`
 **Read:** `AGENTS.md`, `START_HERE.md`, `docs/10_DECISIONS.md` (D-005, D-017..D-025), the audit file
 
 ## Objective

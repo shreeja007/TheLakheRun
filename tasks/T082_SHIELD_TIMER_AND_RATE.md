@@ -1,7 +1,7 @@
 # T082 — Sel Roti shield: 8 s timer and fewer shield spawns
 
 **Authorized by:** owner, 2026-12-19 ("Yes, build T082"), after the fresh-player test ("I get the shield so often").
-**Idea check:** `inbox/2026-12-19_claude_idea-shield-timer.md` (Claude + Codex agreed plan).
+**Idea check:** `inbox/done/2026-12-19_claude_idea-shield-timer.md` (Claude + Codex agreed plan).
 **Branch:** `staging`. No commit, push or release in this ticket.
 
 ## Objective
@@ -49,7 +49,7 @@ Stop and ask if a change would alter Domain rules, Samay Baji frequency, scoring
 or if a test can only pass by loosening an existing assertion.
 
 ## Round 2 (owner, 2026-12-19, after playing T082: "show the timer a little better, put it in the right place")
-Plan: `inbox/2026-12-19_claude_idea-timer-place-and-pulu-size.md` part 1. Timer numbers (8 s / 15 s / 2 s warning) do not change.
+Plan: `inbox/done/2026-12-19_claude_idea-timer-place-and-pulu-size.md` part 1. Timer numbers (8 s / 15 s / 2 s warning) do not change.
 1. While a shield is active, show the timer in the **top right, 8 px under the Sound button**, right-aligned to the safe-area edge
    (the old badge row in the top-left stack goes away; the left stack must not jump when the shield starts or ends).
 2. Look: a wood pill (~80 x 30 px, design-system colours), shield icon with a **draining marigold ring**, and a countdown number

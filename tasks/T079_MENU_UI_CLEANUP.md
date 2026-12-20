@@ -5,7 +5,7 @@
 **Branch:** `staging`
 **Dependencies:** D-031, D-032; T050, T071 (earlier HUD/UX polish)
 **Design system:** `docs/14_UI_DESIGN_SYSTEM.md` (D-032): follow it for every change in this ticket
-**Read:** `AGENTS.md`, `inbox/2026-12-10_claude_idea-menu-ui-cleanup.md` (what is wrong today, with evidence), `inbox/2026-12-10_codex_t079-menu-text-inventory.md` (every menu text with file:line, fonts, exact-text tests)
+**Read:** `AGENTS.md`, `inbox/done/2026-12-10_claude_idea-menu-ui-cleanup.md` (what is wrong today, with evidence), `inbox/done/2026-12-10_codex_t079-menu-text-inventory.md` (every menu text with file:line, fonts, exact-text tests)
 **Proposal (part 1):** design canvas https://claude.ai/artifact/F3xZjwo7YnFxRV1qjxSUEs (private to the owner): 7 phone screens over real game pictures + a word list / before-after page. Made 2026-12-10, waiting for owner approval
 
 ## Authorization
