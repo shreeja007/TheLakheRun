@@ -83,7 +83,7 @@
 | [T086](T086_TUKU_STEP_RIPPLE.md) | Tuku step ripple: one soft ring per stride, biome-tinted, own small pool | Owner 2026-12-20 (D-042) | ACCEPTED (owner 2026-12-20, D-044; 26/26 checks pass; not committed yet); [implementation and verification](../reports/T086_RESULT.md) |
 | [T087](T087_LAPS_AFTER_2000M_LOOK.md) | Laps after 2,000 m: lap banners, rotating lamp colours, +500 score per lap, "Guardian Legend · Lap n" (no danger change) | Owner 2026-12-20 (D-042) | ACCEPTED (owner 2026-12-20, D-046; 28/28 checks); released with T086 in T089 |
 | [T088](T088_GENTLE_SPEED_CLIMB_AFTER_2000M.md) | Gentle speed climb in later laps (+1 m/s per 420 m, capped +3), no new hazards | Owner "Harder + new look" 2026-12-20 | Design APPROVED (D-045); T087 is accepted (D-046), so this can be built next; not part of the T089 release |
-| [T089](T089_GO_LIVE_T086_T087_RELEASE.md) | Release T086 + T087 to the live site (master fast-forward) | Owner "push to live" 2026-12-20 (D-046) | IN PROGRESS |
+| [T089](T089_GO_LIVE_T086_T087_RELEASE.md) | Release T086 + T087 to the live site (master fast-forward) | Owner "push to live" 2026-12-20 (D-046) | DONE; [live = master 061fa8e](../reports/T089_RESULT.md) |
 
 ## Archived UI and art tickets
 
