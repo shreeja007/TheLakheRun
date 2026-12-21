@@ -4,7 +4,7 @@
 **What ships:** T088 only: from 2,100 m the base running speed rises 1 m/s per 420 m, capped at +3 (24 m/s from 3,360 m). Hazard types, patterns, row timing rule, coins, shields, Lakhey and HUD are unchanged. Below 2,100 m and in Friend Race nothing changes.
 **Not shipped:** T090 (more obstacles): only a proposal, not built.
 **Honest gap:** the owner has not played T088 on a phone (T088's own ticket asked for that). The owner chose to gate on the audit instead (D-048). Boosted-speed play (up to about 27.5 m/s) was checked by code reading, the audit and automated checks only.
-**Status:** see `reports/T091_RESULT.md` once written.
+**Status: DONE 2026-12-21.** Live = master 37afc34, verified; see `reports/T091_RESULT.md`. (The audit first found one blocker, a stale test expectation, which was fixed and re-audited clean before the push.)
 
 ## Gate (all must hold, or stop and report; no push)
 1. Claude audit verdict CLEAN (no BLOCKER; every RISK explained to the owner).
