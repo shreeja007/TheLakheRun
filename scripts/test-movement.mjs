@@ -392,7 +392,7 @@ try {
       const game = window.__game;
       const manager = game.getObstacleManager();
       const curve = [];
-      for (const d of [0, 200, 392, 800, 1200, 1842, 3000]) {
+      for (const d of [0, 200, 392, 800, 1200, 1842, 3000, 3400]) {
         game.setDebugDistance(d);
         game.update(1 / 60);
         game.update(1 / 60);
@@ -405,7 +405,9 @@ try {
       // Generate rows directly with the real spawner and classify them.
       const rows = {};
       let unfair = [];
-      for (const d of [100, 600, 1200, 2000]) {
+      // 3,680 m = Lap 4+ (T088 speed cap) and the same loop position and biome as 2,000 m, so the two
+      // are comparable. (3,400 m is a street row, where the game adds its once-per-cycle Pulu Kisi charge.)
+      for (const d of [100, 600, 1200, 2000, 3680]) {
         const stats = { rows: 0, obstacles: 0, twoPlusLanes: 0, squeeze: 0, pulu: 0 };
         for (let i = 0; i < 600; i++) {
           manager.reset(1000 + i);
@@ -443,13 +445,19 @@ try {
     for (let i = 1; i < curve.length; i++) assert.ok(curve[i].speed >= curve[i - 1].speed, JSON.stringify(curve));
     assert.ok(at(1200).speed > at(392).speed + 2, JSON.stringify(curve));
     assert.equal(at(1842).speed, 21);
-    assert.equal(at(3000).speed, 21);
+    // T088 (D-045): from 2,100 m the base speed gains 1 m/s per 420 m (cap +3), so 3,000 m runs at
+    // 21 + 900 / 420 = 23.14 m/s. Everything up to 1,842 m is unchanged and still asserted above.
+    assert.equal(at(3000).speed, 23.14);
+    assert.equal(at(3400).speed, 24); // capped at +3 m/s from 3,360 m
     assert.ok(at(1842).secondsBetweenRows < at(392).secondsBetweenRows, JSON.stringify(curve));
     for (const c of curve) assert.ok(c.secondsBetweenRows >= 0.99, JSON.stringify(c));
     // More obstacles later, and never a row with all three lanes walled off.
     assert.ok(rows[2000].obstaclesPerRow > rows[100].obstaclesPerRow + 0.3, JSON.stringify(rows));
     assert.equal(rows[100].pctSqueezeRows, 0);
     assert.ok(rows[2000].pctSqueezeRows >= 15, JSON.stringify(rows));
+    // T088: the late-lap rows come from the same spawner and stay as dense and as fair as at 2,000 m.
+    assert.ok(rows[3680].obstaclesPerRow >= rows[2000].obstaclesPerRow - 0.2, JSON.stringify(rows));
+    assert.ok(rows[3680].pctSqueezeRows >= 15, JSON.stringify(rows));
     assert.equal(unfairCount, 0, JSON.stringify(results.difficulty.unfair));
     await context.close();
   }

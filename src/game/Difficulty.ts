@@ -1,9 +1,12 @@
+import { LAP_LENGTH_M, LAP_START_M } from './Laps';
+
 /**
  * Run difficulty as a function of distance (metres). All tuning numbers live here.
  *
  * 0–392 m keeps the original curve (10.5 → 15.2 m/s, row spacing 24 → 17.5 m). After that the
  * run keeps getting harder until FULL_DIFFICULTY_DISTANCE (~1,840 m, about 2 minutes in):
  * speed climbs to MAX_RUN_SPEED, rows arrive more often, and more rows block two or three lanes.
+ * From LAP_START_M, only the base speed climbs further.
  */
 export const BASE_RUN_SPEED = 10.5;
 export const EARLY_TOP_SPEED = 15.2;
@@ -15,6 +18,10 @@ const EARLY_RAMP_END = 392; // m: where the original curve reached 15.2 m/s
 const EARLY_SPEED_RATE = 0.012; // m/s gained per metre in the early ramp
 const LATE_SPEED_RATE = 0.004; // m/s gained per metre after the early ramp
 export const FULL_DIFFICULTY_DISTANCE = EARLY_RAMP_END + (MAX_RUN_SPEED - EARLY_TOP_SPEED) / LATE_SPEED_RATE;
+
+/** Late-lap speed tuning, in m/s per lap and m/s total. */
+const LAP_SPEED_STEP = 1.0;
+const LAP_SPEED_MAX_BONUS = 3.0;
 
 /** Seconds between hazard rows at the end of the early ramp and at full difficulty. */
 const ROW_TIME_EARLY = 1.15;
@@ -29,9 +36,14 @@ export function difficultyAt(distance: number): number {
   return clamp01(distance / FULL_DIFFICULTY_DISTANCE);
 }
 
+export function lapSpeedBonusAt(distance: number): number {
+  return Math.min(LAP_SPEED_MAX_BONUS, Math.max(0, (distance - LAP_START_M) / LAP_LENGTH_M) * LAP_SPEED_STEP);
+}
+
 export function runSpeedAt(distance: number): number {
   if (distance < EARLY_RAMP_END) return BASE_RUN_SPEED + distance * EARLY_SPEED_RATE;
-  return Math.min(MAX_RUN_SPEED, EARLY_TOP_SPEED + (distance - EARLY_RAMP_END) * LATE_SPEED_RATE);
+  return Math.min(MAX_RUN_SPEED, EARLY_TOP_SPEED + (distance - EARLY_RAMP_END) * LATE_SPEED_RATE) +
+    lapSpeedBonusAt(distance);
 }
 
 /** Metres between hazard rows for the current distance and speed. */

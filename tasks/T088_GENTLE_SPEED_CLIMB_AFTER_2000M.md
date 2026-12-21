@@ -1,6 +1,6 @@
-# T088 — Gentle speed climb in the later laps (DESIGN APPROVED, D-045; build on hold)
+# T088 — Gentle speed climb in the later laps (DESIGN APPROVED D-045; BUILT 2026-12-21; release gated on a Claude audit, D-048, ticket T091)
 
-**Status:** Design APPROVED by the owner on 2026-12-20 (D-045: "Approve both designs"). T087 was accepted by the owner on 2026-12-20 (D-046), so this can now be built on `staging`; it is not part of the T089 release and ships only after its own play-test and approval. Not built, not committed.
+**Status:** Design APPROVED by the owner on 2026-12-20 (D-045: "Approve both designs"). T087 was accepted by the owner on 2026-12-20 (D-046). **Owner asked on 2026-12-21 to build it now (D-047); Codex built it on `staging` (supervisor-verified, `reports/T088_RESULT.md`).** The owner then asked (D-048) for a Claude audit first and, if all is good, to push to live (ticket T091), instead of play-testing it first. The phone play-test of Lap 1 to Lap 4 is therefore still open after release. Not committed yet. (The owner also wants "more obstacles after 2,000 m": that is a separate ticket, not part of T088, still to be designed.)
 **Why:** difficulty stops rising at about 1,842 m (`src/game/Difficulty.ts`: speed cap 21 m/s, hazard rows every 1.0 s), so strong players meet no new challenge after that. The owner chose "Harder + new look" on 2026-12-20 (D-042 path). Both workers warned against sudden spikes and hazard remixes, so this is a gentle speed climb only.
 **Branch (when approved):** `staging`. No commit, push or release.
 

@@ -36,7 +36,8 @@
     "test:environment": "node scripts/test-environment.mjs",
     "test:qa-fixes": "node scripts/test-qa-fixes.mjs",
     "test:step-ripple": "node --experimental-strip-types --test scripts/test-step-ripple.mjs",
-    "test:laps": "node --experimental-strip-types --test scripts/test-laps.mjs"
+    "test:laps": "node --experimental-strip-types --test scripts/test-laps.mjs",
+    "test:speed-climb": "node --experimental-strip-types --test scripts/test-speed-climb.mjs"
   },
   "dependencies": {
     "playcanvas": "^2.23.2",

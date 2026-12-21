@@ -82,8 +82,10 @@
 | [T085](T085_GO_LIVE_T082_T084_RELEASE.md) | Release T082-T084 to the live site (master fast-forward) | Owner "push this to master" 2026-12-19 (D-041) | DONE; [live = master 295188e](../reports/T085_RESULT.md) |
 | [T086](T086_TUKU_STEP_RIPPLE.md) | Tuku step ripple: one soft ring per stride, biome-tinted, own small pool | Owner 2026-12-20 (D-042) | ACCEPTED (owner 2026-12-20, D-044; 26/26 checks pass; not committed yet); [implementation and verification](../reports/T086_RESULT.md) |
 | [T087](T087_LAPS_AFTER_2000M_LOOK.md) | Laps after 2,000 m: lap banners, rotating lamp colours, +500 score per lap, "Guardian Legend · Lap n" (no danger change) | Owner 2026-12-20 (D-042) | ACCEPTED (owner 2026-12-20, D-046; 28/28 checks); released with T086 in T089 |
-| [T088](T088_GENTLE_SPEED_CLIMB_AFTER_2000M.md) | Gentle speed climb in later laps (+1 m/s per 420 m, capped +3), no new hazards | Owner "Harder + new look" 2026-12-20 | Design APPROVED (D-045); T087 is accepted (D-046), so this can be built next; not part of the T089 release |
+| [T088](T088_GENTLE_SPEED_CLIMB_AFTER_2000M.md) | Gentle speed climb in later laps (+1 m/s per 420 m, capped +3), no new hazards | Owner "Harder + new look" 2026-12-20 | Design APPROVED (D-045); owner asked to build it 2026-12-21 (D-047); Codex building on staging; not committed |
 | [T089](T089_GO_LIVE_T086_T087_RELEASE.md) | Release T086 + T087 to the live site (master fast-forward) | Owner "push to live" 2026-12-20 (D-046) | DONE; [live = master 061fa8e](../reports/T089_RESULT.md) |
+| [T090](T090_MORE_OBSTACLES_AFTER_2000M.md) | More obstacles after 2,000 m: shift single rows to double rows, +2 points per lap, capped +6 (no new hazards, same row time) | Owner 2026-12-21 (D-047) | PROPOSED: design awaits owner approval; builds only after T088 is played |
+| [T091](T091_GO_LIVE_T088_RELEASE.md) | Release T088 (speed climb) to the live site after a Claude audit | Owner 2026-12-21 (D-048): audit first, then push if all is good | IN PROGRESS (audit + checks running) |
 
 ## Archived UI and art tickets
 

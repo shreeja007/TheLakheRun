@@ -2084,7 +2084,7 @@ export class ObstacleManager {
     const lane = ([-1, 0, 1] as const)[hash % 3];
 
     // GameManager allows +3.5 m/s from Tease or +2.6 surge and +0.9 Domain together.
-    // MAX_RUN_SPEED also bounds the base speed if the runner keeps moving past the finish.
+    // This planner is race-only. Keep the pre-lap bound even a little past the 1,120 m finish.
     const maxRunnerSpeed = MAX_RUN_SPEED + 3.5;
     const raceStep = 1 / 120; // GameManager's fixed race timestep.
     const chargeSpeed = ObstacleManager.CHARGE_SPEED;
