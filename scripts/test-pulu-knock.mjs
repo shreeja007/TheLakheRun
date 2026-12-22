@@ -35,7 +35,7 @@ try {
 
         const duration = game.caughtSequenceTimer;
         const frames = [];
-        for (let frame = 0; frame < 180 && player.getCaughtProgress() < 0.99; frame++) {
+        for (let frame = 0; frame < 240 && player.getCaughtProgress() < 0.99; frame++) {
           game.update(1 / 60);
           frames.push({
             // The player's progress restarts at the handoff to the scoop.

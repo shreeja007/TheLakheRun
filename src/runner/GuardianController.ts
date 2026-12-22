@@ -4,8 +4,10 @@ import {
   BLEND_NORMAL,
   Color,
   Entity,
+  math,
   MeshInstance,
   StandardMaterial,
+  Vec3,
 } from 'playcanvas';
 import { GuardianState } from '../types';
 import { batchArticulatedModel } from '../game/Batching';
@@ -13,6 +15,7 @@ import { createSoftGroundShadow } from './GroundShadow';
 import { GUARDIAN_RIG_JOINTS } from './RigSchema';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
+import { PULU_SIDE_CATCH } from './PuluSideCatch';
 
 export class GuardianController {
   public static readonly DEFAULT_FOLLOW_DISTANCE = 4.2; // Meters behind runner
@@ -69,6 +72,9 @@ export class GuardianController {
   private hopVisibility = 0;
   private lastHopIndex = 0;
   private domainFury = false;
+  private readonly puluStart = new Vec3();
+  private puluLandingX = 0;
+  private puluLandingZ = 0;
 
   /** Lakhey's Domain furious stance (355m..418m per cycle): tighter stalk, intense crimson glare, 1.06x fury scale. */
   public setDomainFury(active: boolean): void {
@@ -315,6 +321,58 @@ export class GuardianController {
     this.state = 'CLOSING';
     this.targetFollowDistance = GuardianController.CATCH_DISTANCE;
     this.catchAnimProgress = 0;
+  }
+
+  public startPuluSideCatch(landingX: number, landingZ: number): void {
+    this.puluStart.copy(this.entity.getPosition());
+    this.puluLandingX = landingX;
+    this.puluLandingZ = landingZ;
+    this.hopTimer = 0;
+  }
+
+  public updatePuluSideCatch(elapsed: number, playerZ: number): void {
+    const { approachAt, liftAt, endAt } = PULU_SIDE_CATCH;
+    const waitAt = 1.4;
+    if (elapsed >= liftAt) {
+      const progress = math.clamp((elapsed - liftAt) / (endAt - liftAt), 0, 1);
+      this.currentX = this.puluLandingX;
+      this.currentZ = this.puluLandingZ - 0.65;
+      this.entity.setEulerAngles(0, 180, 0);
+      // The approach has already positioned Lakhey for the scoop.
+      this.updateCaught(0, progress, this.puluLandingX, this.puluLandingZ, true);
+      this.followDistance = Math.abs(this.followDistance); // he faces back from ahead; the meter is a distance
+      return;
+    }
+
+    const dir = Math.sign(this.puluLandingX);
+    const run = Math.min(1, elapsed / waitAt);
+    const runMove = math.smoothstep(0, 1, run);
+    const walk = math.clamp((elapsed - approachAt) / (liftAt - approachAt), 0, 1);
+    const walkMove = math.smoothstep(0, 1, walk);
+    const waitX = this.puluLandingX - dir * 0.6;
+    this.currentX = math.lerp(math.lerp(this.puluStart.x, waitX, runMove), this.puluLandingX, walkMove);
+    this.currentZ = this.puluLandingZ + math.lerp(math.lerp(this.puluStart.z - this.puluLandingZ, -2, runMove), -0.65, walkMove);
+    const runStride = Math.sin(run * Math.PI * 8) * Math.sin(run * Math.PI);
+    const walkStride = Math.sin(walk * Math.PI * 4) * Math.sin(walk * Math.PI);
+    const stride = runStride + walkStride * 0.6;
+    this.currentY = math.lerp(this.puluStart.y, 0.95, runMove) + Math.abs(runStride) * 0.12;
+    this.followDistance = Math.abs(this.currentZ - playerZ);
+    this.setVisualOpacity(1);
+    this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
+    this.entity.setEulerAngles(0, dir * 180 * math.smoothstep(1.05, waitAt, elapsed), 0);
+    this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
+    this.applyCaughtPose(0);
+    this.modelRoot?.setLocalEulerAngles(6 + Math.abs(runStride) * 8, 0, stride * 5);
+    const watch = math.smoothstep(1.05, waitAt, elapsed) * (1 - walkMove);
+    this.headNode?.setLocalEulerAngles(8 * watch, dir * 16 * watch, 0);
+    this.leftLegNode?.setLocalEulerAngles(stride * 34, 0, 0);
+    this.rightLegNode?.setLocalEulerAngles(-stride * 34, 0, 0);
+    this.leftKneeNode?.setLocalEulerAngles(-Math.max(stride, 0) * 38, 0, 0);
+    this.rightKneeNode?.setLocalEulerAngles(Math.min(stride, 0) * 38, 0, 0);
+    this.leftArmNode?.setLocalEulerAngles(-stride * 24, 0, -10);
+    this.rightArmNode?.setLocalEulerAngles(stride * 24, 0, 10);
+    this.leftArmEntity.setLocalEulerAngles(-stride * 24, 0, 0);
+    this.rightArmEntity.setLocalEulerAngles(stride * 24, 0, 0);
   }
 
   public update(dt: number, playerX: number, playerZ: number, isRunning: boolean): void {
@@ -604,7 +662,7 @@ export class GuardianController {
    * Lakhey sweeps in right behind Tuku, scoops him aloft with protective arms,
    * performs a celebratory festival turn, and holds him proudly.
    */
-  public updateCaught(dt: number, progress: number, playerX: number, playerZ: number): void {
+  public updateCaught(dt: number, progress: number, playerX: number, playerZ: number, fromSeated = false): void {
     this.state = 'CAUGHT';
     this.setVisualOpacity(1.0); // review F-04: never stay faded during the catch
     this.catchAnimProgress = progress;
@@ -625,7 +683,7 @@ export class GuardianController {
     let verticalLift = 0;
     if (progress < 0.35) {
       const p1 = progress / 0.35;
-      verticalLift = -0.06 * Math.sin(p1 * Math.PI); // slight crouch scoop
+      verticalLift = -(fromSeated ? 0.24 : 0.06) * Math.sin(p1 * Math.PI);
     } else if (progress < 0.75) {
       const p2 = (progress - 0.35) / 0.40;
       verticalLift = 0.16 * Math.sin(p2 * Math.PI); // majestic lift surge
@@ -642,7 +700,18 @@ export class GuardianController {
       this.modelEyeMat.emissive.set(1.2, 0.55, 0.06);
     }
 
-    // 4. Procedural Joint Articulation for Lakhey 3D Mesh
+    this.applyCaughtPose(progress, fromSeated ? Math.max(0, -verticalLift) * 70 : 0);
+
+    // Apply entity position
+    this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
+    this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
+
+    // Update fallback boxes
+    this.leftArmEntity.setLocalEulerAngles(-60, 0, 0);
+    this.rightArmEntity.setLocalEulerAngles(-60, 0, 0);
+  }
+
+  private applyCaughtPose(progress: number, forwardBend = 0): void {
     if (this.modelRoot) {
       if (progress < 0.35) {
         // Phase 1: The Gentle Scoop
@@ -650,7 +719,7 @@ export class GuardianController {
         const easeP1 = p1 * p1 * (3.0 - 2.0 * p1);
 
         // Body pitches forward slightly to reach under runner
-        this.modelRoot.setLocalEulerAngles(6.0 * (1.0 - easeP1) - 4.0 * easeP1, 0, 0);
+        this.modelRoot.setLocalEulerAngles(6.0 * (1.0 - easeP1) - 4.0 * easeP1 + forwardBend, 0, 0);
 
         // Left arm wraps under Tuku's chest
         this.leftArmNode?.setLocalEulerAngles(58.0 * easeP1, 14.0 * easeP1, -10.0);
@@ -714,14 +783,6 @@ export class GuardianController {
         this.rightLegNode?.setLocalEulerAngles(0, 0, 0);
       }
     }
-
-    // Apply entity position
-    this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
-    this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
-
-    // Update fallback boxes
-    this.leftArmEntity.setEulerAngles(-60, 0, 0);
-    this.rightArmEntity.setEulerAngles(-60, 0, 0);
   }
 
   public hideForSpectate(): void {
@@ -748,6 +809,7 @@ export class GuardianController {
     this.entity.setLocalScale(1.0, 1.0, 1.0);
 
     this.entity.setPosition(0, 0.9, this.currentZ);
+    this.entity.setEulerAngles(0, 0, 0);
     this.leftArmEntity.setEulerAngles(0, 0, 0);
     this.rightArmEntity.setEulerAngles(0, 0, 0);
     if (this.modelRoot) {

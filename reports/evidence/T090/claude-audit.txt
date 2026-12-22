@@ -1,0 +1,13 @@
+VERDICT: CLEAN
+
+No blockers.
+
+1. [NOTE] `src/game/Difficulty.ts:69-88` - Shift is 0 through 2,100 m, so weights there are bit-identical, including the 1,120 m race. It caps at 0.06 from 3,360 m; weights sum to 1. CONFIRMED
+2. [RISK] `scripts/test-late-rows-browser.mjs:92-97` - About 37-41% of late slots are excluded, so "path in every sequence" doesn't cover them. The tightest is Pulu Kisi's charge: it meets Tuku about 5 m after the preceding row, and `ObstacleManager.ts:1762` never checks that row. T090 makes that row a double more often (35% to 41%). By hand calculation it stays dodgeable, and is tighter at today's 21 m/s. INFERRED
+3. [NOTE] `scripts/test-late-rows-browser.mjs:172-203` - Otherwise valid: real movement timing, pot drift, and 27.5 m/s on 24 m spacing (the maximum boost). Every double keeps one lane open; the slowest lane change is 0.396 s. It assumes perfect foresight and ignores reaction time. CONFIRMED
+4. [NOTE] `ObstacleManager.ts:732,839,965,1873` - Ghat, rope and flag pools hold 6, so consecutive doubles can exhaust them. The obstacle is skipped, leaving an easier row. Tall blocks (12) suffice. INFERRED
+5. [NOTE] `PickupPlacement.ts:73`, `ObstacleManager.ts:1639` - Coins, shields and rath clearing read live obstacles, not the mix. CONFIRMED
+6. [NOTE] `reports/T090_RESULT.md:3` - Stale: says browser checks are pending, but `fairness.json` shows five passing cases. CONFIRMED
+7. [NOTE] No save, `?start=`, network, dependency or existing-test changes. Leave `.claude/launch.json` and T032 screenshots out of the commit. CONFIRMED
+
+Not checked: tests (none run by me), phone feel, low frame rates, simulated charge, rath, bridge and river sequences.

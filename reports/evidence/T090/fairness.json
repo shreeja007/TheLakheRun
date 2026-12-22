@@ -1,0 +1,151 @@
+{
+  "cases": [
+    {
+      "label": "2,000 m baseline",
+      "first": 2000,
+      "end": 2100,
+      "speed": 21,
+      "seeds": 512,
+      "seedStart": 1000,
+      "spacing": 21,
+      "rows": 2560,
+      "checkedByBiome": {
+        "TEMPLE_HILL": 2557
+      },
+      "excluded": {},
+      "empty": 3,
+      "excludedTotal": 0,
+      "result": "path in every sequence"
+    },
+    {
+      "label": "Late laps at base speed",
+      "first": 3360,
+      "end": 4200,
+      "speed": 24,
+      "seeds": 128,
+      "seedStart": 1000,
+      "spacing": 24,
+      "rows": 4480,
+      "checkedByBiome": {
+        "DURBAR_ALLEY": 570,
+        "RIVER_CAUSEWAY": 856,
+        "TEMPLE_HILL": 1376
+      },
+      "excluded": {
+        "Pulu Kisi charge": 256,
+        "rath event": 256,
+        "rath corridor": 256,
+        "river event": 200,
+        "bridge event": 256,
+        "bridge or river corridor": 256,
+        "sliding gate": 143,
+        "Pulu Kisi crossing": 55
+      },
+      "empty": 0,
+      "excludedTotal": 1678,
+      "result": "path in every sequence"
+    },
+    {
+      "label": "Late laps at tease speed",
+      "first": 3360,
+      "end": 4200,
+      "speed": 27.5,
+      "seeds": 128,
+      "seedStart": 1000,
+      "spacing": 27.5,
+      "rows": 3968,
+      "checkedByBiome": {
+        "DURBAR_ALLEY": 437,
+        "RIVER_CAUSEWAY": 664,
+        "TEMPLE_HILL": 1250
+      },
+      "excluded": {
+        "Pulu Kisi charge": 231,
+        "rath event": 256,
+        "rath corridor": 256,
+        "bridge event": 256,
+        "bridge or river corridor": 256,
+        "river event": 199,
+        "sliding gate": 121,
+        "Pulu Kisi crossing": 42
+      },
+      "empty": 0,
+      "excludedTotal": 1617,
+      "result": "path in every sequence"
+    },
+    {
+      "label": "2,000 m boost starts on base-spaced rows (today)",
+      "first": 2000,
+      "end": 2100,
+      "speed": 24.5,
+      "spacingSpeed": 21,
+      "seeds": 512,
+      "seedStart": 1000,
+      "spacing": 21,
+      "rows": 2560,
+      "checkedByBiome": {
+        "TEMPLE_HILL": 2557
+      },
+      "excluded": {},
+      "empty": 3,
+      "excludedTotal": 0,
+      "result": "path in every sequence"
+    },
+    {
+      "label": "Late laps boost starts on base-spaced rows",
+      "first": 3360,
+      "end": 4200,
+      "speed": 27.5,
+      "spacingSpeed": 24,
+      "seeds": 128,
+      "seedStart": 1000,
+      "spacing": 24,
+      "rows": 4480,
+      "checkedByBiome": {
+        "DURBAR_ALLEY": 570,
+        "RIVER_CAUSEWAY": 856,
+        "TEMPLE_HILL": 1376
+      },
+      "excluded": {
+        "Pulu Kisi charge": 256,
+        "rath event": 256,
+        "rath corridor": 256,
+        "river event": 200,
+        "bridge event": 256,
+        "bridge or river corridor": 256,
+        "sliding gate": 143,
+        "Pulu Kisi crossing": 55
+      },
+      "empty": 0,
+      "excludedTotal": 1678,
+      "result": "path in every sequence"
+    }
+  ],
+  "previewProbe": [
+    1,
+    2
+  ],
+  "movement": {
+    "laneChangeSeconds": {
+      "-1:-1": 0,
+      "-1:0": 0.3625,
+      "-1:1": 0.3958333333333333,
+      "0:-1": 0.3625,
+      "0:0": 0,
+      "0:1": 0.3625,
+      "1:-1": 0.3958333333333333,
+      "1:0": 0.3625,
+      "1:1": 0
+    },
+    "jumpSeconds": 0.6541666666666667,
+    "slideSeconds": 0.6541666666666667,
+    "collisionHalfDepthM": 0.5499999999999972
+  },
+  "controls": {
+    "threeWalledLanes": "no path",
+    "shortTwoLaneSwitch": "no path",
+    "feasibleTwoLaneSwitch": "path",
+    "shortJumpRecovery": "no path",
+    "feasibleJumpRecovery": "path"
+  }
+}

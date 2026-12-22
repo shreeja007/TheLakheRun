@@ -1,0 +1,107 @@
+> npx --no-install tsc --noEmit
+Exit code 0
+> npm run build
+
+> lakhey-run@0.1.0 build
+> tsc && vite build
+
+X [ERROR] Cannot read directory "../../..": Access is denied.
+
+X [ERROR] Could not resolve "C:\\Users\\ShreejaManandhar\\Desktop\\TheGame\\lakhey-run-planning_antigravity_original\\vite.config.ts"
+
+failed to load config from C:\Users\ShreejaManandhar\Desktop\TheGame\lakhey-run-planning_antigravity_original\vite.config.ts
+error during build:
+Error: Build failed with 2 errors:
+error: Cannot read directory "../../..": Access is denied.
+error: Could not resolve "C:\\Users\\ShreejaManandhar\\Desktop\\TheGame\\lakhey-run-planning_antigravity_original\\vite.config.ts"
+    at failureErrorWithLog (C:\Users\ShreejaManandhar\Desktop\TheGame\lakhey-run-planning_antigravity_original\node_modules\esbuild\lib\main.js:1467:15)
+    at C:\Users\ShreejaManandhar\Desktop\TheGame\lakhey-run-planning_antigravity_original\node_modules\esbuild\lib\main.js:926:25
+    at runOnEndCallbacks (C:\Users\ShreejaManandhar\Desktop\TheGame\lakhey-run-planning_antigravity_original\node_modules\esbuild\lib\main.js:1307:45)
+    at buildResponseToResult (C:\Users\ShreejaManandhar\Desktop\TheGame\lakhey-run-planning_antigravity_original\node_modules\esbuild\lib\main.js:924:7)
+    at C:\Users\ShreejaManandhar\Desktop\TheGame\lakhey-run-planning_antigravity_original\node_modules\esbuild\lib\main.js:951:16
+    at responseCallbacks.<computed> (C:\Users\ShreejaManandhar\Desktop\TheGame\lakhey-run-planning_antigravity_original\node_modules\esbuild\lib\main.js:603:9)
+    at handleIncomingPacket (C:\Users\ShreejaManandhar\Desktop\TheGame\lakhey-run-planning_antigravity_original\node_modules\esbuild\lib\main.js:658:12)
+    at Socket.readFromStdout (C:\Users\ShreejaManandhar\Desktop\TheGame\lakhey-run-planning_antigravity_original\node_modules\esbuild\lib\main.js:581:7)
+    at Socket.emit (node:events:508:28)
+    at addChunk (node:internal/streams/readable:559:12)
+Exit code 1
+> npm run test:late-rows
+
+> lakhey-run@0.1.0 test:late-rows
+> node --experimental-strip-types --test scripts/test-late-rows.mjs
+
+✔ weights are bit-identical through the start of the first lap (0.8609ms)
+✔ only single and double weights change, linearly through the third lap and then capped (0.1586ms)
+✔ all weights are non-negative and sum to one across the curve (3.6525ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.3313
+Exit code 0
+> npm run test:laps
+
+> lakhey-run@0.1.0 test:laps
+> node --experimental-strip-types --test scripts/test-laps.mjs
+
+✔ laps begin at 2,100 m and repeat every 420 m (0.4555ms)
+✔ practice accepts only decimal distances in range (0.1509ms)
+✔ practice leaves saved run records, wallet, missions, charm and rank intact (2.2508ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.7844
+Exit code 0
+> npm run test:speed-climb
+
+> lakhey-run@0.1.0 test:speed-climb
+> node --experimental-strip-types --test scripts/test-speed-climb.mjs
+
+✔ base speed and row spacing keep their exact pre-lap values (0.5278ms)
+✔ base speed gains 1 m/s per lap and caps at 24 m/s (0.1089ms)
+✔ the late-lap speed curve is monotonic and continuous across gates (0.9821ms)
+✔ late-lap row spacing keeps the one-second rule and the 17.5 m floor (0.1225ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.8237
+Exit code 0
+> npm run test:step-ripple
+
+> lakhey-run@0.1.0 test:step-ripple
+> node --experimental-strip-types --test scripts/test-step-ripple.mjs
+
+✔ Tuku ripples follow stride count, fade, and reuse a six-ring pool (18.1149ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1789.7079
+Exit code 0
+> node --check scripts/test-late-rows.mjs
+Exit code 0
+> node --check scripts/test-late-rows-browser.mjs
+Exit code 0
+
+> npm run build (standalone rerun)
+vite v6.4.5 building for production...
+1300 modules transformed.
+main-DIZp_BCO.js  2,552.63 kB (gzip 656.89 kB)
+Vite reported a chunk larger than 500 kB after minification.
+Build completed in 3.63s.
+Offline game snapshot: 37 files, 6355969 bytes, version fa679c0723f45042
+Exit code 0

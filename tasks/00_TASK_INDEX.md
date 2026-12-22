@@ -88,6 +88,8 @@
 | [T091](T091_GO_LIVE_T088_RELEASE.md) | Release T088 (speed climb) to the live site after a Claude audit | Owner 2026-12-21 (D-048): audit first, then push if all is good | DONE; [live = master 37afc34](../reports/T091_RESULT.md) |
 | [T092](T092_PULU_KNOCK_STAYS_ON_THE_ROAD.md) | A Pulu Kisi hit throws Tuku across the street instead of into the buildings; camera stays out of walls | Owner bug report 2026-12-22 (D-050) | LIVE since 2026-12-22 (released via T093 after a clean Claude audit); owner play test still open; [report](../reports/T092_RESULT.md) |
 | [T093](T093_GO_LIVE_T092_RELEASE.md) | Release T092 (Pulu Kisi fix) to the live site after a Claude audit | Owner 2026-12-22 (D-051): audit, then push the fix only | DONE; [live = master 1bb57bb](../reports/T093_RESULT.md) |
+| [T094](T094_PULU_KISI_FLY_AND_CATCH.md) | Sideways Pulu Kisi hit: Tuku flies higher, Lakhey waits, then lifts and catches him | Owner "Build it" 2026-12-22 (D-052) | BUILT on staging 2026-12-22, not committed or live; owner play test open; [report](../reports/T094_RESULT.md) |
+| [T095](T095_GO_LIVE_T090_T094_RELEASE.md) | Release T090 (late double rows) and T094 (Pulu Kisi fly and catch) to the live site after a Claude audit | Owner 2026-12-22 (D-053) | IN PROGRESS |
 
 ## Archived UI and art tickets
 

@@ -3,6 +3,7 @@ import {
   Color,
   createTorus,
   Entity,
+  math,
   MeshInstance,
   Quat,
   StandardMaterial,
@@ -28,6 +29,7 @@ import { createSoftGroundShadow } from './GroundShadow';
 import { assetUrl } from '../utils/assetUrl';
 import { ANIME_LOOK, applyToon, applyAnimeLookToEntity } from '../fx/AnimeLook';
 import { TUKU_SKINS, type TukuSkinId } from '../game/ProgressionManager';
+import { PULU_SIDE_CATCH } from './PuluSideCatch';
 
 export { JUMP_STYLE_NAMES, SLIDE_STYLE_NAMES, DODGE_STYLE_NAMES };
 
@@ -1881,8 +1883,10 @@ export class PlayerController {
   // T061 (D-019): a Pulu Kisi hit flings Tuku clear in a cartoon arc; he lands sitting, dazed but fine.
   private flyDir: -1 | 1 = 1;
   private flyStartX = 0;
+  private flyStartY = 0;
   private flyStartZ = 0;
   private flyCamStart = new Vec3();
+  private flyCamFov = 56;
   private puluClashStyle: PuluClashStyle = 'FLY_SIDE';
 
   public triggerFlyAway(dir: -1 | 1, style: PuluClashStyle = 'FLY_SIDE'): void {
@@ -1890,8 +1894,10 @@ export class PlayerController {
     this.flyDir = dir;
     this.puluClashStyle = style;
     this.flyStartX = this.currentX;
+    this.flyStartY = this.currentY;
     this.flyStartZ = this.currentZ;
     this.flyCamStart.copy(this.cameraEntity.getPosition());
+    this.flyCamFov = this.cameraEntity.camera?.fov ?? 56;
   }
 
   public triggerRiverSweep(dir: -1 | 1): void {
@@ -1933,19 +1939,13 @@ export class PlayerController {
   }
 
   /**
-   * Progress 0..1 over the Pulu Kisi clash sequence (supports 4 distinct comic choreography styles):
-   * - FLY_SIDE: cartwheel flung clear to street curb, sitting dazed.
+   * Progress 0..1 over the shorter Pulu Kisi clash styles:
    * - STAND_STUN_CATCH: stands wobbling dizzy in-place while Lakhey sprints up & scoops aloft.
    * - LAUNCH_UP_CATCH: skyward 720-degree trunk toss ending straight into Lakhey's joyful arms.
    * - BARREL_ROLL_CATCH: tucked forward bowling roll along flagstones before Lakhey hoists aloft.
    */
   public updatePuluClash(dt: number, progress: number, guardianX: number): void {
     const style = this.puluClashStyle;
-    if (style === 'FLY_SIDE') {
-      this.updateFlyAway(progress);
-      return;
-    }
-
     if (style === 'STAND_STUN_CATCH') {
       const stunEnd = 0.36;
       if (progress < stunEnd) {
@@ -2055,79 +2055,101 @@ export class PlayerController {
     this.updateCaught(dt, (progress - rollEnd) / (1 - rollEnd), guardianX);
   }
 
-  /** Progress 0..1 over the end-of-run sequence. */
-  public updateFlyAway(progress: number): void {
-    this.caughtProgress = progress;
+  /** Sideways tumble, soft landing, and scoop, all measured from the hit. */
+  public updateFlyAway(elapsed: number): void {
+    const { landAt, liftAt, endAt, knockbackZ } = PULU_SIDE_CATCH;
+    this.caughtProgress = elapsed / endAt;
     this.currentSpeed = 0;
-    const FLIGHT = 0.55; // share of the sequence spent in the air
     const dir = this.flyDir;
-    const landingX = dir * 2.6;
-    let pitch = 0, yaw = 0, roll = 0;
-    if (progress < FLIGHT) {
-      const p = progress / FLIGHT;
-      this.currentX = this.flyStartX + (landingX - this.flyStartX) * p;
-      this.currentZ = this.flyStartZ + 2.6 * p; // knocked back the way he came
-      this.currentY = PlayerController.GROUND_Y + Math.sin(p * Math.PI) * 3.0 - 0.15 * p;
-      roll = -dir * 540 * p; // tumbling cartwheel
-      pitch = -160 * p;
+    const landingX = dir * PULU_SIDE_CATCH.landingX;
+    const landingZ = this.flyStartZ + knockbackZ;
+    const sitY = PlayerController.GROUND_Y - 0.58;
+    // The rig faces -Z at yaw zero. The camera is behind and toward the street center.
+    const sitYaw = dir * 160;
+    const flight = Math.min(1, elapsed / landAt);
+    const tuck = math.smoothstep(0.65, 1, flight);
+    const dizzyTime = Math.max(0, elapsed - landAt);
+    const lift = math.clamp((elapsed - liftAt) / (endAt - liftAt), 0, 1);
+    const liftBlend = math.smoothstep(0, 0.35, lift);
+
+    this.currentX = math.lerp(this.flyStartX, landingX, flight);
+    this.currentZ = math.lerp(this.flyStartZ, landingZ, flight);
+    let yaw = sitYaw * tuck;
+    let roll = -dir * 360 * flight + Math.sin(dizzyTime * 13) * 4 * (1 - liftBlend);
+    if (elapsed < landAt) {
+      const arc = 4.5 - (this.flyStartY + sitY) * 0.5;
+      this.currentY = math.lerp(this.flyStartY, sitY, flight) + Math.sin(flight * Math.PI) * arc;
+      this.applyPuluTumblePose(elapsed, tuck);
     } else {
-      const p = (progress - FLIGHT) / (1 - FLIGHT);
-      this.currentX = landingX;
-      this.currentZ = this.flyStartZ + 2.6;
-      // Bounce once, then sit on the street (hips ~0.1 m above the ground, legs out in front)
-      this.currentY = PlayerController.GROUND_Y - 0.58 + Math.max(0, Math.sin(Math.min(1, p * 3) * Math.PI)) * 0.3;
-      yaw = 180 - dir * 30; // sits facing the camera side
-      roll = Math.sin(p * 18) * 4 * (1 - p); // dizzy wobble
+      const bounce = Math.sin(Math.min(1, dizzyTime / 0.32) * Math.PI) * 0.23;
+      this.currentY = this.caughtHeight(lift, sitY) + bounce;
+      yaw = math.lerp(sitYaw, dir * 115, liftBlend);
+      roll = Math.sin(dizzyTime * 13) * 4 * (1 - liftBlend);
+      this.applyCaughtPose(lift, liftBlend, dizzyTime);
     }
     this.entity.setPosition(this.currentX, this.currentY, this.currentZ);
-    this.entity.setEulerAngles(pitch, yaw, roll);
+    this.entity.setEulerAngles(-45 * Math.sin(flight * Math.PI), yaw, roll);
     this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
     const shadowScale = Math.max(0.3, 0.8 - (this.currentY - PlayerController.GROUND_Y) * 0.2);
     this.shadowEntity.setLocalScale(shadowScale, 1, shadowScale);
 
-    if (this.modelRoot) {
-      if (progress < FLIGHT) {
-        // Starfish flail in the air
-        const flail = Math.sin(progress * 40) * 18;
-        this.leftArmNode?.setLocalEulerAngles(-150 + flail, 0, -40);
-        this.rightArmNode?.setLocalEulerAngles(-150 - flail, 0, 40);
-        this.leftElbowNode?.setLocalEulerAngles(10, 0, 0);
-        this.rightElbowNode?.setLocalEulerAngles(10, 0, 0);
-        this.leftLegNode?.setLocalEulerAngles(20 + flail, 0, 18);
-        this.rightLegNode?.setLocalEulerAngles(-10 - flail, 0, -18);
-        this.leftKneeNode?.setLocalEulerAngles(-30, 0, 0);
-        this.rightKneeNode?.setLocalEulerAngles(-40, 0, 0);
-        this.headNode?.setLocalEulerAngles(-10, 0, 0);
-        this.torsoNode?.setLocalEulerAngles(0, 0, 0);
-      } else {
-        // Sitting on the street, legs out, propped on hands, head wobbling ("whoa…")
-        const p = (progress - FLIGHT) / (1 - FLIGHT);
-        this.leftLegNode?.setLocalEulerAngles(80, 0, 10);
-        this.rightLegNode?.setLocalEulerAngles(75, 0, -10);
-        this.leftKneeNode?.setLocalEulerAngles(-15, 0, 0);
-        this.rightKneeNode?.setLocalEulerAngles(-25, 0, 0);
-        this.leftArmNode?.setLocalEulerAngles(-25, 0, -30);
-        this.rightArmNode?.setLocalEulerAngles(-25, 0, 30);
-        this.leftElbowNode?.setLocalEulerAngles(0, 0, 0);
-        this.rightElbowNode?.setLocalEulerAngles(0, 0, 0);
-        this.torsoNode?.setLocalEulerAngles(-12, 0, 0);
-        this.headNode?.setLocalEulerAngles(-6, Math.sin(p * 14) * 18, Math.sin(p * 9) * 10);
-      }
-      this.scarfTailNode?.setLocalEulerAngles(Math.sin(progress * 30) * 25, 0, 0);
-      this.satchelNode?.setLocalEulerAngles(Math.sin(progress * 25) * 20, -8, 0);
-    }
-
-    // Camera pans to follow the flight and settles beside where Tuku lands
-    const c = Math.min(1, progress / 0.6);
-    const s = c * c * (3 - 2 * c);
-    const endX = landingX - dir * 3.6;
-    const endY = 2.4;
-    const endZ = this.flyStartZ + 2.6 + 4.4;
+    // Keep the camera behind Tuku and bring Lakhey into the frame as Tuku lands.
+    const pan = math.smoothstep(0, landAt, elapsed);
     this.cameraEntity.setPosition(
-      this.flyCamStart.x + (endX - this.flyCamStart.x) * s,
-      this.flyCamStart.y + (endY - this.flyCamStart.y) * s,
-      this.flyCamStart.z + (endZ - this.flyCamStart.z) * s);
-    this.cameraEntity.lookAt(new Vec3(this.currentX, Math.max(0.8, this.currentY * 0.8 + 0.3), this.currentZ));
+      math.clamp(math.lerp(this.flyCamStart.x, landingX - dir * 2.2, pan), -3, 3),
+      math.lerp(this.flyCamStart.y, 2.8, pan),
+      math.lerp(this.flyCamStart.z, landingZ + 4.8, pan),
+    );
+    const framePair = math.smoothstep(0.7, 1, flight);
+    const approach = math.smoothstep(PULU_SIDE_CATCH.approachAt, liftAt, elapsed);
+    this.lookTarget.set(
+      this.currentX - dir * 0.3 * framePair * (1 - approach),
+      math.lerp(this.currentY + 0.25, 1.05, framePair) + liftBlend * 0.55,
+      this.currentZ - math.lerp(1, 0.325, approach) * framePair,
+    );
+    this.cameraEntity.lookAt(this.lookTarget);
+    if (this.cameraEntity.camera) this.cameraEntity.camera.fov = math.lerp(this.flyCamFov, 62, pan);
+  }
+
+  private applyPuluTumblePose(elapsed: number, tuck: number): void {
+    const flail = Math.sin(elapsed * 19) * 18;
+    const air = 1 - tuck;
+    this.leftArmNode?.setLocalEulerAngles(-25 + (-125 + flail) * air, 0, -30 - 10 * air);
+    this.rightArmNode?.setLocalEulerAngles(-25 + (-125 - flail) * air, 0, 30 + 10 * air);
+    this.leftElbowNode?.setLocalEulerAngles(10 * air, 0, 0);
+    this.rightElbowNode?.setLocalEulerAngles(10 * air, 0, 0);
+    this.leftLegNode?.setLocalEulerAngles(80 + (-60 + flail) * air, 0, 10 + 8 * air);
+    this.rightLegNode?.setLocalEulerAngles(75 + (-85 - flail) * air, 0, -10 - 8 * air);
+    this.leftKneeNode?.setLocalEulerAngles(-15 - 15 * air, 0, 0);
+    this.rightKneeNode?.setLocalEulerAngles(-25 - 15 * air, 0, 0);
+    this.headNode?.setLocalEulerAngles(-6 - 4 * air, 0, 0);
+    this.torsoNode?.setLocalEulerAngles(-12 * tuck, 0, 0);
+    this.scarfTailNode?.setLocalEulerAngles(Math.sin(elapsed * 14) * 25 * air, 0, 0);
+    this.satchelNode?.setLocalEulerAngles(Math.sin(elapsed * 12) * 20 * air, -8, 0);
+  }
+
+  private caughtHeight(progress: number, startY: number): number {
+    if (progress < 0.35) return math.lerp(startY, 1.45, math.smoothstep(0, 0.35, progress));
+    if (progress < 0.75) return 1.45 + Math.sin((progress - 0.35) / 0.4 * Math.PI) * 0.16;
+    return 1.46;
+  }
+
+  private applyCaughtPose(progress: number, blend = 1, dizzyTime = 0): void {
+    if (!this.modelRoot) return;
+    const mix = (seated: number, held: number) => math.lerp(seated, held, blend);
+    this.headNode?.setLocalEulerAngles(mix(-6, -18), Math.sin(dizzyTime * 10) * 18 * (1 - blend), Math.sin(dizzyTime * 6) * 10 * (1 - blend));
+    this.leftArmNode?.setLocalEulerAngles(mix(-25, -52), 0, mix(-30, -32));
+    this.rightArmNode?.setLocalEulerAngles(mix(-25, -52), 0, mix(30, 32));
+    this.leftElbowNode?.setLocalEulerAngles(55 * blend, 0, 0);
+    this.rightElbowNode?.setLocalEulerAngles(55 * blend, 0, 0);
+    const kick = Math.sin(progress * 14) * 16;
+    this.leftLegNode?.setLocalEulerAngles(mix(80, 22 + kick), 0, mix(10, 4));
+    this.rightLegNode?.setLocalEulerAngles(mix(75, 22 - kick), 0, mix(-10, -4));
+    this.leftKneeNode?.setLocalEulerAngles(mix(-15, -48 - Math.abs(kick)), 0, 0);
+    this.rightKneeNode?.setLocalEulerAngles(mix(-25, -48 - Math.abs(kick)), 0, 0);
+    this.satchelNode?.setLocalEulerAngles(14 * blend, mix(-8, -10), 0);
+    this.scarfTailNode?.setLocalEulerAngles((18 + Math.sin(progress * 8) * 8) * blend, 0, 0);
+    this.torsoNode?.setLocalEulerAngles(mix(-12, -8), 0, 0);
   }
 
   public getCaughtProgress(): number {
@@ -2151,20 +2173,8 @@ export class PlayerController {
     // 2. Lateral alignment with guardian (C-04: dt-independent exponential decay)
     this.currentX += (guardianX - this.currentX) * (1.0 - Math.exp(-8.0 * dt));
 
-    // 3. Vertical Lift (carried aloft into Lakhey's arms!)
-    // Phase 1 (0.0 -> 0.35): Lift from GROUND_Y (0.5m) to chest height (1.45m)
-    // Phase 2 (0.35 -> 0.75): Hoisted high in celebratory arc (1.58m)
-    // Phase 3 (0.75 -> 1.0): Settled securely into Lakhey's carry posture (1.46m)
-    if (progress < 0.35) {
-      const p1 = progress / 0.35;
-      const easeLift = p1 * p1 * (3.0 - 2.0 * p1);
-      this.currentY = PlayerController.GROUND_Y + easeLift * 0.95;
-    } else if (progress < 0.75) {
-      const p2 = (progress - 0.35) / 0.40;
-      this.currentY = 1.45 + Math.sin(p2 * Math.PI) * 0.16;
-    } else {
-      this.currentY = 1.46;
-    }
+    // 3. Vertical lift from standing to the carry posture.
+    this.currentY = this.caughtHeight(progress, PlayerController.GROUND_Y);
 
     // 4. Yaw Turn: Tuku spins smoothly ~135° to face Lakhey & camera during scoop
     const spinProgress = Math.min(1.0, progress / 0.35);
@@ -2178,30 +2188,7 @@ export class PlayerController {
     this.shadowEntity.setPosition(this.currentX, 0.01, this.currentZ);
     this.shadowEntity.setLocalScale(shadowScale, 1, shadowScale);
 
-    // 6. Expressive Joint Articulation on Tuku's Procedural 3D Rig
-    if (this.modelRoot) {
-      // Head: Looks up playfully towards Lakhey's mask with a grin/nod
-      this.headNode?.setLocalEulerAngles(-18.0, 0, 0);
-
-      // Arms: Raised in playful surrender / celebration ("You got me!")
-      this.leftArmNode?.setLocalEulerAngles(-52.0, 0, -32.0);
-      this.leftElbowNode?.setLocalEulerAngles(55.0, 0, 0);
-
-      this.rightArmNode?.setLocalEulerAngles(-52.0, 0, 32.0);
-      this.rightElbowNode?.setLocalEulerAngles(55.0, 0, 0);
-
-      // Legs: Dangle in mid-air and kick playfully with alternating rhythm (knees flexed backwards)
-      const legKick = Math.sin(progress * 14.0) * 16.0;
-      this.leftLegNode?.setLocalEulerAngles(22.0 + legKick, 0, 4);
-      this.rightLegNode?.setLocalEulerAngles(22.0 - legKick, 0, -4);
-      this.leftKneeNode?.setLocalEulerAngles(-(48.0 + Math.abs(legKick)), 0, 0);
-      this.rightKneeNode?.setLocalEulerAngles(-(48.0 + Math.abs(-legKick)), 0, 0);
-
-      // Satchel & scarf tail react to upward lift
-      this.satchelNode?.setLocalEulerAngles(14.0, -10.0, 0);
-      this.scarfTailNode?.setLocalEulerAngles(18.0 + Math.sin(progress * 8.0) * 8.0, 0, 0);
-      this.torsoNode?.setLocalEulerAngles(-8.0, 0, 0);
-    }
+    this.applyCaughtPose(progress);
 
     // 7. Dynamic Cinematic Hero Camera Sweep (C-02)
     // Sweeps from behind-back chase position around to front/side 3/4 low angle.

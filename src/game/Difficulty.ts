@@ -6,7 +6,7 @@ import { LAP_LENGTH_M, LAP_START_M } from './Laps';
  * 0–392 m keeps the original curve (10.5 → 15.2 m/s, row spacing 24 → 17.5 m). After that the
  * run keeps getting harder until FULL_DIFFICULTY_DISTANCE (~1,840 m, about 2 minutes in):
  * speed climbs to MAX_RUN_SPEED, rows arrive more often, and more rows block two or three lanes.
- * From LAP_START_M, only the base speed climbs further.
+ * From LAP_START_M, the base speed climbs further and more single rows become double rows.
  */
 export const BASE_RUN_SPEED = 10.5;
 export const EARLY_TOP_SPEED = 15.2;
@@ -22,6 +22,10 @@ export const FULL_DIFFICULTY_DISTANCE = EARLY_RAMP_END + (MAX_RUN_SPEED - EARLY_
 /** Late-lap speed tuning, in m/s per lap and m/s total. */
 const LAP_SPEED_STEP = 1.0;
 const LAP_SPEED_MAX_BONUS = 3.0;
+
+/** Share of rows shifted from single to double, per lap and in total. */
+const LAP_DOUBLE_SHIFT_PER_LAP = 0.02;
+const LAP_DOUBLE_SHIFT_CAP = 0.06;
 
 /** Seconds between hazard rows at the end of the early ramp and at full difficulty. */
 const ROW_TIME_EARLY = 1.15;
@@ -62,6 +66,10 @@ export interface RowPatternWeights {
   squeeze: number; // all three lanes occupied: two tall blocks plus one jump/slide obstacle
 }
 
+export function lapDoubleShiftAt(distance: number): number {
+  return Math.min(LAP_DOUBLE_SHIFT_CAP, Math.max(0, (distance - LAP_START_M) / LAP_LENGTH_M) * LAP_DOUBLE_SHIFT_PER_LAP);
+}
+
 /**
  * Chance of each hazard-row pattern. At distance 0: 7 / 20.5 / 42.5 / 30 / 0 % (the Pulu Kisi
  * crossing was 18 % before T061); by full difficulty single-lane rows are rare and squeeze rows common.
@@ -75,5 +83,7 @@ export function rowPatternWeightsAt(distance: number): RowPatternWeights {
   const puluKisi = 0.07;
   const slidingGate = 0.205 - 0.025 * k;
   const double = 0.30 + 0.05 * k;
-  return { puluKisi, slidingGate, single: 1 - puluKisi - slidingGate - double - squeeze, double, squeeze };
+  const single = 1 - puluKisi - slidingGate - double - squeeze;
+  const shift = lapDoubleShiftAt(distance);
+  return { puluKisi, slidingGate, single: single - shift, double: double + shift, squeeze };
 }

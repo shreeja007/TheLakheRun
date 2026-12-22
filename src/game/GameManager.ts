@@ -10,6 +10,7 @@ import { BlessingManager } from '../world/BlessingManager';
 import { BLESSING_TUNING } from './BlessingTuning';
 import { ScoreManager } from './ScoreManager';
 import { GuardianController } from '../runner/GuardianController';
+import { PULU_SIDE_CATCH } from '../runner/PuluSideCatch';
 import { SoundManager } from '../audio/SoundManager';
 import { ParticleFxManager } from '../fx/ParticleFxManager';
 import { runSpeedAt, rowSpacingAt, RACE_TOTAL_DISTANCE, FINAL_STRETCH_DISTANCE } from './Difficulty';
@@ -537,9 +538,12 @@ export class GameManager {
     // Cinematic Caught Sequence Choreography (Lakhey scoops runner aloft & twirls before challenge again modal)
     if (isCaught) {
       this.bestMarker.update(0, 0, false);
+      const sideCatch = this.flungByPulu && this.puluClashStyle === 'FLY_SIDE';
+      const duration = sideCatch ? PULU_SIDE_CATCH.endAt : GameManager.CAUGHT_DURATION;
+      const previousElapsed = duration - this.caughtSequenceTimer;
       this.caughtSequenceTimer -= effectiveDt;
       this.player.decayCollisionFlash(effectiveDt);
-      const progress = Math.min(1.0, 1.0 - Math.max(0, this.caughtSequenceTimer / GameManager.CAUGHT_DURATION));
+      const progress = 1.0 - Math.max(0, this.caughtSequenceTimer / duration);
 
       if (this.caughtByRiver) {
         this.player.updateSweptByRiver(progress);
@@ -549,14 +553,20 @@ export class GameManager {
         }
         this.obstacleManager.update(effectiveDt, this.flungAtZ, this.flungSpeed, this.player.getX());
       } else if (this.flungByPulu) {
-        const wasFlying = this.player.getCaughtProgress() < 0.55;
-        this.player.updatePuluClash(effectiveDt, progress, this.guardian.getX());
-        if (this.puluClashStyle === 'FLY_SIDE') {
-          // Tuku tumbles clear; Lakhey stops to watch; Pulu Kisi carries on its search
-          if (wasFlying && progress >= 0.55) this.sound.playLandingSound();
-          this.guardian.update(effectiveDt, this.guardian.getX(), this.flungAtZ, false);
+        if (sideCatch) {
+          const elapsed = Math.min(duration, duration - this.caughtSequenceTimer);
+          this.player.updateFlyAway(elapsed);
+          this.guardian.updatePuluSideCatch(elapsed, this.player.getZ());
+          if (previousElapsed < PULU_SIDE_CATCH.landAt && elapsed >= PULU_SIDE_CATCH.landAt) {
+            this.sound.playLandingSound();
+          }
+          if (previousElapsed < PULU_SIDE_CATCH.liftAt && elapsed >= PULU_SIDE_CATCH.liftAt) {
+            this.sound.playGuardianRoarExertion();
+            this.fx.emitCaughtCelebration(this.player.getX(), 1.2, this.player.getZ());
+          }
         } else {
-          // Stunned / launched / rolled into Lakhey's furious catch scoop
+          const wasFlying = this.player.getCaughtProgress() < 0.55;
+          this.player.updatePuluClash(effectiveDt, progress, this.guardian.getX());
           if (wasFlying && progress >= 0.52) this.sound.playLandingSound();
           this.guardian.updateCaught(effectiveDt, progress, this.player.getX(), this.player.getZ());
         }
@@ -1555,6 +1565,7 @@ export class GameManager {
       this.player.triggerFlyAway(dir, this.puluClashStyle);
       this.sound.playPuluKisiBell(0);
       if (this.puluClashStyle === 'FLY_SIDE') {
+        this.guardian.startPuluSideCatch(dir * PULU_SIDE_CATCH.landingX, this.flungAtZ + PULU_SIDE_CATCH.knockbackZ);
         this.sound.playLandingSound();
       } else {
         this.guardian.triggerCatch();
@@ -1608,7 +1619,9 @@ export class GameManager {
     // Transition directly to cinematic CAUGHT sequence (Lakhey scoops & hoists Tuku before challenge modal)
     this.teaseChallengeState = 'IDLE';
     this.teaseTimer = 0;
-    this.caughtSequenceTimer = GameManager.CAUGHT_DURATION;
+    this.caughtSequenceTimer = this.flungByPulu && this.puluClashStyle === 'FLY_SIDE'
+      ? PULU_SIDE_CATCH.endAt
+      : GameManager.CAUGHT_DURATION;
     this.setState('CAUGHT');
     this.notifyTelemetry();
   }

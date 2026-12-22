@@ -30,6 +30,7 @@
     "test:shield": "node scripts/test-shield-hit.mjs",
     "test:characters": "node scripts/test-characters.mjs",
     "test:pulu-knock": "node scripts/test-pulu-knock.mjs",
+    "test:pulu-catch": "node scripts/test-pulu-catch.mjs",
     "test:character-polish": "node scripts/test-character-polish.mjs",
     "test:ghost": "node scripts/test-rival-ghost.mjs",
     "test:audio": "node scripts/test-audio-headroom.mjs",
@@ -38,7 +39,8 @@
     "test:qa-fixes": "node scripts/test-qa-fixes.mjs",
     "test:step-ripple": "node --experimental-strip-types --test scripts/test-step-ripple.mjs",
     "test:laps": "node --experimental-strip-types --test scripts/test-laps.mjs",
-    "test:speed-climb": "node --experimental-strip-types --test scripts/test-speed-climb.mjs"
+    "test:speed-climb": "node --experimental-strip-types --test scripts/test-speed-climb.mjs",
+    "test:late-rows": "node --experimental-strip-types --test scripts/test-late-rows.mjs"
   },
   "dependencies": {
     "playcanvas": "^2.23.2",

@@ -1,6 +1,6 @@
-# T090 — More obstacles after 2,000 m (PROPOSED: awaiting owner approval of this design)
+# T090 — More obstacles after 2,000 m (APPROVED, D-049; BUILT 2026-12-22, awaiting owner play-test)
 
-**Status:** PROPOSED. **Do not build until the owner approves this design AND T088 has been built and played.**
+**Status:** APPROVED by the owner on 2026-12-22 (D-049: "lets start T090"). T088 is built and live; the owner's phone play-test of it was not reported. Build on `staging`; no commit, push or release.
 **Why:** the owner asked on 2026-12-21 (D-047) for more obstacles as progress after 2,000 m. Difficulty is flat after about 1,842 m. Research and code map: `inbox/2026-12-21_claude_idea-more-obstacles-after-2000m.md` (and `inbox/2026-12-20_claude_idea-step-ripple-and-post-2000m.md`).
 **Branch (when approved):** `staging`. No commit, push or release.
 **Touches `Difficulty.ts` like T088, so it is built after T088, never at the same time.**
@@ -12,7 +12,7 @@ After 2,100 m, a larger share of hazard rows block two lanes instead of one, ris
 1. **What changes:** `rowPatternWeightsAt` (src/game/Difficulty.ts). From 2,100 m, move **2 percentage points per 420 m from single rows to double rows**, smoothly (no step), capped at **+6 points**. At plateau today: single 18 / double 35 / squeeze 22 / gate 18 / Pulu 7. At Lap 4 (3,360 m) and later: single 12 / double 41, the rest unchanged.
 2. **Stays the same:** row time and spacing, hazard types, squeeze, sliding gates, Pulu Kisi and charge frequency, rath and bridge rules, coins, shields, Lakhey. Solo only; below 2,100 m the weights are exactly today's.
 3. **Numbers in one block** in `Difficulty.ts` (for example `LAP_DOUBLE_SHIFT_PER_LAP`, `LAP_DOUBLE_SHIFT_CAP`), reusing `LAP_START_M` / `LAP_LENGTH_M` from `Laps.ts`.
-4. **Honest expectation:** this is a modest change. About 1 row in 6 changes from one blocked lane to two. Players will feel more lane switching, not a new kind of danger. If it feels too mild after play, the next steps are a bigger cap or a squeeze increase (jump/slide chains, higher risk), each as its own approved change.
+4. **Honest expectation:** this is a modest change. At full effect about 6 rows in every 100 change from one blocked lane to two (single rows drop by a third). An earlier draft said "1 row in 6", which was wrong. Players will feel more lane switching, not a new kind of danger. If it feels too mild after play, the next steps are a bigger cap or a squeeze increase (jump/slide chains, higher risk), each as its own approved change.
 
 ## Options the owner can pick instead (not recommended first)
 - **B, stronger:** also raise squeeze rows from 22% to 28% by Lap 4. More jump/slide chains; needs the same simulation test plus a chain check.
