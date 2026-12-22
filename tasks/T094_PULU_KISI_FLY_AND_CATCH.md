@@ -1,5 +1,7 @@
 # T094: Tuku flies higher, Lakhey waits, then lifts and catches him (D-052)
 
+**Status:** LIVE since 2026-12-22 (released via T095).
+
 **Authorized by:** owner, 2026-12-22: "lets fly tuku more and the lakhe waits and then tuku lands to the ground and then lakhe lifts him and catches", then "Build it" after seeing the four-step design.
 **Branch:** `staging`. No commit, push or release.
 

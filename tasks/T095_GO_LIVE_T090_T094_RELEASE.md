@@ -1,6 +1,6 @@
 # T095 — Release T090 (late double rows) and T094 (Pulu Kisi fly and catch) to the live site
 
-**Status: IN PROGRESS 2026-12-22.**
+**Status: DONE 2026-12-22.** Live = master 6ef8953, verified; see `reports/T095_RESULT.md`.
 
 **Authorized by:** owner, 2026-12-22: "nicee now this is goood , lets live this version" (said after playing the local preview) (D-053). "This version" is the preview build, which holds both T090 and T094.
 
@@ -11,7 +11,7 @@
 **Honest gap:** not tried on a real phone. The owner's play-test was in the local preview; the T090 rows (from 2,100 m) may not have been reached in it.
 
 ## Gate (all must hold, or stop and report; no push)
-1. Claude worker audit of `1bb57bb..release commit` is CLEAN (no BLOCKER; every RISK explained to the owner).
+1. Independent audit of `1bb57bb..release commit` is CLEAN (no BLOCKER; every RISK explained to the owner). Planned: Claude worker. It hit its usage limit on 2026-12-22 (resets 11:25pm), then Codex was out of credits and Antigravity over quota, so the owner chose Claude's own audit ("Audit it yourself").
 2. On the release commit: `npm run build` and all 34 checks pass (timing and draw-call readings that fail are re-run alone before being called noise).
 3. `git fetch`: origin/master = master = 1bb57bb and master is an ancestor of staging.
 

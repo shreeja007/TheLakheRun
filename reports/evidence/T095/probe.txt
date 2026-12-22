@@ -1,0 +1,43 @@
+--- 1. next run after interrupting the new catch (vs a fresh run)
+same  retry at 0.5s lane -1
+same  retry at 0.5s lane 1
+same  retry at 1.2s lane -1
+same  retry at 1.2s lane 1
+same  retry at 2s lane -1
+same  retry at 2s lane 1
+same  retry at 2.5s lane -1
+same  retry at 2.5s lane 1
+same  retry at 3.2s lane -1
+same  retry at 3.2s lane 1
+same  retry at 4s lane -1
+same  retry at 4s lane 1
+same  home at 0.5s lane -1
+same  home at 0.5s lane 1
+same  home at 1.2s lane -1
+same  home at 1.2s lane 1
+same  home at 2s lane -1
+same  home at 2s lane 1
+same  home at 2.5s lane -1
+same  home at 2.5s lane 1
+same  home at 3.2s lane -1
+same  home at 3.2s lane 1
+same  home at 4s lane -1
+same  home at 4s lane 1
+--- 2. other catches, new build vs old build, frame by frame
+same  TALL_BLOCK lane -1 (158 frames)
+same  TALL_BLOCK lane 0 (158 frames)
+same  TALL_BLOCK lane 1 (158 frames)
+same  LOW_BARRIER lane -1 (158 frames)
+same  LOW_BARRIER lane 0 (158 frames)
+same  LOW_BARRIER lane 1 (158 frames)
+same  STAND_STUN_CATCH lane -1 (158 frames)
+same  STAND_STUN_CATCH lane 0 (158 frames)
+same  STAND_STUN_CATCH lane 1 (158 frames)
+same  LAUNCH_UP_CATCH lane -1 (158 frames)
+same  LAUNCH_UP_CATCH lane 0 (158 frames)
+same  LAUNCH_UP_CATCH lane 1 (158 frames)
+same  BARREL_ROLL_CATCH lane -1 (158 frames)
+same  BARREL_ROLL_CATCH lane 0 (158 frames)
+same  BARREL_ROLL_CATCH lane 1 (158 frames)
+page errors: new [] old []
+PROBE: no differences

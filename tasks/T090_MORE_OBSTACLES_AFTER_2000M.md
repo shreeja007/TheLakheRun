@@ -1,6 +1,8 @@
 # T090 — More obstacles after 2,000 m (APPROVED, D-049; BUILT 2026-12-22, awaiting owner play-test)
 
-**Status:** APPROVED by the owner on 2026-12-22 (D-049: "lets start T090"). T088 is built and live; the owner's phone play-test of it was not reported. Build on `staging`; no commit, push or release.
+**Status:** LIVE since 2026-12-22 (released via T095).
+
+**Earlier status:** APPROVED by the owner on 2026-12-22 (D-049: "lets start T090"). T088 is built and live; the owner's phone play-test of it was not reported. Build on `staging`; no commit, push or release.
 **Why:** the owner asked on 2026-12-21 (D-047) for more obstacles as progress after 2,000 m. Difficulty is flat after about 1,842 m. Research and code map: `inbox/2026-12-21_claude_idea-more-obstacles-after-2000m.md` (and `inbox/2026-12-20_claude_idea-step-ripple-and-post-2000m.md`).
 **Branch (when approved):** `staging`. No commit, push or release.
 **Touches `Difficulty.ts` like T088, so it is built after T088, never at the same time.**
