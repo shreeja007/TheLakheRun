@@ -1,0 +1,20 @@
+**VERDICT: CLEAN**
+
+**BLOCKER:** none.
+
+**RISK**
+- `scripts/test-pulu-knock.mjs:54`: only checks |x|, so it can't catch a lost inward throw. If `GameManager.ts:1549` went back to outward, a left-lane FLY_SIDE would land at -2.6 and a BARREL_ROLL would peak near -2.85, and both pass. It does fail on the old live code. `test-characters.mjs:152` only covers the centre lane.
+- `reports/evidence/T092/local-verification.txt`: the 33-check run includes `late-rows` (T090), which isn't in this commit. It tested a mixed tree, so rerun the 31 checks on 6b3c771.
+
+**NIT**
+- `PlayerController.ts:2064`: the landing spot ignores obstacles. If Tuku has just passed one, he can land inside it (visual only, declared in the ticket).
+- `PlayerController.ts:2209`: the scoop camera still reaches xΓëê6.1 from the right lane. A charge hit just before the street begins could put it inside the cave wall (inferred). This is older behaviour, slightly improved.
+- `check_fails_on_old_code.txt`: exposes a local Windows username path.
+
+**Confirmed from source**
+- The changed assertion is honest: the old one required the bug.
+- Elephants spawn only on street rows; river code is unchanged.
+- Race's final heart uses the same path.
+- No T090 code or `Difficulty.ts` change. No secrets seen.
+
+**Not checked:** nothing was run; phone framing, live race/ghost rendering and image metadata were not checked.

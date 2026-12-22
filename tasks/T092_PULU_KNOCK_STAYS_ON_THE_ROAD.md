@@ -1,4 +1,4 @@
-# T092 — A Pulu Kisi hit must not throw Tuku into the buildings (APPROVED, BUILT; D-050)
+# T092 — A Pulu Kisi hit must not throw Tuku into the buildings (LIVE since 2026-12-22 via T093; D-050)
 
 **Authorized by:** owner, 2026-12-22: "when the pulukisi hits tuku when tuku is in the most left side then the tuku flys inside the house, lets think first plan and fix that. consult on codex and cluade(worker) on what to do and how to fix on this".
 **Branch:** `staging`. No commit, push or release.

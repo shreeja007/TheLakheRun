@@ -1,5 +1,7 @@
 # T093 — Release T092 (Pulu Kisi knock stays on the street) to the live site, after a Claude audit
 
+**Status: DONE 2026-12-22.** Live = master 1bb57bb, verified; see `reports/T093_RESULT.md`.
+
 **Authorized by:** owner, 2026-12-22: "Audit, push fix" (answer to "Should I audit this fix and push it to the live site?") (D-051). The push is conditional on the audit being clean and my checks passing.
 **What ships:** T092 only: a Pulu Kisi hit throws Tuku across the street instead of into the buildings, and the knock camera stays inside the street. The results-card line reads "bumped you across the street". One test expectation changed and one new check (`test:pulu-knock`).
 **Not shipped:** T090 (more two-lane rows after 2,100 m). It stays uncommitted on the staging laptop.

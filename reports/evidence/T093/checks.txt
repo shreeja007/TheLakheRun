@@ -1,0 +1,37 @@
+# Checks on the fix-only build (commit 6b3c771, separate worktree), 2026-12-22
+PASS  ui  (155s)
+PASS  hud  (88s)
+PASS  first-minute  (133s)
+PASS  home  (53s)
+PASS  movement  (32s)
+PASS  obstacles  (34s)
+PASS  hazard-clarity  (26s)
+PASS  settings  (126s)
+PASS  street  (67s)
+PASS  race-server  (11s)
+FAIL(1)  race-hosting  (1s)
+PASS  friend-race  (159s)
+PASS  escape  (49s)
+PASS  sensory  (28s)
+PASS  blessings  (27s)
+PASS  shield  (19s)
+PASS  characters  (34s)
+PASS  character-polish  (113s)
+PASS  ghost  (157s)
+PASS  audio  (35s)
+PASS  delivery  (42s)
+PASS  environment  (74s)
+PASS  qa-fixes  (20s)
+PASS  step-ripple  (2s)
+PASS  laps  (1s)
+PASS  laps-browser  (48s)
+PASS  test-polish  (131s)
+PASS  capture-anime-look  (107s)
+PASS  speed-climb  (1s)
+PASS  speed-climb-browser  (8s)
+PASS  pulu-knock  (17s)
+ALL DONE
+
+race-hosting failed only because the temporary worktree had no node_modules folder of its own (the check starts node_modules/vite directly).
+Rerun with the project's node_modules linked in: 3/3 pass.
+After the audit, test-pulu-knock was tightened (commit 1bb57bb, no game code change): PASS on the fix, FAIL on all four styles with the throw flipped outward, PASS again after restoring. Built main JS unchanged (main-BvhRjevN.js).

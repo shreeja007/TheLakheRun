@@ -1,0 +1,8 @@
+# Live checks on https://thelakherun.vercel.app/, 2026-12-22
+push 15:37:29, new version served by 15:38:09
+offline-build.json version d7531eb7e077aa15 -> fc6bfe5b748bd784
+main JS main-CxUR15rW.js 2552629 bytes; identical to local main-BvhRjevN.js after masking the race buildId
+new results line present, old line absent
+/ 200, /sw.js 200, /manifest.webmanifest 200, /race/health 404, no 'Race a friend' on Home
+test:pulu-knock against the live site: PASS
+practice run, forced charge hit in the left lane: x=-2 (target lane -1, RUNNING) -> landed x=+2.6, camera x=-1; page errors 0

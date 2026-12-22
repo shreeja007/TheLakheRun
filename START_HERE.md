@@ -11,9 +11,9 @@ Release a short, replayable, stylized 3D browser runner for desktop and mobile. 
 Polish from real-player feedback is nearly done.
 
 ## Where we are now
-- Live on Vercel at https://thelakherun.vercel.app/ from master `37afc34` (T091, D-048, 2026-12-21). Includes T079 menus, all seven T075 items, T077, T082–T084, T086 (Tuku step ripple), T087 (laps after 2,000 m: LAP banners, three lamp palettes, +500 points per lap, `?start=<metres>` practice start that saves nothing) and T088 (gentle speed climb: from 2,100 m the base speed gains 1 m/s per 420 m, capped at 24 m/s from 3,360 m; row timing, hazards and coins unchanged).
-- Friend Race stays hidden live because there is no race server. Rollback tags from `live-before-t076` through `live-before-t091` are local only.
-- Staging contains all work and is pushed to GitHub.
+- Live on Vercel at https://thelakherun.vercel.app/ from master `1bb57bb` (T093, D-051, 2026-12-22). Includes T092 (a Pulu Kisi hit throws Tuku across the street, not into the houses; not yet play-tested by the owner), T079 menus, all seven T075 items, T077, T082–T084, T086 (Tuku step ripple), T087 (laps after 2,000 m: LAP banners, three lamp palettes, +500 points per lap, `?start=<metres>` practice start that saves nothing) and T088 (gentle speed climb: from 2,100 m the base speed gains 1 m/s per 420 m, capped at 24 m/s from 3,360 m; row timing, hazards and coins unchanged).
+- Friend Race stays hidden live because there is no race server. Rollback tags from `live-before-t076` through `live-before-t093` are local only.
+- Staging is pushed to GitHub and holds all released work. T090 is uncommitted and exists only on the laptop where it was built.
 - On 2026-12-19, fresh players got shields too often. T082 cuts shield frequency roughly in half and makes each pickup last 8 s or one hit, with an “8 s” countdown under Sound.
 - Players tried to jump Pulu Kisi. T083 makes it 1.3× bigger and says “Dodge!” T084 makes river falls carry Tuku downstream from every lane. All three fixes are live.
 - All 30 checks passed on 2026-12-21 (the 28 of 2026-12-20, plus `test:speed-climb` and `scripts/test-speed-climb-browser.mjs`; `test:movement` now expects 23.14 m/s at 3,000 m and 24 m/s at 3,400 m). Timing checks (ui, settings, hazard clarity case G, delivery, escape) can fail while the machine is busy, for example with game tabs open in the in-app browser; re-run them alone before calling a failure real.
@@ -22,7 +22,7 @@ Polish from real-player feedback is nearly done.
 
 ## Next step (only ONE)
 - Owner plays Lap 1 to Lap 4 of the live game on a phone (`?start=2090` or `?start=3400` jumps there and saves nothing) and says whether the T088 speed climb feels fair. It went live on 2026-12-21 after a clean Claude audit instead of a play-test first (D-048), so this check is still open, mainly boosted speed (up to about 27.5 m/s), the bridge's 8 m jump/slide gap (about 0.29 s) and the bigger Tuku lean.
-- Then decide T090 (`tasks/T090_MORE_OBSTACLES_AFTER_2000M.md`, PROPOSED, not built): more two-lane rows after 2,100 m (+2 points per lap, capped +6), no new hazards. Research: `inbox/2026-12-21_claude_idea-more-obstacles-after-2000m.md`. The pending real-phone check of the live shield timer, bigger Pulu Kisi, river fall, step ripple and laps is still open.
+- T090 (more two-lane rows after 2,100 m, +2 points per lap, capped +6) is built and verified on one laptop only (D-049; code and report uncommitted there), NOT live. Play it with T088 (`?start=3400`); it goes live only when the owner says so. Open: `test:environment` fails on this laptop since 2026-12-22 (also against the live site, so not caused by T090). The pending real-phone check of the live shield timer, bigger Pulu Kisi, river fall, step ripple and laps is still open.
 - Then the parked CrazyGames Basic Launch fits (see `PARKING.md`, 2026-12-11).
 
 ## Open questions
