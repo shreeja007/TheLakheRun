@@ -86,6 +86,8 @@
 | [T089](T089_GO_LIVE_T086_T087_RELEASE.md) | Release T086 + T087 to the live site (master fast-forward) | Owner "push to live" 2026-12-20 (D-046) | DONE; [live = master 061fa8e](../reports/T089_RESULT.md) |
 | [T090](T090_MORE_OBSTACLES_AFTER_2000M.md) | More obstacles after 2,000 m: shift single rows to double rows, +2 points per lap, capped +6 (no new hazards, same row time) | Owner 2026-12-21 (D-047) | PROPOSED: design awaits owner approval; builds only after T088 is played |
 | [T091](T091_GO_LIVE_T088_RELEASE.md) | Release T088 (speed climb) to the live site after a Claude audit | Owner 2026-12-21 (D-048): audit first, then push if all is good | DONE; [live = master 37afc34](../reports/T091_RESULT.md) |
+| [T092](T092_PULU_KNOCK_STAYS_ON_THE_ROAD.md) | A Pulu Kisi hit throws Tuku across the street instead of into the buildings; camera stays out of walls | Owner bug report 2026-12-22 (D-050) | BUILT and checked on staging (30/33, the 3 failures not from this change); not committed; awaiting owner play test |
+| [T093](T093_GO_LIVE_T092_RELEASE.md) | Release T092 (Pulu Kisi fix) to the live site after a Claude audit | Owner 2026-12-22 (D-051): audit, then push the fix only | AUTHORIZED: in progress |
 
 ## Archived UI and art tickets
 

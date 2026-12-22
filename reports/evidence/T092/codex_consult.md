@@ -1,0 +1,9 @@
+**Confirmed.** The outward 4.6 m throw lands at ±6.6 m. Durbar has façades at −3.72 m and a railed terrace from +3.75 m. The ±5.25 m walls belong to the cave. Both Pulu modes spawn on Durbar rows, but charges move toward the preceding biome near loop seams. `GameManager.ts:1549`, `PlayerController.ts:2064`, `StreetArt.ts:28`, `RoadView.ts:1587,2631`, `ObstacleManager.ts:1755,2190`
+
+The other styles can clip scenery through camera motion. The shared scoop also ends near x=+5.8 m on an ordinary right-lane catch. Pulu keeps moving after contact. Coins and collisions stop processing, so landing overlaps are visual. Friend Race’s first two unshielded hits stumble; the third uses this cinematic. River sweep independently goes right. `PlayerController.ts:1975,2010,2043,2209`, `GameManager.ts:544–578,1335–1357,1537`
+
+- **A — Reverse inward.** Outer lanes reach the opposite curb, but the center throw still overshoots and the scoop camera still clips.
+- **B — Cap outward.** A ±2.8 m landing limit leaves only 0.8 m from an outer lane, within the charge’s 1.25 m combined lateral clearance. `ObstacleManager.ts:2109`, `PlayerController.ts:1847`
+- **C — Recommend a bounded diagonal cartwheel.** In `triggerFlyAway` and `updateFlyAway`, aim inward from outer lanes, retain up to 4.6 m sideways and 2.6 m backward, and interpolate to a clear endpoint within ±2.8 m. Tuku sits dazed by the curb. Frame from inside the road, with camera x within ±3.0 m in `updateFlyAway`, `updatePuluClash`, and `updateCaught`. Update the result text. `main.ts:804`
+
+**Regression.** Replace the off-road assertion. Force every style across all lanes and lane transitions with real charge/cross collisions. Check every frame for bounds, visibility, elephant/prop clearance, then cover normal catch, race hearts and river on desktop and phone. `test-characters.mjs:152`

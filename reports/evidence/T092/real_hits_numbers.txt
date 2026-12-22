@@ -1,0 +1,20 @@
+# Real elephant hits, fixed build
+charge_lane-1_FLY_SIDE: flung=true endX=2.60 widestX=2.60 widestCameraX=-1.00 biggestCameraStepX=0.00 errors=0
+charge_lane-1_BARREL_ROLL_CATCH: flung=true endX=-1.30 widestX=-1.97 widestCameraX=3.10 biggestCameraStepX=2.11 errors=0
+charge_lane0_FLY_SIDE: flung=true endX=2.60 widestX=2.60 widestCameraX=-1.00 biggestCameraStepX=0.02 errors=0
+charge_lane0_BARREL_ROLL_CATCH: flung=true endX=0.70 widestX=0.85 widestCameraX=4.94 biggestCameraStepX=2.75 errors=0
+charge_lane1_FLY_SIDE: flung=true endX=-2.60 widestX=-2.60 widestCameraX=1.00 biggestCameraStepX=0.01 errors=0
+charge_lane1_BARREL_ROLL_CATCH: flung=true endX=1.30 widestX=1.97 widestCameraX=5.51 biggestCameraStepX=2.15 errors=0
+cross_lane-1_dir-1_FLY_SIDE: flung=true endX=2.60 widestX=2.60 widestCameraX=-1.00 biggestCameraStepX=0.00 errors=0
+cross_lane-1_dir-1_BARREL_ROLL_CATCH: flung=true endX=-1.30 widestX=-1.97 widestCameraX=3.10 biggestCameraStepX=2.11 errors=0
+cross_lane-1_dir1_FLY_SIDE: no hit (RUNNING)
+cross_lane-1_dir1_BARREL_ROLL_CATCH: no hit (RUNNING)
+cross_lane1_dir-1_FLY_SIDE: no hit (RUNNING)
+cross_lane1_dir-1_BARREL_ROLL_CATCH: no hit (RUNNING)
+cross_lane1_dir1_FLY_SIDE: flung=true endX=-2.60 widestX=-2.60 widestCameraX=1.00 biggestCameraStepX=0.01 errors=0
+cross_lane1_dir1_BARREL_ROLL_CATCH: flung=true endX=1.30 widestX=1.97 widestCameraX=5.51 biggestCameraStepX=2.15 errors=0
+
+# Same, old live code (master 37afc34)
+charge_lane-1_BARREL_ROLL_CATCH: flung=true endX=-2.70 widestX=-2.85 widestCameraX=-5.68 biggestCameraStepX=4.75 errors=0
+charge_lane0_BARREL_ROLL_CATCH: flung=true endX=0.70 widestX=0.85 widestCameraX=4.94 biggestCameraStepX=3.41 errors=0
+charge_lane1_BARREL_ROLL_CATCH: flung=true endX=2.70 widestX=2.85 widestCameraX=6.84 biggestCameraStepX=4.71 errors=0

@@ -1546,7 +1546,9 @@ export class GameManager {
       this.fx.emitWaterSplash(x, 0.2, this.flungAtZ);
     } else if (this.flungByPulu) {
       const x = this.player.getX();
-      const dir: -1 | 1 = x > 0.5 ? 1 : (x < -0.5 ? -1 : (this.player.getTelemetry().targetLane < 0 ? -1 : 1));
+      const dir: -1 | 1 = Math.abs(x) > 0.5
+        ? (x > 0 ? -1 : 1)
+        : (this.player.getTelemetry().targetLane < 0 ? -1 : 1);
       this.flungAtZ = this.player.getZ();
       this.flungSpeed = this.player.getSpeed();
       this.puluClashStyle = this.selectPuluClashStyle(meta?.puluMode);

@@ -1,0 +1,47 @@
+# T092 checks, 2026-12-22 (laptop, headless Chrome)
+
+## Full run, all 33 checks, build with the fix
+PASS  ui  (143s)
+PASS  hud  (106s)
+PASS  first-minute  (147s)
+PASS  home  (61s)
+PASS  movement  (32s)
+PASS  obstacles  (33s)
+FAIL(1)  hazard-clarity  (21s)
+PASS  settings  (138s)
+PASS  street  (76s)
+PASS  race-server  (10s)
+PASS  race-hosting  (6s)
+PASS  friend-race  (156s)
+PASS  escape  (45s)
+PASS  sensory  (24s)
+PASS  blessings  (30s)
+PASS  shield  (19s)
+PASS  characters  (30s)
+PASS  character-polish  (114s)
+PASS  ghost  (152s)
+PASS  audio  (35s)
+FAIL(1)  delivery  (17s)
+FAIL(1)  environment  (76s)
+PASS  qa-fixes  (20s)
+PASS  step-ripple  (2s)
+PASS  laps  (1s)
+PASS  laps-browser  (45s)
+PASS  test-polish  (124s)
+PASS  capture-anime-look  (103s)
+PASS  speed-climb  (1s)
+PASS  speed-climb-browser  (8s)
+PASS  late-rows  (0s)
+PASS  late-rows-fairness  (11s)
+PASS  pulu-knock  (16s)
+ALL DONE
+
+## Failures looked at
+environment: known failure since before T092 (733 draw calls on the home screen after loading; also seen against the live site).
+hazard-clarity: Case G read 138 against a limit of 136.53. Rerun alone 4 times: 131, 135, 112, 120 - all pass. Noisy reading.
+delivery: load-time guard 2500 ms. Full run 3555 ms. Alternating rounds on the same laptop, median ready ms (without fix / with fix):
+  round 1: 2814.9 / 3101.4
+  round 2: 2607.2 / 2018.0
+  round 3: 2852.9 / 2832.4
+  round 4: 3419.9 / 2363.8
+The build without the fix failed all 4 rounds, so the failure is not caused by T092.

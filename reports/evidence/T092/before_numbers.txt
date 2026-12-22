@@ -1,0 +1,12 @@
+lane -1 FLY_SIDE: endX=-6.60 widestX=-6.60 widestCameraX=-3.00 errors=0
+lane -1 STAND_STUN_CATCH: endX=-2.52 widestX=-2.55 widestCameraX=-5.35 errors=0
+lane -1 LAUNCH_UP_CATCH: endX=-2.06 widestX=-2.55 widestCameraX=-5.22 errors=0
+lane -1 BARREL_ROLL_CATCH: endX=-2.70 widestX=-2.85 widestCameraX=-5.68 errors=0
+lane 0 FLY_SIDE: endX=4.60 widestX=4.60 widestCameraX=1.00 errors=0
+lane 0 STAND_STUN_CATCH: endX=0.52 widestX=0.55 widestCameraX=4.77 errors=0
+lane 0 LAUNCH_UP_CATCH: endX=0.06 widestX=0.55 widestCameraX=4.34 errors=0
+lane 0 BARREL_ROLL_CATCH: endX=0.70 widestX=0.85 widestCameraX=4.94 errors=0
+lane 1 FLY_SIDE: endX=6.60 widestX=6.60 widestCameraX=3.00 errors=0
+lane 1 STAND_STUN_CATCH: endX=2.52 widestX=2.55 widestCameraX=6.67 errors=0
+lane 1 LAUNCH_UP_CATCH: endX=2.06 widestX=2.55 widestCameraX=6.23 errors=0
+lane 1 BARREL_ROLL_CATCH: endX=2.70 widestX=2.85 widestCameraX=6.84 errors=0

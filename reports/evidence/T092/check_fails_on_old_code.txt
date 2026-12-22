@@ -1,0 +1,39 @@
+# scripts/test-pulu-knock.mjs on the old live code (must fail)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Pulu knock bounds failed:
+lane -1 FLY_SIDE frame 17: {"sequenceProgress":0.10897435897435859,"caughtProgress":0.10897435897435859,"playerX":-2.911421911421908,"cameraX":-1.0826562643051147}
+lane -1 STAND_STUN_CATCH frame 29: {"sequenceProgress":0.18589743589743524,"caughtProgress":0.18589743589743524,"playerX":-2.2840099715099704,"cameraX":-3.094780445098877}
+lane -1 LAUNCH_UP_CATCH frame 25: {"sequenceProgress":0.1602564102564097,"caughtProgress":0.1602564102564097,"playerX":-2.453124579693046,"cameraX":-3.065605401992798}
+lane -1 BARREL_ROLL_CATCH frame 34: {"sequenceProgress":0.21794871794871717,"caughtProgress":0.21794871794871717,"playerX":-2.7463187779640386,"cameraX":-3.1328847408294678}
+lane 0 FLY_SIDE frame 55: {"sequenceProgress":0.3525641025641013,"caughtProgress":0.3525641025641013,"playerX":2.948717948717938,"cameraX":0.6300655007362366}
+lane 0 STAND_STUN_CATCH frame 48: {"sequenceProgress":0.3076923076923066,"caughtProgress":0.3076923076923066,"playerX":0.47008547008546847,"cameraX":3.0830349922180176}
+lane 0 LAUNCH_UP_CATCH frame 53: {"sequenceProgress":0.33974358974358854,"caughtProgress":0.33974358974358854,"playerX":0.48739617833018495,"cameraX":3.0685880184173584}
+lane 0 BARREL_ROLL_CATCH frame 51: {"sequenceProgress":0.32692307692307576,"caughtProgress":0.32692307692307576,"playerX":0.8494253102605631,"cameraX":3.0693202018737793}
+lane 1 FLY_SIDE frame 17: {"sequenceProgress":0.10897435897435859,"caughtProgress":0.10897435897435859,"playerX":2.911421911421908,"cameraX":1.0826562643051147}
+lane 1 STAND_STUN_CATCH frame 29: {"sequenceProgress":0.18589743589743524,"caughtProgress":0.18589743589743524,"playerX":2.2840099715099704,"cameraX":3.094780445098877}
+lane 1 LAUNCH_UP_CATCH frame 25: {"sequenceProgress":0.1602564102564097,"caughtProgress":0.1602564102564097,"playerX":2.453124579693046,"cameraX":3.065605401992798}
+lane 1 BARREL_ROLL_CATCH frame 34: {"sequenceProgress":0.21794871794871717,"caughtProgress":0.21794871794871717,"playerX":2.7463187779640386,"cameraX":3.1328847408294678}
+lane -1 (mid-change x=-0.4) FLY_SIDE frame 47: {"sequenceProgress":0.3012820512820502,"caughtProgress":0.3012820512820502,"playerX":-2.9198135198135104,"cameraX":-0.7939102649688721}
+lane -1 (mid-change x=-0.4) STAND_STUN_CATCH frame 42: {"sequenceProgress":0.2692307692307683,"caughtProgress":0.2692307692307683,"playerX":-0.811324786324785,"cameraX":-3.066908597946167}
+lane -1 (mid-change x=-0.4) LAUNCH_UP_CATCH frame 44: {"sequenceProgress":0.28205128205128105,"caughtProgress":0.28205128205128105,"playerX":-0.9451263873708238,"cameraX":-3.0889148712158203}
+lane -1 (mid-change x=-0.4) BARREL_ROLL_CATCH frame 47: {"sequenceProgress":0.3012820512820502,"caughtProgress":0.3012820512820502,"playerX":-1.246612373954346,"cameraX":-3.128291368484497}
+lane 1 (mid-change x=0.4) FLY_SIDE frame 47: {"sequenceProgress":0.3012820512820502,"caughtProgress":0.3012820512820502,"playerX":2.9198135198135104,"cameraX":0.7939102649688721}
+lane 1 (mid-change x=0.4) STAND_STUN_CATCH frame 42: {"sequenceProgress":0.2692307692307683,"caughtProgress":0.2692307692307683,"playerX":0.811324786324785,"cameraX":3.066908597946167}
+lane 1 (mid-change x=0.4) LAUNCH_UP_CATCH frame 44: {"sequenceProgress":0.28205128205128105,"caughtProgress":0.28205128205128105,"playerX":0.9451263873708238,"cameraX":3.0889148712158203}
+lane 1 (mid-change x=0.4) BARREL_ROLL_CATCH frame 47: {"sequenceProgress":0.3012820512820502,"caughtProgress":0.3012820512820502,"playerX":1.246612373954346,"cameraX":3.128291368484497}
+
+20 !== 0
+
+    at file:///C:/Users/ShreejaManandhar/Desktop/TheGame/lakhey-run-planning_antigravity_original/scripts/test-pulu-knock.mjs:62:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 20,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.11.1

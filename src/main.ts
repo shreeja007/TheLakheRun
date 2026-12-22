@@ -801,7 +801,7 @@ function getGameOverCopy(data: GameOverData): { title: string; cause: string; ti
       return {
         title: 'Pulu Kisi bumped you!',
         cause: data.puluClashStyle === 'FLY_SIDE'
-          ? 'Pulu Kisi bumped you off the road.'
+          ? 'Pulu Kisi bumped you across the street.'
           : 'Pulu Kisi bumped you into Lakhey.',
         tip: 'When Pulu Kisi charges, change lanes.',
       };

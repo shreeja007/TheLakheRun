@@ -149,7 +149,7 @@ try {
   });
   assert.equal(ended.state, 'GAME_OVER');
   assert.equal(ended.cause, 'PULU_KISI_CROSSING');
-  assert.ok(Math.abs(landed.x) > 3.5, `Tuku lands off to the side (${landed.x.toFixed(2)})`);
+  assert.ok(Math.abs(landed.x) >= 2.4 && Math.abs(landed.x) <= 2.9, `Tuku lands within the street (${landed.x.toFixed(2)})`);
   await shot(page, '04-game-over');
   record('Staying in the charge lane flings Tuku clear in a cartoon arc; Lakhey does not scoop; the run ends');
 

@@ -1,0 +1,29 @@
+Reading is finished; this is from source and your sheet only, nothing was run.
+
+**1. Cause: confirmed, with one correction**
+- The outward `dir` (`GameManager.ts:1549`) plus the unclamped 4.6 m throw (`PlayerController.ts:2064`, `2071`) cause it.
+- 5.25 is the cave wall (`RoadView.ts:1587`). House faces start at **x = -3.7** (`RoadView.ts:647`).
+- Pulu spawns only in Durbar (`ObstacleManager.ts:1756-1775`): houses left, open plaza right (rail about 3.95).
+
+Also missed:
+- A hit near centre while switching left throws to about -4.6 or beyond, also inside the house.
+- The landing spot (z +2.6) isn't checked for obstacles.
+- The charging elephant exits on its own lane's side (`ObstacleManager.ts:2150`), so outward throws follow it.
+- `updateCaught` ends at x +3.8 (`PlayerController.ts:2209`). That is fine in Durbar, but lane +1 on the hill probably puts the camera behind the wall (inferred; separate ticket).
+- Friend Race's final heart uses the same path. River sweep is separate; leave it alone.
+
+**2. Fix: A plus a safety clamp**
+- **A alone:** fixes the outer lanes, but centre hits still land at ┬▒4.6.
+- **B alone:** leaves an outer-lane throw of only about 0.6 m, so the knock looks weak.
+- **Recommended:**
+  - `catchRunner`: reverse `dir` for |x| > 0.5; keep the centre rule.
+  - `updateFlyAway`: interpolate to `landX = dir * 2.6`. Outer lanes fly 4.6 m, centre 2.6 m. Camera ends at `landX - dir * 3.6`, i.e. ┬▒1.0.
+  - `updatePuluClash`: clamp the three knock cameras to |x| Γëñ 3.0.
+  - Landing: use the first obstacle-free z offset from 2.6, 1.2, 4.0.
+
+**3. Test**
+- Extend `test-characters.mjs`; its fling check covers lane 0 only and never asserts x.
+- Run x = -2, -0.4, 0, 0.4, 2 ├ù four styles ├ù CHARGE/CROSS.
+- Every frame: Tuku |x| Γëñ 2.9, camera x ΓëÑ -3.1. During the knock: camera |x| Γëñ 3.05.
+- FLY_SIDE ends at |x| = 2.6, overlapping no obstacle.
+- Recapture the sheet.

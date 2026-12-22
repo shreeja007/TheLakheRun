@@ -1973,8 +1973,9 @@ export class PlayerController {
           this.rightKneeNode?.setLocalEulerAngles(-18, 0, 0);
         }
         const s = p * p * (3 - 2 * p);
+        const camX = this.flyCamStart.x + (this.currentX + this.flyDir * 2.8 - this.flyCamStart.x) * s;
         this.cameraEntity.setPosition(
-          this.flyCamStart.x + (this.currentX + this.flyDir * 2.8 - this.flyCamStart.x) * s,
+          Math.max(-3.0, Math.min(3.0, camX)),
           this.flyCamStart.y + (2.15 - this.flyCamStart.y) * s,
           this.flyCamStart.z + (this.currentZ + 2.2 - this.flyCamStart.z) * s
         );
@@ -2008,8 +2009,9 @@ export class PlayerController {
           this.scarfTailNode?.setLocalEulerAngles(Math.sin(p * 24) * 28, 0, 0);
         }
         const s = Math.sin(p * Math.PI * 0.5);
+        const camX = this.flyCamStart.x + (this.currentX + this.flyDir * 3.1 - this.flyCamStart.x) * s;
         this.cameraEntity.setPosition(
-          this.flyCamStart.x + (this.currentX + this.flyDir * 3.1 - this.flyCamStart.x) * s,
+          Math.max(-3.0, Math.min(3.0, camX)),
           this.flyCamStart.y + (2.4 - this.flyCamStart.y) * s,
           this.flyCamStart.z + (this.currentZ + 2.6 - this.flyCamStart.z) * s
         );
@@ -2041,8 +2043,9 @@ export class PlayerController {
         this.rightKneeNode?.setLocalEulerAngles(-95, 0, 0);
       }
       const s = p * p * (3 - 2 * p);
+      const camX = this.flyCamStart.x + (this.currentX + this.flyDir * 3.0 - this.flyCamStart.x) * s;
       this.cameraEntity.setPosition(
-        this.flyCamStart.x + (this.currentX + this.flyDir * 3.0 - this.flyCamStart.x) * s,
+        Math.max(-3.0, Math.min(3.0, camX)),
         this.flyCamStart.y + (1.95 - this.flyCamStart.y) * s,
         this.flyCamStart.z + (this.currentZ + 1.8 - this.flyCamStart.z) * s
       );
@@ -2058,17 +2061,18 @@ export class PlayerController {
     this.currentSpeed = 0;
     const FLIGHT = 0.55; // share of the sequence spent in the air
     const dir = this.flyDir;
+    const landingX = dir * 2.6;
     let pitch = 0, yaw = 0, roll = 0;
     if (progress < FLIGHT) {
       const p = progress / FLIGHT;
-      this.currentX = this.flyStartX + dir * 4.6 * p;
+      this.currentX = this.flyStartX + (landingX - this.flyStartX) * p;
       this.currentZ = this.flyStartZ + 2.6 * p; // knocked back the way he came
       this.currentY = PlayerController.GROUND_Y + Math.sin(p * Math.PI) * 3.0 - 0.15 * p;
       roll = -dir * 540 * p; // tumbling cartwheel
       pitch = -160 * p;
     } else {
       const p = (progress - FLIGHT) / (1 - FLIGHT);
-      this.currentX = this.flyStartX + dir * 4.6;
+      this.currentX = landingX;
       this.currentZ = this.flyStartZ + 2.6;
       // Bounce once, then sit on the street (hips ~0.1 m above the ground, legs out in front)
       this.currentY = PlayerController.GROUND_Y - 0.58 + Math.max(0, Math.sin(Math.min(1, p * 3) * Math.PI)) * 0.3;
@@ -2116,7 +2120,7 @@ export class PlayerController {
     // Camera pans to follow the flight and settles beside where Tuku lands
     const c = Math.min(1, progress / 0.6);
     const s = c * c * (3 - 2 * c);
-    const endX = this.flyStartX + dir * 4.6 - dir * 3.6;
+    const endX = landingX - dir * 3.6;
     const endY = 2.4;
     const endZ = this.flyStartZ + 2.6 + 4.4;
     this.cameraEntity.setPosition(
