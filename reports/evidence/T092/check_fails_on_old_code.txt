@@ -27,7 +27,7 @@ lane 1 (mid-change x=0.4) BARREL_ROLL_CATCH frame 47: {"sequenceProgress":0.3012
 
 20 !== 0
 
-    at file:///C:/Users/ShreejaManandhar/Desktop/TheGame/lakhey-run-planning_antigravity_original/scripts/test-pulu-knock.mjs:62:10 {
+    at file:///PROJECT/scripts/test-pulu-knock.mjs:62:10 {
   generatedMessage: false,
   code: 'ERR_ASSERTION',
   actual: 20,

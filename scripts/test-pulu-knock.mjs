@@ -51,11 +51,17 @@ try {
       const label = `lane ${lane}${x === undefined ? '' : ` (mid-change x=${x})`} ${style}`;
       const last = frames.at(-1);
       if (!(last?.caughtProgress >= 0.99)) failures.push(`${label} did not finish: ${JSON.stringify(last)}`);
+      // From an outer lane the knock must go toward the road centre, never further out.
+      const outer = x === undefined && lane !== 0;
       const offendingFrame = frames.findIndex(({ playerX, cameraX, sequenceProgress }) =>
         !(Math.abs(playerX) <= 2.9 && cameraX >= -3.1 &&
-          (sequenceProgress >= knockEnd || Math.abs(cameraX) <= 3.05)));
+          (sequenceProgress >= knockEnd || Math.abs(cameraX) <= 3.05) &&
+          (!outer || sequenceProgress >= knockEnd || playerX * lane <= 2.05)));
       if (offendingFrame !== -1) {
         failures.push(`${label} frame ${offendingFrame + 1}: ${JSON.stringify(frames[offendingFrame])}`);
+      }
+      if (outer && style === 'FLY_SIDE' && !(last?.playerX * lane <= -2.4)) {
+        failures.push(`${label} did not land across the street: ${JSON.stringify(last)}`);
       }
     }
   }
